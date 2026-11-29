@@ -1,0 +1,1 @@
+C643_R = [("chMisChest = (n, d) => n === 1 && d === 'e' ? 10 :", "chMisChest = (n, d) => n === 1 && d === 'e' ? 12   /* c643 */ :"), ("chMisAlly = (n, d) => n === 1 && d === 'e' ? 30 :", "chMisAlly = (n, d) => n === 1 && d === 'e' ? 50   /* c643 */ :")]
