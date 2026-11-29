@@ -4,13 +4,13 @@
   chNoMix = false;
   chBossSpawn(teamSeg(), 'gtruck'); const T = chTanks[chTanks.length - 1], P = T.gtP;
   let turDmg = 0, turHits = 0; const LH = landHit; landHit = (a, v, d) => { if (a === P) { const h0 = v.hp; LH(a, v, d); turHits++; turDmg += Math.max(0, h0 - v.hp); return; } LH(a, v, d); };
-  const m0 = [me.foot.x, me.foot.z]; let first = -1, lost = 0, truckLost = 0, n = 0, dSum = 0, spSum = 0, out = 0, near = 0; const hist = {}; const allyHp = zombies.find((z) => z !== me).maxHp;
+  const m0 = [me.foot.x, me.foot.z]; let first = -1, lost = 0, truckLost = 0, n = 0, dSum = 0, spSum = 0, out = 0, near = 0; const hist = {}, ph = {}; let ldSum = 0, rv = 0, mvSum = 0, lx = T.x, lz = T.z, wallFr = 0; const allyHp = zombies.find((z) => z !== me).maxHp;
   for (let i = 0; i < 60 * 80; i++) { paused = false; me.hp = me.maxHp; me.foot.x = m0[0]; me.foot.z = m0[1];
     let h0 = 0; for (const z of zombies) if (z !== me) { z.hp = z.maxHp; h0 += z.hp; } const t0 = T.obj.hp = T.obj.maxHp;
     stepWorld(1 / 60); document.querySelectorAll('#pick, .sqx, #misx').forEach((e) => e.remove()); lvOpen = false; chMisQ.length = 0;
     const q = Math.hypot(T.x - me.foot.x, T.z - me.foot.z); if (q < 10 && first < 0) first = i; if (first < 0) continue;
     let h1 = 0; for (const z of zombies) if (z !== me) h1 += Math.min(z.hp, z.maxHp); lost += Math.max(0, h0 - h1); truckLost += Math.max(0, t0 - T.obj.hp);
-    n++; dSum += q; spSum += Math.hypot(T.vx, T.vz); if (T.gtPh === 'out') out++; if (q < 12) near++; const k = Math.min(12, Math.floor(q)); hist[k] = (hist[k] || 0) + 1; }
+    n++; dSum += q; spSum += Math.hypot(T.vx, T.vz); ph[T.gtPh] = (ph[T.gtPh] || 0) + 1; ldSum += (T.loadK ?? 1); if (T.gtRev) rv++; mvSum += Math.hypot(T.x - lx, T.z - lz); lx = T.x; lz = T.z; if (clock - (T.gtWallT ?? -9) < 0.3) wallFr++; if (T.gtPh === 'out') out++; if (q < 12) near++; const k = Math.min(12, Math.floor(q)); hist[k] = (hist[k] || 0) + 1; }
   landHit = LH; const sec = n / 60;
-  return { allies: zombies.length - 1, allyMaxHp: Math.round(allyHp), arriveSec: +(first / 60).toFixed(0), secondsMeasured: +sec.toFixed(0), truckSpeedSetting: +T.tkV.toFixed(2), truckAvgRealSpeed: +(spSum / n).toFixed(2), avgDistToMe: +(dSum / n).toFixed(1), escapingPct: +(out / n * 100).toFixed(0), distHistogram: hist,
+  return { allies: zombies.length - 1, allyMaxHp: Math.round(allyHp), arriveSec: +(first / 60).toFixed(0), secondsMeasured: +sec.toFixed(0), truckSpeedSetting: +T.tkV.toFixed(2), truckAvgRealSpeed: +(spSum / n).toFixed(2), avgDistToMe: +(dSum / n).toFixed(1), escapingPct: +(out / n * 100).toFixed(0), phases: ph, avgLoadK: +(ldSum / n).toFixed(2), reversePct: Math.round(rv / n * 100), realMoveSpeed: +(mvSum / (n / 60)).toFixed(2), wallTouchPct: Math.round(wallFr / n * 100), distHistogram: hist,
     turretHitsPerSec: +(turHits / sec).toFixed(1), turretDmgPerSec: Math.round(turDmg / sec), crushEtcDmgPerSec: Math.round((lost - turDmg) / sec), allyHpLostPerSec_inAllyLives: +((lost / sec) / allyHp).toFixed(2), truckDmgTakenPerSec: Math.round(truckLost / sec), truckMaxHp: Math.round(T.obj.maxHp), secToKillAtThisRate: Math.round(T.obj.maxHp / Math.max(1, truckLost / sec)) }; })()
