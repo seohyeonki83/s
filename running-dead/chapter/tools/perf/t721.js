@@ -1,0 +1,21 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }); const errs = [];
+const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); p.on('pageerror', (e) => errs.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
+await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+await p.goto('file://' + __dirname + '/var/c618_e.html'); await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 60000 });
+console.log(await p.evaluate(() => window.__rd.ev(`(() => { const out = [];
+  CH_SV.tr = { leech: 15, start: 3 }; out.push('옛 특성 흡혈 15 → ' + chTrait('leech') + ' · 남은 포인트 계산에 시작동료 3만 (비용 5+6+7=18): ' + (chTpAll() - chTpLeft()));
+  const st = []; for (let L = 0; L <= 10; L++) st.push(L + ':' + CH_TRD[0].fx(L)); out.push('시작 동료 ' + st.join(' / '));
+  CH_SV.tr = {}; out.push('괴력 10: ' + (CH_SV.tr.str = 10, CH_TRD[1].fx(10) + ' · chStrB ' + chStrB()));
+  for (const w of [0, 1, 10, 15]) { CH_SV.tr.wpn = w; out.push('무기 해금 ' + w + ' → 테이저 한도 ' + chLvMax('taser') + ' · 장비(조끼) ' + chLvMax('vest') + ' · 가방 ' + chLvMax('bag')); }
+  CH_SV.tr.wpn = 10; ilv.taser = 13; out.push('테이저 13단계 빨간별효과 ' + chRedR('taser') + ' · 수치 ' + CH_STAT.taser(13) + ' == 10단계 ' + CH_STAT.taser(10) + ' · 별 ' + chStarsK('taser', 13));
+  ilv.taser = 0;
+  const g0 = chRunGenes; CH_SV.tr.amp = 10; chAmpAcc = 0; for (let i = 0; i < 50; i++) callPolice(me.foot); out.push('증폭 10단계 · 사람 50명 감염 → 유전자 ' + (chRunGenes - g0) + ' (60이어야)');
+  const g1 = chRunGenes; CH_SV.tr.amp = 0; for (let i = 0; i < 10; i++) callPolice(me.foot); out.push('증폭 0 · 10명 → ' + (chRunGenes - g1));
+  CH_SV.tr = {};
+  /* 대체 규칙 */ const fake = (k) => ({ loot: k, foot: me.foot.clone(), space: null, B: null });
+  CH_SV.tr.wpn = 0; chGain('taser'); ilv.taser = 3; out.push('테이저 다 찼나 ' + chFull('taser') + ' · 테이저 금고 → ' + chFinal(fake('taser')) + ' (없는 것이어야)');
+  for (const k of CH_ITEMS) if (k !== 'taser' && !chHas(k)) { chGain(k); } out.push('다 가진 뒤 테이저 금고 → ' + chFinal(fake('taser')) + ' (강화할 수 있는 것)');
+  for (const k of CH_ITEMS) ilv[k] = chLvMax(k); const h0 = pickups.length; const r = chFinal(fake('taser')); out.push('전부 MAX → ' + r + ' · 바닥에 생긴 것 ' + pickups.slice(h0).map((q) => q.kind).join(','));
+  return out.join('\\n'); })()`)));
+console.log('errors', JSON.stringify(errs.slice(0, 4))); await b.close(); })();
