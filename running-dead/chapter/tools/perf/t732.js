@@ -1,0 +1,18 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }); const errs = [];
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await ctx.addInitScript(() => { window.__seed = 145421; });
+const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
+await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+await p.goto('file://' + __dirname + '/var/c636_e.html'); await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 60000 });
+const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
+await press('#ldx .go'); await p.waitForTimeout(1200); await press('.okBtn'); await p.waitForTimeout(800);
+await p.evaluate(() => window.__rd.ev(`(() => { me.hp = me.maxHp = 1e9; const S = buildings.filter((B) => B.safe && !B.safe.dead && !B.safe.prop).map((B) => B.safe); for (let k = 0; k < 4; k++) breakSafe(S[k]); chNoMix = true; for (let i = 0; i < 12; i++) { const x = me.foot.x + 1.5 + (i % 4) * 0.9, z = me.foot.z + Math.floor(i / 4) * 0.9; const c = addCitizen(x, z, square(x, z), ''); makeZombie(c); } chNoMix = false; return 1; })()`));
+await p.waitForTimeout(500);
+await p.screenshot({ path: __dirname + '/shots/c636_hud0.png', clip: { x: 0, y: 0, width: 220, height: 110 } });
+console.log('진행 중:', await p.evaluate(() => document.getElementById('chmis').textContent));
+await p.evaluate(() => window.__rd.ev(`(() => { const S = buildings.filter((B) => B.safe && !B.safe.dead && !B.safe.prop).map((B) => B.safe); for (let k = 0; k < 6; k++) breakSafe(S[k]); return 1; })()`));
+await p.waitForTimeout(400); await p.screenshot({ path: __dirname + '/shots/c636_pop.png' });
+await p.evaluate(() => document.querySelectorAll('#misx button').forEach((x) => x.click())); await p.waitForTimeout(800);
+await p.screenshot({ path: __dirname + '/shots/c636_hud1.png', clip: { x: 0, y: 0, width: 220, height: 110 } });
+console.log('달성 뒤:', await p.evaluate(() => [...document.querySelectorAll('#chmis .r')].map((r) => (r.classList.contains('on') ? '[노랑] ' : '[빈칸] ') + r.textContent).join(' | ')));
+console.log('errors', JSON.stringify(errs.slice(0, 3))); await b.close(); })();

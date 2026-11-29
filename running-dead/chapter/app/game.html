@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c635</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c636</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -519,7 +519,8 @@
   const CH_GENE_I = (w = 16) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" style="vertical-align:-3px"><path d="M7 2c0 6 10 6 10 10S7 16 7 22" fill="none" stroke="#7fe3ff" stroke-width="2.6" stroke-linecap="round"/><path d="M17 2c0 6-10 6-10 10s10 4 10 10" fill="none" stroke="#c78bff" stroke-width="2.6" stroke-linecap="round"/><path d="M9 7h6M8 12h8M9 17h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/></svg>`;
   const chClrText = (d, n = CH_STG) => n === 3 ? '메인 기지 점령하기' : '보스 물리치기';   /* c617 */   // c539
   const chMisTxt = (d, i, n = CH_STG) => { if (n === 3) { const B = CH_MIS_B[d]; return i ? `${B[1]}분 안에 스테이지 클리어` : `${B[0]}분 안에 검문소 점령`; } const M = CH_MIS_T[d], ch = chMisChest(n, d); return i ? `동료 ${chMisAlly(n, d)}마리 모으기` : ch ? `보물상자 ${ch}개 부수기` : `${M[0][1]}분 안에 경보 '${CH_LVN[M[0][0] - 1]}' 도달`; };
-  const chMisChest = (n, d) => n === 1 && d === 'e' ? 10 : 0, chMisAlly = (n, d) => n === 1 && d === 'e' ? 50 : CH_MIS_T[d][1];   /* c635: 스테이지 1 쉬움 */   // c539
+  const chMisChest = (n, d) => n === 1 && d === 'e' ? 10 : 0, chMisAlly = (n, d) => n === 1 && d === 'e' ? 30 : CH_MIS_T[d][1];   /* c636: 50 → 30 */
+  const CH_DIA = (on, w = 14) => `<svg viewBox="0 0 20 20" width="${w}" height="${w}" style="display:block;flex:none"><path d="M10 1.6 18.4 10 10 18.4 1.6 10z" fill="${on ? '#ffd34d' : '#101318'}" stroke="#ffd34d" stroke-width="2.2" stroke-linejoin="round"/></svg>`;   /* c636: 서브 미션 표시 — 노란 마름모 (달성하면 채워진다) */   /* c635: 스테이지 1 쉬움 */   // c539
   const chLockWhy = (st, d) => d === 'e' ? `스테이지 ${st - 1}을 클리어하면 열려` : d === 'n' ? '쉬움을 클리어하면 열려' : '보통을 클리어하면 열려';
   function chOutgame(go, tut, anim) {
     const ov = document.createElement('div'); ov.id = 'outg';
@@ -683,7 +684,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       /* c527: 위험도 칸 뺌 */
       const g = CH_CLR_G[d], got = cleared(key);
       h += `<div class="cd"><div class="k">보상</div><div class="rw ${got ? 'got' : ''}"><div class="gi">${CH_GENE_I()}${g}</div><div class="lb">첫 클리어 · ${CH_TP_I(14)}${CH_TP_CLR}${got ? ' · 받음 ✓' : ''}</div></div></div>`;
-      h += `<div class="cd"><div class="k">서브 미션</div>${[0, 1].map((i) => { const dn = !!CH_SV.sub[key + i]; return `<div class="rw ${dn ? 'got' : ''}"><div class="ck ${dn ? 'on' : ''}">${dn ? '✓' : ''}</div><div class="lb">${chMisTxt(d, i, n)}</div><div class="gi">${CH_GENE_I()}${CH_SUB_G} · ${CH_TP_I(14)}${chTpSub(n)}</div></div>`; }).join('')}</div>`;
+      h += `<div class="cd"><div class="k">서브 미션</div>${[0, 1].map((i) => { const dn = !!CH_SV.sub[key + i]; return `<div class="rw ${dn ? 'got' : ''}"><div class="ck" style="border:0;background:none;display:flex;align-items:center;justify-content:center">${CH_DIA(dn, 20)}</div><div class="lb">${chMisTxt(d, i, n)}</div><div class="gi">${CH_GENE_I()}${CH_SUB_G} · ${CH_TP_I(14)}${chTpSub(n)}</div></div>`; }).join('')}</div>`;
       h += ok ? `<button class="go" data-go="1">시작하기</button>` : `<button class="go" disabled>🔒 ${chLockWhy(n, d)}</button>`;
       openSheet(h, (b) => { if (b.dataset.d) stageSheet(n, b.dataset.d); else if (b.dataset.go) { CH_UPK.hp = 1 + CH_UP_K * chUpLv('hp'); CH_UPK.ahp = 1 + CH_UP_K * chUpLv('ahp'); CH_UPK.atk = 1 + CH_UP_K * chUpLv('atk');   /* c592 */ ov.remove(); go(n, d); } });
       const t = sheet.querySelector('.sh'); if (t) t.scrollTop = 0;
@@ -8712,8 +8713,30 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     const b = el.querySelector('button'); b.addEventListener('pointerdown', (e) => e.stopPropagation());
     b.addEventListener('click', (e) => { e.stopPropagation(); el.remove(); if (!wasP) { paused = false; last = 0; } });
   }
+  let chMisEl = null;
+  function chMisShort(i) {                     // c636: 왼쪽 위에 쓰는 짧은 서브 미션 + 진행도
+    if (CH_TYPEB) return chMisTxt(CH_DIF, i);
+    if (i) { const N = chMisAlly(CH_STG, CH_DIF); return `동료 ${chMis[1].done ? N : Math.min(N, Math.max(0, zombies.length - 1))}/${N}`; }
+    const ch = chMisChest(CH_STG, CH_DIF); if (ch) return `보물상자 ${Math.min(ch, chChestN)}/${ch}`;
+    const left = Math.max(0, CH_MIS[0][1] * 60 - chRunT), mm = Math.floor(left / 60), ss = Math.floor(left % 60);
+    return `경보 '${LEVEL_NAME[CH_MIS[0][0] - 1]}' 도달` + (chMis[0].done ? '' : ` · ${mm}:${ss < 10 ? '0' : ''}${ss}`);
+  }
+  function chMisHud() {
+    if (!chMisEl) {
+      const st = document.createElement('style');
+      st.textContent = '#lvbox{display:flex;align-items:center;gap:6px}#lvbox .bar{margin-top:0}#chmis{position:absolute;left:max(16px, env(safe-area-inset-left, 0px));top:calc(25px + env(safe-area-inset-top, 0px));z-index:4;pointer-events:none;font:800 10px/1 system-ui,sans-serif;color:#e8ecf2;text-shadow:0 1px 3px rgba(0,0,0,0.9)}#chmis .r{display:flex;align-items:center;gap:4px;margin-bottom:3px}#chmis .r.on{color:#ffd34d}#chmis .r.pop svg{animation:misdia .55s cubic-bezier(.2,1.8,.4,1)}@keyframes misdia{0%{transform:scale(.3)}60%{transform:scale(1.9)}100%{transform:scale(1)}}#gene{top:calc(57px + env(safe-area-inset-top, 0px))!important}';
+      document.head.appendChild(st);
+      chMisEl = document.createElement('div'); chMisEl.id = 'chmis'; stage.appendChild(chMisEl); chMisEl.innerHTML = '<div class="r"></div><div class="r"></div>';
+    }
+    for (let i = 0; i < 2; i++) { const r = chMisEl.children[i], on = !!chMis[i].done, t = chMisShort(i), key = (on ? 1 : 0) + t;
+      if (r.dataset.k === key) continue;
+      const was = r.dataset.on === '1'; r.dataset.k = key; r.dataset.on = on ? '1' : '0';
+      r.innerHTML = CH_DIA(on, 11) + '<span>' + t + '</span>'; r.classList.toggle('on', on);
+      if (on && !was) { r.classList.remove('pop'); void r.offsetWidth; r.classList.add('pop'); } }
+  }
   function chRunTick(dt) {                     // c505: 판 시간 · 서브 미션 · 끼인 특공대 풀기
     chRunT += dt;
+    chMisHud();   // c636
     if (CH_TYPEB) { const B = CH_MIS_B[CH_DIF]; if (!chMis[0].done && chB && chB.chkCap && chRunT <= B[0] * 60) chMis[0].done = true; if (!chMis[1].done && chSf.won && chRunT <= B[1] * 60) chMis[1].done = true; }
     else if (!chMis[0].done && (chMisChest(CH_STG, CH_DIF) ? chChestN >= chMisChest(CH_STG, CH_DIF) : chAL >= CH_MIS[0][0] && chRunT <= CH_MIS[0][1] * 60)) chMis[0].done = true;   /* c635 */
     if (!CH_TYPEB && !chMis[1].done && zombies.length - 1 >= chMisAlly(CH_STG, CH_DIF)) chMis[1].done = true;
