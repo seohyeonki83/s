@@ -1,0 +1,16 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }); const errs = [];
+const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage(); p.on('pageerror', (e) => errs.push(e.message));
+await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+const url = 'file:///home/user/s/running-dead/chapter/c615.html';
+await p.goto(url); await p.evaluate(() => localStorage.setItem('rd_save_v1', JSON.stringify({ genes: 9999, clr: { '1e': 1 }, sub: { '1e0': 1 }, up: { hp: 30, ahp: 0, atk: 0 }, tr: { leech: 3 }, seen: { sg: 1 }, tut: true, mig: 1, v2: 1, v3: 1, v4: 1, u2: 1, u3: 1 })));
+await p.goto(url); await p.waitForTimeout(4000);
+console.log('리셋 뒤 저장:', await p.evaluate(() => localStorage.getItem('rd_save_v1')));
+await p.evaluate(() => localStorage.setItem('rd_save_v1', JSON.stringify({ genes: 1000, clr: { '1e': 1 }, sub: {}, up: { hp: 0, ahp: 0, atk: 0 }, tr: {}, seen: {}, tut: true, mig: 1, v2: 1, v3: 1, v4: 1, v5: 1, u2: 1, u3: 1 })));
+await p.goto(url); await p.waitForSelector('#outg .ugb', { timeout: 30000 }); await p.waitForTimeout(300);
+await p.click('[data-ug="1"]'); await p.waitForTimeout(200); await p.click('[data-up="hp"]'); await p.waitForTimeout(150);
+console.log('성장 한 번 뒤 유전자:', await p.evaluate(() => JSON.parse(localStorage.getItem('rd_save_v1')).genes), '· 버튼', await p.textContent('[data-up="ahp"]'));
+await p.click('.sh .x'); await p.waitForTimeout(200); await p.click('[data-trs="1"]'); await p.waitForTimeout(300);
+console.log('특성 목록:', await p.evaluate(() => [...document.querySelectorAll('#outg .trt .n1')].map((e) => e.textContent).join(', ')), '· 강화 버튼', await p.evaluate(() => document.querySelector('#outg .trd .up').textContent.trim()));
+await p.screenshot({ path: __dirname + '/shots/c615_tr.png' });
+console.log('errors', JSON.stringify(errs.slice(0, 3))); await b.close(); })();
