@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c649</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c650</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3430,7 +3430,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     for (let i = 0; i < car.n; i++) {            // 양옆 문으로 번갈아 내린다 — 셋째부터는 그 뒤에 (v170)
       const sd = i % 2 ? -s0 : s0, back = Math.floor(i / 2) * (BODY * 2 + 0.3);
       const c = addCitizen(car.x + rx * off * sd - fx * back, car.z + rz * off * sd - fz * back, null, 'police');
-      if (CHAPTER) { (car.crew = car.crew || []).push(c); c.met = true; }   // c47 · c52: 내린 사람은 깨어 있다
+      if (CHAPTER) { (car.crew = car.crew || []).push(c); c.met = true; if (car.disp) c.disp = true; }   // c650 · c47 · c52: 내린 사람은 깨어 있다
       if (car.guard) { const G = car.guard, ring = { x0: G.x0 - 4, z0: G.z0 - 4, x1: G.x1 + 4, z1: G.z1 + 4, guardB: G };   /* c54: 문이 뚫려 있으면 안에도 들어가 돈다 (pickGoal) */ c.area = ring; c.post = ring; c.guardOf = G; }   // c46: 그 건물 둘레를 지킨다
       else for (const s of car.calls) c.calls.push(s.clone());   // 차가 아직 못 들른 사건 자리 (없으면 내린 뒤 주인공을 쫓는다)
       c.baseSense = c.sense;                  // 내리는 순간 인지거리 2배 → 3초에 걸쳐 원래대로
@@ -3719,7 +3719,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     } else if (chSf.bossOut) {
       for (const t of chTanks) if (!t.wreck) P.push([t.x, t.z]);
       for (const c of chCvy) if (!c.wreck && !c.crewOut && cars.includes(c)) P.push([c.x, c.z]);
-      for (const b of bodies) if (b.kind === 'citizen' && b.cvy) P.push([b.foot.x, b.foot.z]);
+      for (const b of bodies) if (b.kind === 'citizen' && (b.cvy || ((b.tkU || b.disp) && !chBossAlive()))) P.push([b.foot.x, b.foot.z]);   /* c650: 보스를 잡은 뒤엔 남은 군인 · 경찰도 미니맵에 */
       for (const d of chDrones) if (d.cvy && !d.dead) P.push([d.x, d.z]);
     }
     return P;
@@ -3941,7 +3941,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   function chObjText() {
     if (CH_TYPEB) { if (!chB) return '메인 기지 점령하기'; if (!chB.entered) return '메인 기지 점령하기'; return `기지 안 적 처치 · 남은 ${chB.inside.filter((c) => c.kind === 'citizen' && chExists(c)).length}`; }   // c539
     if (!chSf.bossOut) return '보스 물리치기';
-    const n = bodies.filter((b) => b.kind === 'citizen' && (b.tkU || b.cvy)).length + chDrones.filter((d) => d.cvy && !d.dead).length + chTanks.filter((t) => !t.wreck).length + chCvy.filter((c) => !c.wreck && !c.crewOut).length;
+    const n = bodies.filter((b) => b.kind === 'citizen' && (b.tkU || b.cvy || (b.disp && !chBossAlive()))).length + cars.filter((c) => c.disp && !c.wreck && c.state !== 'parked' && !chBossAlive()).length + chDrones.filter((d) => d.cvy && !d.dead).length + chTanks.filter((t) => !t.wreck).length + chCvy.filter((c) => !c.wreck && !c.crewOut).length;
     return `보스 물리치기 · 남은 적 ${n}`;
   }
   function chAlHud() {                         // c509: 5칸 게이지 — 칸마다 한 단계, 칸이 차면 그 끝 느낌표에 불
@@ -7947,6 +7947,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   function chDispatchTick(dt) {
     if (CH_TUT) return;   // c293: 튜토리얼은 출동 없음
     chCopTick();   // c189
+    if (CH_RUN && chSf.bossOut && !chBossAlive()) return;   // c650: 보스가 죽은 뒤로는 출동 없음
     for (const z of zombies) {                // ① 랜드마크 사수 — c247: 좀비가 그 건물(방 포함) 안에 들어오는 순간 한 번
       const S = z.space; if (!S) continue;
       const B = S.parent || S;
@@ -7964,11 +7965,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     const [lo, hi] = CH_DISP_N[Math.min(CH_DISP_N.length, stars) - 1], n0 = (lo + Math.floor(Math.random() * (hi - lo + 1))) * (chAL >= CH_MIXL ? CH_MORE : 1), n = Math.floor(n0) + (Math.random() < n0 % 1 ? 1 : 0);   /* c581 */
     const pCar = chCarK / (1 + chCarK), zi = chZoneAt(me.foot.x, me.foot.z);   // c248: 인원을 무리로 나눠 — 무리마다 경찰차(2~3명) 또는 걸어서(1~2명)
     for (let left = n; left > 0;) {
-      if (Math.random() < pCar) { const k = Math.min(left, 2 + (Math.random() < 0.5 ? 1 : 0)), q = chEdgeSpot(zi); addCar(q.x, q.z, Math.atan2(site.y - q.z, site.x - q.x), site, k); left -= k; continue; }
+      if (Math.random() < pCar) { const k = Math.min(left, 2 + (Math.random() < 0.5 ? 1 : 0)), q = chEdgeSpot(zi); addCar(q.x, q.z, Math.atan2(site.y - q.z, site.x - q.x), site, k); cars[cars.length - 1].disp = true; left -= k; continue; }   /* c650 */
       const k = Math.min(left, 1 + (Math.random() < 0.5 ? 1 : 0)), q = chEdgeSpot(zi);
       for (let i = 0; i < k; i++) {
         let x = q.x + (i - (k - 1) / 2) * 0.9, z = q.z; if (!freeSpot(x, z, null) || spaceOf(x, z)) { x = q.x; z = q.z; }
-        const c = addCitizen(x, z, null, 'police'); c.calls.push(site.clone()); c.met = true;   // c52: 출동한 경찰은 처음부터 깨어 있다
+        const c = addCitizen(x, z, null, 'police'); c.calls.push(site.clone()); c.met = true; c.disp = true;   /* c650: 출동 경찰 */   // c52: 출동한 경찰은 처음부터 깨어 있다
       }
       left -= k;
     }
@@ -8784,7 +8785,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       if (chSf.bossOut && alive && (chSf.waveT += dt) >= CH_SF_WAVE) { chSf.waveT -= CH_SF_WAVE; chSf.wn = (chSf.wn || 0) + 1; teamWait.push({ comp: [G_, G_], t: 0, first: false, seg: teamSeg(), tk: true }); }   // 보스가 살아 있는 동안 15초마다 군인 2
       if (chSf.bossOut && !alive && !chSf.won && (chSf.chk -= dt) <= 0) {
         chSf.chk = 0.5;
-        if (!teamWait.some((w) => w.tk || w.boss || w.cvy) && !cars.some((c) => c.tkWave && !c.wreck && !c.crewOut && c.state !== 'parked') && !bodies.some((b) => b.kind === 'citizen' && (b.tkU || b.cvy))) chSf.won = true;
+        if (!teamWait.some((w) => w.tk || w.boss || w.cvy) && !cars.some((c) => c.tkWave && !c.wreck && !c.crewOut && c.state !== 'parked') && !bodies.some((b) => b.kind === 'citizen' && (b.tkU || b.cvy || b.disp)) && !cars.some((c) => c.disp && !c.wreck && c.state !== 'parked')) chSf.won = true;   /* c650: 출동 경찰도 */
       }
     }
     chSfHud();
