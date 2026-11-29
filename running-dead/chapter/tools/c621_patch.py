@@ -1,0 +1,1 @@
+C621_R = [('const spd = (car.tkSeen ? CAR_SPEED * CH_TR_SPD.sedan * CH_TR_SLOW / 2 * 1.2 :', 'const spd = (car.tkSeen && !car.gt   /* c621: 건트럭은 보여도 자동차 속도 그대로 */ ? CAR_SPEED * CH_TR_SPD.sedan * CH_TR_SLOW / 2 * 1.2 :'), ('const v = spd * 1.2, want = Math.atan2(car.gtOz, car.gtOx);', 'const v = spd   /* c621: 빠져나갈 때도 같은 속도 (전엔 1.2배) */, want = Math.atan2(car.gtOz, car.gtOx);')]
