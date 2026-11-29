@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c627</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c628</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8869,7 +8869,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       car.gtCk = 0.5; const mv = car.gtLX === undefined ? 9 : Math.hypot(car.x - car.gtLX, car.z - car.gtLZ); car.gtLX = car.x; car.gtLZ = car.z;
       car.gtSt = mv < spd * 0.5 * 0.3 ? car.gtSt + 1 : 0;
     }
-    const out = () => { car.gtPh = 'out'; car.gtT = 2.5; const a = Math.atan2(dz, dx) + car.gtDir * 0.5; car.gtOx = Math.cos(a); car.gtOz = Math.sin(a); car.gtSt = 0; };
+    const out = () => { car.gtPh = 'out'; car.gtT = 2.5; const a = Math.atan2(dz, dx) + car.gtDir * 0.5; car.gtOx = Math.cos(a); car.gtOz = Math.sin(a); car.gtSt = 0; car.gtOutIn = d <= R * 1.1; car.gtOX0 = car.x; car.gtOZ0 = car.z; };
     if (car.gtPh === 'back') {                 // c625: 물러나기 — 지나온 길을 되짚는다 (꽁무니가 앞이 된다)
       car.gtBk += Math.hypot(car.x - car.gtBX, car.z - car.gtBZ); car.gtBX = car.x; car.gtBZ = car.z;
       while (Tr.length && Math.hypot(Tr[Tr.length - 1][0] - car.x, Tr[Tr.length - 1][1] - car.z) < 0.6) Tr.pop();
@@ -8881,14 +8881,15 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       }
     }
     if (car.gtPh === 'out') {                  // 빠져나가기 — 내 반대쪽으로 (조금 비스듬히)
-      if ((car.gtT -= dt) <= 0 || d > R * 1.1) { car.gtPh = 'orbit'; car.gtSt = 0; car.tkPh = null; }
+      if ((car.gtT -= dt) <= 0 || (car.gtOutIn ? d > R * 1.1 : Math.hypot(car.x - car.gtOX0, car.z - car.gtOZ0) > 6)) { car.gtPh = 'orbit'; car.gtSt = 0; car.tkPh = null; }   /* c628: 밖에서 막혔으면 6칸은 밀고 나간다 */
       else {   // 뚫고 나간다 — 무리에 느려지지 않는다 (돌진 피해 배율은 없음 · 미는 힘은 무게 그대로)
         car.tkPh = 'gtout'; car.tkV = spd; chTankSmoke(car, dt); carSteer(car, car.gtOx * spd, car.gtOz * spd, CAR_ACCEL * dt); chGtHead(car, dt); return;
       }
     }
     if (d < R * 0.45) { out(); return; }   // 너무 안으로 들어왔다
     if (car.gtSt >= 2) {                       // 1초 동안 막혔다
-      if (Tr.length >= 3 && clock - (car.gtBackAt ?? -9) > 2.5) { car.gtPh = 'back'; car.gtT = 3; car.gtBk = 0; car.gtBX = car.x; car.gtBZ = car.z; car.gtSt = 0; car.gtDir *= -1; return; }   // 지나온 길로 물러나고, 맴도는 방향을 바꾼다
+      const byHorde = (car.loadK ?? 1) < 0.5 && clock - (car.gtWallT ?? -9) > 0.6;   /* c628: 벽이 아니라 무리에 막혔다 → 물러나지 않고 바로 밀고 나간다 */
+      if (!byHorde && Tr.length >= 3 && clock - (car.gtBackAt ?? -9) > 2.5) { car.gtPh = 'back'; car.gtT = 3; car.gtBk = 0; car.gtBX = car.x; car.gtBZ = car.z; car.gtSt = 0; car.gtDir *= -1; return; }   // 지나온 길로 물러나고, 맴도는 방향을 바꾼다
       out(); return;                           // 방금 물러났는데 또 막혔다 → 밀고 나간다
     }
     car.tkPh = null; let wx = 0, wz = 0; const v = spd * (car.loadK ?? 1);
@@ -9269,7 +9270,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       K0.material.color.setHex(car.stunT > 0 && Math.floor(clock * 14) % 2 ? 0xc8f0ff : car.dozer ? 0xd9a21b : car.gt ? CH_GT_COL : 0x3c4a2a);   /* c436: 불도저 노랑 */
       return;
     }
-    const spd = (car.tkSeen && !car.gt   /* c621: 건트럭은 보여도 자동차 속도 그대로 */ ? CAR_SPEED * CH_TR_SPD.sedan * CH_TR_SLOW / 2 * 1.2 :   /* c183: 20% 빠르게 */ CAR_SPEED * 0.9) /* c421: 산성 둔화 없음 */ * (car.goo ? chStickyK() : 1)   /* c422: 끈적 산성 */;   /* c179: 눈에 띄기 전 = 경찰차의 90% */   /* c168: 보인 뒤 속도 2배 (보통 차의 절반) */   /* c137: 눈에 띄기 전엔 보통 차 속도 */   // 보통 차(승용차)의 4분의 1
+    const spd = (car.tkSeen && !car.gt   /* c621: 건트럭은 보여도 자동차 속도 그대로 */ ? CAR_SPEED * CH_TR_SPD.sedan * CH_TR_SLOW / 2 * 1.2 :   /* c183: 20% 빠르게 */ CAR_SPEED * 0.9) /* c421: 산성 둔화 없음 */ * (car.gt ? 0.85 : 1)   /* c628: 건트럭 15% 느리게 */ * (car.goo ? chStickyK() : 1)   /* c422: 끈적 산성 */;   /* c179: 눈에 띄기 전 = 경찰차의 90% */   /* c168: 보인 뒤 속도 2배 (보통 차의 절반) */   /* c137: 눈에 띄기 전엔 보통 차 속도 */   // 보통 차(승용차)의 4분의 1
     if (car.goo && (car.gooLeft -= dt) <= 0) { car.goo = false; for (const s of car.gooS) car.g.remove(s); }   // c123
     if (car.goo && (car.gooT += dt) >= CH_DOT_T) { car.gooT -= CH_DOT_T; const gd = (CH_GOO_DOT + chAcidB()) * CH_UPK.atk / (CH_SK !== 1 && !car.tank && !car.cvy ? CH_SK : 1);   /* c591: 차량 도트도 챕터 강화 */   /* c475 */ if (o && o.hp > gd) { o.hp -= gd; chDotPop(car.x + 0.9, car.z, CH_GOO_DOT + chAcidB(), 2.2);   /* c608 */ } }   // c259 · c265
     // 벽
