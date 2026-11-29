@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c644</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c645</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1475,6 +1475,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     const chOnJail = (q, tol = 1e-6) => jailS.some((s) => { const hz = q[1] === q[3]; if ((s[1] === s[3]) !== hz) return false; const A = hz ? 0 : 1; if (Math.abs(s[1 - A] - q[1 - A]) > tol) return false;
       return Math.min(Math.max(s[A], s[2 + A]), Math.max(q[A], q[2 + A])) - Math.max(Math.min(s[A], s[2 + A]), Math.min(q[A], q[2 + A])) > 0.05; });
     const LP = (hs.length ? hs.reduce((s, B) => s + (B.x1 - B.x0 + B.z1 - B.z0) / 2, 0) / hs.length / 2 : 2.2) / 0.5   /* c215: 토막 수 30% 줄임 */, old = new Set(), add = [];   // c203: 집 한 변의 절반
+    const chNearJail = (B, q) => (B.rooms || []).some((J) => { if (J.type !== 'jail') return false; const hz = q[1] === q[3], k = hz ? q[1] : q[0];   // c645: 철창 방 가장자리 줄 위에서 철창 폭에 걸치거나 0.3칸 안
+      if (hz ? Math.min(Math.abs(k - J.z0), Math.abs(k - J.z1)) > 0.05 : Math.min(Math.abs(k - J.x0), Math.abs(k - J.x1)) > 0.05) return false;
+      const lo = Math.min(hz ? q[0] : q[1], hz ? q[2] : q[3]), hi = Math.max(hz ? q[0] : q[1], hz ? q[2] : q[3]), jl = hz ? J.x0 : J.z0, jh = hz ? J.x1 : J.z1; return Math.min(hi, jh) - Math.max(lo, jl) > -0.3; });
     for (const B of buildings) {
       if (B.parent || !CH_WALL_T[B.type]) continue;
       const out = []; let segs = B.walls;
@@ -1492,7 +1495,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       }
       for (const w of segs) { old.add(w); const [ax, az, bx, bz] = w, n = Math.max(1, Math.round(sl(w) / LP)); for (let i = 0; i < n; i++) out.push([ax + (bx - ax) * i / n, az + (bz - az) * i / n, ax + (bx - ax) * (i + 1) / n, az + (bz - az) * (i + 1) / n]); }
       B.walls = out; B.wos = []; B.faces = {}; add.push(...out); chWallBs.push(B);
-      for (const q of out) { if (chOnJail(q) || (B.brk && !B.brk.includes(q[1] === q[3] ? (Math.abs(q[1] - B.z0) < 1e-6 ? 'n' : 's') : (Math.abs(q[0] - B.x0) < 1e-6 ? 'w' : 'e')))) { q.noBrk = true; continue; }   /* c275: 철창에 붙은 바깥벽 토막은 안 부서진다 */ const sd = q[1] === q[3] ? (Math.abs(q[1] - B.z0) < 1e-6 ? 'n' : 's') : (Math.abs(q[0] - B.x0) < 1e-6 ? 'w' : 'e'), F = B.faces[sd] || (B.faces[sd] = { wHit: new Map(), wN: 0, wNF: -1, meT: -9 }); const o = { F, kind: 'obj', type: 'wall', B, seg: q, foot: new THREE.Vector3((q[0] + q[2]) / 2, 0, (q[1] + q[3]) / 2), hp: 1, maxHp: 1, dead: false, off: false, k: CH_WALL_T[B.type] }; q.wo = o; B.wos.push(o); chWallObjs.push(o); }
+      for (const q of out) { if (chOnJail(q) || chNearJail(B, q) || (B.brk && !B.brk.includes(q[1] === q[3] ? (Math.abs(q[1] - B.z0) < 1e-6 ? 'n' : 's') : (Math.abs(q[0] - B.x0) < 1e-6 ? 'w' : 'e')))) { q.noBrk = true; continue; }   /* c275: 철창에 붙은 바깥벽 토막은 안 부서진다 */ const sd = q[1] === q[3] ? (Math.abs(q[1] - B.z0) < 1e-6 ? 'n' : 's') : (Math.abs(q[0] - B.x0) < 1e-6 ? 'w' : 'e'), F = B.faces[sd] || (B.faces[sd] = { wHit: new Map(), wN: 0, wNF: -1, meT: -9 }); const o = { F, kind: 'obj', type: 'wall', B, seg: q, foot: new THREE.Vector3((q[0] + q[2]) / 2, 0, (q[1] + q[3]) / 2), hp: 1, maxHp: 1, dead: false, off: false, k: CH_WALL_T[B.type] }; q.wo = o; B.wos.push(o); chWallObjs.push(o); }
     }
     for (const R of chRooms) {                // c275: 방 안쪽 벽도 토막으로 (체력은 그 건물 벽과 같다) — 철창과 철창에 맞붙은 벽(0.3칸 안)은 뺀다
       const P = R.parent, kW = R.type === 'box' || P.type === 'labm' ? CH_WALL_T.house : CH_WALL_T[P.type];   /* c321: 방 구간 칸막이 = 집 벽 체력 */ if (R.type === 'jail' || !kW) continue;   /* c289: 박스 벽 = 집 벽 체력 */
@@ -9084,7 +9087,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     let lo = Math.min(q[A], q[2 + A]), hi = Math.max(q[A], q[2 + A]);
     const need = Math.max(0, (1.8 - (hi - lo)) / 2);
     if (need > 0) for (const [end, dir] of [[lo, -1], [hi, 1]]) {
-      const n = B.wos.find((w) => !w.dead && (w.seg[1] === w.seg[3]) === hz && Math.abs(w.seg[1 - A] - q[1 - A]) < 1e-6 && (Math.abs(w.seg[A] - end) < 1e-6 || Math.abs(w.seg[2 + A] - end) < 1e-6));
+      const n = B.wos.find((w) => !w.dead && !w.seg.noBrk && (w.seg[1] === w.seg[3]) === hz && Math.abs(w.seg[1 - A] - q[1 - A]) < 1e-6 && (Math.abs(w.seg[A] - end) < 1e-6 || Math.abs(w.seg[2 + A] - end) < 1e-6));
       if (!n) continue;
       const s = n.seg, cut = Math.min(need, ln(s) - 0.3); if (cut <= 0) continue;
       if (!s.orig) s.orig = s.slice();
@@ -9138,6 +9141,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     chWallAny = -9; for (const B of chWallBs) { for (const F of Object.values(B.faces)) { F.wHit.clear(); F.wN = 0; F.meT = -9; } B.meT = -9; for (const L of B.locks) if (L.merged && L.obj) { const o = L.obj, i = walls.indexOf(o.seg), j = B.walls.indexOf(o.seg); if (i >= 0) walls.splice(i, 1); if (j >= 0) B.walls.splice(j, 1); o.off = true; o.mesh.visible = false; if (o.fill) o.fill.visible = false; } }   // c203
   }
   function chWallBreak(B, sg, car) {
+    if (!B.parent && (B.rooms || []).some((J) => { if (J.type !== 'jail') return false; const hz = sg[1] === sg[3], k = hz ? sg[1] : sg[0]; if (hz ? Math.min(Math.abs(k - J.z0), Math.abs(k - J.z1)) > 0.05 : Math.min(Math.abs(k - J.x0), Math.abs(k - J.x1)) > 0.05) return false; const lo = Math.min(hz ? sg[0] : sg[1], hz ? sg[2] : sg[3]), hi = Math.max(hz ? sg[0] : sg[1], hz ? sg[2] : sg[3]); return Math.min(hi, hz ? J.x1 : J.z1) - Math.max(lo, hz ? J.x0 : J.z0) > -0.3; })) { sg.noBrk = true; return; }   // c645: 감옥 뒤 바깥벽은 차도 못 뚫는다
     if (sg.wo && !sg.wo.dead) { breakObj(sg.wo); if (car && car.tkPh === 'dash') car.tkM -= 0.15; return; }   // c200: 벽 토막이면 통째로           // 벽 토막에서 장갑차가 닿은 자리(폭 4.6칸)를 뚫는다 — 남는 양옆은 새 토막으로
     const o = objs.find((q) => q.type === 'door' && q.seg === sg && !q.dead);
     if (o) { breakObj(o); return; }             // 잠긴 문은 문으로 부서진다
