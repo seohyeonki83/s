@@ -1,0 +1,10 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }); const errs = [];
+const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage(); p.on('pageerror', (e) => errs.push(e.message));
+await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+await p.goto('file://' + __dirname + '/var/c623_r.html'); await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 60000 });
+const g0 = await p.evaluate(() => window.__rd.ev(`(() => { chMis[0].done = true; chMis[1].done = false; const g = CH_SV.genes; chRunResult(false); return g; })()`));
+await p.waitForTimeout(60); console.log('뜨자마자: ' + await p.evaluate(() => [...document.querySelectorAll('#rres div')].filter((d) => d.children.length === 1 && d.firstElementChild.tagName === 'SPAN' && d.style.display === 'flex' && /모으기|도달/.test(d.textContent)).map((d) => d.firstElementChild.textContent + ' ' + d.textContent.slice(1) + ' (움직이는 연출 ' + d.getAnimations({ subtree: true }).length + '개)').join(' | '))); await p.screenshot({ path: __dirname + '/shots/c623_lose0.png', clip: { x: 0, y: 200, width: 390, height: 460 } });
+await p.waitForTimeout(1300); await p.screenshot({ path: __dirname + '/shots/c623_lose1.png', clip: { x: 0, y: 200, width: 390, height: 460 } });
+console.log('진 뒤 서브미션 기록:', await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('rd_save_v1') || '{}').sub)));
+console.log('errors', JSON.stringify(errs.slice(0, 3))); await b.close(); })();
