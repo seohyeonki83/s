@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c623</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c624</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -11367,9 +11367,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     const t = (y - camera.position.y) / csV.y;                   // 그 시선이 높이 y에 닿는 곳
     return { x: camOff.x + x - (camera.position.x + csV.x * t), z: camOff.y + z - (camera.position.z + csV.z * t) };   // 카메라는 옆으로만 옮기니 그만큼 밀면 된다
   }
-  function panCam(tx, tz, done) { camAnim = { fx: camOff.x, fz: camOff.y, tx, tz, t0: performance.now(), done }; }
+  function panCam(tx, tz, done, T) { camAnim = { fx: camOff.x, fz: camOff.y, tx, tz, t0: performance.now(), done, T: T || PAN_T }; }
+  const CH_TUT_K = 0.5;   /* c624: 적 소개 연출에 걸리는 시간 배율 (0.5 = 2배 빠르게) */
+  const panTut = (tx, tz, done) => panCam(tx, tz, done, PAN_T * CH_TUT_K);
+  { const st = document.createElement('style'); st.textContent = '#stage.hiDim.hiFast > :not(#view):not(#tut) { transition-duration: ' + 0.25 * CH_TUT_K + 's !important; } #stage #tut .nm { animation-duration: ' + 0.35 * CH_TUT_K + 's !important; }'; document.head.appendChild(st); }
   function stepCamAnim(now) {
-    const a = camAnim, u = Math.min(1, (now - a.t0) / 1000 / PAN_T), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;   // 가속 → 감속
+    const a = camAnim, u = Math.min(1, (now - a.t0) / 1000 / (a.T || PAN_T)), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;   // 가속 → 감속
     camOff.set(a.fx + (a.tx - a.fx) * e, a.fz + (a.tz - a.fz) * e);
     camVel.set(0, 0);
     place(); draw(0); renderer.render(scene, camera);
@@ -11387,8 +11390,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   const hiDim = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
   hiDim.renderOrder = HI; hiDim.frustumCulled = false; hiDim.visible = false;
   scene.add(hiDim);
-  let hiSaved = [], hiT0 = 0, hiAnim = false;
-  function hiOn(obj) {
+  let hiSaved = [], hiT0 = 0, hiAnim = false, hiDur = HI_T;
+  function hiOn(obj, T) {
     hiDim.quaternion.copy(camera.quaternion);
     hiDim.position.set(0, 0, -1).applyQuaternion(camera.quaternion).add(camera.position);   // 카메라 바로 앞 — 화면을 다 덮는다
     hiDim.scale.set(100, 100, 1);
@@ -11396,10 +11399,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     hiSaved = [];
     if (obj) { let i = 0; obj.traverse((o) => { hiSaved.push([o, o.renderOrder]); o.renderOrder = HI + 1 + 0.01 * i++; }); }
     stage.classList.add('hiDim');
-    hiT0 = performance.now(); hiAnim = true;
+    hiT0 = performance.now(); hiDur = T || HI_T; stage.classList.toggle('hiFast', !!T); hiAnim = true;
   }
   function hiStep(now) {                      // 멈춘 동안: 검은 판이 0.25초에 걸쳐 짙어진다
-    const u = Math.min(1, (now - hiT0) / 1000 / HI_T);
+    const u = Math.min(1, (now - hiT0) / 1000 / hiDur);
     hiDim.material.opacity = HI_DIM * u;
     renderer.render(scene, camera);
     if (u >= 1) hiAnim = false;
@@ -11407,7 +11410,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   function hiOff() {                          // 원래 그리는 순서로
     for (const [o, r] of hiSaved) o.renderOrder = r;
     hiSaved = []; hiAnim = false; hiDim.visible = false;
-    stage.classList.remove('hiDim');
+    stage.classList.remove('hiDim'); stage.classList.remove('hiFast');
   }
   function showTut(item) {
     tutOpen = true; paused = true; stopInput();
@@ -11416,11 +11419,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       : new THREE.Vector3(b ? b.foot.x : item.x, 0, b ? b.foot.z : item.z).addScaledVector(UP, b ? (b.halfH || RADIUS) : RADIUS);
     const [sx, sy] = viewCenter();
     const o = centerOn(P.x, P.y, P.z, sx, sy);
-    panCam(o.x, o.z, () => {   // 발견한 게 화면 중앙(컨트롤러 영역 뺀 세로 가운데) → 바탕이 어두워지고 대상만 그 위에 (v221 · v222)
+    panTut(o.x, o.z, () => {   // 발견한 게 화면 중앙(컨트롤러 영역 뺀 세로 가운데) → 바탕이 어두워지고 대상만 그 위에 (v221 · v222)
       const [, cy] = toStage(P);
       const hh = cy - toStage(tQ.copy(P).addScaledVector(UP, S ? BANG_H / 2 : RADIUS))[1];   // 대상의 화면 반높이 (px)
       const gh = S ? hh * bangFill : hh;      // 느낌표는 판보다 글자가 작다 — 보이는 높이 기준
-      hiOn(S ? S.bang : b ? b.mesh : null);
+      hiOn(S ? S.bang : b ? b.mesh : null, HI_T * CH_TUT_K);
       const ov = document.createElement('div');
       ov.id = 'tut';
       ov.innerHTML = (d.name ? `<div class="nm" style="color:${d.col}">${d.name} 발견!!!</div>` : '') + `<div class="say">${d.say}</div><button class="close okBtn">닫기</button>`;   // 이름은 대상 위, 설명은 대상 아래, 닫기는 그 밑 (사람·경찰서 같은 방식)
@@ -11436,7 +11439,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
         ov.dataset.done = '1';
         ov.remove(); hiOff(); renderer.render(scene, camera);   // 닫기 → 글·어둠이 바로 사라지고 카메라가 돌아온다 (돌아오는 동안 멈춤)
         if (tutQueue.length) { showTut(tutQueue.shift()); return; }   // v522: 줄 선 발견이 더 있으면 나에게 돌아오지 않고 바로 다음 대상으로
-        panCam(0, 0, () => { tutOpen = false; paused = false; last = 0; });
+        panTut(0, 0, () => { tutOpen = false; paused = false; last = 0; });
       });
     });
   }
