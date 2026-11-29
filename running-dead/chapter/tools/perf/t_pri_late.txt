@@ -1,0 +1,23 @@
+(() => { me.hp = me.maxHp = 1e9; paused = true; window.__noRender = true;
+  const P = window.__NA || 115, UNIT = Math.floor(P / 100), DIST = (P % 100) / 10;   /* UNIT 1: 보통 나 · 2: 덩치로 각성한 나 · 3: 히드라로 각성한 나 · 4: 보통 동료 (나는 멀리) · DIST: 적까지 거리 */
+  const doors = objs.filter((o) => o.type === 'door' && !o.dead && !o.off && !o.L.out && o.B && !o.B.parent);
+  let D = null, o = null;
+  for (const q of doors) { const L = q.L, x = L.cx + L.nx * 1.3, z = L.cz + L.nz * 1.3, x2 = L.cx + L.nx * 7.5, z2 = L.cz + L.nz * 7.5; let ok = !spaceOf(x, z) && freeSpot(x, z, null) && !fireBlocked(x, z, x2, z2); for (let k = 2; ok && k <= 7.5; k += 0.5) if (spaceOf(L.cx + L.nx * k, L.cz + L.nz * k) || chNearRiver(L.cx + L.nx * k, L.cz + L.nz * k, 1)) ok = false; if (ok) { D = L; o = q; break; } }
+  if (!D) return 'no open door spot of ' + doors.length;
+  for (const c of bodies.slice()) if (c.kind === 'citizen' && Math.hypot(c.foot.x - D.cx, c.foot.z - D.cz) < 25) { c.foot.x += 300; c.sleep = true; c.met = false; }
+  const ux = D.cx + D.nx * 1.3, uz = D.cz + D.nz * 1.3; o.hp = o.maxHp = 1e12; let unit = me;
+  if (UNIT <= 3) { me.foot.set(ux, 0, uz); me.space = null; areaOff.set(0, 0);
+    const want = UNIT === 2 ? 'armor' : UNIT === 3 ? 'hydra' : null;
+    for (let k = 0; want && k < 60 && me.mut !== want; k++) { if (me.mut) { me.mut = null; me.r = MY_BODY; delete me.halfH; me.mesh.scale.setScalar(1); me.force = CH_MY_FORCE; if (me.catK) { me.maxHp /= me.catK; me.catK = 0; } } awakenMe(99999); } if (want && me.mut !== want) return 'no ' + want; }
+  else { me.foot.set(D.cx + D.nx * 1.3 + D.tx * 5, 0, D.cz + D.nz * 1.3 + D.tz * 5); me.space = null; areaOff.set(0, 0); if (spaceOf(me.foot.x, me.foot.z)) me.foot.set(D.cx + D.nx * 1.3 - D.tx * 5, 0, D.cz + D.nz * 1.3 - D.tz * 5);
+    chNoMix = true; const c = addCitizen(ux, uz, square(ux, uz), ''); chNoMix = false; c.sleep = false; c.met = true; makeZombie(c); c.sleep = false; if (!zombies.includes(c)) zombies.push(c); c.hp = c.maxHp = 1e9; unit = c; }
+  const ex = ux + D.nx * DIST, ez = uz + D.nz * DIST; let foe = null;
+  const putFoe = () => { chNoMix = true; foe = addCitizen(ex, ez, square(ex, ez), 'police'); chNoMix = false; foe.sleep = false; foe.met = true; foe.hp = foe.maxHp = 1e9; foe.fixed = true; }; let before = null, locked = null;
+  const log = { enemy: 0, door: 0, other: 0 }; const note = (a, c) => { if (a !== unit) return; if (c === foe) log.enemy++; else if (c.kind === 'obj' && (c.type === 'door' || c.type === 'wall')) log.door++; else log.other++; };
+  const SP = spit; spit = (z, c) => { note(z, c); SP(z, c); }; const ST = strike; strike = (a, v) => { note(a, v); ST(a, v); };
+  const mx = me.foot.x, mz = me.foot.z; let first = null;
+  for (let f = 0; f < 480; f++) { paused = false; me.hp = me.maxHp; unit.hp = unit.maxHp; o.hp = o.maxHp; pid = null; move.set(0, 0); if (UNIT === 4) { me.foot.x = mx; me.foot.z = mz; me.atkT = 9; } if (foe) { foe.foot.x = ex; foe.foot.z = ez; foe.hp = foe.maxHp; }
+    if (f === 240) { before = Object.assign({}, log); locked = unit.meLock === o; putFoe(); }
+    stepWorld(1 / 60); document.querySelectorAll('#pick, .sqx, #misx').forEach((e) => e.remove()); lvOpen = false; chMisQ.length = 0; if (!first && log.enemy + log.door + log.other) first = log.enemy ? 'enemy' : log.door ? 'door' : 'other'; }
+  spit = SP; strike = ST;
+  return { unit: ['', '보통 나', '덩치 나', '히드라 나', '보통 동료'][UNIT], enemyDist: DIST, attacksBeforeEnemy: before, lockedOnDoorWhenEnemyCame: locked, attacksTotal: log, endDistToEnemy: foe ? +Math.hypot(foe.foot.x - unit.foot.x, foe.foot.z - unit.foot.z).toFixed(2) : null }; })()
