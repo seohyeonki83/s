@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c654</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c655</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -450,6 +450,7 @@
     if (!o.u2) { for (const k of ['hp', 'ahp', 'atk']) o.up[k] = (o.up[k] || 0) * 2; o.u2 = 1; }
     if (!o.u3) { o.up = { hp: 0, ahp: 0, atk: 0 }; o.tr = {}; o.u3 = 1; }   /* c592: 성장 개편 — 성장 기록 새로 시작 (유전자 · 클리어 기록은 그대로) */ o.tr = o.tr || {};   /* c561: 성장 1 = 50 · 0.25% — 이미 찍은 포인트는 2배로 옮겨 효과 그대로 */
     if (!o.v5) { o = { genes: 0, clr: {}, sub: {}, up: { hp: 0, ahp: 0, atk: 0 }, tr: {}, seen: {}, tut: false, mig: 1, v2: 1, v3: 1, v4: 1, v5: 1, u2: 1, u3: 1 }; }   /* c615: 전부 리셋 (성장 · 특성 개편) */
+    if (!o.t655) { o.tr = {}; o.t655 = 1; }   /* c655: 특성만 리셋 (유전자 · 성장 · 클리어 기록은 그대로) */
     try { localStorage.removeItem('rd_genes'); } catch (e) {} return o; })();
   function chSave() { try { localStorage.setItem('rd_save_v1', JSON.stringify(CH_SV)); } catch (e) {} }
   {   // c604: 홈 화면 앱을 다시 열었을 때 — 새 버전이 올라가 있으면 아웃게임 화면에서만 새로고침 (판 중에는 안 바뀐다)
@@ -471,11 +472,11 @@
   var chAmpAcc = 0;   /* c618: 유전자 증폭 — 소수 몫을 모아 둔다 */
   const chWpnMax = () => { const L = chTrait('wpn'); return 2 + Math.min(6, L) + (L >= 8 ? 1 : 0) + (L >= 10 ? 1 : 0); };   /* c649 */   /* c637: 처음 1 · 해금 1~8단계 +1씩 · 9·10단계 둘 다 찍어야 마지막 +1 (최대 10) */   /* c618: 무기 강화 한도 = 3 + 무기 해금 단계 (최대 13) */
   const CH_TR_MAX = 10;   // c618: 최대 10단계
-  const chTrCost = (lv) => 5 + lv;   /* c615: 5 · 6 · 7 … */   // c594: lv → lv+1 비용 (1 · 2 · 3 …)
+  const chTrCost = (lv) => 10 + lv;   /* c655: 10 · 11 · 12 … */   /* c615: 5 · 6 · 7 … */   // c594: lv → lv+1 비용 (1 · 2 · 3 …)
   const CH_TP_CLR = 5, CH_TP_SUB = 1;
   const chTpSub = (n) => CH_TP_SUB * (+n || 1);   // c610: 서브 미션 특성 = 챕터 번호만큼 (1 · 2 · 3 · 4)   // c594: 스테이지 첫 클리어 특성 5 · 서브 미션 특성 1
   const chTpAll = () => chUpLv('hp') + chUpLv('ahp') + chUpLv('atk') + CH_TP_CLR * Object.keys(CH_SV.clr || {}).length + Object.keys(CH_SV.sub || {}).reduce((t, k) => t + chTpSub(parseInt(k, 10)), 0);   /* c610 */
-  const chTpLeft = () => chTpAll() - CH_TR_ON.reduce((n, k) => { const lv = chTrait(k); return n + 5 * lv + lv * (lv - 1) / 2; }, 0);   /* c618: 지금 있는 4개만 (옛 특성에 쓴 포인트는 돌려받는다) */   /* c615 */
+  const chTpLeft = () => chTpAll() - CH_TR_ON.reduce((n, k) => { const lv = chTrait(k); return n + 10 * lv + lv * (lv - 1) / 2; }, 0);   /* c655 */   /* c618: 지금 있는 4개만 (옛 특성에 쓴 포인트는 돌려받는다) */   /* c615 */
   const chMutK = () => 1;   /* c595: 옛 돌연변이(괴물 추가분) 없앰 — 새 돌연변이 = 덩치 가시 몸 · 히드라 회피 */
   const chSpkIv = () => 1.5 - (chTrait('mut') - 1) / 19;   // c595: 덩치 가시 몸 간격 1.5초 → 0.5초
   const chDodgeP = () => 0.025 * chTrait('mut');            // c595: 히드라 회피 2.5% → 50%            // 돌연변이 — 괴물 추가분 +2%씩
