@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c624</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c625</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3599,9 +3599,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
         }
         b.foot.x = nx;
         b.foot.z = nz;
-        if (mov && u > 0 && sp > 1.5 && Math.abs(v) < hv) chSkid(b, chDt);   // c79: 범퍼에 끌려간다
+        if (mov && (car.gtRev ? -u : u) > 0 && sp > 1.5 && Math.abs(v) < hv) chSkid(b, chDt);   // c79: 범퍼에 끌려간다 (c625: 꽁무니가 앞일 땐 꽁무니 쪽)
       }
-      if (CHAPTER && car.state !== 'parked' && !car.barr && !car.wall && !car.wreck && (car.load > 0 || clock < car.ldT)) chCarLoad(car, fx, fz); else if (car.load) { car.load = 0; car.loadK = 1; }   // c79
+      if (CHAPTER && car.state !== 'parked' && !car.barr && !car.wall && !car.wreck && (car.load > 0 || clock < car.ldT)) chCarLoad(car, car.gtRev ? -fx : fx, car.gtRev ? -fz : fz);   /* c625: 꽁무니를 앞세워 갈 땐 그쪽을 막은 몸을 센다 */ else if (car.load) { car.load = 0; car.loadK = 1; }   // c79
     }
     if (pushedCar && (!CHAPTER || clock - chObsAt >= 0.25 || clock < chObsAt)) { pushedCar = false; chObsAt = clock; updateCarObs(); }   // c69: 챕터는 0.25초에 한 번
   }
@@ -8833,26 +8833,63 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     if (t.burstN > 0 && (t.burstT -= dt) <= 0) soldierBullet(t);
     if (t.atkT <= 0 && t.burstN <= 0) { const z = nearestZombie(t, t.sight, true); t.foe = z; if (z) { t.burstN = 8; t.burstT = 0; t.burstZ = z; t.burstX = z.foot.x; t.burstZz = z.foot.z; t.atkT = HIT_EVERY; } }
   }
+  const chGtQ = [];
+  function chGtHit(car, x, z, h) {             // c625: 그 자세의 차 네모가 벽에 걸치나 (chTankWalls와 같은 판정 — 피해는 안 쌓는다)
+    const fx = Math.cos(h), fz = Math.sin(h), hu = CAR_L * car.kl / 2 * 0.92, hv = CAR_W * car.kw / 2 * 0.92, R = hu + hv;
+    for (const B of chBNear(x - R, z - R, x + R, z + R, chGtQ)) {
+      if (B.type === 'hill' || B.type === 'jail' || x < B.x0 - R || x > B.x1 + R || z < B.z0 - R || z > B.z1 + R) continue;
+      for (const sg of B.walls) if (!sg.noBrk && chSegBox(sg, x, z, fx, fz, hu, hv)) return true;
+    }
+    return false;
+  }
+  function chGtSlide(car) {                    // c625: 벽에 걸렸다 — 돌지 않고 → 가로만 → 세로만 → 제자리 (되는 만큼만 간다)
+    const nx = car.x, nz = car.z, px = car.tkPX, pz = car.tkPZ, ph = car.tkPH;
+    car.h = ph;
+    if (!chGtHit(car, nx, nz, ph)) { /* 도는 것만 막혔다 */ }
+    else if (!chGtHit(car, nx, pz, ph)) car.z = pz;
+    else if (!chGtHit(car, px, nz, ph)) car.x = px;
+    else { car.x = px; car.z = pz; }
+    car.tkPX = car.x; car.tkPZ = car.z; car.tkPH = car.h;
+  }
+  function chGtHead(car, dt) {                 // c625: 앞뒤가 없다 — 가는 쪽이 꽁무니에 더 가까우면 돌아서지 않고 꽁무니를 앞세운다
+    car.rev = true;                            // 머리 돌리기는 여기서 한다 (공용 코드는 앞으로만 돌린다)
+    if (Math.hypot(car.vx, car.vz) < 0.3) return;
+    let d = Math.atan2(car.vz, car.vx) - car.h; d = Math.atan2(Math.sin(d), Math.cos(d));
+    if (Math.abs(d) > Math.PI / 2 * (car.gtRev ? 0.8 : 1.2)) { car.gtRev = true; d = Math.atan2(Math.sin(d - Math.PI), Math.cos(d - Math.PI)); } else car.gtRev = false;   // 한번 바꾸면 쉽게 안 뒤집힌다 (72° · 108°)
+    const st = 2.2 * dt, nh = car.h + (Math.abs(d) <= st ? d : Math.sign(d) * st);
+    if (!chGtHit(car, car.x, car.z, nh)) car.h = nh;   // 돌다가 벽에 걸리면 이번 걸음엔 안 돈다
+  }
   function chGtMove(car, dt, spd) {
     const me0 = isZombie(me) ? me : bodies.find(isZombie);
     if (!me0) { car.tkV = 0; carSteer(car, 0, 0, CAR_ACCEL * dt); return; }
     const R = (car.gtP ? car.gtP.sight : SIGHT) * 0.85, dx = car.x - me0.foot.x, dz = car.z - me0.foot.z, d = Math.hypot(dx, dz) || 1e-3;
+    const Tr = car.gtTr || (car.gtTr = []);   // c625: 지나온 길 (0.7칸마다 · 12칸쯤) — 막히면 이 길로 물러난다
+    if (car.gtPh !== 'back') { const L = Tr[Tr.length - 1]; if (!L || Math.hypot(car.x - L[0], car.z - L[1]) >= 0.7) { Tr.push([car.x, car.z]); if (Tr.length > 18) Tr.shift(); } }
     if ((car.gtCk = (car.gtCk || 0) - dt) <= 0) {   // 0.5초마다 얼마나 움직였나 (거의 못 움직이면 막힌 것)
       car.gtCk = 0.5; const mv = car.gtLX === undefined ? 9 : Math.hypot(car.x - car.gtLX, car.z - car.gtLZ); car.gtLX = car.x; car.gtLZ = car.z;
       car.gtSt = mv < spd * 0.5 * 0.3 ? car.gtSt + 1 : 0;
     }
     const out = () => { car.gtPh = 'out'; car.gtT = 2.5; const a = Math.atan2(dz, dx) + car.gtDir * 0.5; car.gtOx = Math.cos(a); car.gtOz = Math.sin(a); car.gtSt = 0; };
+    if (car.gtPh === 'back') {                 // c625: 물러나기 — 지나온 길을 되짚는다 (꽁무니가 앞이 된다)
+      car.gtBk += Math.hypot(car.x - car.gtBX, car.z - car.gtBZ); car.gtBX = car.x; car.gtBZ = car.z;
+      while (Tr.length && Math.hypot(Tr[Tr.length - 1][0] - car.x, Tr[Tr.length - 1][1] - car.z) < 0.6) Tr.pop();
+      if ((car.gtT -= dt) <= 0 || car.gtBk >= 6 || !Tr.length) { car.gtPh = 'orbit'; car.gtSt = 0; car.gtBackAt = clock; }
+      else if (car.gtSt >= 2) { out(); return; }   // 되짚는 길도 막혔다 (무리가 뒤를 막았다) → 밀고 나간다
+      else {
+        const q = Tr[Tr.length - 1], ex = q[0] - car.x, ez = q[1] - car.z, l = Math.hypot(ex, ez) || 1, v = spd * (car.loadK ?? 1);
+        car.tkPh = null; car.tkV = spd; carSteer(car, ex / l * v, ez / l * v, CAR_ACCEL * dt); chGtHead(car, dt); return;
+      }
+    }
     if (car.gtPh === 'out') {                  // 빠져나가기 — 내 반대쪽으로 (조금 비스듬히)
-      if ((car.gtT -= dt) <= 0 || d > R * 1.1) { car.gtPh = 'orbit'; car.gtSt = 0; car.gtFlip = false; car.tkPh = null; }
+      if ((car.gtT -= dt) <= 0 || d > R * 1.1) { car.gtPh = 'orbit'; car.gtSt = 0; car.tkPh = null; }
       else {   // 뚫고 나간다 — 무리에 느려지지 않는다 (돌진 피해 배율은 없음 · 미는 힘은 무게 그대로)
-        const v = spd   /* c621: 빠져나갈 때도 같은 속도 (전엔 1.2배) */, want = Math.atan2(car.gtOz, car.gtOx); let dh = want - car.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); car.h += Math.max(-3 * dt, Math.min(3 * dt, dh));
-        car.tkPh = 'gtout'; car.tkV = v; car.rev = false; chTankSmoke(car, dt); carSteer(car, Math.cos(car.h) * v, Math.sin(car.h) * v, CAR_ACCEL * dt); return;
+        car.tkPh = 'gtout'; car.tkV = spd; chTankSmoke(car, dt); carSteer(car, car.gtOx * spd, car.gtOz * spd, CAR_ACCEL * dt); chGtHead(car, dt); return;
       }
     }
     if (d < R * 0.45) { out(); return; }   // 너무 안으로 들어왔다
-    if (car.gtSt >= 3 && d <= R * 1.3) {                       // 1.5초 동안 막혔다 — 벽이면 한 번은 반대로 돈다 · 무리거나 또 막히면 빠져나간다
-      if (clock - (car.gtWallT ?? -9) < 0.6 && !car.gtFlip) { car.gtDir *= -1; car.gtFlip = true; car.gtSt = 0; }
-      else { out(); return; }
+    if (car.gtSt >= 2) {                       // 1초 동안 막혔다
+      if (Tr.length >= 3 && clock - (car.gtBackAt ?? -9) > 2.5) { car.gtPh = 'back'; car.gtT = 3; car.gtBk = 0; car.gtBX = car.x; car.gtBZ = car.z; car.gtSt = 0; car.gtDir *= -1; return; }   // 지나온 길로 물러나고, 맴도는 방향을 바꾼다
+      out(); return;                           // 방금 물러났는데 또 막혔다 → 밀고 나간다
     }
     car.tkPh = null; let wx = 0, wz = 0; const v = spd * (car.loadK ?? 1);
     if (d > R * 1.3) {                         // 멀리 있으면 길을 따라 다가온다 — 가까우면 동료가 나한테 오는 길(흐름), 멀면 구역 길목
@@ -8863,9 +8900,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       const a = Math.atan2(dz, dx) + car.gtDir * 0.55, tx = me0.foot.x + Math.cos(a) * R, tz = me0.foot.z + Math.sin(a) * R, ex = tx - car.x, ez = tz - car.z, l = Math.hypot(ex, ez) || 1;
       wx = ex / l * v; wz = ez / l * v;
     }
-    car.tkV = spd; car.rev = false;
+    car.tkV = spd;
     const sp = Math.hypot(car.vx, car.vz);
-    carSteer(car, wx, wz, (sp > spd * 1.5 ? 40 : CAR_ACCEL) * dt);
+    carSteer(car, wx, wz, (sp > spd * 1.5 ? 40 : CAR_ACCEL) * dt); chGtHead(car, dt);
   }
   function chGtDraw(car, dt) {                 // 터렛 그림 · 총알 선 (몸 목록 밖이라 여기서 그린다)
     const t = car.gtP; if (!t) return;
@@ -9238,7 +9275,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     // 벽
     if (chTankWalls(car, dt)) {
       car.gtWallT = clock;   // c617
-      if (car.tkPX !== undefined) { car.x = car.tkPX; car.z = car.tkPZ; car.h = car.tkPH; car.foot.set(car.x, 0, car.z); if (o) o.foot.set(car.x, 0, car.z); }
+      if (car.tkPX !== undefined) { if (car.gt) chGtSlide(car);   /* c625: 건트럭은 되는 만큼만 간다 */ else { car.x = car.tkPX; car.z = car.tkPZ; car.h = car.tkPH; } car.foot.set(car.x, 0, car.z); if (o) o.foot.set(car.x, 0, car.z); }
       if (car.tkPh === 'dash') car.tkM -= 0.3 * dt;   // c172: 벽을 미는 동안 기세가 깎인다
       if (!car.tkPh && car.rubBack <= 0 && car.rubCool <= 0) { car.rubBack = 0.3;   /* c171: 돌진·후진 중엔 비비지 않는다 */ dust(car.x + Math.cos(car.h) * CAR_L * CH_TK_KL / 2, car.z + Math.sin(car.h) * CAR_L * CH_TK_KL / 2, 8, 1.2); }
     } else { car.tkPX = car.x; car.tkPZ = car.z; car.tkPH = car.h; }
