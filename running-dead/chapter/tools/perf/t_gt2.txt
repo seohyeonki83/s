@@ -1,0 +1,18 @@
+(() => { me.hp = me.maxHp = 1e9; paused = true; window.__noRender = true; const K = window.__NA || 0;
+  /* 건물 벽 바로 앞에 나를 세운다 (맴도는 원이 건물에 걸린다) — K번째 자리 */
+  const Bs = buildings.filter((B) => B.type !== 'hill' && B.type !== 'room' && !B.parent && Math.hypot((B.x0 + B.x1) / 2 - me.foot.x, (B.z0 + B.z1) / 2 - me.foot.z) < 45 && Math.min(B.x1 - B.x0, B.z1 - B.z0) >= 4);
+  const spots = []; for (const B of Bs) for (const [x, z] of [[B.x0 - 1.5, (B.z0 + B.z1) / 2], [B.x1 + 1.5, (B.z0 + B.z1) / 2], [(B.x0 + B.x1) / 2, B.z0 - 1.5], [(B.x0 + B.x1) / 2, B.z1 + 1.5], [B.x0 - 1.2, B.z0 - 1.2], [B.x1 + 1.2, B.z1 + 1.2]]) if (!spaceOf(x, z) && freeSpot(x, z, null) && !chNearRiver(x, z, 1.5)) spots.push([x, z, B.type]);
+  if (!spots.length) return 'no spots';
+  const S = spots[(K * 7) % spots.length]; me.foot.set(S[0], 0, S[1]); me.space = null; areaOff.set(0, 0);
+  for (const c of bodies.slice()) if (c.kind === 'citizen' && Math.hypot(c.foot.x - S[0], c.foot.z - S[1]) < 30) { c.foot.x += 400; c.sleep = true; c.met = false; }
+  chBossSpawn(teamSeg(), 'gtruck'); const T = chTanks[chTanks.length - 1];
+  /* 트럭을 8칸 옆 빈 곳에 놓고 시작 */
+  for (let k = 0; k < 60; k++) { const a = k * 0.7, x = S[0] + Math.cos(a) * 9, z = S[1] + Math.sin(a) * 9; if (!spaceOf(x, z) && freeSpot(x, z, null) && !chNearRiver(x, z, 2)) { T.x = x; T.z = z; T.tkPX = undefined; break; } }
+  T.tkSeen = true; let breaks = 0; const WB = chWallBreak; chWallBreak = (B, sg, car) => { if (car === T) breaks++; return WB(B, sg, car); };
+  let still = 0, longest = 0, stuckSec = 0, epi = 0, dist = 0, n = 0, lx = T.x, lz = T.z, wx = T.x, wz = T.z, wt = 0, dSum = 0, shots = 0, revFr = 0; const ph = {}; const SH = shoot; shoot = (c, z) => { if (c === T.gtP) shots++; SH(c, z); };
+  for (let f = 0; f < 60 * 75; f++) { paused = false; me.hp = me.maxHp; me.foot.x = S[0]; me.foot.z = S[1]; T.obj.hp = T.obj.maxHp; stepWorld(1 / 60); document.querySelectorAll('#pick, .sqx, #misx').forEach((e) => e.remove()); lvOpen = false; chMisQ.length = 0;
+    if (f < 180) { wx = T.x; wz = T.z; lx = T.x; lz = T.z; continue; }
+    n++; dist += Math.hypot(T.x - lx, T.z - lz); lx = T.x; lz = T.z; dSum += Math.hypot(T.x - S[0], T.z - S[1]); ph[T.gtPh] = (ph[T.gtPh] || 0) + 1; if (T.gtRev) revFr++;
+    wt += 1 / 60; if (wt >= 1) { const mv = Math.hypot(T.x - wx, T.z - wz); wx = T.x; wz = T.z; wt = 0; if (mv < 1) { still++; stuckSec++; if (still === 3) epi++; if (still > longest) longest = still; } else still = 0; } }
+  chWallBreak = WB; shoot = SH; const sec = n / 60;
+  return { spot: K, near: S[2], avgSpeed: +(dist / sec).toFixed(2), avgDistToMe: +(dSum / n).toFixed(1), stuckSecOf72: stuckSec, longestStuckSec: longest, episodesOver3s: epi, wallsBroken: breaks, turretShotsPerSec: +(shots / sec).toFixed(1), phases: ph, reversePct: Math.round(revFr / n * 100) }; })()
