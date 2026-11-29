@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c645</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c646</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -708,7 +708,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
         (b) => { if (b.dataset.up && CH_SV.genes >= chUpCost(b.dataset.up)) { const k = b.dataset.up; if (chUpLv(k) > chUpRound()) return; const r0 = chUpRound(), v0 = CH_SV.up[k] || 0; CH_SV.genes -= chUpCost(k); CH_SV.up[k] = Math.min(10 * (Math.floor(v0 / 10) + 1), v0 + 2); chSave();   /* c618: 한 번에 2칸 (게이지 끝은 넘지 않는다) */ { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); }   /* c567: 지도는 보던 자리 그대로 */
           const full = Math.floor(CH_SV.up[k] / 10) > Math.floor(v0 / 10), opened = full && chUpRound() > r0; upSheet(full ? k : null); if (full) { chTpFly(sheet); const sh0 = sheet; setTimeout(() => { if (sheet === sh0 && sheet && sheet.querySelector('.ug.pop')) upSheet(null, opened); }, 1000); } } });
     };
-    let trSel = 'start';   // c598: 특성 창 — 고른 탭
+    const chWpnCap = (L) => 1 + Math.min(8, L) + (L >= 10 ? 1 : 0);
+  const chWpnStars = (L, mx) => { const a = chWpnCap(L), b = mx ? a : chWpnCap(L + 1);   // c646: 무기 강화 단계 10칸 — 열린 칸 ★ · 다음 강화로 열리는 칸 테두리 · 나머지 자물쇠
+    return '<div style="margin:10px 0 2px;font:800 12px system-ui;color:#9aa6b8">판 안에서 무기를 강화할 수 있는 단계 <b style="color:#ffd34d">' + a + ' / 10</b></div><div style="display:flex;gap:4px;flex-wrap:nowrap">' +
+      Array.from({ length: 10 }, (_, i) => { const on = i < a, nx = !on && i < b; return '<div style="flex:1;min-width:0;aspect-ratio:1;max-width:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font:900 15px system-ui;' + (on ? 'background:#3a2f0a;border:2px solid #ffd34d;color:#ffd34d' : nx ? 'background:#1a1e26;border:2px dashed #ffd34d;color:#7a6a30' : 'background:#141820;border:2px solid #2c3442;color:#4a5568') + '">' + (on ? '★' : nx ? '★' : '🔒') + '</div>'; }).join('') + '</div>'; };
+  let trSel = 'start';   // c598: 특성 창 — 고른 탭
     const CH_TR_DESC = {
       start: '판을 시작할 때 동료 좀비를 데리고 시작합니다. 1단계마다 한 칸씩 늘어납니다. 일반 1 → 일반 1 + 새끼 1 → 일반 2 → 일반 2 + 새끼 1 … 순서입니다. 새끼 좀비는 사람을 덮치거나 감염시키지 못하고 때리기만 합니다. 10단계면 일반 좀비 5마리와 새끼 좀비 1마리와 함께 시작합니다.',
       amp: '사람을 감염시킬 때 얻는 유전자가 늘어납니다. 단계마다 2%씩, 10단계면 20% 더 받습니다. 클리어 보상 · 서브 미션 보상 · 기계나 차량을 부숴서 얻는 유전자에는 붙지 않습니다.',
@@ -724,7 +728,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       const tp = chTpLeft(), prev = sheet && sheet.querySelector('.sh'), keep = prev ? prev.scrollTop : 0;
       const D = CH_TRD.find((d) => d.k === trSel) || CH_TRD[0], L = chTrait(D.k), mx = L >= CH_TR_MAX, c = chTrCost(L);
       const dots = (n) => `<div class="dt">${Array.from({ length: CH_TR_MAX }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
-      const det = `<div class="trd${pop ? ' pop' : ''}"><div class="dh"><div class="ic">${D.ic}</div><div><div class="n1">${D.nm}</div><div class="lv">${L} / ${CH_TR_MAX}단계</div></div></div>${dots(L)}<div class="dd">${CH_TR_DESC[D.k] || ''}</div>` +
+      const det = `<div class="trd${pop ? ' pop' : ''}"><div class="dh"><div class="ic">${D.ic}</div><div><div class="n1">${D.nm}</div><div class="lv">${L} / ${CH_TR_MAX}단계</div></div></div>${dots(L)}<div class="dd">${CH_TR_DESC[D.k] || ''}</div>` + (D.k === 'wpn' ? chWpnStars(L, mx) : '') +
         `<div class="de"><div><span>지금</span>${L ? D.fx(L) : '아직 없음'}</div>${mx ? '' : `<div><span>다음</span>${D.fx(L + 1)}</div>`}</div>` +
         (mx ? `<div class="mxb">MAX</div>` : `<button class="up" data-tr="${D.k}" ${tp < c ? 'disabled' : ''}>강화 · ${CH_TP_I(18)} ${c}</button>`) + `</div>`;
       const row = (d) => { const l = chTrait(d.k); return `<button class="trt${d.k === D.k ? ' on' : ''}${pop === d.k ? ' pop' : ''}" data-sel="${d.k}"><span class="ic">${d.ic}</span><span class="tx"><span class="n1">${d.nm}</span>${dots(l)}</span><span class="lv">${l >= CH_TR_MAX ? 'MAX' : l + '/' + CH_TR_MAX}</span></button>`; };
