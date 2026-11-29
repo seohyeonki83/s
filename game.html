@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c614</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c615</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -449,6 +449,7 @@
     if (!o.v4) { o = { genes: 0, clr: {}, sub: {}, up: { hp: 0, ahp: 0, atk: 0 }, tut: false, mig: 1, v2: 1, v3: 1, v4: 1 }; }   // c538: 챕터 개편 — 기록 전부 초기화   // c515: 한 번 더 전부 초기화   // c508: 옛 버전에서 옮겨온 유전자까지 한 번 깨끗이
     if (!o.u2) { for (const k of ['hp', 'ahp', 'atk']) o.up[k] = (o.up[k] || 0) * 2; o.u2 = 1; }
     if (!o.u3) { o.up = { hp: 0, ahp: 0, atk: 0 }; o.tr = {}; o.u3 = 1; }   /* c592: 성장 개편 — 성장 기록 새로 시작 (유전자 · 클리어 기록은 그대로) */ o.tr = o.tr || {};   /* c561: 성장 1 = 50 · 0.25% — 이미 찍은 포인트는 2배로 옮겨 효과 그대로 */
+    if (!o.v5) { o = { genes: 0, clr: {}, sub: {}, up: { hp: 0, ahp: 0, atk: 0 }, tr: {}, seen: {}, tut: false, mig: 1, v2: 1, v3: 1, v4: 1, v5: 1, u2: 1, u3: 1 }; }   /* c615: 전부 리셋 (성장 · 특성 개편) */
     try { localStorage.removeItem('rd_genes'); } catch (e) {} return o; })();
   function chSave() { try { localStorage.setItem('rd_save_v1', JSON.stringify(CH_SV)); } catch (e) {} }
   {   // c604: 홈 화면 앱을 다시 열었을 때 — 새 버전이 올라가 있으면 아웃게임 화면에서만 새로고침 (판 중에는 안 바뀐다)
@@ -458,20 +459,20 @@
     document.addEventListener('visibilitychange', chVerCheck); window.addEventListener('pageshow', chVerCheck);
   }
   chSave();
-  const CH_UP_COST = 10;   /* c592: 1포인트 = 유전자 10 */
+  const CH_UP_COST = 20;   /* c615: 10 → 20 */
   const chUpCost = (k) => CH_UP_COST;   /* c601: 다시 10 고정 (몰빵은 라운드 잠금으로 막는다) */
   const chUpRound = () => Math.min(chUpLv('hp'), chUpLv('ahp'), chUpLv('atk'));   // c601: 지금 라운드 = 가장 낮은 능력 숫자 — 이보다 앞선 능력은 MAX로 잠김   // c600: 그 능력이 1 오를 때마다 한 칸 비용 +1 (10 · 11 · 12 …)
-  const CH_UP_K = 0.005;   /* c592: 게이지 1개(10포인트) = +0.5% */
+  const CH_UP_K = 0.01;   /* c615: +1 = +1% */
   const chUpLv = (k) => Math.floor((CH_SV.up[k] || 0) / 10);   // c592: 채운 게이지 수 (표시 = 100 + 이것)
   const CH_UPK = { hp: 1 + CH_UP_K * chUpLv('hp'), ahp: 1 + CH_UP_K * chUpLv('ahp'), atk: 1 + CH_UP_K * chUpLv('atk') };
   // ── c592: 특성 — 게이지 1개 = 특성 포인트 1 · 단계마다 비용 2배 (1 · 2 · 4 …) · 최대 10단계
   const chTrait = (k) => (CH_SV.tr || {})[k] || 0;
   const CH_TR_MAX = 20;   // c594: 최대 20단계
-  const chTrCost = (lv) => lv + 1;   // c594: lv → lv+1 비용 (1 · 2 · 3 …)
+  const chTrCost = (lv) => 5 + lv;   /* c615: 5 · 6 · 7 … */   // c594: lv → lv+1 비용 (1 · 2 · 3 …)
   const CH_TP_CLR = 5, CH_TP_SUB = 1;
   const chTpSub = (n) => CH_TP_SUB * (+n || 1);   // c610: 서브 미션 특성 = 챕터 번호만큼 (1 · 2 · 3 · 4)   // c594: 스테이지 첫 클리어 특성 5 · 서브 미션 특성 1
   const chTpAll = () => chUpLv('hp') + chUpLv('ahp') + chUpLv('atk') + CH_TP_CLR * Object.keys(CH_SV.clr || {}).length + Object.keys(CH_SV.sub || {}).reduce((t, k) => t + chTpSub(parseInt(k, 10)), 0);   /* c610 */
-  const chTpLeft = () => chTpAll() - Object.values(CH_SV.tr || {}).reduce((n, lv) => n + lv * (lv + 1) / 2, 0);
+  const chTpLeft = () => chTpAll() - Object.values(CH_SV.tr || {}).reduce((n, lv) => n + 5 * lv + lv * (lv - 1) / 2, 0);   /* c615 */
   const chMutK = () => 1;   /* c595: 옛 돌연변이(괴물 추가분) 없앰 — 새 돌연변이 = 덩치 가시 몸 · 히드라 회피 */
   const chSpkIv = () => 1.5 - (chTrait('mut') - 1) / 19;   // c595: 덩치 가시 몸 간격 1.5초 → 0.5초
   const chDodgeP = () => 0.025 * chTrait('mut');            // c595: 히드라 회피 2.5% → 50%            // 돌연변이 — 괴물 추가분 +2%씩
@@ -480,11 +481,6 @@
   let chTzHit = false;   // 테이저 피해 중 (흡혈 안 함)
   const CH_TRD = [
     { k: 'start', ic: '🧟', nm: '시작 동료', fx: (L) => { const L2 = Math.ceil(L / 2), n = Math.ceil(L2 / 2), m = L2 % 2 === 0 ? 1 : 0;   /* c603: 일반 1 → 일반 1 + 새끼 1 → 일반 2 … */   /* c594: 2단계마다 한 칸 */ return L ? '판 시작 시 ' + [n ? '일반 좀비 ' + n : '', m ? '새끼 좀비 1' : ''].filter(Boolean).join(' + ') : '없음'; } },
-    { k: 'leech', ic: '🩸', nm: '흡혈', fx: (L) => `때릴 때마다 최대 체력의 ${(0.05 * L).toFixed(2)}% 회복` },
-    { k: 'bat', ic: '⚡', nm: '배터리 강화', fx: (L) => L ? `테이저 피해 = 내 한 대의 ${Math.round((1 / 3 + 2 / 3 * (L - 1) / 19) * 100)}%` : '테이저 피해 없음' },
-    { k: 'bomb', ic: '💥', nm: '자폭 스위치 폭발력 강화', fx: (L) => `자폭 범위 +${(0.085 * L).toFixed(2)}칸` },
-    { k: 'cash', ic: '💵', nm: '현금 강화', fx: (L) => `유혹 저항력 -${(0.1 * L).toFixed(1)} · 군인 ${Math.round((10 - (8 - 0.1 * L)) * 10)}% · 경찰 ${Math.round((10 - (5 - 0.1 * L)) * 10)}%` },
-    { k: 'mut', ic: '🦠', nm: '돌연변이', fx: (L) => `덩치: 닿은 모든 것 ${(1.5 - (L - 1) / 19).toFixed(2)}초마다 피해 1 · 히드라: 회피 ${(2.5 * L).toFixed(1)}%` },
     { k: 'str', ic: '🦾', nm: '괴력', fx: (L) => `내 미는 힘 +${(0.075 * L).toFixed(3).replace(/0$/, '')}` },
   ];
   const CH_DIF_NM = { e: '쉬움', n: '보통', h: '어려움' };
@@ -697,7 +693,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
           (lock && pop !== k ? `<button class="ub mxl" disabled>MAX</button>` : `<button class="ub" data-up="${k}" ${CH_SV.genes < chUpCost(k) || lock ? 'disabled' : ''}>+ ${CH_GENE_I(14)}${chUpCost(k)}</button>`) + `</div>`; };
       const waitN = ['hp', 'ahp', 'atk'].filter((k) => chUpLv(k) <= R0).length;
       openSheet(`<div class="hd"><div><div class="t2">성장</div></div><button class="x">✕</button></div><div class="ds">${CH_GENE_I(14)} <b>${CH_SV.genes}</b> · <span class="tpw">${CH_TP_I(16)} <b class="tpn">${pop ? chTpLeft() - 1 : chTpLeft()}</b></span></div>` +
-        row('hp', '❤️', '내 체력') + row('ahp', '🧟', '동료 체력') + row('atk', '⚔️', '공격력') + `<div class="gh">10번 채우면 +1 (능력 +0.5%) · 특성 포인트 +1<br>${waitN < 3 ? `나머지 ${waitN}개를 채우면 셋 다 다음 단계가 열립니다` : '셋 다 채우면 다음 단계가 열립니다'}</div>`,
+        row('hp', '❤️', '내 체력') + row('ahp', '🧟', '동료 체력') + row('atk', '⚔️', '공격력') + `<div class="gh">10번 채우면 +1 (능력 +1%) · 특성 포인트 +1<br>${waitN < 3 ? `나머지 ${waitN}개를 채우면 셋 다 다음 단계가 열립니다` : '셋 다 채우면 다음 단계가 열립니다'}</div>`,
         (b) => { if (b.dataset.up && CH_SV.genes >= chUpCost(b.dataset.up)) { const k = b.dataset.up; if (chUpLv(k) > chUpRound()) return; const r0 = chUpRound(); CH_SV.genes -= chUpCost(k); CH_SV.up[k] = (CH_SV.up[k] || 0) + 1; chSave(); { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); }   /* c567: 지도는 보던 자리 그대로 */
           const full = CH_SV.up[k] % 10 === 0, opened = full && chUpRound() > r0; upSheet(full ? k : null); if (full) { chTpFly(sheet); const sh0 = sheet; setTimeout(() => { if (sheet === sh0 && sheet && sheet.querySelector('.ug.pop')) upSheet(null, opened); }, 1000); } } });
     };
@@ -737,7 +733,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
           if (b.dataset.rst) {
             const t2 = b.dataset.rst === '2', lab = t2 ? '튜토리얼 클리어 상태로 초기화' : '초기화 (모든 기록 삭제)';   /* c552: 튜토리얼만 깬 상태 — 보상 500 + 시민 30명 몫 30 */
             if (!b.classList.contains('on')) { b.classList.add('on'); b.textContent = '정말 초기화? 한 번 더 누르기'; setTimeout(() => { if (b.isConnected) { b.classList.remove('on'); b.textContent = lab; } }, 3000); return; }
-            try { localStorage.removeItem('rd_genes'); localStorage.setItem('rd_save_v1', JSON.stringify({ genes: t2 ? 530 : 0, clr: {}, sub: {}, up: { hp: 0, ahp: 0, atk: 0 }, tut: t2, mig: 1, v2: 1, v3: 1, v4: 1 })); window.name = ''; } catch (e) {}
+            try { localStorage.removeItem('rd_genes'); localStorage.setItem('rd_save_v1', JSON.stringify({ genes: t2 ? 530 : 0, clr: {}, sub: {}, up: { hp: 0, ahp: 0, atk: 0 }, tut: t2, mig: 1, v2: 1, v3: 1, v4: 1, v5: 1, u2: 1, u3: 1, tr: {}, seen: {} })); window.name = ''; } catch (e) {}
             location.reload();
           }
         });
