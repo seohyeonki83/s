@@ -1,0 +1,4 @@
+(() => { const S = buildings.filter((B) => B.safe && !B.safe.dead && !B.safe.prop).map((B) => B.safe); if (S.length < 3) return 'few'; S.sort((a, b) => Math.hypot(a.foot.x - me.foot.x, a.foot.z - me.foot.z) - Math.hypot(b.foot.x - me.foot.x, b.foot.z - me.foot.z));
+  const out = []; S[0].dud = true; S[0].loot = null; const dud = S[0]; const order = dud ? [dud, ...S.filter((s) => s !== dud).slice(0, 3)] : S.slice(0, 4);
+  for (const s of order) { const n0 = pickups.length, wasDud = !!s.dud, loot = s.loot; breakSafe(s); const got = pickups.slice(n0).map((p) => p.kind + (ITEM[p.kind] ? (ITEM[p.kind].passive ? '(장비)' : '(무기)') : '')); out.push((wasDud ? '꽝상자' : '상자[' + loot + ']') + ' → ' + (got.join(',') || '없음')); }
+  return out.join(' | '); })()
