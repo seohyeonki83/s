@@ -1,0 +1,13 @@
+(() => { me.hp = me.maxHp = 1e9; window.__noRender = true;
+  const step = (n) => { for (let i = 0; i < n; i++) { paused = false; me.hp = me.maxHp; stepWorld(1 / 60); document.querySelectorAll('#pick, .sqx, #misx').forEach((e) => e.remove()); lvOpen = false; chMisQ.length = 0; for (const w of teamWait) w.hold = false; } };
+  chSf.on = true; stars = 2; for (let i = 0; i < 60 * 30 && !chTanks.length; i++) { if (!chSf.boss && i % 30 === 0) chSf.T = Math.max(chSf.T, chSfAt(chSf.n + 1) - 0.05); step(1); }
+  step(60 * 20);
+  const cnt = () => ({ disp: bodies.filter((b) => b.kind === 'citizen' && b.disp).length, dispCars: cars.filter((c) => c.disp && !c.wreck && c.state !== 'parked').length, tk: bodies.filter((b) => b.kind === 'citizen' && b.tkU).length });
+  const before = cnt(); const T = chTanks[0]; breakObj(T.obj); step(60 * 3);
+  const afterBoss = cnt(); const won1 = chSf.won;
+  for (const b of bodies.slice()) if (b.kind === 'citizen' && b.tkU) { b.foot.x += 500; b.tkU = false; }
+  step(60 * 2); const won2 = chSf.won, txt = chObjText();
+  const nDisp0 = bodies.filter((b) => b.disp).length + cars.filter((c) => c.disp).length; step(60 * 40); const nDisp1 = bodies.filter((b) => b.disp).length + cars.filter((c) => c.disp).length;
+  for (const b of bodies.slice()) if (b.kind === 'citizen' && b.disp) { b.disp = false; } for (const c of cars) if (c.disp) c.wreck = true;
+  step(60 * 2);
+  return { before, afterBoss, wonWhenSoldiersLeft: won1, wonWhenOnlyPoliceLeft: won2, objText: txt, newDispatchAfterBoss40s: nDisp1 - nDisp0, wonAfterPoliceGone: chSf.won }; })()
