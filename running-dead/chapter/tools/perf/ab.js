@@ -3,6 +3,7 @@ const { chromium } = require('playwright');
 const file = process.argv[2], SC = process.argv[3] || 'walk', NA = +(process.argv[4] || 150), PT = process.argv[5] || 'none';
 const PATCHES = {
   none: ``,
+  lod: ``,   // c620부터: window.__lodOff 로 생각 예산제 · 충돌 줄이기를 끄고 켠다
   think2: `{ const UZ = updateZombie; let fr = 0, lastF = -1; updateZombie = (z, dt) => { if (!window.__on || z === me || z.mode !== 'free') return UZ(z, dt); if (objFrame !== lastF) { lastF = objFrame; fr++; } if (z.thK === undefined) z.thK = Math.floor(Math.random() * 2); if (((fr + z.thK) & 1) === 0) UZ(z, dt * 2); }; }`,
   think3: `{ const UZ = updateZombie; let fr = 0, lastF = -1; updateZombie = (z, dt) => { if (!window.__on || z === me || z.mode !== 'free') return UZ(z, dt); if (objFrame !== lastF) { lastF = objFrame; fr++; } if (z.thK === undefined) z.thK = Math.floor(Math.random() * 3); if ((fr + z.thK) % 3 === 0) UZ(z, dt * 3); }; }`,
   think4: `{ const UZ = updateZombie; let fr = 0, lastF = -1; updateZombie = (z, dt) => { if (!window.__on || z === me || z.mode !== 'free') return UZ(z, dt); if (objFrame !== lastF) { lastF = objFrame; fr++; } if (z.thK === undefined) z.thK = Math.floor(Math.random() * 4); if (((fr + z.thK) & 3) === 0) UZ(z, dt * 4); }; }`,
@@ -24,7 +25,7 @@ const PATCHES = {
   await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 }); await p.waitForTimeout(800);
   await p.evaluate(() => document.querySelectorAll('.okBtn, #ldx .go').forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })))); await p.waitForTimeout(600);
   const made = await p.evaluate(({ SC, NA }) => window.__rd.ev(`(() => {
-    me.hp = me.maxHp = 1e9; paused = true; window.__noRender = true; window.__on = false;
+    me.hp = me.maxHp = 1e9; paused = true; window.__noRender = true; window.__on = false; window.__lodOff = true;
     chNoMix = true; let made = 0;
     for (let i = 0; made < ${NA} && i < ${NA} * 8 + 40; i++) { const a = i * 2.399, r = 1.3 + 0.5 * Math.sqrt(i) * 1.5, x = me.foot.x + Math.cos(a) * r, z = me.foot.z + Math.sin(a) * r; if (spaceOf(x, z) || !freeSpot(x, z, null)) continue; const c = addCitizen(x, z, square(x, z), ''); c.sleep = false; c.met = true; makeZombie(c); c.sleep = false; if (!zombies.includes(c)) zombies.push(c); made++; }
     let foes = 0;
@@ -35,12 +36,12 @@ const PATCHES = {
       for (const z of zombies) if (z !== me && z.hp < z.maxHp * 0.6) z.hp = z.maxHp * 0.6;
       stepWorld(1 / 60); };
     return [made, foes]; })()`), { SC, NA });
-  if (PATCHES[PT]) await p.evaluate((code) => window.__rd.ev(code), PATCHES[PT]);
+  for (const k of PT.split('+')) if (PATCHES[k]) await p.evaluate((code) => window.__rd.ev(code), PATCHES[k]);
   await p.evaluate(() => { for (let i = 0; i < 180; i++) window.__one(); });
   const res = await p.evaluate(() => {
     const acc = [{ n: 0, tot: 0, ph: {}, pd: {} }, { n: 0, tot: 0, ph: {}, pd: {} }], W = 60, ROUNDS = 16;
     for (let r = 0; r < ROUNDS; r++) for (const on of (r & 1 ? [1, 0] : [0, 1])) {
-      window.__on = !!on; for (let i = 0; i < 6; i++) window.__one();   // 바꾼 직후 몇 걸음은 버린다
+      window.__on = !!on; window.__lodOff = !on; for (let i = 0; i < 6; i++) window.__one();   // 바꾼 직후 몇 걸음은 버린다
       for (const k in window.__ph) delete window.__ph[k]; for (const k in window.__pd) delete window.__pd[k];
       const t = performance.now(); for (let i = 0; i < W; i++) window.__one(); const A = acc[on]; A.tot += performance.now() - t; A.n += W;
       for (const k in window.__ph) A.ph[k] = (A.ph[k] || 0) + window.__ph[k]; for (const k in window.__pd) A.pd[k] = (A.pd[k] || 0) + window.__pd[k];

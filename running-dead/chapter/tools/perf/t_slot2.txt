@@ -1,0 +1,15 @@
+(() => { me.hp = me.maxHp = 1e9; paused = true; window.__noRender = true; if (typeof chSecWakeAll === 'function') chSecWakeAll();
+  const old = eval('(' + window.__slot619 + ')');
+  chNoMix = true; let made = 0;
+  for (let i = 0; made < 120 && i < 1400; i++) { const a = i * 2.399, r = 1.3 + 0.5 * Math.sqrt(i) * 1.5, x = me.foot.x + Math.cos(a) * r, z = me.foot.z + Math.sin(a) * r; if (spaceOf(x, z) || !freeSpot(x, z, null)) continue; const c = addCitizen(x, z, square(x, z), ''); c.sleep = false; c.met = true; makeZombie(c); c.sleep = false; if (!zombies.includes(c)) zombies.push(c); made++; }
+  chNoMix = false; for (let k = 0; k < 30; k++) { paused = false; stepWorld(1 / 60); }
+  let calls = 0, diff = 0, maxD = 0, spots = 0, moved = 0; const types = {};
+  const Bs = buildings.filter((B) => B.type !== 'room'); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let t = 0; t < 220; t++) { const B = Bs[Math.floor(rnd() * Bs.length)], side = Math.floor(rnd() * 4), u = rnd();
+    const x = side === 0 ? B.x0 - 1.2 : side === 1 ? B.x1 + 1.2 : B.x0 + (B.x1 - B.x0) * u, z = side === 2 ? B.z0 - 1.2 : side === 3 ? B.z1 + 1.2 : B.z0 + (B.z1 - B.z0) * u;
+    if (x < MM.x0 + 2 || x > MM.x1 - 2 || z < MM.z0 + 2 || z > MM.z1 - 2 || spaceOf(x, z)) continue;
+    me.foot.set(x, 0, z); me.space = null; areaOff.set((rnd() - 0.5) * 4, (rnd() - 0.5) * 4); objFrame++; spots++; types[B.type] = (types[B.type] || 0) + 1;
+    for (const z2 of zombies) { if (z2 === me) continue; z2.slotK = 0.5 + rnd(); z2.slF = -9; const a = slotOf(z2), ax = a.x, ay = a.y; z2.slF = -9; const b = old(z2), bx = b.x, by = b.y; z2.slF = -9;
+      calls++; const r0 = z2.slotK * NEAR * armyK, px = areaX() + Math.cos(z2.slotA + z2.slotOff) * r0, py = areaZ() + Math.sin(z2.slotA + z2.slotOff) * r0; if (Math.hypot(px - bx, py - by) > 0.01) moved++;
+      const e = Math.hypot(ax - bx, ay - by); if (e > 1e-9) { diff++; if (e > maxD) maxD = e; } } }
+  return { made, spots, types, calls, slotsMovedByRules: moved, diff, maxD }; })()

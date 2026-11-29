@@ -1,0 +1,15 @@
+(() => { me.hp = me.maxHp = 1e9; paused = true; window.__noRender = true;
+  /* 큰 금고가 있는 건물 안에 무리를 넣고, 금고에 얼마나 파고드는지 본다 */
+  const Bs = buildings.filter((B) => B.safe && !B.safe.dead && B.safe.r >= 1 && B.doors && B.doors.length && !B.parent && Math.min(B.x1 - B.x0, B.z1 - B.z0) >= 5.5 && Math.max(B.x1 - B.x0, B.z1 - B.z0) >= 8.5);
+  if (!Bs.length) return 'no building';
+  Bs.sort((p, q) => Math.hypot((p.x0 + p.x1) / 2 - me.foot.x, (p.z0 + p.z1) / 2 - me.foot.z) - Math.hypot((q.x0 + q.x1) / 2 - me.foot.x, (q.z0 + q.z1) / 2 - me.foot.z));
+  const B = Bs[0], S = B.safe; const px = S.foot.x + (S.foot.x < (B.x0 + B.x1) / 2 ? 2.2 : -2.2), pz = S.foot.z;
+  me.foot.set(Math.max(B.x0 + 1, Math.min(B.x1 - 1, px)), 0, Math.max(B.z0 + 1, Math.min(B.z1 - 1, pz))); me.space = B; areaOff.set(0, 0);
+  chNoMix = true; let made = 0; let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; made < 60 && i < 4000; i++) { const x = B.x0 + 0.8 + rnd() * (B.x1 - B.x0 - 1.6), z = B.z0 + 0.8 + rnd() * (B.z1 - B.z0 - 1.6); if (spaceOf(x, z) !== B || Math.hypot(x - S.foot.x, z - S.foot.z) < S.r + 0.5) continue; const c = addCitizen(x, z, B, ''); c.space = B; c.sleep = false; c.met = true; makeZombie(c); c.sleep = false; if (!zombies.includes(c)) zombies.push(c); made++; }
+  chNoMix = false;
+  let maxPen = 0, sumPen = 0, n = 0, maxOv = 0, k = 0, inSafe = 0; S.hp = S.maxHp = 1e12;
+  for (let f = 0; f < 600; f++) { paused = false; me.hp = me.maxHp; S.hp = S.maxHp; pid = 1; const a = f / 40; move.set(Math.cos(a), Math.sin(a)); for (const z of zombies) if (z !== me) z.hp = z.maxHp; stepWorld(1 / 60);
+    if (f < 60) continue;
+    for (const z of zombies) { const d = Math.hypot(z.foot.x - S.foot.x, z.foot.z - S.foot.z), pen = S.r + z.r - d; if (pen > 0) { sumPen += pen; n++; if (pen > maxPen) maxPen = pen; } if (d < S.r * 0.5) inSafe++; } }
+  return { building: B.type, size: [(B.x1 - B.x0).toFixed(1), (B.z1 - B.z0).toFixed(1)], safeR: S.r, made, alliesInBuilding: zombies.filter((z) => z.space === B).length, touchesCounted: n, maxPenetrationIntoSafe: +maxPen.toFixed(3), avgPenetration: +(sumPen / Math.max(1, n)).toFixed(4), deepInsideSafeCount: inSafe }; })()

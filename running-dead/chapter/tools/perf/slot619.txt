@@ -1,0 +1,35 @@
+function slotOf(z) {
+    if (CHAPTER && z.slSp === me.space && (z.slF === objFrame || (z.slF === objFrame - 1 && (((objFrame + (z.slK === undefined ? (z.slK = Math.random() < 0.5 ? 0 : 1) : z.slK)) & 1) === 1)))) return slotV.set(areaX() + z.slDX, areaZ() + z.slDY);   // c155 ②
+    const r = z.slotK * NEAR * armyK;          // 자리 거리 — 부대가 커지면 같이 넓어진다 (v122)
+    let x = areaX() + Math.cos(z.slotA + z.slotOff) * r, y = areaZ() + Math.sin(z.slotA + z.slotOff) * r;   // 영역 중심 둘레 (v110)
+    if (z.mut === 'armor') { const f = armorFront(z); x = f.x; y = f.y; }   // v305: 덩치는 앞쪽 (다른 동료와 섞여서)
+    if (CHAPTER && !me.space) { const f = chSlotFix(x, y); x = f[0]; y = f[1]; }   // c13: 강물·산 속 자리는 내 쪽으로
+    const B = me.space, m = 0.7;
+    if (B) { x = Math.max(B.x0 + m, Math.min(B.x1 - m, x)); y = Math.max(B.z0 + m, Math.min(B.z1 - m, y)); }
+    else for (const C of buildings) {
+      if (x <= C.x0 - m || x >= C.x1 + m || y <= C.z0 - m || y >= C.z1 + m) continue;
+      if (x > C.x0 && x < C.x1 && y > C.z0 && y < C.z1) {   // 근접 영역이 건물 안까지 걸치면 그 자리는 건물 안 — 동료가 문으로 들어간다 (v148)
+        if (C.doors.length) {
+          x = Math.max(C.x0 + m, Math.min(C.x1 - m, x)); y = Math.max(C.z0 + m, Math.min(C.z1 - m, y));
+          break;
+        }
+        // v575: 열린 문이 없는(잠긴) 건물 안이면 들어갈 길이 없어서 동료가 제자리에 멈췄다 — 영역 중심에서 그 자리 쪽으로 가다 건물 벽 바깥(0.7칸)에 닿는 곳으로
+        const ax = areaX(), az = areaZ(), t = segRect(ax, az, x, y, C, m);
+        if (t > 0 && t < Infinity) { x = ax + (x - ax) * t; y = az + (y - az) * t; continue; }
+      }
+      const l = x - (C.x0 - m), r = C.x1 + m - x, u = y - (C.z0 - m), w = C.z1 + m - y, k = Math.min(l, r, u, w);   // 가장 가까운 벽 바깥으로
+      if (k === l) x = C.x0 - m; else if (k === r) x = C.x1 + m; else if (k === u) y = C.z0 - m; else y = C.z1 + m;
+    }
+    if (CHAPTER && chRooms.length) { const f = chRoomPush(x, y, B); x = f[0]; y = f[1]; }   // c53: 방 안에 걸린 자리는 복도로
+    if (B && B.safe && !B.safe.dead) {        // v295: 건물 안 자리가 금고 위에 걸리면 금고 밖으로
+      const S = B.safe, dx = x - S.foot.x, dz = y - S.foot.z, d = Math.hypot(dx, dz), R = S.r + BODY + 0.3;
+      if (d < R) { if (d > 1e-6) { x = S.foot.x + dx / d * R; y = S.foot.z + dz / d * R; } else x = S.foot.x + R; }
+    }
+    if (!B) for (const O of carObs) {         // 서 있는 경찰차 위에 자리가 걸리면 차 밖으로 (v139)
+      const dx = x - O.x, dz = y - O.z, d = Math.hypot(dx, dz), R = O.r + BODY + 0.6;   // 길 찾기가 돌아가는 원보다 살짝 밖
+      if (d >= R) continue;
+      if (d > 1e-6) { x = O.x + dx / d * R; y = O.z + dz / d * R; } else x = O.x + R;
+    }
+    if (CHAPTER) { z.slF = objFrame; z.slSp = me.space; z.slDX = x - areaX(); z.slDY = y - areaZ(); }   // c155 ②
+    return slotV.set(x, y);
+  }

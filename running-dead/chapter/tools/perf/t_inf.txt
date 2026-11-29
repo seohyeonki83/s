@@ -1,0 +1,19 @@
+(() => { me.hp = me.maxHp = 1e9; paused = true; window.__noRender = true; const NA = window.__NA || 150;
+  chNoMix = true; let made = 0;
+  for (let i = 0; made < NA && i < NA * 8 + 40; i++) { const a = i * 2.399, r = 1.3 + 0.5 * Math.sqrt(i) * 1.5, x = me.foot.x + Math.cos(a) * r, z = me.foot.z + Math.sin(a) * r; if (spaceOf(x, z) || !freeSpot(x, z, null)) continue; const c = addCitizen(x, z, square(x, z), ''); c.sleep = false; c.met = true; makeZombie(c); c.sleep = false; if (!zombies.includes(c)) zombies.push(c); made++; }
+  const base = new Set(zombies); const cx = me.foot.x, cz = me.foot.z;
+  const one = () => { paused = false; me.hp = me.maxHp; pid = null; move.set(0, 0); me.foot.x = cx; me.foot.z = cz; for (const z of zombies) if (z !== me) z.hp = z.maxHp; stepWorld(1 / 60); };
+  for (let i = 0; i < 240; i++) one();
+  const batch = () => { const L = []; chNoMix = true; for (let i = 0; L.length < 24 && i < 600; i++) { const a = i * 2.399, r = 3 + 0.8 * Math.sqrt(i), x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; if (spaceOf(x, z) || !freeSpot(x, z, null)) continue; const c = addCitizen(x, z, square(x, z), ''); c.sleep = false; c.met = true; L.push(c); } chNoMix = false; return L; };
+  const res = [[], []], lvl0 = level;
+  for (let r = 0; r < 10; r++) for (const on of (r & 1 ? [1, 0] : [0, 1])) {
+    window.__lodOff = !on; for (let i = 0; i < 60; i++) one();
+    const L = batch(); let fr = 0; while (fr < 1800 && L.some((c) => c.kind === 'citizen' && bodies.includes(c))) { one(); fr++; }
+    res[on].push(fr);
+    for (let i = 0; i < 30; i++) one();
+    for (const z of bodies.slice()) if (z.kind === 'ally' && !base.has(z)) { z.hp = 0; killZombie(z); }   /* 새로 생긴 동료는 치워서 수를 그대로 둔다 */
+    document.querySelectorAll('#pick, .sqx').forEach((e) => e.remove()); lvOpen = false; pendingLv = 0; lvQueued = 0; paused = false;
+  }
+  window.__lodOff = false;
+  const avg = (a) => a.reduce((t, v) => t + v, 0) / a.length;
+  return { allies: [...base].length - 1, batchSize: 24, framesToInfectAll_off: res[0], framesToInfectAll_on: res[1], avgOffSec: +(avg(res[0]) / 60).toFixed(2), avgOnSec: +(avg(res[1]) / 60).toFixed(2), ratio: +(avg(res[1]) / avg(res[0])).toFixed(3) }; })()
