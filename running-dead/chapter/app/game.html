@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c621</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c622</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -4076,6 +4076,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
 
   // 좀비가 HP 있는 시민을 노리면: 근접 거리까지 달려가서 1초마다 때린다 (HP가 0이 되면 그다음은 덮치기)
   function chHydDrone(z) { let best = null, bd = z.sense * 0.91 * chHydK(z); for (const d of chDrones) { const q = Math.hypot(d.x - z.foot.x, d.z - z.foot.z); if (!d.dead && q <= bd && !fireBlocked(z.foot.x, z.foot.z, d.x, d.z)) { bd = q; best = d; } } return best; }   // c374
+  const chHydCan = (z, c) => c.hp > 0 && Math.hypot(c.foot.x - z.foot.x, c.foot.z - z.foot.z) <= z.sense * 0.91 * chHydK(z) && !fireBlocked(z.foot.x, z.foot.z, c.foot.x, c.foot.z);   // c622: 히드라인 내가 지금 쏠 수 있는 사람인가 (hydraMe와 같은 조건)
   function hydraMe(z, c, dt) {               // v558: 히드라로 각성한 나 — 사거리 안이면 서서 토사물
     if (z !== me || z.mut !== 'hydra' || !c || c.kind === 'citizen' && c.hp <= 0) return false;
     const [px, pz] = c.kind === 'obj' ? objPoint(c, z) : [c.foot.x, c.foot.z];
@@ -4627,7 +4628,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
           if (cb && (!go || cd < Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) - RADIUS)) { z.carT = z.carHold === cb ? (z.carT || 0) + dt : dt; z.carHold = cb; } else { z.carT = 0; z.carHold = null; }
           if (z.carT >= 1.25) forced = z.carHold; if (noObj || CHAPTER) forced = null; }   // v501: 2.5 → 1.25초
         let ob = forced || (!t && !noObj && !(CHAPTER && go) ? nearObj(z) : null);
-        if (CHAPTER && z === me && !t && go && go.kind === 'citizen' && !go.sniper) { if (!ob) { const d = nearObj(z); if (d && (d.type === 'door' || d.type === 'wall')) ob = d;   /* c209: 벽도 */ } if (!sf) sf = nearSafe(z); }   // c186: 나 — 문·금고 = 사람과 같은 순위 (저격수만 먼저)   // c145: 나 — 문은 하양과 같은 순위 (노릴 사람이 하양이면 더 가까운 쪽을 친다)
+        const hydShot = CHAPTER && z === me && z.mut === 'hydra' && !!go && go.kind === 'citizen' && chHydCan(z, go);   /* c622 */
+        if (hydShot) z.meLock = null;   // 치던 문 · 금고도 놓는다
+        if (CHAPTER && z === me && !t && !hydShot && go && go.kind === 'citizen' && !go.sniper) { if (!ob) { const d = nearObj(z); if (d && (d.type === 'door' || d.type === 'wall')) ob = d;   /* c209: 벽도 */ } if (!sf) sf = nearSafe(z); }   // c186: 나 — 문·금고 = 사람과 같은 순위 (저격수만 먼저)   // c145: 나 — 문은 하양과 같은 순위 (노릴 사람이 하양이면 더 가까운 쪽을 친다)
         if (CHAPTER && z !== me && z.phase === 'track') { if (ob && objGap(ob, z) <= chReach(z)) ob = null; if (sf && Math.hypot(sf.foot.x - z.foot.x, sf.foot.z - z.foot.z) - sf.r <= MELEE) sf = null; }   // c86: 자리로 가는 중인 동료는 서서 치지 않는다 (가면서 친다)       // v240: 문·경찰차도 다른 타겟과 같은 우선순위 — 더 가까우면 그걸 (대신 아주 가까이 있어야 알아챈다)
         if (!CHAPTER && !noObj && !t && !ob && !go && !sf) ob = nearObj.any;   // v245: 주변에 다음 타겟이 없으면 3명이 찬 문·경찰차에도 제한 없이 붙는다
         const meLk = CHAPTER && z === me && !(go && go.sniper) ? z.meLock : null;   // c187: 나 — 치던 금고·문은 붙잡는다 (저격수만 예외)

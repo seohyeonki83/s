@@ -1,0 +1,26 @@
+(() => { me.hp = me.maxHp = 1e9; paused = true; window.__noRender = true;
+  const MODE = window.__NA || 1;   /* 1: 문 앞 + 쏠 수 있는 적 · 2: 적이 건물 안(공격선 막힘) · 3: 적 없음 · 4: 문을 치던 중에 적 등장 · 5: 히드라가 아닐 때(1과 같은 자리) */
+  const doors = objs.filter((o) => o.type === 'door' && !o.dead && !o.off && !o.L.out && o.B && !o.B.parent);
+  if (!doors.length) return 'no door';
+  /* 문 앞 바깥이 트인 문을 고른다 */
+  let D = null, o = null, ex = 0, ez = 0;
+  for (const q of doors) { const L = q.L, x = L.cx + L.nx * 1.3, z = L.cz + L.nz * 1.3, x2 = L.cx + L.nx * 4.6 + L.tx * 0.8, z2 = L.cz + L.nz * 4.6 + L.tz * 0.8;
+    if (spaceOf(x, z) || spaceOf(x2, z2) || !freeSpot(x, z, null) || !freeSpot(x2, z2, null) || fireBlocked(x, z, x2, z2) || chNearRiver(x2, z2, 1)) continue; D = L; o = q; ex = x2; ez = z2; break; }
+  if (!D) return 'no open door spot of ' + doors.length;
+  /* 둘레 사람은 치운다 */
+  for (const c of bodies.slice()) if (c.kind === 'citizen' && Math.hypot(c.foot.x - D.cx, c.foot.z - D.cz) < 25) { c.foot.x += 300; c.sleep = true; c.met = false; }
+  me.foot.set(D.cx + D.nx * 1.3, 0, D.cz + D.nz * 1.3); me.space = null; areaOff.set(0, 0); o.hp = o.maxHp = 1e12;
+  if (MODE !== 5) { for (let k = 0; k < 40 && me.mut !== 'hydra'; k++) { if (me.mut) { me.mut = null; me.r = MY_BODY; delete me.halfH; me.mesh.scale.setScalar(1); if (me.catK) { me.maxHp /= me.catK; me.catK = 0; } } awakenMe(99999); } if (me.mut !== 'hydra') return 'not hydra'; }
+  let foe = null; const B = o.B;
+  const putFoe = (x, z) => { chNoMix = true; const c = addCitizen(x, z, square(x, z), 'police'); chNoMix = false; c.sleep = false; c.met = true; c.hp = c.maxHp = 1e9; c.fixed = true; c.px0 = x; c.pz0 = z; return c; };
+  if (MODE === 1 || MODE === 5) foe = putFoe(ex, ez);
+  if (MODE === 2) { const x = D.cx - D.nx * 2.2, z = D.cz - D.nz * 2.2; foe = putFoe(x, z); foe.space = spaceOf(x, z); }
+  const log = { enemy: 0, door: 0, wall: 0, other: 0 }; const note = (a, c) => { if (a !== me) return; if (c === foe) log.enemy++; else if (c.kind === 'obj' && c.type === 'door') log.door++; else if (c.kind === 'obj' && c.type === 'wall') log.wall++; else log.other++; };
+  const SP = spit; spit = (z, c) => { note(z, c); SP(z, c); }; const ST = strike; strike = (a, v) => { note(a, v); ST(a, v); };
+  const mx = me.foot.x, mz = me.foot.z; let lockAtSwitch = null, before = null;
+  for (let f = 0; f < 600; f++) { paused = false; me.hp = me.maxHp; o.hp = o.maxHp; pid = null; move.set(0, 0); me.foot.x = mx; me.foot.z = mz; if (foe) { foe.foot.x = foe.px0; foe.foot.z = foe.pz0; foe.hp = foe.maxHp; }
+    if (MODE === 4 && f === 240) { before = Object.assign({}, log); lockAtSwitch = me.meLock === o; foe = putFoe(ex, ez); }
+    stepWorld(1 / 60); document.querySelectorAll('#pick, .sqx, #misx').forEach((e) => e.remove()); lvOpen = false; chMisQ.length = 0; }
+  spit = SP; strike = ST;
+  const dEnemy = foe ? Math.hypot(foe.foot.x - mx, foe.foot.z - mz) : null;
+  return { mode: MODE, meMut: me.mut || 'normal', hydraRange: +(me.sense * 0.91 * chHydK(me)).toFixed(2), distToEnemy: dEnemy && +dEnemy.toFixed(2), enemyFireBlocked: foe ? fireBlocked(mx, mz, foe.foot.x, foe.foot.z) : null, doorGap: +objGap(o, me).toFixed(2), attacks: log, beforeEnemyAppeared: before, wasLockedOnDoor: lockAtSwitch }; })()
