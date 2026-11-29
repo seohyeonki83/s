@@ -1,0 +1,13 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }); const errs = [];
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await ctx.addInitScript(() => { window.__seed = 145421; localStorage.setItem('rd_save_v1', JSON.stringify({ genes: 0, clr: { '1e': 1 }, sub: { '1e1': 1 }, up: { hp: 0, ahp: 0, atk: 0 }, tr: {}, seen: {}, tut: true, mig: 1, v2: 1, v3: 1, v4: 1, v5: 1, u2: 1, u3: 1 })); });
+const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
+await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+await p.goto('file://' + __dirname + '/var/c648_e.html'); await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 60000 });
+const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
+await press('#ldx .go'); await p.waitForTimeout(1200); await press('.okBtn'); await p.waitForTimeout(1500);
+console.log('시작 HUD:', await p.evaluate(() => [...document.querySelectorAll('#chmis .r')].map((r) => (r.classList.contains('on') ? '[노랑] ' : '[빈칸] ') + r.textContent).join(' | ')), '· 달성 연출 뜸?', await p.evaluate(() => !!document.getElementById('misx')));
+await p.screenshot({ path: __dirname + '/shots/c648_hud.png', clip: { x: 0, y: 0, width: 220, height: 110 } });
+const r = await p.evaluate(() => window.__rd.ev(`(() => { chRunResult(false); return [...document.querySelectorAll('#rres div')].filter((d) => d.children.length === 1 && d.firstElementChild.tagName === 'SPAN' && d.style.display === 'flex' && /모으기|부수기|도달/.test(d.textContent)).map((d) => '[' + d.firstElementChild.textContent + '] ' + d.textContent.slice(d.firstElementChild.textContent.length)).join(' | '); })()`));
+console.log('진 결과 창:', r);
+console.log('errors', JSON.stringify(errs.slice(0, 3))); await b.close(); })();
