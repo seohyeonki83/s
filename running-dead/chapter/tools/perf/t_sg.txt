@@ -1,0 +1,5 @@
+(() => { me.hp = me.maxHp = 1e9; window.__noRender = true; for (let i = 0; i < 5; i++) { paused = false; stepWorld(1 / 60); }
+  let x = me.foot.x, z = me.foot.z; for (let k = 0; k < 80; k++) { const a = k * 0.37, r = 6 + k * 0.3, X = me.foot.x + Math.cos(a) * r, Z = me.foot.z + Math.sin(a) * r; let ok = true; for (let d = -0.5; d <= 6; d += 0.5) if (spaceOf(X + d, Z) || !freeSpot(X + d, Z, null)) ok = false; if (ok) { x = X; z = Z; break; } }
+  chNoMix = true; const c = addCitizen(x, z, square(x, z), 'police'); chNoMix = false; chMakeSg(c); c.space = null;
+  const tgts = []; for (const d of [1.0, 2.5, 3.5, 4.1, 4.5]) { const t = addCitizen(x + d, z, square(x + d, z), ''); makeZombie(t); t.space = null; t.hp = t.maxHp = 1e6; tgts.push([d, t]); }
+  buildGrids(); chShotgun(c, tgts[0][1]); return { sight: +c.sight.toFixed(2), hits: tgts.map(([d, t]) => d + '칸:' + (1e6 - t.hp).toFixed(2)).join(' ') }; })()
