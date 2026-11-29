@@ -1,0 +1,22 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }); const errs = [];
+for (const PIN of [true, false]) { const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); p.on('pageerror', (e) => errs.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
+await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+await p.goto('file://' + __dirname + '/var/c617_e.html'); await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 60000 });
+await p.evaluate(() => document.querySelectorAll('.okBtn').forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })))); await p.waitForTimeout(500);
+console.log('내 위치 고정 ' + PIN); console.log(await p.evaluate((PIN) => window.__rd.ev(`(() => { me.hp = me.maxHp = 1e9; window.__pin = ${PIN};
+  chNoMix = true; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, x = me.foot.x + Math.cos(a) * 1.6, zz = me.foot.z + Math.sin(a) * 1.6; const c = addCitizen(x, zz, square(x, zz), ''); c.sleep = false; makeZombie(c); if (!zombies.includes(c)) zombies.push(c); c.hp = c.maxHp = 1e6; } chNoMix = false;
+  chBossSpawn(teamSeg(), 'dozer'); const dz = chTanks.pop(); const dzHp = dz.obj.maxHp; breakObj(dz.obj);
+  chBossSpawn(teamSeg(), 'gtruck'); const T = chTanks[chTanks.length - 1], P = T.gtP; window.__noRender = true;
+  const out = ['체력 ' + Math.round(T.obj.maxHp) + ' (불도저 ' + Math.round(dzHp) + ', 비율 ' + (T.obj.maxHp / dzHp).toFixed(2) + ')', '무게 ' + T.massK + ' (불도저 2)', '크기 ' + T.kw.toFixed(2) + '/' + T.kl.toFixed(2) + ' (불도저 ' + CH_TK_K.toFixed(2) + '/' + CH_TK_KL.toFixed(2) + ')', '터렛 몸 목록에 있나 ' + bodies.includes(P) + ' · 사거리 ' + P.sight.toFixed(2) + ' · 맴도는 거리 ' + (P.sight * 0.85).toFixed(2)];
+  let shots = 0, dmg = 0; const LH = landHit; landHit = (a, v, d) => { if (a === P) { shots++; const h0 = v.hp; LH(a, v, d); dmg += Math.max(0, h0 - v.hp); return; } LH(a, v, d); };
+  const ds = [], ph = {}; const tr = []; let first = -1, stuckOut = 0, prevPh = 'orbit';
+  for (let i = 0; i < 30 * 90; i++) { paused = false; me.hp = me.maxHp; T.obj.hp = T.obj.maxHp; if (i === 0) window.__m0 = [me.foot.x, me.foot.z]; else if (window.__pin) { me.foot.x = __m0[0]; me.foot.z = __m0[1]; } stepWorld(1 / 30); document.querySelectorAll('.sqx').forEach((e) => e.remove());
+    ph[T.gtPh] = (ph[T.gtPh] || 0) + 1; if (T.gtPh === 'out' && prevPh !== 'out') stuckOut++; prevPh = T.gtPh;
+    { const q = Math.hypot(T.x - me.foot.x, T.z - me.foot.z); if (q < 9) { const k = Math.min(8, Math.floor(q)); ds[k] = (ds[k] || 0) + 1; } if (q < 9 && first < 0) first = i; if (first >= 0 && i - first < 450 && (i - first) % 15 === 0) tr.push((T.gtPh === 'out' ? 'X' : 'o') + q.toFixed(1) + '/v' + Math.hypot(T.vx, T.vz).toFixed(1) + '/L' + (T.loadK ?? 1).toFixed(2) + '/s' + T.gtSt); } }
+  landHit = LH; out.push('도착 뒤 15초 (0.5초마다 상태 거리/속도/무리감속/막힘): ' + tr.join(' ') + ' · 기본 속도 ' + T.tkV.toFixed(2));
+  out.push('90초 (9칸 안 도착 ' + (first / 30).toFixed(0) + '초): 터렛 명중 ' + shots + '발 · 피해 합 ' + Math.round(dmg) + ' · 빠져나가기 ' + stuckOut + '번 · 상태 비율 ' + JSON.stringify(ph) + ' · 9칸 안 거리 분포(칸: 프레임) ' + JSON.stringify(Object.assign({}, ds)));
+  const sc = scene.children.includes(P.mesh); breakObj(T.obj); for (let i = 0; i < 10; i++) stepWorld(1 / 30);
+  out.push('부서지기 전 터렛 그림 ' + sc + ' → 뒤 ' + scene.children.includes(P.mesh) + ' · gtP ' + T.gtP + ' · 보스 살아있나 ' + chBossAlive());
+  return out.join('\\n'); })()`), PIN));
+} console.log('errors', JSON.stringify(errs.slice(0, 4))); await b.close(); })();
