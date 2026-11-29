@@ -1,0 +1,7 @@
+(() => { me.hp = me.maxHp = 1e9; paused = true; window.__noRender = true;
+  const W = chWallObjs.filter((o) => !o.dead && !o.off && o.B && !o.B.parent); if (!W.length) return 'no wall objs';
+  W.sort((a, b) => Math.hypot(a.foot.x - me.foot.x, a.foot.z - me.foot.z) - Math.hypot(b.foot.x - me.foot.x, b.foot.z - me.foot.z));
+  const o = W[0], n0 = chips.length; breakObj(o);
+  const C = chips.slice(n0), ws = C.map((c) => c.m.scale.x), hs = C.map((c) => c.m.scale.y);
+  const doors = objs.filter((q) => q.type === 'door' && !q.dead && !q.off); const n1 = chips.length; if (doors.length) breakObj(doors[0]); const D = chips.slice(n1);
+  return { wallChips: C.length, wallChipMaxW: +Math.max(...ws).toFixed(3), wallChipAvgW: +(ws.reduce((t, v) => t + v, 0) / ws.length).toFixed(3), wallChipMaxH: +Math.max(...hs).toFixed(3), doorChips: D.length, doorChipMaxW: D.length ? +Math.max(...D.map((c) => c.m.scale.x)).toFixed(3) : null }; })()
