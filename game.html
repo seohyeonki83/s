@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c684</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c685</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -755,7 +755,7 @@
 #outg .pn .hd{margin-bottom:8px}#outg .pn .hd .t2{font-size:20px}
 #outg .pn .cd{padding:8px 12px;margin-bottom:6px}#outg .pn .cd .k{margin-bottom:2px}#outg .pn .rw{padding:2px 0}
 #outg .pn .cl{display:flex;align-items:center;gap:12px}#outg .pn .cl .tx{flex:1;min-width:0}#outg .pn .cl .bn{font-size:15px;font-weight:900;color:#ff8a80;margin-top:2px}#outg .pn .cl img{width:124px;height:70px;object-fit:cover;border-radius:10px;border:2px solid #3a2020;flex:none;display:block}
-#outg .pn .go{position:static;margin-top:4px;padding:13px 0;box-shadow:0 4px 0 #8a4205}#outg .pn .go:disabled{box-shadow:0 4px 0 #20262f}#outg .pn .hd.one{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}#outg .pn .hd.one .l{font-size:20px;font-weight:900}#outg .pn .hd.one .r{font-size:18px;font-weight:900;text-align:right;white-space:nowrap}#outg .pn .hd.one .ck{color:#ffd34d}#outg .pn .go{height:50px;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+#outg .pn .go{position:static;margin-top:4px;padding:13px 0;box-shadow:0 4px 0 #8a4205}#outg .pn .go:disabled{box-shadow:0 4px 0 #20262f}#outg .nd .nm{display:none}#outg .pn .hd.one{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}#outg .pn .hd.one .l{font-size:20px;font-weight:900}#outg .pn .hd.one .r{font-size:18px;font-weight:900;text-align:right;white-space:nowrap}#outg .pn .hd.one .ck{color:#ffd34d}#outg .pn .go{height:50px;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 #outg .bd.full .sh{padding-top:calc(64px + env(safe-area-inset-top,0px))}
 #outg .ugb .bd2.dot{min-width:0;width:14px;height:14px;padding:0;top:-4px;right:-3px;border:2px solid #0d1117}
 `;
@@ -974,7 +974,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       if (nx) {
         await pan(Math.max(0, nx.offsetLeft + nx.offsetParent.offsetLeft - map.clientWidth / 2), 900);
         await wait(250);
-        const fl = nx.querySelector('.lkI') || nx.querySelector('.nm'), [lx, ly] = ctr(fl);
+        const fl = nx.querySelector('.cbx') || nx, [lx, ly] = ctr(fl);   /* c685: 이름이 없어서 동그라미 줄이 흔들리고 깨진다 */
         fl.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-14deg)' }, { transform: 'rotate(12deg)' }, { transform: 'rotate(-8deg)' }, { transform: 'rotate(0)' }], { duration: 420 });
         await wait(430);
         for (let k = 0; k < 12; k++) { const p = document.createElement('div'); p.className = 'shard'; p.style.left = lx + 'px'; p.style.top = ly + 'px'; inn.appendChild(p); const a = k / 12 * Math.PI * 2 + Math.random() * 0.4, d = 60 + Math.random() * 70; p.animate([{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d - 6}px,${Math.sin(a) * d + 30}px) rotate(${Math.random() * 540}deg)`, opacity: 0 }], { duration: 800, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }); setTimeout(() => p.remove(), 850); }
