@@ -1,0 +1,25 @@
+// c678 검증: 새 아웃게임 — 지도 위 3분의 1 · 아래 설명 칸 · 늘 보이는 탭 (누르면 넘어가고 한 번 더 누르면 닫힘) · 동그라미 = 난이도 탭
+const { chromium } = require('playwright');
+const SAVE = Object.assign({ genes: 345, clr: { '1e': 1, '1n': 1 }, sub: { '1e0': 1 }, up: { hp: 8, ahp: 0, atk: 0 }, tr: {}, seen: {}, tut: true, mig: 1, v2: 1, v3: 1, v4: 1, v5: 1, u2: 1, u3: 1, t655: 1, t668: 1, t670: 1, enh: { awaken: 3, mutate: 25, taser: 40, cash: 21, bomb: 150 } }, JSON.parse(process.env.SV || '{}'));
+const V = process.argv[2] || 'c678', DSF = +(process.argv[3] || 1), W = +(process.env.VW || 390), H = +(process.env.VH || 844);
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF }); await ctx.addInitScript((sv) => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', 1); localStorage.setItem('rd_save_v1', JSON.stringify(sv)); } }, SAVE);
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file:///home/user/s/running-dead/chapter/' + V + '.html'); await p.waitForSelector('[data-ehs]', { timeout: 90000 }); await p.waitForTimeout(700);
+  const st = () => p.evaluate(() => { const r = (q) => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.height)]; };
+    return { top: r('#outg .top'), map: r('#outg .map'), pn: r('#outg .pn'), bt: r('#outg .bt'), full: r('#outg .bd.full'), tabs: [...document.querySelectorAll('.bt .ugb')].map((x) => x.textContent.trim().replace(/\d+$/, '') + (x.classList.contains('on') ? '*' : '')).join('|'), sel: [...document.querySelectorAll('.cb.sel')].map((x) => x.dataset.cb).join(','), pnT: ((document.querySelector('#outg .pn .t1') || {}).textContent || '') + ' / ' + ((document.querySelector('#outg .pn .t2') || {}).textContent || ''), pnHead: (document.querySelector('#outg .pn .sh') || { textContent: '' }).textContent.slice(0, 40), go: (document.querySelector('#outg .pn .go') || {}).textContent || null }; });
+  const shot = (n) => p.screenshot({ path: __dirname + '/t678_' + n + '.png' });
+  console.log('처음:', JSON.stringify(await st())); await shot('0');
+  await p.click('.cb[data-cb="1h"]'); await p.waitForTimeout(200); console.log('1 어려움:', JSON.stringify(await st())); await shot('1');
+  await p.click('.cb[data-cb="2n"]'); await p.waitForTimeout(200); console.log('2 보통(잠김):', JSON.stringify(await st()));
+  await p.click('.nd[data-st="3"] .nm'); await p.waitForTimeout(350); console.log('3 (잠긴 스테이지):', JSON.stringify((await st()).sel));
+  await p.click('.cb[data-cb="t"]'); await p.waitForTimeout(200); console.log('튜토리얼:', JSON.stringify(await st()));
+  await p.click('[data-ug]'); await p.waitForTimeout(250); console.log('성장:', JSON.stringify(await st())); await shot('2');
+  await p.click('[data-up="hp"]'); await p.waitForTimeout(300); await shot('2b'); await p.waitForTimeout(1400); console.log('성장 +1:', JSON.stringify(await p.evaluate(() => ({ badge: (document.querySelector('.bt .trb .bd2') || {}).textContent || null, genes: document.querySelector('.top .gp span').textContent, up: JSON.parse(localStorage.getItem('rd_save_v1')).up }))));
+  await p.click('[data-trs]'); await p.waitForTimeout(250); console.log('특성:', JSON.stringify(await st())); await shot('3');
+  await p.click('[data-ehs]'); await p.waitForTimeout(250); console.log('무기 강화:', JSON.stringify(await st())); await shot('4');
+  await p.click('[data-ehs]'); await p.waitForTimeout(250); console.log('무기 강화 한 번 더:', JSON.stringify(await st()));
+  await p.click('[data-ug]'); await p.waitForTimeout(200); await p.click('[data-ug]'); await p.waitForTimeout(200); console.log('성장 두 번:', JSON.stringify((await st()).tabs), JSON.stringify((await st()).pnT));
+  await p.click('[data-set]'); await p.waitForTimeout(200); console.log('설정:', JSON.stringify((await st()).pnHead)); await shot('5'); await p.click('[data-set]'); await p.waitForTimeout(200);
+  await p.click('.cb[data-cb="1h"]'); await p.waitForTimeout(200);
+  console.log('errors', JSON.stringify(errs.slice(0, 3))); await b.close(); })();
