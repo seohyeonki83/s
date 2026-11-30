@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c678</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c679</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -746,6 +746,18 @@
 #outg .cb.lkd{opacity:.55}#outg .cb.lkd::after{content:'🔒';font-size:14px}
 #outg .nd.seln .nm{background:#ffd34d;color:#241800}
 #outg .bt .trb.bump .bd2{animation:tpbump .5s ease-out}
+#outg .top{position:absolute;left:0;right:0;top:0;z-index:7;background:none;pointer-events:none}#outg .top>*{pointer-events:auto}#outg .top .ttl{pointer-events:none}
+#outg .top .gp{background:rgba(10,14,20,.72);border-color:rgba(255,255,255,.16);box-shadow:0 2px 8px rgba(0,0,0,.4)}#outg .top .gp.tpw{color:#fff;gap:6px}#outg .top .tb{background:rgba(10,14,20,.72);border-color:rgba(255,255,255,.16)}
+#outg .hint{display:none}
+#outg .map{flex:1 1 0}
+#outg .pn{flex:none;max-height:74%}
+#outg .pn .sh{padding:12px 16px 12px}
+#outg .pn .hd{margin-bottom:8px}#outg .pn .hd .t2{font-size:20px}
+#outg .pn .cd{padding:8px 12px;margin-bottom:6px}#outg .pn .cd .k{margin-bottom:2px}#outg .pn .rw{padding:2px 0}
+#outg .pn .cl{display:flex;align-items:center;gap:12px}#outg .pn .cl .tx{flex:1;min-width:0}#outg .pn .cl .bn{font-size:15px;font-weight:900;color:#ff8a80;margin-top:2px}#outg .pn .cl img{width:124px;height:70px;object-fit:cover;border-radius:10px;border:2px solid #3a2020;flex:none;display:block}
+#outg .pn .go{position:static;margin-top:4px;padding:13px 0;box-shadow:0 4px 0 #8a4205}#outg .pn .go:disabled{box-shadow:0 4px 0 #20262f}
+#outg .bd.full .sh{padding-top:calc(64px + env(safe-area-inset-top,0px))}
+#outg .ugb .bd2.dot{min-width:0;width:14px;height:14px;padding:0;top:-4px;right:-3px;border:2px solid #0d1117}
 `;
     document.head.appendChild(st);
     const pre = { hide: anim && !anim.t ? anim.n + anim.d : null, tut: !!(anim && anim.t), lock: null };   // c532: 연출 전 모습 (방금 깬 칸은 아직 빈칸 · 열릴 스테이지는 아직 잠김)
@@ -779,7 +791,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
 <g stroke="#2f5c54" stroke-width="4"><rect x="${NODES[0][0] * 24 - 80}" y="${NODES[0][1] * 10 - 130}" width="160" height="62" rx="8" fill="#a9d9cc"/><path d="M${NODES[0][0] * 24 - 44} ${NODES[0][1] * 10 - 130} a44 44 0 0 1 88 0 Z" fill="#c6eee3"/><rect x="${NODES[0][0] * 24 - 8}" y="${NODES[0][1] * 10 - 190}" width="16" height="22" fill="#7fb8a8"/></g>
 </svg>`;
     const draw = (keep) => {
-      let h = `<div class="top"><div class="gp">${CH_GENE_I(20)}<span>${CH_SV.genes}</span></div><div class="ttl"><span class="vr">${((document.getElementById('ver') || {}).textContent || '').match(/c\d+/) || ''}</span></div><button class="tb${mode === 'set' ? ' on' : ''}" data-set="1" aria-label="설정">⚙️</button></div><div class="mid"><div class="map"><div class="in">${mapSvg}`;
+      let h = `<div class="top"><div class="gp">${CH_GENE_I(20)}<span>${CH_SV.genes}</span></div><div class="gp tpw">${CH_TP_I(18)}<b class="tpn">${chTpLeft()}</b></div><div class="ttl"><span class="vr">${((document.getElementById('ver') || {}).textContent || '').match(/c\d+/) || ''}</span></div><button class="tb${mode === 'set' ? ' on' : ''}" data-set="1" aria-label="설정">⚙️</button></div><div class="mid"><div class="map"><div class="in">${mapSvg}`;
       NODES.forEach(([x, y], i) => {
         const n = i;
         if (n === 0) { h += `<div class="nd tn${selN === 0 ? ' seln' : ''}" data-tn="1" style="left:${x}%;top:${y}%"><div class="nm">생체 연구소</div><div class="cbx"><i class="cb ${pre.tut ? '' : 'on'}${selN === 0 ? ' sel' : ''}" data-cb="t"></i></div></div>`; return; }   // c520: 튜토리얼 = 지도 첫 깃발 (아웃게임에 왔으면 이미 클리어)
@@ -787,7 +799,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
         const ok = okN(n);
         h += `<div class="nd ${ok ? '' : 'lk'} ${n === curN ? 'cur' : ''} ${['e', 'n', 'h'].some((q) => cleared(n + q)) ? 'dn' : ''}${n === selN ? ' seln' : ''}" data-st="${n}" style="left:${x}%;top:${y}%"><div class="nm">${!ok ? '<span class="lkI">🔒 </span>' : ''}${CH_STG_INFO[n].nm}</div><div class="cbx">${['e', 'n', 'h'].map((q) => `<i class="cb ${cleared(n + q) ? 'on' : ''}${ok && !chUnlocked(n, q) ? ' lkd' : ''}${n === selN && q === selD ? ' sel' : ''}" data-cb="${n + q}"></i>`).join('')}</div></div>`;   /* c678: 동그라미 = 난이도 탭 버튼 */
       });
-      h += `</div></div><div class="hint">← 지도를 밀어서 둘러보기 →</div><div class="pn"></div></div><div class="bt"><button class="ugb${mode === 'ug' ? ' on' : ''}" data-ug="1"><span class="i">💪</span>성장</button><button class="ugb trb${mode === 'trs' ? ' on' : ''}" data-trs="1"><span class="i">${CH_TP_I(20)}</span>특성${chTpLeft() > 0 ? `<span class="bd2">${chTpLeft()}</span>` : ''}</button><button class="ugb ehb${mode === 'ehs' ? ' on' : ''}" data-ehs="1"><span class="i">${chEnhImg('taser', 20)}</span>무기 강화${chEuCan() > 0 ? `<span class="bd2">${chEuCan()}</span>` : ''}</button></div>`;   /* c678: 아래 탭은 늘 나와 있다 */
+      h += `</div></div><div class="pn"></div></div><div class="bt"><button class="ugb${mode === 'ug' ? ' on' : ''}" data-ug="1"><span class="i">💪</span>성장</button><button class="ugb trb${mode === 'trs' ? ' on' : ''}" data-trs="1"><span class="i">${CH_TP_I(20)}</span>특성${chTpLeft() > 0 ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb ehb${mode === 'ehs' ? ' on' : ''}" data-ehs="1"><span class="i">${chEnhImg('taser', 20)}</span>무기 강화${chEuCan() > 0 ? `<span class="bd2 dot"></span>` : ''}</button></div>`;   /* c678: 아래 탭은 늘 나와 있다 */
       ov.innerHTML = h;
       if (mode !== 'ug' && mode !== 'set') stagePanel();   // 성장 · 설정은 부른 쪽이 곧바로 다시 그린다
       const m = ov.querySelector('.map'), nd = ov.querySelector(selN ? `.nd[data-st="${selN}"]` : '.nd[data-tn]'); if (m && nd && keep === undefined) requestAnimationFrame(() => { m.scrollLeft = Math.max(0, nd.offsetLeft + nd.offsetParent.offsetLeft - m.clientWidth / 2); }); else if (m && keep !== undefined) m.scrollLeft = keep;
@@ -801,14 +813,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       sheet.innerHTML = `<div class="sh">${inner}</div>`;
       sheet.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.classList.contains('x')) { setMode(null); return; } onClick(b); }; };
     const stageHtml = (n, d) => {              // 지도 아래 칸 — 고른 스테이지 · 난이도의 설명 (난이도 탭은 지도의 동그라미가 한다)
-      if (!n) return `<div class="hd"><div><div class="t1">튜토리얼</div><div class="t2">생체 연구소</div></div></div><div class="ds">${CH_STORY.t}</div>` +
+      if (!n) return `<div class="hd"><div><div class="t1">튜토리얼</div><div class="t2">생체 연구소</div></div></div>` +
         `<div class="cd"><div class="k">목표</div><div class="v">생체 실험실을 탈출하라</div></div>` +
         `<div class="cd"><div class="k">보상</div><div class="rw got"><div class="gi">${CH_GENE_I()}500</div><div class="lb">첫 클리어 · 받음 ✓</div></div></div>` +
         `<button class="go" data-go="t">다시 하기</button>`;
       const I = CH_STG_INFO[n], key = n + d, ok = chUnlocked(n, d);
-      let h = `<div class="hd"><div><div class="t1">스테이지 ${n} · <span class="df ${d}">${CH_DIF_NM[d]}</span>${cleared(key) ? ' · ★ 클리어' : ''}</div><div class="t2">${I.nm}</div></div></div><div class="ds">${CH_STORY[n]}</div>`;
-      h += `<div class="cd"><div class="k">클리어 조건</div><div class="v">${chClrText(d, n)}</div></div>`;
-      { const BI = chBossI(n, d); if (n !== 2 || d === 'h') h += `<div class="cd bs"><div class="k">보스</div><img src="${BI[2] === 'bbot' ? CH_BBOT_IMG : CH_BOSS_IMG[BI[2]] || CH_BOSS_IMG.tank}" alt=""><div class="bn">${BI[0]}</div><div class="bbt">${BI[1]}</div></div>`; }   /* c617: 난이도마다 보스 */
+      let h = `<div class="hd"><div><div class="t1">스테이지 ${n} · <span class="df ${d}">${CH_DIF_NM[d]}</span>${cleared(key) ? ' · ★ 클리어' : ''}</div><div class="t2">${I.nm}</div></div></div>`;
+      { const BI = chBossI(n, d), bo = n !== 2 || d === 'h';   /* c679: 클리어 조건 + 보스 이름 · 오른쪽에 보스 그림 */
+        h += `<div class="cd cl"><div class="tx"><div class="k">클리어 조건</div><div class="v">${chClrText(d, n)}</div>${bo ? `<div class="bn">${BI[0]}</div>` : ''}</div>${bo ? `<img src="${BI[2] === 'bbot' ? CH_BBOT_IMG : CH_BOSS_IMG[BI[2]] || CH_BOSS_IMG.tank}" alt="">` : ''}</div>`; }
       const g = CH_CLR_G[d], got = cleared(key);
       h += `<div class="cd"><div class="k">보상</div><div class="rw ${got ? 'got' : ''}"><div class="gi">${CH_GENE_I()}${g}</div><div class="lb">첫 클리어 · ${CH_TP_I(14)}${CH_TP_CLR}${got ? ' · 받음 ✓' : ''}</div></div></div>`;
       h += `<div class="cd"><div class="k">서브 미션</div>${[0, 1].map((i) => { const dn = !!CH_SV.sub[key + i]; return `<div class="rw ${dn ? 'got' : ''}"><div class="ck" style="border:0;background:none;display:flex;align-items:center;justify-content:center">${CH_DIA(dn, 20)}</div><div class="lb">${chMisTxt(d, i, n)}</div><div class="gi">${CH_GENE_I()}${CH_SUB_G} · ${CH_TP_I(14)}${chTpSub(n, d)}</div></div>`; }).join('')}</div>`;
@@ -825,14 +837,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       if (mode === 'ug') upSheet(); else if (mode === 'trs') trSheet(); else if (mode === 'ehs') ehSheet(); else if (mode === 'set') setSheet(); else stagePanel(); };
     const markSel = () => { const k = selN ? selN + selD : 't'; for (const c of ov.querySelectorAll('.cb')) c.classList.toggle('sel', c.dataset.cb === k); for (const x of ov.querySelectorAll('.nd')) x.classList.toggle('seln', selN ? +x.dataset.st === selN : !!x.dataset.tn); };
     const pick = (n, d) => { selN = n; selD = n ? (d || defD(n)) : null; mode = null; closeSheet(); tabOn(); markSel(); stagePanel(); };   // 지도에서 스테이지 · 난이도를 골랐다 → 아래 칸에 그 설명
-    const chTpFly = (sh) => {   // c678: 게이지 끝 특성 아이콘이 아래 '특성' 탭으로 날아가 박히고, 그때 탭 숫자가 오른다
-      const from = sh && sh.querySelector('.ug.pop .ge'), tab = ov.querySelector('.bt .trb'); if (!from || !tab) return;
-      let num = tab.querySelector('.bd2'); const n1 = chTpLeft(); if (num) { if (n1 - 1 > 0) num.textContent = n1 - 1; else num.style.visibility = 'hidden'; }
-      const to = tab.querySelector('.i') || tab, a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), f = document.createElement('div'); f.className = 'tpfly'; f.innerHTML = CH_TP_I(26);
+    const chTpFly = (sh) => {   // c679: 게이지 끝 특성 아이콘이 위 재화 줄 '특성 포인트'로 날아가 박히고, 그때 숫자가 오른다
+      const from = sh && sh.querySelector('.ug.pop .ge'), pill = ov.querySelector('.top .tpw'), num = pill && pill.querySelector('.tpn'); if (!from || !pill) return;
+      const n1 = chTpLeft(); if (num) num.textContent = n1 - 1;
+      const to = pill.querySelector('svg') || pill, a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), f = document.createElement('div'); f.className = 'tpfly'; f.innerHTML = CH_TP_I(26);
       Object.assign(f.style, { position: 'fixed', left: a.left + a.width / 2 - 13 + 'px', top: a.top + a.height / 2 - 13 + 'px', zIndex: 3000, pointerEvents: 'none' }); document.body.appendChild(f); from.style.visibility = 'hidden';
       const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
-      const an = f.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * 0.45}px,${dy * 0.45 - 60}px) scale(1.8)`, opacity: 1, offset: 0.45 }, { transform: `translate(${dx}px,${dy}px) scale(0.7)`, opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' });
-      an.onfinish = () => { f.remove(); if (!tab.isConnected) return; if (!num || !num.isConnected) { num = document.createElement('span'); num.className = 'bd2'; tab.appendChild(num); } num.style.visibility = ''; num.textContent = chTpLeft(); tab.classList.remove('bump'); void tab.offsetWidth; tab.classList.add('bump'); };
+      const an = f.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * 0.45}px,${dy * 0.45 + 60}px) scale(1.8)`, opacity: 1, offset: 0.45 }, { transform: `translate(${dx}px,${dy}px) scale(0.7)`, opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' });
+      an.onfinish = () => { f.remove(); if (!pill.isConnected) return; if (num) num.textContent = chTpLeft(); pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); };
     };
     const upSheet = (pop, unl) => {   // c601: 라운드 — 한 능력 게이지를 채우면 +1 · MAX로 잠김 · 셋 다 채우면 한 번에 풀린다
       const R0 = chUpRound();
@@ -871,7 +883,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
         `<div class="de"><div><span>지금</span>${L ? D.fx(L) : '아직 없음'}</div>${mx ? '' : D.step ? `<div><span>다음</span>${D.fx((S + 1) * 3)} <small style="color:#8fa0b8;font-weight:800">(${3 - G}칸 남음)</small></div>` : `<div><span>다음</span>${D.fx(L + 1)}</div>`}</div>` +
         (mx ? `<div class="mxb">MAX</div>` : `<button class="up" data-tr="${D.k}" ${tp < c ? 'disabled' : ''}>강화 · ${CH_TP_I(18)} ${c}</button>`) + `</div>`;
       const row = (d) => { const l = chTrait(d.k), sl = Math.floor(l / 3); return `<button class="trt${d.k === D.k ? ' on' : ''}${pop === d.k ? ' pop' : ''}" data-sel="${d.k}"><span class="ic">${d.ic}</span><span class="tx"><span class="n1">${d.nm}</span>${g30(l, 8)}</span><span class="lv">${l >= CH_TR_MAX ? 'MAX' : sl + '/10'}</span></button>`; };
-      openSheet(`<div class="hd"><div><div class="t2">특성</div></div><button class="x">✕</button></div><div class="ds"><span class="tpw">${CH_TP_I(16)} 특성 포인트 <b class="tpn">${tp}</b></span> · 성장 게이지 1개 · 첫 클리어 5 · 서브 미션 쉬움 1 · 보통 2 · 어려움 3</div>` + det + `<div class="trl">${CH_TRD.map(row).join('')}</div>`,
+      openSheet(`<div class="hd"><div><div class="t2">특성</div></div><button class="x">✕</button></div>` + det + `<div class="trl">${CH_TRD.map(row).join('')}</div>`,
         (b) => { if (b.dataset.sel) { trSel = b.dataset.sel; trSheet(); return; }
           const k = b.dataset.tr; if (!k) return; const l = chTrait(k); if (l >= CH_TR_MAX || chTpLeft() < chTrCost(l)) return; CH_SV.tr[k] = l + 1; chSave(); { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } trSheet(k, (l + 1) % 3 === 0); });
       const t = sheet && sheet.querySelector('.sh'); if (t) t.scrollTop = keep;
