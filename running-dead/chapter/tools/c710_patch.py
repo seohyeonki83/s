@@ -1,0 +1,1 @@
+C710_R = [('  const chCashR = (n) => SIGHT * 0.5 + (21.63 - SIGHT * 0.5) * Math.max(0, Math.min(10, n)) / 10;', '  const chCashR = (n) => SIGHT * 0.5 * 1.2 + (21.63 - SIGHT * 0.5) * Math.max(0, Math.min(10, n)) / 10;   /* c710: 시작 1.2배 · 거기서부터 같은 폭으로 자란다 */')]
