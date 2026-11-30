@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c705</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c706</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -11586,22 +11586,27 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return `<svg viewBox="0 0 120 120" width="1.5em" height="1.5em" style="display:block;margin:0 auto"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}"/>${type === 'zombie' ? '' : dia(r * 0.375, '#1c1c1e') + dia(r * 0.27, '#b05cff')}</svg>`;
   }
   const chMutFoc = [];                         // c449: 동료 획득창마다 비출 동료 (덩치 · 히드라)
+  let chMutAt = null;                          // c706: 지금 비추는 동료와 그 화면 자리
   function chShowMut(type) {                  // c316: 덩치·히드라 동료를 얻었다 — 무기 획득창과 같은 창 (사용자 문구 그대로)
     acqOpen = true; paused = true; stopInput();
     if (CHAPTER && type !== 'zombie') { const b = chMutFoc.shift(); if (b && bodies.includes(b) && !chMutPanned) {   // c449: 먼저 카메라가 그 동료로 가서 비춘다
       const P = new THREE.Vector3(b.foot.x, 0, b.foot.z).addScaledVector(UP, b.halfH || RADIUS), [sx, sy] = viewCenter(), o = centerOn(P.x, P.y, P.z, sx, sy);
-      chMutPanned = true; panCam(o.x, o.z, () => { hiOn(b.mesh); setTimeout(() => { hiOff(); chShowMut(type); }, 1100); }); return; } }
-    const back = chMutPanned; chMutPanned = false;
+      chMutPanned = true; chMutAt = { b, P }; panTut(o.x, o.z, () => { hiOn(b.mesh, HI_T * CH_TUT_FX); chShowMut(type); }); return; } }   /* c706: 멈추자마자 동료를 밝히고 창을 바로 (1.1초 기다림 없음) */
+    const back = chMutPanned, at = chMutAt; chMutPanned = false; chMutAt = null;
     const ov = document.createElement('div');
     ov.id = 'acq'; ov.dataset.kind = 'mut:' + type;
     const name = chBr.mutate && type !== 'zombie' ? (chBr.mutate === 'monster' ? '괴물 ' : '흡수 ') + (type === 'armor' ? '덩치' : '히드라') : type === 'armor' ? '덩치 변이 좀비' : type === 'zombie' ? '좀비' : '히드라 변이 좀비',   /* c350: 변이 동료는 이름에 "변이" */ ds = type === 'zombie' ? '동료를 획득했습니다. 더 많은 동료를 모으세요.' : type === 'armor' ? '덩치 큰 동료를 얻었습니다. 밀어붙이세요' : '토사물을 내뿜는 동료를 얻었습니다. 원거리 공격이 가능합니다.';
     ov.innerHTML = `<div style="font:900 54px/1 var(--font);letter-spacing:3px;color:#ff4a3a;text-shadow:0 0 16px rgba(255,60,0,0.95),0 0 44px #ff2a00,0 4px 10px rgba(0,0,0,0.85);animation:wpnpop 0.45s ease-out both;margin-bottom:14px">동료 획득</div><div class="big">${chMutIcon(type)}</div><div class="t" style="font-size:30px;color:#ffd34d">${name}</div><div class="ds">${ds}</div>`;
     stage.appendChild(ov);
+    if (back && at) {   /* c706: 어둠은 동료 밝히기가 맡는다 (창 바탕은 투명) · 설명은 동료 아래로 */
+      ov.style.background = 'transparent'; ov.style.animation = 'none';
+      const [, cy] = toStage(at.P), hh = cy - toStage(tQ.copy(at.P).addScaledVector(UP, at.b.halfH || RADIUS))[1], ds = ov.querySelector('.ds');
+      ds.style.position = 'absolute'; ds.style.left = '0'; ds.style.right = '0'; ds.style.margin = '0 auto'; ds.style.top = (cy + hh + 30) + 'px';
+    }
     tapOk(ov, '확인', () => {
       if (ov.dataset.done) return;
       ov.dataset.done = '1';
-      ov.style.transition = 'opacity 0.25s'; ov.style.opacity = '0';
-      setTimeout(() => { ov.remove(); if (back) panCam(0, 0, () => { acqOpen = false; paused = false; last = 0; }); else { acqOpen = false; paused = false; last = 0; } }, 260);   // c449: 확인 → 카메라가 나에게 돌아온 뒤 다시 움직인다
+      ov.remove(); if (back) { hiOff(); renderer.render(scene, camera); panTut(0, 0, () => { acqOpen = false; paused = false; last = 0; }); } else { acqOpen = false; paused = false; last = 0; }   /* c706: 확인 → 창이 바로 사라지고 카메라가 바로 돌아간다 */   // c449: 확인 → 카메라가 나에게 돌아온 뒤 다시 움직인다
     });
   }
   let chMutPanned = false;
