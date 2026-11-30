@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c658</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c659</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -4087,6 +4087,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   // 좀비가 HP 있는 시민을 노리면: 근접 거리까지 달려가서 1초마다 때린다 (HP가 0이 되면 그다음은 덮치기)
   function chHydDrone(z) { let best = null, bd = z.sense * 0.91 * chHydK(z); for (const d of chDrones) { const q = Math.hypot(d.x - z.foot.x, d.z - z.foot.z); if (!d.dead && q <= bd && !fireBlocked(z.foot.x, z.foot.z, d.x, d.z)) { bd = q; best = d; } } return best; }   // c374
   const chHydCan = (z, c) => c.hp > 0 && Math.hypot(c.foot.x - z.foot.x, c.foot.z - z.foot.z) <= z.sense * 0.91 * chHydK(z) && !fireBlocked(z.foot.x, z.foot.z, c.foot.x, c.foot.z);   // c622: 히드라인 내가 지금 쏠 수 있는 사람인가 (hydraMe와 같은 조건)
+  const chHydBuf = [];
+  function chHydBest(z) {                    // c659: 히드라인 나 — 사거리 안 · 공격선이 트인 산 적 가운데 가장 가까운 사람
+    const R = z.sense * 0.91 * chHydK(z); let best = null, bd = Infinity;
+    for (const c of nearIn(cCells, z.foot.x, z.foot.z, R, chHydBuf)) { if (c.kind !== 'citizen' || c.dead || !(c.hp > 0) || c.state === 'held') continue; const d = Math.hypot(c.foot.x - z.foot.x, c.foot.z - z.foot.z); if (d < bd && chHydCan(z, c)) { bd = d; best = c; } }
+    return best;
+  }
   function hydraMe(z, c, dt) {               // v558: 히드라로 각성한 나 — 사거리 안이면 서서 토사물
     if (z !== me || z.mut !== 'hydra' || !c || c.kind === 'citizen' && c.hp <= 0) return false;
     const [px, pz] = c.kind === 'obj' ? objPoint(c, z) : [c.foot.x, c.foot.z];
@@ -4624,7 +4630,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       } else {
         const t = aimed && aimed.kind === 'citizen' && !aimed.marked && chSameSp(aimed.space, z.space) && !(CHAPTER && z === me && me.mut && chDown(aimed) && chMeYield(aimed)) ? aimed : ready;   /* c57 */   // 테두리가 떠 있던 시민은 무조건 노린다 (문 밖으로 나가 버렸으면 빼고)
         const prey = huntable(z, p) ? p : null;
-        const adj = CHAPTER && !t && !prey ? chAdjFoe(z) : null, go = (CHAPTER && !z.space ? chDownDrone(z) : null) || (CHAPTER && z === me && z.mut === 'hydra' && !z.space ? chHydDrone(z) : null) || t || prey || adj;   /* c398: 땅에 떨어진 드론 = 저격수처럼 맨 먼저 (나·동료) */   /* c375: 히드라인 나도 드론이 1순위 */   /* c374: 히드라인 나 — 노릴 사람이 없으면 드론 */   /* c205: t·prey가 있으면 안 쓰인다 */   /* c64: 3명 제한에 걸렸어도 근접 거리 안의 적은 친다 */
+        let adj = CHAPTER && !t && !prey ? chAdjFoe(z) : null, go = (CHAPTER && !z.space ? chDownDrone(z) : null) || (CHAPTER && z === me && z.mut === 'hydra' && !z.space ? chHydDrone(z) : null) || t || prey || adj;   /* c398: 땅에 떨어진 드론 = 저격수처럼 맨 먼저 (나·동료) */   /* c375: 히드라인 나도 드론이 1순위 */   /* c374: 히드라인 나 — 노릴 사람이 없으면 드론 */   /* c205: t·prey가 있으면 안 쓰인다 */   /* c64: 3명 제한에 걸렸어도 근접 거리 안의 적은 친다 */
         if (z !== me) {
           if (go) z.phase = 'track';               // 동료 좀비: 사냥이 끝나면 자기 자리로 간 다음 배회
           if (prey && !t && chDown(prey)) claimPrey(z, prey); else unclaim(z);   // HP 0 시민을 쫓는 동안 찜 (덮치면 marked가 대신한다)
@@ -4638,6 +4644,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
           if (cb && (!go || cd < Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) - RADIUS)) { z.carT = z.carHold === cb ? (z.carT || 0) + dt : dt; z.carHold = cb; } else { z.carT = 0; z.carHold = null; }
           if (z.carT >= 1.25) forced = z.carHold; if (noObj || CHAPTER) forced = null; }   // v501: 2.5 → 1.25초
         let ob = forced || (!t && !noObj && !(CHAPTER && go) ? nearObj(z) : null);
+        if (CHAPTER && z === me && z.mut === 'hydra' && (!go || (go.kind === 'citizen' && !chHydCan(z, go)))) { const hb = chHydBest(z); if (hb) go = hb; }   /* c659: 멍때림 — 쏠 수 있는 적이 있으면 그 적 */
         const hydShot = CHAPTER && z === me && z.mut === 'hydra' && !!go && go.kind === 'citizen' && chHydCan(z, go);   /* c622 */
         if (hydShot) z.meLock = null;   // 치던 문 · 금고도 놓는다
         if (CHAPTER && z === me && !t && !hydShot && go && go.kind === 'citizen' && !go.sniper) { if (!ob) { const d = nearObj(z); if (d && (d.type === 'door' || d.type === 'wall')) ob = d;   /* c209: 벽도 */ } if (!sf) sf = nearSafe(z); }   // c186: 나 — 문·금고 = 사람과 같은 순위 (저격수만 먼저)   // c145: 나 — 문은 하양과 같은 순위 (노릴 사람이 하양이면 더 가까운 쪽을 친다)
@@ -6855,7 +6862,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     const pool = cand.filter((z) => T.d || T.tk ? !z.space : z.space === T.sp), use = pool.length ? pool : cand;
     const best = use.reduce((a, z) => Math.hypot(z.foot.x - T.x, z.foot.z - T.z) < Math.hypot(a.foot.x - T.x, a.foot.z - T.z) ? z : a);
     chBombCharge(best, R); const B = best.bombing; if (!B) return true;
-    if (T.c) B.tg = T.c; else if (T.d) B.drone = T.d; else { const tk = T.tk; B.drone = { get x() { return tk.x; }, get z() { return tk.z; }, get dead() { return tk.wreck; } }; }   // 보스 — 드론처럼 그 자리로 뛰어들어 터진다
+    if (T.c) B.tg = T.c; else if (T.d) B.drone = T.d; else { const tk = T.tk; B.drone = { tk, get x() { return tk.x; }, get z() { return tk.z; }, get dead() { return tk.wreck; } }; }   /* c659: tk = 겉면 닿기용 */   // 보스 — 드론처럼 그 자리로 뛰어들어 터진다
     return true;
   }
   function useBomb() {                        // v520: 맵 전체 동료 중 — 터지는 범위 안에 있는 가장 높은 티어(저격수 > 군인 > 경찰 > 빨강 > 주황 > 노랑)를 맞힐 수 있는 동료들 가운데, 범위 안 적이 가장 많은 동료가 터진다
@@ -6917,7 +6924,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
         const dx = D.x - z.foot.x, dz = D.z - z.foot.z, d = Math.hypot(dx, dz) || 1e-6;
         if (!B.pounce && d <= ATTACK) B.pounce = true;
         const v = B.pounce ? z.speed * POUNCE : z.speed;
-        if (d <= 0.3 + v * dt) { chBombBoom(z); return; }
+        if (d <= 0.3 + v * dt || (D.tk && D.tk.obj && objGap(D.tk.obj, z) - (z.r || BODY) <= 0.25 + v * dt)) { chBombBoom(z); return; }   /* c659: 보스 차량은 겉면에 닿으면 */
         if (B.pounce) z.vel.set(dx / d * v, dz / d * v); else steer(z.vel, wantV.set(dx / d * v, dz / d * v), ACCEL * dt);
         return;
       }

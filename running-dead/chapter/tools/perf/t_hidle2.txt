@@ -1,0 +1,18 @@
+(() => { paused = true; window.__noRender = true; window.__hd = {};
+  const mkHyd = () => { for (let k = 0; k < 60 && me.mut !== 'hydra'; k++) { if (me.mut) { me.mut = null; me.r = MY_BODY; delete me.halfH; me.mesh.scale.setScalar(1); if (me.catK) { me.maxHp /= me.catK; me.catK = 0; } } awakenMe(99999); } };
+  const foes = bodies.filter((c) => c.kind === 'citizen' && !c.dead && (c.police || c.soldier || c.sg || c.guard || c.attacker || c.vig) && !c.space);
+  const out = { tries: 0, idle: [], spits: 0, strikes: 0 };
+  const SP = spit; spit = (z, c) => { if (z === me) out.spits++; SP(z, c); }; const ST = strike; strike = (a, v) => { if (a === me) out.strikes++; ST(a, v); };
+  for (let r = 0; r < 16 && r < foes.length; r++) {
+    const F = foes[(r * 7) % foes.length]; if (F.dead) continue;
+    let x = F.foot.x + 2, z = F.foot.z; if (spaceOf(x, z) || !freeSpot(x, z, null)) { x = F.foot.x - 2; } if (spaceOf(x, z) || !freeSpot(x, z, null)) continue;
+    me.foot.set(x, 0, z); me.space = null; me.vel.set(0, 0); mkHyd(); if (me.mut !== 'hydra') return 'nohyd'; out.tries++;
+    let lastAtk = 0, n0 = out.spits + out.strikes, idleRun = 0;
+    for (let f = 0; f < 900; f++) { paused = false; me.hp = me.maxHp; pid = null; move.set(0, 0); if (me.mut !== 'hydra') mkHyd();
+      stepWorld(1 / 60); document.querySelectorAll('#pick, .sqx, #misx').forEach((e) => e.remove()); lvOpen = false; acqOpen = false; chMisQ.length = 0;
+      const n = out.spits + out.strikes; if (n !== n0) { n0 = n; lastAtk = f; }
+      let near = null, nd = 1e9; for (const c of bodies) { if (c.kind !== 'citizen' || c.dead || c.hp <= 0 || c.sleep) continue; const d = Math.hypot(c.foot.x - me.foot.x, c.foot.z - me.foot.z); if (d < nd && (chHydCan(me, c) || (d < MELEE + 0.6 && chSameSp(c.space, me.space)))) { nd = d; near = c; } }
+      if (near && f - lastAtk > 60) { idleRun++; if (idleRun === 1 && out.idle.length < 15) out.idle.push({ r, f, d: +nd.toFixed(2), kind: near.police ? 'police' : near.soldier ? 'soldier' : near.sg ? 'sg' : near.guard ? 'guard' : 'cit', hp: Math.round(near.hp), sameSp: chSameSp(near.space, me.space), meSp: !!me.space, foeSp: !!near.space, blocked: fireBlocked(me.foot.x, me.foot.z, near.foot.x, near.foot.z), can: chHydCan(me, near), mode: me.mode, marked: !!near.marked, v: Object.assign({}, window.__hd.v), mv: +Math.hypot(me.vel.x, me.vel.y).toFixed(2), hb: (() => { const h = chHydBest(me); return h ? (h === near ? 'same' : 'other') : null; })(), atkT: +me.atkT.toFixed(2), R: +(me.sense * 0.91 * chHydK(me)).toFixed(2), nearHeld: near.state, gid: window.__hd.go === near }); } else idleRun = 0;
+    }
+  }
+  spit = SP; strike = ST; return JSON.stringify(out); })()
