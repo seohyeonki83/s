@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c685</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c686</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -813,14 +813,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     const stageHtml = (n, d) => {              // 지도 아래 칸 — 고른 스테이지 · 난이도의 설명 (난이도 탭은 지도의 동그라미가 한다)
       if (!n) return `<div class="hd one"><div class="l">튜토리얼</div><div class="r">생체 연구소</div></div>` +
         `<div class="cd"><div class="k">목표</div><div class="v">생체 실험실을 탈출하라</div></div>` +
-        `<div class="cd"><div class="k">보상</div><div class="rw got"><div class="ck" style="border:0;background:none;display:flex;align-items:center;justify-content:center">${CH_DIA(true, 20)}</div><div class="lb"></div><div class="gi">${CH_GENE_I()}500</div></div></div>` +
+        `<div class="cd"><div class="rw got"><div class="lb">클리어 보상</div><div class="gi">${CH_GENE_I()}500</div></div></div>` +
         `<button class="go" data-go="t">다시 하기</button>`;
       const I = CH_STG_INFO[n], key = n + d, ok = chUnlocked(n, d);
       let h = `<div class="hd one"><div class="l">스테이지 ${n}</div><div class="r">${I.nm} <span class="df ${d}">${CH_DIF_NM[d]}</span>${cleared(key) ? ' <span class="ck">★</span>' : ''}</div></div>`;
       { const BI = chBossI(n, d), bo = n !== 2 || d === 'h';   /* c679: 클리어 조건 + 보스 이름 · 오른쪽에 보스 그림 */
         h += `<div class="cd cl"><div class="tx"><div class="k">클리어 조건</div><div class="v">${chClrText(d, n)}</div>${bo ? `<div class="bn">${BI[0]}</div>` : ''}</div>${bo ? `<img src="${BI[2] === 'bbot' ? CH_BBOT_IMG : CH_BOSS_IMG[BI[2]] || CH_BOSS_IMG.tank}" alt="">` : ''}</div>`; }
       const g = CH_CLR_G[d], got = cleared(key);
-      h += `<div class="cd"><div class="k">보상</div><div class="rw ${got ? 'got' : ''}"><div class="ck" style="border:0;background:none;display:flex;align-items:center;justify-content:center">${CH_DIA(got, 20)}</div><div class="lb"></div><div class="gi">${CH_GENE_I()}${g} · ${CH_TP_I(14)}${CH_TP_CLR}</div></div></div>`;
+      h += `<div class="cd"><div class="rw ${got ? 'got' : ''}"><div class="lb">클리어 보상</div><div class="gi">${CH_GENE_I()}${g} · ${CH_TP_I(14)}${CH_TP_CLR}</div></div></div>`;
       h += `<div class="cd"><div class="k">서브 미션</div>${[0, 1].map((i) => { const dn = !!CH_SV.sub[key + i]; return `<div class="rw ${dn ? 'got' : ''}"><div class="ck" style="border:0;background:none;display:flex;align-items:center;justify-content:center">${CH_DIA(dn, 20)}</div><div class="lb">${chMisTxt(d, i, n)}</div><div class="gi">${CH_GENE_I()}${CH_SUB_G} · ${CH_TP_I(14)}${chTpSub(n, d)}</div></div>`; }).join('')}</div>`;
       h += ok ? `<button class="go" data-go="1">시작하기</button>` : `<button class="go" disabled>🔒 ${chLockWhy(n, d)}</button>`;
       return h;
