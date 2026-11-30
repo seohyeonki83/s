@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c703</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c704</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7219,7 +7219,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     else if (CH_RUN && win) {
       const key = CH_STG + CH_DIF;
       if (!CH_SV.clr[key]) { chAnimKey = 'rd-anim:' + CH_STG + ':' + CH_DIF; const g = CH_CLR_G[CH_DIF]; add += g; R.push(['★', CH_DIF_NM[CH_DIF] + ' 첫 클리어 · ✦+' + CH_TP_CLR, g, true]); CH_SV.clr[key] = 1; } else R.push(['★', CH_DIF_NM[CH_DIF] + ' 클리어 (이미 받음)', 0, false]);
-      chMis.forEach((m, i) => { const k = key + i; if (m.done && !CH_SV.sub[k]) { add += CH_SUB_G; R.push(['🎖', '서브 미션 ' + (i + 1) + ' · ✦+' + chTpSub(CH_STG), CH_SUB_G, true]); CH_SV.sub[k] = 1; } });
+      chMis.forEach((m, i) => { const k = key + i; if (m.done && !CH_SV.sub[k]) { add += CH_SUB_G; R.push([`<span style="display:inline-flex">${CH_DIA(true, 18)}</span>`, '서브 미션 ' + (i + 1) + ' · ✦+' + chTpSub(CH_STG), CH_SUB_G, true]); CH_SV.sub[k] = 1; } });
     }
     CH_SV.genes += add; chSave();
     const G = CH_GENE_I(16);
@@ -7230,7 +7230,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     h += `<div style="width:min(340px,88vw);margin-top:10px">` + row('🧟', '적 처치 · 감염', chRunGenes, false) + R.map(([ic, nm, g, nw]) => row(ic, nm, g, nw)).join('') + chEnhRow();   /* c672 */
     if (CH_RUN) { const lost = !win;   /* c623: 지면 — 달성했던 서브 미션은 연출 없이 바로 빨간 X */
       h += `<div style="margin-top:12px;font:900 11px system-ui;color:#8fa0b8;letter-spacing:1px">서브 미션${win ? '' : ' · 실패해서 받지 못함'}</div>` + [0, 1].map((i) => { const dn = chMis[i].done, cx = lost && dn && !chMis[i].prev;   /* c648 */
-        return `<div style="display:flex;align-items:center;gap:8px;margin-top:5px;font:700 13px system-ui;color:${dn && !lost ? '#fff' : '#8a93a3'}"><span style="width:20px;height:20px;border-radius:6px;border:2px solid ${cx ? '#ff5a5a' : dn ? '#5fd38f' : '#4a5668'};background:${cx ? '#4a1518' : dn ? '#2e9e5b' : 'transparent'};display:flex;align-items:center;justify-content:center;font:900 13px system-ui;flex:none;color:${cx ? '#ff6b6b' : '#fff'}">${cx ? '✕' : dn ? '✓' : ''}</span>${chMisTxt(CH_DIF, i)}</div>`; }).join(''); }
+        return `<div style="display:flex;align-items:center;gap:8px;margin-top:5px;font:700 13px system-ui;color:${dn && !lost ? '#ffd34d' : '#8a93a3'}"><span style="display:flex;flex:none">${CH_DIA(dn && !lost, 20)}</span>${chMisTxt(CH_DIF, i)}</div>`; }).join(''); }
     h += `<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #3a4250;margin-top:14px;padding-top:10px;font:900 15px system-ui"><span>보유 유전자</span><span style="display:flex;align-items:center;gap:5px">${G}${CH_SV.genes}</span></div></div>`;
     h += `<div style="display:flex;gap:10px;margin-top:16px;width:min(340px,88vw)"><button data-a="map" style="flex:1;font:900 17px system-ui;color:#fff;background:#2a3340;border:none;border-radius:14px;padding:13px 0">지도로</button><button data-a="again" style="flex:1;font:900 17px system-ui;color:#2b1400;background:linear-gradient(#ffb547,#f07b12);border:none;border-radius:14px;padding:13px 0">다시 하기</button></div>`;
     ov.innerHTML = h; stage.appendChild(ov);
