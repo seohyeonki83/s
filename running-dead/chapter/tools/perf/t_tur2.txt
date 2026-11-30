@@ -1,0 +1,9 @@
+(() => { me.hp = me.maxHp = 1e9; paused = true; window.__noRender = true;
+  const T = bodies.filter((b) => b.turret); if (!T.length) return 'no turret';
+  const p0 = T.map((t) => [t.foot.x, t.foot.z]); let maxMid = 0, kn = [];
+  const CC = collide; collide = (dt) => { CC(dt); for (let i = 0; i < T.length; i++) maxMid = Math.max(maxMid, Math.hypot(T[i].foot.x - p0[i][0], T[i].foot.z - p0[i][1])); };
+  chNoMix = true; for (const t of T) for (let k = 0; k < 12; k++) { const a = k * 0.52, x = t.foot.x + Math.cos(a) * 0.8, z = t.foot.z + Math.sin(a) * 0.8; if (!freeSpot(x, z, null)) continue; const c = addCitizen(x, z, square(x, z), ''); c.sleep = false; makeZombie(c); if (!zombies.includes(c)) zombies.push(c); c.vel.set((t.foot.x - x) * 20, (t.foot.z - z) * 20); } chNoMix = false;
+  for (let f = 0; f < 240; f++) { paused = false; me.hp = me.maxHp; for (const t of T) { t.hp = t.maxHp; if (f % 30 === 0) kn.push(giveKnock(t, 1, 0, 8, 0.4)); }
+    stepWorld(1 / 60); document.querySelectorAll('#pick, .sqx, #misx').forEach((e) => e.remove()); lvOpen = false; chMisQ.length = 0; }
+  collide = CC;
+  return JSON.stringify({ n: T.length, endMove: Math.max(...T.map((t, i) => Math.hypot(t.foot.x - p0[i][0], t.foot.z - p0[i][1]))).toFixed(4), midAfterCollide: maxMid.toFixed(4), knockAccepted: kn.filter(Boolean).length, alive: T.filter((t) => bodies.includes(t)).length }); })()
