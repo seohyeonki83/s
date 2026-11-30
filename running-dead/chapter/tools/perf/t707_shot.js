@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.addInitScript(() => { window.__seed = 145421; });
+  const p = await ctx.newPage(); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file://' + __dirname + '/../var/' + process.argv[2] + '.html');
+  await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 }); await p.waitForTimeout(800);
+  const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
+  await press('#ldx .go'); await p.waitForTimeout(1500); await press('.okBtn'); await p.waitForTimeout(1200); await press('.okBtn'); await p.waitForTimeout(800);
+  const info = await p.evaluate(() => window.__rd.ev(`(() => { const bx = bodies.find((b) => b.box && !b.dead); if (!bx) return 'nobox'; const sf = bodies.filter((b) => b.kind === 'safe' && !b.prop && !b.dead).sort((a, c) => Math.hypot(a.foot.x - bx.foot.x, a.foot.z - bx.foot.z) - Math.hypot(c.foot.x - bx.foot.x, c.foot.z - bx.foot.z))[0];
+    sf.foot.x = bx.foot.x + 3.2; sf.foot.z = bx.foot.z; sf.mesh.position.x = bx.mesh.position.x + 3.2; sf.mesh.position.z = bx.mesh.position.z; me.foot.x = bx.foot.x + 1.6; me.foot.z = bx.foot.z + 3; paused = true; const [sx, sy] = viewCenter(); const o = centerOn(bx.foot.x + 1.6, 0, bx.foot.z, sx, sy); camOff.set(o.x, o.z); place(); draw(0); renderer.render(scene, camera); return bx.prop; })()`));
+  await p.waitForTimeout(300); await p.screenshot({ path: process.argv[3], clip: { x: 0, y: 150, width: 390, height: 420 } }); console.log(info); await b.close(); })();
