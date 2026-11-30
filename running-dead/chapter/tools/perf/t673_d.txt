@@ -1,0 +1,22 @@
+(() => { const out = {}; const f = (v) => +(+v).toFixed(2); window.__noRender = true; chSecWakeAll(); me.hp = me.maxHp = 1e9;
+  const clear = () => { const cut = bodies.filter((b) => b.kind === 'citizen' && Math.hypot(b.foot.x - me.foot.x, b.foot.z - me.foot.z) < 80); for (const b of cut) { for (const o of [b.mesh, b.hpBar, b.icon, b.gauge, b.mark, b.tracer, b.tracer2]) if (o && o.parent) o.parent.remove(o); b.kind = 'gone'; } bodies.splice(0, bodies.length, ...bodies.filter((b) => b.kind !== 'gone')); };
+  const X = me.foot.x, Z = me.foot.z;
+  const put = (dx, dz, type = '') => { chExact = true; const nm = chNoMix; chNoMix = true; const c = chPut(X + dx, Z + dz, { x0: X + dx - 1, z0: Z + dz - 1, x1: X + dx + 1, z1: Z + dz + 1 }, type, null); chNoMix = nm; chExact = false; c.sleep = true; return c; };
+  const gain = (k) => { if (!items.find((x) => x.kind === k)) chGain(k); const it = items.find((x) => x.kind === k); it.off = false; it.ammo = 3; return it; };
+  // ── 기계 유혹: 사각 로봇 ──
+  const mach = (eu) => { CH_SV.eu = eu; clear(); for (const k of cashes.slice()) removeCash(k); const r = put(5, 0, 'robot'); r.sleep = false; gain('cash'); useItem('cash'); const st0 = r.state, rl = r.robotLure || 0; let t = 0; for (let i = 0; i < 60 * 12 && r.state === 'lured'; i++) { luredStep(r, 1 / 60); t += 1 / 60; } return { robot: !!r.robot, st0, robotLure: f(rl), dur: f(t) }; };
+  out.mach0 = mach({ cash_str: 10 }); out.mach1 = mach({ cash_mach: 1, cash_str: 10 }); out.mach10 = mach({ cash_mach: 10 });
+  // ── 오작동: 확률 경계 (10단계 25% · 1단계 5%) · 보스 제외 ──
+  const R0 = Math.random; const mal = (eu, rv, boss) => { CH_SV.eu = eu; clear(); const r = put(4, 0, 'robot'); if (boss) r.bBoss = true; Math.random = () => rv; const ok = chMadRoll0(r); Math.random = R0; const res = { ok, mad: !!r.mad }; if (r.mad) { chMadEnd(r); } return res; };
+  out.mal10_024 = mal({ taser_mal: 10 }, 0.24); out.mal10_026 = mal({ taser_mal: 10 }, 0.26); out.mal1_004 = mal({ taser_mal: 1 }, 0.04); out.mal1_006 = mal({ taser_mal: 1 }, 0.06); out.mal0 = mal({}, 0.0); out.malBoss = mal({ taser_mal: 10 }, 0.0, true);
+  // ── 덩치 범위 공격: 앞쪽 70도 · 거리 = (근접 + 몸) × 1.2 × 2 × 0.2 × 단계 ──
+  const spl = (eu) => { CH_SV.eu = eu; clear(); const a = put(3, 0, ''); makeZombie(a); a.foot.set(X + 3, 0, Z); mutate(a, 'armor'); const base = (MELEE + (a.r - BODY)) * 1.2 * 2;
+    const v = put(4.2, 0, ''); const T = [[20, 2.5], [33, 2.5], [38, 2.5], [60, 2.5], [0, 4.4], [0, 4.8], [0, 9.0], [0, 9.3]].map(([deg, d]) => { const c = put(3 + Math.cos(deg * Math.PI / 180) * d, Math.sin(deg * Math.PI / 180) * d, ''); c.hp = c.maxHp = 1e6; return [deg, d, c]; });
+    v.hp = v.maxHp = 1e6; landHit(a, v, 10);
+    return { splK: f(chSplK(a)), R: f(base * chSplK(a)), hit: T.map(([deg, d, c]) => deg + '°/' + d + ':' + (c.hp < 1e6 ? 'O' : '-')).join(' ') }; };
+  out.spl0 = spl({}); out.spl5 = spl({ mutate_mut: 5 }); out.spl10 = spl({ mutate_mut: 10 }); out.splAwakenOnly = spl({ awaken_mut: 10 });
+  // ── 히드라: 회피 확률 · 사거리 · 뿔 · 돌기 ──
+  const hyd = (eu) => { CH_SV.eu = eu; clear(); const a = put(3, 0, ''); makeZombie(a); mutate(a, 'hydra'); a.hp = a.maxHp = 1e9; const e = put(5, 0, 'attacker'); let miss = 0; const N = 4000; for (let i = 0; i < N; i++) { const h0 = a.hp; landHit(e, a, 1); if (a.hp === h0) miss++; }
+    chMutLook(a); return { dodge: f(miss / N), range: f(a.sense * 0.91 * chHydK(a)), horn: !!a.brHorn, bump: !!a.brBump, bumpN: a.brBump ? a.brBump.children.length : 0 }; };
+  out.hyd0 = hyd({}); out.hyd1 = hyd({ mutate_mut: 1, mutate_mon: 1 }); out.hyd10 = hyd({ mutate_mut: 10, mutate_mon: 10 }); out.hydAwakenOnly = hyd({ awaken_mut: 10, awaken_mon: 10 });
+  return out; })()

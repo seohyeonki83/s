@@ -1,0 +1,22 @@
+(() => { const out = {}; const f = (v) => +(+v).toFixed(2); chSecWakeAll(); me.hp = me.maxHp = 1e9;
+  const clear = () => { const cut = bodies.filter((b) => b.kind === 'citizen' && Math.hypot(b.foot.x - me.foot.x, b.foot.z - me.foot.z) < 80); for (const b of cut) { for (const o of [b.mesh, b.hpBar, b.icon, b.gauge, b.mark, b.tracer, b.tracer2]) if (o && o.parent) o.parent.remove(o); b.kind = 'gone'; } bodies.splice(0, bodies.length, ...bodies.filter((b) => b.kind !== 'gone')); };
+  clear(); const X = me.foot.x, Z = me.foot.z;
+  const put = (dx, dz, type = '') => { chExact = true; const c = chPut(X + dx, Z + dz, { x0: X + dx - 1, z0: Z + dz - 1, x1: X + dx + 1, z1: Z + dz + 1 }, type, null); chExact = false; c.sleep = true; return c; };
+  const gain = (k) => { if (!items.find((x) => x.kind === k)) chGain(k); const it = items.find((x) => x.kind === k); it.off = false; it.ammo = 3; return it; };
+  // ── 테이저: 1.5명 (1단계) · 감전 3초 (지속력 4) ──
+  CH_SV.eu = { taser_dur: 4 }; gain('taser'); ilv.taser = 1; let A = [put(2, 0), put(3.2, 0.4), put(4.4, -0.4)]; zaps.length = 0;
+  useItem('taser'); out.tz15 = { stun: A.map((c) => f(c.stunT || 0)), zapH: zaps.map((z) => !!z.h) };
+  clear(); ilv.taser = 2; A = [put(2, 0), put(3.2, 0.4), put(4.4, -0.4)]; zaps.length = 0; gain('taser'); useItem('taser'); out.tz2 = { stun: A.map((c) => f(c.stunT || 0)), zapH: zaps.map((z) => !!z.h) };
+  clear(); ilv.taser = 3; A = [put(2, 0)]; zaps.length = 0; gain('taser'); useItem('taser'); out.tz25_one = { stun: A.map((c) => f(c.stunT || 0)), zapH: zaps.map((z) => !!z.h) };
+  out.tzLook = { col: ITEM.taser.col, white: ITEM.taser.icon.includes('#f2f6fb'), yellow: ITEM.taser.icon.includes('#ffd23a') }; CH_SV.eu = {}; chTaserLook(); out.tzLook0 = { col: ITEM.taser.col, white: ITEM.taser.icon.includes('#f2f6fb'), yellow: ITEM.taser.icon.includes('#ffd23a') };
+  // ── 현금: 3개 4초 → 강한 유혹 6개 4.6초 · 기계 유혹이면 비트코인이 섞인다 ──
+  clear(); for (const k of cashes.slice()) removeCash(k);
+  const cashT = (eu) => { CH_SV.eu = eu; for (const k of cashes.slice()) removeCash(k); gain('cash'); useItem('cash'); return { n: cashes.length, t: f(cashes[0] ? cashes[0].t : 0), btc: cashes.filter((k) => k.mesh.geometry === chBtcGeo).length }; };
+  out.cash0 = cashT({}); out.cashStr1 = cashT({ cash_str: 1 }); out.cashMach = cashT({ cash_mach: 3 }); out.cashBoth = cashT({ cash_str: 10, cash_mach: 10 });
+  for (const k of cashes.slice()) removeCash(k);
+  // ── 유혹 시간 재기: 하양 1명이 실제로 몇 초 홀리나 (강한 유혹 5 = 7초) ──
+  CH_SV.eu = { cash_str: 5 }; clear(); const w = put(5, 0); w.sleep = false; gain('cash'); useItem('cash'); let t = 0, on = -1, off = -1; for (let i = 0; i < 60 * 14; i++) { stepWorld(1 / 60); t += 1 / 60; if (on < 0 && w.state === 'lured') on = t; if (on >= 0 && off < 0 && w.state !== 'lured') { off = t; break; } } out.lure = { on: f(on), dur: f(off - on) };
+  // ── 산성: 크기 · 시간 · 보라 · 둔화 ──
+  clear(); const goo = (eu) => { CH_SV.eu = eu; const c = put(3, 2); gooOn(c); return { left: f(c.gooLeft), sc: c.gooS.children.map((s) => f(s.scale.x)), pu: c.gooS.children.map((s) => s.material === gooPuMat), slow: f(1 - chSlowK(c)) }; };
+  out.goo0 = goo({}); out.gooDur = goo({ bomb_dur: 10 }); out.gooStk = goo({ bomb_stk: 5 });
+  return out; })()

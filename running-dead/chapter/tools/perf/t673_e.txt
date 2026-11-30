@@ -1,0 +1,12 @@
+(() => { window.__noRender = true; me.hp = me.maxHp = 1e9; CH_SV.seen = { citizen: 1, robot: 1, sg: 1, sniper: 1, soldier: 1, police: 1, pink: 1, drone: 1 };
+  const L = window.__euL === undefined ? 5 : window.__euL; CH_SV.eu = { cash_mach: L, cash_str: L, taser_dur: L, taser_mal: L, bomb_dur: L, bomb_stk: L, awaken_mon: L, awaken_mut: L, mutate_mon: L, mutate_mut: L };
+  const W = ['taser', 'cash', 'bomb', 'mutate', 'awaken']; for (const k of W) { if (!items.find((x) => x.kind === k)) chGain(k); ilv[k] = 7; }
+  for (const it of items) it.off = false;
+  // 동료 12명 만들기 (가까운 사람을 좀비로)
+  let made = 0; for (const c of bodies.slice()) { if (made >= 12) break; if (c.kind === 'citizen' && !c.robot && !c.boss && c.maxHp > 0 && Math.hypot(c.foot.x - me.foot.x, c.foot.z - me.foot.z) < 60) { makeZombie(c); c.foot.set(me.foot.x + rand(-2, 2), 0, me.foot.z + rand(-2, 2)); c.px = c.foot.x; c.pz = c.foot.z; c.space = null; c.sleep = false; made++; } }
+  const used = {}; let frames = 0, err = null;
+  try { for (let s = 0; s < 45; s++) { for (let i = 0; i < 60; i++) { if (paused) paused = false; stepWorld(1 / 60); frames++; }
+      for (const it of items) { it.ammo = 3; it.t = 0; if (it.kind === 'awaken') it.acc = chAccMax(); }
+      const k = W[s % 5]; useItem(k); used[k] = (used[k] || 0) + 1; document.querySelectorAll('.okBtn').forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); } }
+  catch (e) { err = e.message + ' | ' + (e.stack || '').split('\n').slice(0, 4).join(' | '); }
+  return { frames, err, used, made, allies: zombies.length, mut: zombies.filter((z) => z.mut).length, horn: zombies.filter((z) => z.brHorn).length, bump: zombies.filter((z) => z.brBump).length, goo: bodies.filter((b) => b.goo).length, cashes: cashes.length, stage: CH_STG }; })()
