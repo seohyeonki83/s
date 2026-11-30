@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c663</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c664</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8213,6 +8213,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   function chStart() {                         // 시작 자리 = 아무 구역(네 구역 같은 확률)의 바깥 라인 아무 데 — 문이 내 인지거리 밖이고 건물·강·산에 붙지 않은 곳. 경찰서 둘레(배회 경찰 자리)는 피한다
     const far = (x, z) => objs.every((o) => { if (o.type !== 'door' || o.off || o.dead) return true; const p = nearestOn(o.seg, x, z); return Math.hypot(x - p.x, z - p.y) > SIGHT + 0.8; });
     const cop = (x, z) => buildings.some((B) => B.type === 'police' && Math.max(B.x0 - x, x - B.x1, B.z0 - z, z - B.z1, 0) < 20);
+    if (CH_TYPEB) { let bi = 0; CH_MAP.zones.forEach((Z, i) => { if (Z[3] > CH_MAP.zones[bi][3]) bi = i; }); const [x0, , x1, z1] = CH_MAP.zones[bi], z = z1 - CH_MAP.ring / 2;   /* c664 */
+      for (let t = 0; t < 400; t++) { const x = rand(x0 + CH_MAP.ring + 1, x1 - CH_MAP.ring - 1); if (!freeSpot(x, z, null) || buildings.some((B) => x > B.x0 - 1 && x < B.x1 + 1 && z > B.z0 - 1 && z < B.z1 + 1) || cars.some((c) => Math.abs(c.x - x) < 2.2 && Math.abs(c.z - z) < 2.2)) continue; return [x, z]; }
+      return [(x0 + x1) / 2, z]; }
     const order = (CH_MAP.startZ || CH_MAP.zones.map((Z, i) => i)).slice(); for (let i = order.length - 1; i > 0; i--) {   /* c406: 본 맵은 가운데 그룹에서 */ const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }   // 고르게 섞는다
     for (const zi of order) for (let t = 0; t < 800; t++) {
       const [x0, z0, x1, z1] = CH_MAP.zones[zi], W = x1 - x0 - 5, H = z1 - z0 - 5, q = Math.random() * 2 * (W + H), j = CH_MAP.ring - 1.7 + rand(0, 2.7);   /* c71: 가장자리에서 5.3~8칸 = 순환도로를 0.8칸 넘게 벗어난 안쪽 */
