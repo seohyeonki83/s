@@ -1,0 +1,1 @@
+C685_R = [('#outg .pn .go:disabled{box-shadow:0 4px 0 #20262f}', '#outg .pn .go:disabled{box-shadow:0 4px 0 #20262f}#outg .nd .nm{display:none}'), ("const fl = nx.querySelector('.lkI') || nx.querySelector('.nm'), [lx, ly] = ctr(fl);", "const fl = nx.querySelector('.cbx') || nx, [lx, ly] = ctr(fl);   /* c685: 이름이 없어서 동그라미 줄이 흔들리고 깨진다 */")]

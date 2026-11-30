@@ -12,7 +12,7 @@ const V = process.argv[2] || 'c678', DSF = +(process.argv[3] || 1), W = +(proces
   console.log('처음:', JSON.stringify(await st())); await shot('0');
   await p.click('.cb[data-cb="1h"]'); await p.waitForTimeout(200); console.log('1 어려움:', JSON.stringify(await st())); await shot('1');
   await p.click('.cb[data-cb="2n"]'); await p.waitForTimeout(200); console.log('2 보통(잠김):', JSON.stringify(await st()));
-  await p.click('.nd[data-st="3"] .nm'); await p.waitForTimeout(350); console.log('3 (잠긴 스테이지):', JSON.stringify((await st()).sel));
+  await p.click('.cb[data-cb="3e"]'); await p.waitForTimeout(350); console.log('3 (잠긴 스테이지):', JSON.stringify((await st()).sel));
   await p.click('.cb[data-cb="t"]'); await p.waitForTimeout(200); console.log('튜토리얼:', JSON.stringify(await st()));
   await p.click('[data-ug]'); await p.waitForTimeout(250); console.log('성장:', JSON.stringify(await st())); await shot('2');
   await p.click('[data-up="hp"]'); await p.waitForTimeout(300); await shot('2b'); await p.waitForTimeout(1400); console.log('성장 +1:', JSON.stringify(await p.evaluate(() => ({ badge: (document.querySelector('.bt .trb .bd2') || {}).textContent || null, genes: document.querySelector('.top .gp span').textContent, up: JSON.parse(localStorage.getItem('rd_save_v1')).up }))));
