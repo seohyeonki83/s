@@ -1,0 +1,6 @@
+(() => { chSecWakeAll(); CH_SV.seen = { citizen: 1, robot: 1, sg: 1, sniper: 1, soldier: 1, police: 1, pink: 1, drone: 1 };
+  { const cut = bodies.filter((b) => b.kind === 'citizen' && Math.hypot(b.foot.x - me.foot.x, b.foot.z - me.foot.z) < 60); for (const b of cut) { for (const o of [b.mesh, b.hpBar, b.icon, b.gauge, b.mark, b.tracer, b.tracer2]) if (o && o.parent) o.parent.remove(o); b.kind = 'gone'; } bodies.splice(0, bodies.length, ...bodies.filter((b) => b.kind !== 'gone')); }
+  const X = me.foot.x, Z = me.foot.z; chMis[1].done = true; chMis[1].shown = true;
+  CH_ENH_K.forEach((k, i) => chEnhDrop(k, 2, X - 4 + i * 2, Z - 4, null, 0.4, 0.8));
+  chEnhEat({ ek: 'cash', x: X + 3, z: Z + 2 });
+  paused = false; for (let f = 0; f < 30; f++) stepWorld(1 / 60); clock = Math.ceil(clock / 1.4) * 1.4 + 0.09 - me.foot.x * 0.0; for (const p of pickups) if (p.gl) p.gl.material.opacity = 0.85; paused = true; renderer.render(scene, camera); return 'ok'; })()
