@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c674</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c675</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -494,8 +494,8 @@
     awaken: { nm: '각성 가루', wp: '각성 주사', col: '#ff8a1f', hi: '#ffc98a', hex: 0xff8a1f, box: ['#f08a24', '#b9600c', '#ffd9a8'], bits: [0xf08a24, 0xb9600c, 0xffffff, 0x3a3f47] },
     mutate: { nm: '변이 가루', wp: '변이 주사', col: '#a45cff', hi: '#d9bcff', hex: 0xa45cff, box: ['#9a5cf0', '#6a34b8', '#e2ccff'], bits: [0x9a5cf0, 0x6a34b8, 0xffffff, 0x3a3f47] },
     taser:  { nm: '배터리', wp: '테이저건', col: '#ffd21f', hi: '#fff3a8', hex: 0xffd21f, box: ['#f2c81e', '#b88f08', '#fff3b0'], bits: [0xf2c81e, 0xb88f08, 0x22252b, 0xffffff] },
-    cash:   { nm: '현금', wp: '현금', col: '#4d535d', hi: '#9aa1ad', hex: 0x9aa1ad, box: ['#474c55', '#282b31', '#9aa1ad'], bits: [0x474c55, 0x282b31, 0x58c878, 0x9aa1ad] },
-    bomb:   { nm: '폭발 가루', wp: '자폭 스위치', col: '#cfd3d8', hi: '#ffffff', hex: 0xcfd3d8, box: ['#c6cad0', '#8d939b', '#f4f5f7'], bits: [0xc6cad0, 0x8d939b, 0x2b2f36, 0xffb020] },
+    cash:   { nm: '현금', wp: '현금', col: '#3fbf6a', hi: '#a8ecc0', hex: 0x3fbf6a,   /* c675: 녹색 */ box: ['#474c55', '#282b31', '#9aa1ad'], bits: [0x474c55, 0x282b31, 0x58c878, 0x9aa1ad] },
+    bomb:   { nm: '폭발 가루', wp: '자폭 스위치', col: '#4a4f58', hi: '#8a919d', hex: 0x8a919d,   /* c675: 짙은 회색 */ box: ['#c6cad0', '#8d939b', '#f4f5f7'], bits: [0xc6cad0, 0x8d939b, 0x2b2f36, 0xffb020] },
   };
   function chEnhPic(g, k, cx, cy, u, cross) {   // 안쪽 그림 — (cx, cy) 가운데, 반 크기 u. cross = 약품 박스 · 구급차의 십자 (각성 · 변이)
     g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
@@ -523,15 +523,13 @@
     }
     g.restore();
   }
-  function chEnhDraw(g, k, S) {                // 강화제 한 알 — 육각 모양은 다섯 종류가 같고, 색과 안쪽 그림만 다르다
+  function chEnhDraw(g, k, S) {                // 강화제 한 알 — 육각 모양은 다섯 종류가 같고, 색만 다르다 (c675: 안쪽 그림 없음 · 단색)
     const E = CH_ENH[k], c = S / 2, R = S * 0.47;
     const hex = (r) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](c + Math.cos(a) * r, c + Math.sin(a) * r); } g.closePath(); };
     g.lineJoin = 'round';
     hex(R); g.fillStyle = '#0b0e12'; g.fill();
     hex(R * 0.86); g.fillStyle = E.col; g.fill();
-    g.save(); hex(R * 0.86); g.clip(); g.fillStyle = 'rgba(255, 255, 255, 0.26)'; g.fillRect(0, 0, S, c * 0.7); g.fillStyle = 'rgba(0, 0, 0, 0.2)'; g.fillRect(0, c * 1.44, S, S); g.restore();
-    hex(R * 0.8); g.lineWidth = S * 0.028; g.strokeStyle = E.hi; g.stroke();
-    chEnhPic(g, k, c, c, S * 0.235);
+    hex(R * 0.83); g.lineWidth = S * 0.035; g.strokeStyle = E.hi; g.stroke();   /* 가장자리 한 줄 — 짙은 회색도 어두운 바닥 · 어두운 창에서 보이게 (안쪽은 단색) */
   }
   const chEnhUrl = {};
   const chEnhImg = (k, px) => { if (!chEnhUrl[k]) { const c = document.createElement('canvas'); c.width = c.height = 96; chEnhDraw(c.getContext('2d'), k, 96); chEnhUrl[k] = c.toDataURL(); } return `<img src="${chEnhUrl[k]}" width="${px}" height="${px}" style="display:block;flex:none">`; };
@@ -686,7 +684,7 @@
 #outg .bt{gap:6px}#outg .bt .ugb{width:min(120px,30.5vw);position:relative;font-size:17px;gap:5px;padding:13px 0}#outg .bt .ugb .i{font-size:19px;display:flex}#outg .ugb.trb{background:linear-gradient(#b36bff,#7a35d0);box-shadow:0 4px 0 #4a1d85}#outg .ugb.ehb{background:linear-gradient(#3fcf8e,#16935a);box-shadow:0 4px 0 #0b5a35}
 #outg .ehw{display:flex;gap:5px;margin:8px 0}#outg .ehw span{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;background:#11161e;border:1px solid #2a3442;border-radius:10px;padding:5px 0;font:900 14px system-ui;color:#e8ecf2}#outg .ehw span.on{border-color:#5fd38f;box-shadow:0 0 8px rgba(95,211,143,.35)}
 #outg .eht{display:flex;gap:5px;margin:0 0 8px}#outg .eht button{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:#1e2530;border:2px solid #2a3442;border-radius:12px;padding:7px 2px 6px;color:#c9d1dc;font:800 11px system-ui;white-space:nowrap}#outg .eht button.on{border-color:#5fd38f;background:#1c3328;color:#fff}#outg .eht button i{position:absolute;top:-5px;right:-4px;width:11px;height:11px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 2px #161c25}
-#outg .ehh{display:flex;align-items:center;gap:12px;margin:2px 0 10px}#outg .ehh .ic{width:54px;height:54px;border-radius:14px;background:#11161e;border:2px solid #2f6b4c;display:flex;align-items:center;justify-content:center;flex:none}#outg .ehh .n1{font-weight:900;font-size:19px}#outg .ehh .n2{display:flex;align-items:center;gap:5px;font:800 12px system-ui;color:#9aa6b8;margin-top:4px}#outg .ehh .n2 b{color:#fff}#outg .ehw::before{content:'보유';flex:none;align-self:center;font:800 11px system-ui;color:#8fa0b8;margin-right:1px}
+#outg .ehh{display:flex;align-items:center;gap:12px;margin:2px 0 10px}#outg .ehh .ic{width:54px;height:54px;border-radius:14px;background:#11161e;border:2px solid #2f6b4c;display:flex;align-items:center;justify-content:center;flex:none}#outg .ehh .n1{font-weight:900;font-size:19px}#outg .ehh .n2{display:flex;align-items:center;gap:5px;font:800 12px system-ui;color:#9aa6b8;margin-top:4px}#outg .ehh .n2 b{color:#fff}
 #outg .ehc{background:#1e2530;border:2px solid #2a3442;border-radius:14px;padding:11px 12px 12px;margin-bottom:8px}#outg .ehc .h{display:flex;align-items:baseline;justify-content:space-between}#outg .ehc .n1{font-weight:900;font-size:17px}#outg .ehc .lv{font:900 13px system-ui;color:#5fd38f;position:relative}
 #outg .ehc .g10{display:flex;gap:3px;margin:8px 0}#outg .ehc .g10 i{flex:1;height:12px;border-radius:3px;background:#0d1118;box-shadow:0 0 0 1px #343d4c}#outg .ehc .g10 i.on{background:#5fd38f;box-shadow:0 0 0 1px #5fd38f,0 0 6px rgba(95,211,143,.5)}
 #outg .ehc .dd{font-size:13px;line-height:1.5;color:#d9e1ec;font-weight:600;word-break:keep-all}#outg .ehc .de{margin-top:8px;background:#11161e;border-radius:12px;padding:7px 10px;font-size:13px;font-weight:700;color:#d9e1ec}#outg .ehc .de div{display:flex;gap:8px;margin:3px 0}#outg .ehc .de span{flex:none;width:30px;color:#8fa0b8;font-weight:900}#outg .ehc .de small{color:#8fa0b8;font-weight:800}#outg .ehc .de .lk{color:#ffd34d}
@@ -859,7 +857,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
           `<div class="de"><div><span>모양</span><b class="${L ? '' : 'lk'}" style="font-weight:700">${u.look}${L ? '' : ' <small>· 1단계를 찍으면 바뀜</small>'}</b></div><div><span>지금</span>${u.fx(L)}</div>${mx ? '' : `<div><span>다음</span>${u.fx(L + 1)}</div>`}</div>` +
           (mx ? `<div class="mxb">MAX</div>` : `<button class="up" data-eu="${u.id}" ${have(ehSel) >= c ? '' : 'disabled'}>강화 · ${chEnhImg(ehSel, 20)} ${c}</button>`) + `</div>`; };
       openSheet(`<div class="hd"><div><div class="t2">강화제</div></div><button class="x">✕</button></div><div class="ds">판 안에서 주운 강화제로 무기를 영구히 강화합니다. 강화제 박스와 수송차에서 나옵니다.</div>` + bar + tabs +
-        `<div class="ehh"><div class="ic">${chWpnI(ehSel, 36)}</div><div><div class="n1">${CH_ENH[ehSel].wp}</div><div class="n2">${chEnhImg(ehSel, 16)}<span>${CH_ENH[ehSel].nm} <b>${have(ehSel)}</b>개 보유</span></div></div></div>`   /* c674: 머리 = 무기 아이콘 · 그 아래 가진 재화 */ + CH_EU[ehSel].map(card).join(''),
+        `<div class="ehh"><div class="ic">${chWpnI(ehSel, 36)}</div><div><div class="n1">${CH_ENH[ehSel].wp}</div><div class="n2">${chEnhImg(ehSel, 16)}<span>${CH_ENH[ehSel].nm} <b>${have(ehSel)}</b>개</span></div></div></div>`   /* c674: 머리 = 무기 아이콘 · 그 아래 가진 재화 */ + CH_EU[ehSel].map(card).join(''),
         (b) => { if (b.dataset.ehw) { ehSel = b.dataset.ehw; ehSheet(); return; }
           const id = b.dataset.eu; if (!id) return; const L = chEu(id), c = chEuCost(L); if (L >= 10 || have(ehSel) < c) return;
           CH_SV.enh[ehSel] = have(ehSel) - c; CH_SV.eu[id] = L + 1; chSave(); { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } ehSheet(id); });

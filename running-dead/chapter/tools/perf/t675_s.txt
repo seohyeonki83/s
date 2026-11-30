@@ -1,0 +1,7 @@
+(() => { chSecWakeAll(); CH_SV.seen = { citizen: 1, robot: 1, sg: 1, sniper: 1, soldier: 1, police: 1, pink: 1, drone: 1 }; paused = true;
+  { const cut = bodies.filter((b) => b.kind === 'citizen' && Math.hypot(b.foot.x - me.foot.x, b.foot.z - me.foot.z) < 70); for (const b of cut) { for (const o of [b.mesh, b.hpBar, b.icon, b.gauge, b.mark, b.tracer, b.tracer2]) if (o && o.parent) o.parent.remove(o); b.kind = 'gone'; } bodies.splice(0, bodies.length, ...bodies.filter((b) => b.kind !== 'gone')); }
+  for (const c of cars.slice()) if (Math.hypot(c.x - me.foot.x, c.z - me.foot.z) < 30) { c.g.visible = false; c.x += 500; c.foot && c.foot.set(c.x, 0, c.z); }
+  const X = me.foot.x, Z = me.foot.z;
+  CH_ENH_K.forEach((k, i) => { chEnhDrop(k, 5, X - 5 + i * 2.5, Z - 6.5, null, 0.5, 1.1); chEnhDrop(k, 5, X - 5 + i * 2.5, Z + 8.0, null, 0.5, 1.1); });
+  for (const k of CH_ENH_K) chEnhEat({ ek: k, x: X, z: Z }); for (let i = 0; i < 6; i++) chEnhEat({ ek: 'bomb', x: X, z: Z });
+  me.vel.set(0, 0); areaOff.set(0, 0); camOff.set(0, 0); paused = false; for (let f = 0; f < 50; f++) stepWorld(1 / 60); paused = true; renderer.render(scene, camera); return 'pickups ' + pickups.length; })()
