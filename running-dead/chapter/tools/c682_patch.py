@@ -1,0 +1,1 @@
+C682_R = [('#outg .pn .go:disabled{box-shadow:0 4px 0 #20262f}', '#outg .pn .go:disabled{box-shadow:0 4px 0 #20262f}#outg .pn .go{height:50px;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-sizing:border-box}')]
