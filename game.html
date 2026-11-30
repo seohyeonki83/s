@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c701</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c702</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -11697,7 +11697,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     turret: { col: '#8a93a3', name: '터렛', say: '건널목을 지키는 고정 포대입니다.' },
     drone: { col: '#7fe3ff', name: '드론', say: '하늘에서 총을 쏘는 드론입니다.' },
     red: { col: '#ff4a3d', name: '자경단', say: '몽둥이로 때려 밀어냅니다.' },
-    pink: { col: '#ff5fa8', name: '변이 인간', say: '감염시키면 변이 동료가 됩니다.' },   // v223: 이름 줄에 '경찰서 발견!!!'이 있으니 설명은 짧게   // v221: 사람과 같은 방식 — 대상이 지붕 느낌표일 뿐
+    pink: { col: '#ff5fa8', name: '변이 인간', say: '감염시키면 변이 동료가 됩니다.' },
+    pinkA: { col: '#ff5fa8', name: '변이 인간', say: '강해 보이는 인간입니다. 훌륭한 동료가 될 것입니다.' },   // c702: 덩치 좀비가 될 사람
+    pinkH: { col: '#ff5fa8', name: '변이 인간', say: '민첩해 보이는 인간입니다. 동료로 만들면 쓸모 있을 것입니다.' },   // c702: 히드라 좀비가 될 사람   // v223: 이름 줄에 '경찰서 발견!!!'이 있으니 설명은 짧게   // v221: 사람과 같은 방식 — 대상이 지붕 느낌표일 뿐
   };
   let goalShown = false, tutOpen = false, spawnFrames = 0, mmBang = false;
   const tutSeen = {}, tutQueue = [];
@@ -11780,7 +11782,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (clock - chTutClk < 0.2 || !isZombie(me)) return; chTutClk = clock; const SV = CH_SV.seen = CH_SV.seen || {};   // 판 시작에 '본 것'으로 찍어 두는 기본 종류도 챕터에선 저장 기록만 본다
       for (const b of bodies) {
         if (b.kind !== 'citizen' || b.bBoss || b.dead) continue;
-        const k = b.turret ? 'turret' : b.robot ? 'robot' : b.sg ? 'sg' : b.sniper ? 'sniper' : b.soldier ? 'soldier' : b.police ? 'police' : b.boss ? 'pink' : b.vig ? 'red' : b.attacker ? 'attacker' : b.guard ? 'guard' : 'citizen';
+        const k = b.turret ? 'turret' : b.robot ? 'robot' : b.sg ? 'sg' : b.sniper ? 'sniper' : b.soldier ? 'soldier' : b.police ? 'police' : b.boss ? (b.boss === 'hydra' ? 'pinkH' : 'pinkA') : b.vig ? 'red' : b.attacker ? 'attacker' : b.guard ? 'guard' : 'citizen';
         if (SV[k] || k === 'red' || k === 'attacker' || k === 'guard' || k === 'turret' || !(iSee(b) || zSeen(b))) continue;   /* c577: 터렛도 소개 안 함 */   /* c576: 빨강 · 주황 · 노랑은 소개 안 함 */
         chTutAdd(k, { x: b.foot.x, z: b.foot.z, b });
       }
