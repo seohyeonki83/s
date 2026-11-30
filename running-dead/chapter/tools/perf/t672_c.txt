@@ -1,0 +1,8 @@
+(() => { const out = { log: [] };
+  const B = buildings.find((B) => !B.parent && B.type === 'bank' && B.bxs && B.bxs.length), bx = B.bxs[0], sf = B.safe;
+  for (const c of bodies.slice()) if (c.kind === 'citizen' && Math.hypot(c.foot.x - bx.foot.x, c.foot.z - bx.foot.z) < 30) { c.foot.x += 400; c.px = c.foot.x; }
+  const cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2, d = Math.hypot(cx - bx.foot.x, cz - bx.foot.z) || 1, ux = (cx - bx.foot.x) / d, uz = (cz - bx.foot.z) / d;
+  me.foot.set(bx.foot.x + ux * (bx.r + 0.6), 0, bx.foot.z + uz * (bx.r + 0.6)); me.px = me.foot.x; me.pz = me.foot.z; me.space = spaceOf(me.foot.x, me.foot.z);
+  out.MELEE = MELEE; out.dBox = +(Math.hypot(me.foot.x - bx.foot.x, me.foot.z - bx.foot.z) - bx.r).toFixed(2); out.dChest = +(Math.hypot(me.foot.x - sf.foot.x, me.foot.z - sf.foot.z) - sf.r).toFixed(2); out.chestRoom = !!sf.room; out.myDmg = MY_DAMAGE; out.hitEvery = HIT_EVERY;
+  for (let i = 0; i < 60 * 9; i++) { stepWorld(1 / 60); if (i % 45 === 0) { const ns = nearSafe(me); out.log.push([+(i / 60).toFixed(1), ns ? (ns.prop || 'chest') : null, me.engaging ? (me.engaging.prop || me.engaging.kind) : null, Math.round(bx.hp), Math.round(sf.hp), +(Math.hypot(me.foot.x - bx.foot.x, me.foot.z - bx.foot.z) - bx.r).toFixed(2)]); } }
+  return out; })()

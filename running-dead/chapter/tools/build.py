@@ -1780,6 +1780,118 @@ from c615_patch import C615_R
 R += C615_R
 from c616_patch import C616_R
 R += C616_R
+from c617_patch import C617_R
+R += C617_R
+from c618_patch import C618_R
+R += C618_R
+from c619_patch import C619_R
+R += C619_R
+from c620_patch import C620_R
+R += C620_R
+from c621_patch import C621_R
+R += C621_R
+from c622_patch import C622_R
+R += C622_R
+from c623_patch import C623_R
+R += C623_R
+from c624_patch import C624_R
+R += C624_R
+from c625_patch import C625_R
+R += C625_R
+from c626_patch import C626_R
+R += C626_R
+from c627_patch import C627_R
+R += C627_R
+from c628_patch import C628_R
+R += C628_R
+from c629_patch import C629_R
+R += C629_R
+from c630_patch import C630_R
+R += C630_R
+from c631_patch import C631_R
+R += C631_R
+from c632_patch import C632_R
+R += C632_R
+from c633_patch import C633_R
+R += C633_R
+from c634_patch import C634_R
+R += C634_R
+from c635_patch import C635_R
+R += C635_R
+from c636_patch import C636_R
+R += C636_R
+from c637_patch import C637_R
+R += C637_R
+from c638_patch import C638_R
+R += C638_R
+from c639_patch import C639_R
+R += C639_R
+from c640_patch import C640_R
+R += C640_R
+from c641_patch import C641_R
+R += C641_R
+from c642_patch import C642_R
+R += C642_R
+from c643_patch import C643_R
+R += C643_R
+from c644_patch import C644_R
+R += C644_R
+from c645_patch import C645_R
+R += C645_R
+from c646_patch import C646_R
+R += C646_R
+from c647_patch import C647_R
+R += C647_R
+from c648_patch import C648_R
+R += C648_R
+from c649_patch import C649_R
+R += C649_R
+from c650_patch import C650_R
+R += C650_R
+from c651_patch import C651_R
+R += C651_R
+from c652_patch import C652_R
+R += C652_R
+from c653_patch import C653_R
+R += C653_R
+from c654_patch import C654_R
+R += C654_R
+from c655_patch import C655_R
+R += C655_R
+from c656_patch import C656_R
+R += C656_R
+from c657_patch import C657_R
+R += C657_R
+from c658_patch import C658_R
+R += C658_R
+from c659_patch import C659_R
+R += C659_R
+from c660_patch import C660_R
+R += C660_R
+from c661_patch import C661_R
+R += C661_R
+from c662_patch import C662_R
+R += C662_R
+from c663_patch import C663_R
+R += C663_R
+from c664_patch import C664_R
+R += C664_R
+from c665_patch import C665_R
+R += C665_R
+from c666_patch import C666_R
+R += C666_R
+from c667_patch import C667_R
+R += C667_R
+from c668_patch import C668_R
+R += C668_R
+from c669_patch import C669_R
+R += C669_R
+from c670_patch import C670_R
+R += C670_R
+from c671_patch import C671_R
+R += C671_R
+from c672_patch import C672_R
+R += C672_R
 for e in R:
     a, b, n = (e + (1,))[:3]
     assert s.count(a) == n, (s.count(a), n, a[:70])

@@ -1,0 +1,12 @@
+(() => { const c = document.createElement('canvas'); c.width = 1500; c.height = 1010; const g = c.getContext('2d');
+  g.fillStyle = '#5b6470'; g.fillRect(0, 0, 1500, 1010); g.fillStyle = '#c9b48f'; g.fillRect(0, 330, 1500, 330); g.fillStyle = '#3c4046'; g.fillRect(0, 660, 1500, 350);
+  g.font = '700 16px system-ui'; g.fillStyle = '#fff';
+  CH_ENH_K.forEach((k, i) => { const x = 20 + i * 296;
+    g.fillStyle = '#fff'; g.fillText(CH_ENH[k].nm, x, 22);
+    g.drawImage(chEnhTex(k).image, x, 30, 96, 96); g.drawImage(chEnhTex(k).image, x + 104, 60, 44, 44); g.drawImage(chEnhTex(k).image, x + 156, 72, 22, 22);
+    const M = CH_PROP['ebM_' + k].tex.image, L = CH_PROP['ebL_' + k].tex.image;
+    g.drawImage(M, x, 150); g.drawImage(L, x, 350, 230, 198); g.drawImage(M, x + 180, 190, 80, 70); g.drawImage(L, x + 165, 560, 115, 99); g.drawImage(M, x + 20, 570, 80, 70);
+    const T = chCarTex('x' + k, CH_CAR['x' + k].col[0]).image; g.drawImage(T, x, 690, 256 * 1.0, 128 * 1.0); g.drawImage(T, x, 840, 128, 64);
+  });
+  { const T = chCarTex('ambul', CH_CAR.ambul.col[0]).image; g.drawImage(T, 20, 920, 128, 64); const T2 = chCarTex('cash', CH_CAR.cash.col[0]).image; g.drawImage(T2, 170, 920, 128, 64); const T3 = chCarTex('van', CH_CAR.van.col[0]).image; g.drawImage(T3, 320, 920, 128, 64); g.drawImage(CH_PROP.crate.tex.image, 500, 920, 64, 54); g.drawImage(CH_PROP.box.tex.image, 580, 920, 54, 48); g.drawImage(CH_PROP.ammo.tex.image, 650, 920, 67, 45); g.drawImage(CH_PROP.locker.tex.image, 730, 890, 54, 118); g.drawImage(chestTex.image, 800, 880, 120, 120); }
+  return c.toDataURL('image/png'); })()

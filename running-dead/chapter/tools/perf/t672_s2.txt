@@ -1,0 +1,8 @@
+(() => { me.hp = me.maxHp = 1e9;
+  { const cut = bodies.filter((b) => b.kind === 'citizen' && Math.hypot(b.foot.x - me.foot.x, b.foot.z - me.foot.z) < 70); for (const b of cut) { for (const o of [b.mesh, b.hpBar, b.icon, b.gauge, b.mark, b.tracer, b.tracer2]) if (o && o.parent) o.parent.remove(o); b.kind = 'gone'; } bodies.splice(0, bodies.length, ...bodies.filter((b) => b.kind !== 'gone')); }
+  for (const c of cars.slice()) if (Math.hypot(c.x - me.foot.x, c.z - me.foot.z) < 30) { c.g.visible = false; c.x += 500; c.foot && c.foot.set(c.x, 0, c.z); }
+  const x0 = me.foot.x, z0 = me.foot.z; const out = [];
+  CH_ENH_K.forEach((k, i) => { const cx = x0 - 3.2 + (i % 2) * 6.4, cz = z0 - 7 + Math.floor(i / 2) * 5.2; const c = chDecoCarNow('x' + k, cx, cz, i % 2 ? Math.PI : 0); c.g.visible = true; out.push(k);
+    chEnhDrop(k, 6, cx, cz + 2.2, null, 0.6, 1.5); });
+  me.vel.set(0, 0); areaOff.set(0, 0); camOff.set(0, 0); paused = false; for (let f = 0; f < 50; f++) stepWorld(1 / 60); paused = true; renderer.render(scene, camera);
+  return out.join(',') + ' pickups ' + pickups.length; })()

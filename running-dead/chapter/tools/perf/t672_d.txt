@@ -1,0 +1,18 @@
+(() => { const out = {};
+  { const c = {}; for (let i = 0; i < 300000; i++) { const r = chLootRoll(); if (r) { c[r] = (c[r] || 0) + 1; chLootBag.pop(); } } const n = Object.values(c).reduce((a, b) => a + b, 0); out.roll = Object.fromEntries(Object.entries(c).map(([k, v]) => [k, +(v / n * 100).toFixed(1)])); out.lootP = +(n / 300000).toFixed(4); }
+  const zi = chZoneOf(me.foot.x, me.foot.z); out.zi = zi; out.real = [];
+  for (const k of CH_ENH_K) { window.__trForce = { loot: k }; const car = chTrSpawn(Math.max(0, zi), true); if (!car) { out.real.push([k, 'nospawn']); continue; }
+    const n0 = bodies.length, c0 = cars.length, p0 = pickups.length; const who = car.tr.who.slice();
+    car.obj.hp = 0; breakObj(car.obj);
+    const born = bodies.slice(n0).filter((b) => b.kind === 'citizen').map((b) => (b.soldier ? 'soldier' : b.police ? 'police' : b.type || b.ctype || '?'));
+    out.real.push([k, car.civ, who.join('+') || '(white)', 'q:' + !!car.qm, 'got:' + car.lootGot + (car.lootN ? 'x' + car.lootN : ''), 'newPickups:' + (pickups.length - p0), 'policeCar:' + (cars.length - c0), 'out:' + (bodies.length - n0)]); }
+  window.__trForce = null;
+  for (const p of pickups) scene.remove(p.s); pickups.length = 0;
+  const robbed = chCarRobbed; chCarRobbed = () => {};
+  out.drop = {};
+  for (const k of CH_ENH_K) { let w = 0, e = 0, lo = 99, hi = 0, dmin = 99, dmax = 0, sum = 0;
+    for (let i = 0; i < 400; i++) { const car = { x: me.foot.x, z: me.foot.z, loot: k }; chLootDrop(car); if (car.lootGot === 'enh') { e++; lo = Math.min(lo, car.lootN); hi = Math.max(hi, car.lootN); sum += car.lootN; for (const p of pickups) { const d = Math.hypot(p.x - car.x, p.z - car.z); dmin = Math.min(dmin, d); dmax = Math.max(dmax, d); } } else w++;
+      for (const p of pickups) scene.remove(p.s); pickups.length = 0; }
+    out.drop[k] = { weapon: w, enh: e, n: lo + '~' + hi, avg: +(sum / Math.max(1, e)).toFixed(2), r: dmin.toFixed(2) + '~' + dmax.toFixed(2) }; }
+  chCarRobbed = robbed;
+  return out; })()

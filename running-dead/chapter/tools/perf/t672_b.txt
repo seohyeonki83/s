@@ -1,0 +1,14 @@
+(() => { const out = {};
+  chSecWakeAll(); const B = buildings.find((B) => !B.parent && B.type === "bank" && B.bxs && B.bxs.length), bx = B.bxs[0], sf = B.safe;
+  { const cut = bodies.filter((b) => b.kind === 'citizen' && Math.hypot(b.foot.x - bx.foot.x, b.foot.z - bx.foot.z) < 70); for (const b of cut) { for (const o of [b.mesh, b.hpBar, b.icon, b.gauge, b.mark, b.tracer, b.tracer2]) if (o && o.parent) o.parent.remove(o); b.kind = 'gone'; } bodies.splice(0, bodies.length, ...bodies.filter((b) => b.kind !== 'gone')); out.cut = cut.length; }
+  const cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2, d = Math.hypot(cx - bx.foot.x, cz - bx.foot.z) || 1, ux = (cx - bx.foot.x) / d, uz = (cz - bx.foot.z) / d;
+  me.foot.set(bx.foot.x + ux * (bx.r + 0.6), 0, bx.foot.z + uz * (bx.r + 0.6)); me.px = me.foot.x; me.pz = me.foot.z; me.space = spaceOf(me.foot.x, me.foot.z);
+  out.sameSpace = me.space === bx.space; out.box = bx.prop; out.dBox = +(Math.hypot(me.foot.x - bx.foot.x, me.foot.z - bx.foot.z) - bx.r).toFixed(2); out.dChest = +(Math.hypot(me.foot.x - sf.foot.x, me.foot.z - sf.foot.z) - sf.r).toFixed(2);
+  for (let i = 0; i < 10; i++) stepWorld(1 / 60);
+  const ns = nearSafe(me); out.nearSafe = ns ? (ns.prop || 'chest') : null;
+  let t = 0, broke = -1, n0 = -1;
+  for (let i = 0; i < 60 * 25; i++) { stepWorld(1 / 60); t += 1 / 60; if (broke < 0 && bx.dead) { broke = t; const E = pickups.filter((p) => p.kind === 'enh'); n0 = E.length; out.kinds = [...new Set(E.map((p) => p.ek))]; out.dist = E.map((p) => +Math.hypot(p.x - bx.foot.x, p.z - bx.foot.z).toFixed(2)); out.inSpace = E.every((p) => spaceOf(p.x, p.z) === bx.space); }
+    if (broke >= 0 && t > broke + 4) break; }
+  out.brokeAt = +broke.toFixed(2); out.dropped = n0; out.left = pickups.filter((p) => p.kind === 'enh').length; out.sv1 = JSON.stringify(CH_SV.enh); out.run = JSON.stringify(chRunEnh);
+  out.ls = JSON.stringify(JSON.parse(localStorage.getItem('rd_save_v1')).enh); out.hud = chEnhEl ? chEnhEl.textContent + '|' + chEnhEl.style.top : null; out.chestN = chChestN; out.broke = chEbStat.broke; out.chestHp = Math.round(sf.hp) + '/' + Math.round(sf.maxHp);
+  return out; })()

@@ -1,0 +1,8 @@
+(() => { chSecWakeAll(); me.hp = me.maxHp = 1e9;
+  const want = window.__want || null;
+  const B = buildings.find((B) => !B.parent && B.bxs && B.bxs.length >= 2 && (!want || B.type === want) && B.bxs.some((p) => p.box.big)) || buildings.find((B) => !B.parent && B.bxs && B.bxs.length >= 2 && (!want || B.type === want)), bx = B.bxs[0];
+  { const cut = bodies.filter((b) => b.kind === 'citizen' && Math.hypot(b.foot.x - bx.foot.x, b.foot.z - bx.foot.z) < 70); for (const b of cut) { for (const o of [b.mesh, b.hpBar, b.icon, b.gauge, b.mark, b.tracer, b.tracer2]) if (o && o.parent) o.parent.remove(o); b.kind = 'gone'; } bodies.splice(0, bodies.length, ...bodies.filter((b) => b.kind !== 'gone')); }
+  const cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2;
+  let x = cx, z = cz; for (let t = 0; t < 200; t++) { const qx = rand(B.x0 + 1, B.x1 - 1), qz = rand(B.z0 + 1, B.z1 - 1); if (spaceOf(qx, qz) === B && freeSpot(qx, qz, B) && B.bxs.every((p) => Math.hypot(p.foot.x - qx, p.foot.z - qz) > p.r + 1.9) && Math.hypot(B.safe.foot.x - qx, B.safe.foot.z - qz) > 3.2) { x = qx; z = qz; break; } }
+  me.foot.set(x, 0, z); me.px = x; me.pz = z; me.space = spaceOf(x, z); me.vel.set(0, 0); areaOff.set(0, 0); camOff.set(0, 0); paused = false; for (let f = 0; f < 4; f++) stepWorld(1 / 60); paused = true; renderer.render(scene, camera);
+  return B.type + ' ' + B.bxs.map((p) => p.prop).join(',') + ' size ' + (B.x1 - B.x0).toFixed(1) + 'x' + (B.z1 - B.z0).toFixed(1); })()
