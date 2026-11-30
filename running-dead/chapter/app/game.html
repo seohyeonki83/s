@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c711</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c712</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7428,8 +7428,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chMutLook(z) {                      // c430: 괴물 = 빨간 후광 · 흡수 = 흡수한 무기 색 후광 (깜빡)
     const B = z.mut ? chMB(z) : null, bc = chBr.bomb === 'sticky' ? 0x9b59ff : chBr.bomb === 'split' ? 0xff7fbf : 0x5fcf3a;
     const want = null; void bc;   // c486: 괴물은 뿔만 — 발광 테두리 없음
-    const horn = !!B;   // c448: 괴물 = 뿔 · c453: 흡수도
-    const bump = !!z.mut && chEuZ(z, '_mut') > 0;   // c673: 돌연변이화 = 몸 둘레 돌기
+    const horn = false;   /* c712: 좀비 외형은 안 변한다 (뿔 없음) */   // c448: 괴물 = 뿔 · c453: 흡수도
+    const bump = false;   /* c712: 돌기도 없음 */   // c673: 돌연변이화 = 몸 둘레 돌기
     if (bump && !z.brBump) { const g = new THREE.Group(), tri = (a, r0, r1, w, mat, zz) => { const sh = new THREE.Shape(); sh.moveTo(Math.cos(a - w) * r0, Math.sin(a - w) * r0); sh.lineTo(Math.cos(a + w) * r0, Math.sin(a + w) * r0); sh.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); sh.closePath(); const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), mat); m.renderOrder = 1; m.position.z = zz; g.add(m); };
       for (const dg of [150, 186, 222, 258, 294, 330, 6, 34]) { const a = dg * Math.PI / 180; tri(a, RADIUS * 0.86, RADIUS * 1.36, 0.2, chBumpMatD, 0.012); tri(a, RADIUS * 0.9, RADIUS * 1.26, 0.14, chBumpMat, 0.016); }
       z.mesh.add(g); z.brBump = g; }

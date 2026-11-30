@@ -1,0 +1,1 @@
+C712_R = [('    const horn = !!B;   // c448: 괴물 = 뿔 · c453: 흡수도\n', '    const horn = false;   /* c712: 좀비 외형은 안 변한다 (뿔 없음) */   // c448: 괴물 = 뿔 · c453: 흡수도\n'), ("    const bump = !!z.mut && chEuZ(z, '_mut') > 0;   // c673: 돌연변이화 = 몸 둘레 돌기\n", '    const bump = false;   /* c712: 돌기도 없음 */   // c673: 돌연변이화 = 몸 둘레 돌기\n')]
