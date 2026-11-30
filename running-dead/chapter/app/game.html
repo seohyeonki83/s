@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c704</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c705</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -10138,7 +10138,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   // 둥근 몸 — r = 부딪힘 반지름, w·h = 그림 크기(칸), hits = 체력(내 기본 공격 몇 대), f = 미는 힘(좀비 = 1), store = 보관함
   for (const k of CH_ENH_K) CH_BITS['eb_' + k] = CH_ENH[k].bits;
   const chEbDraw = (k, big) => (g, w, h) => {  // 강화제 박스 — 뚜껑 달린 단단한 상자. 모양은 다섯 종류가 같고 색만 다르다 (c674: 가운데 표식 없음)
-    const [c0, c1, c2] = CH_ENH[k].box, lid = Math.round(h * 0.27), top = 7, by = top + lid - 3, bh = h - by - 7, sx = Math.round(w * 0.21), sw = big ? 12 : 9, sh = Math.round(bh * 0.2);
+    const [c0, c1, c2] = CH_ENH[k].box, lid = Math.round(h * 0.27), top = 7, by = top + lid - 3, bh = h - by - 7, sx = Math.round(w * 0.21), sw = Math.round(w * 0.085), sh = Math.round(bh * 0.2);
     chBx(g, 9, by, w - 18, bh, c0);                                             // 몸통
     chFl(g, 9, by + bh - sh, w - 18, sh, 'rgba(0, 0, 0, 0.22)');                // 아래 그늘
     for (const x of [sx, w - sx]) { chFl(g, x - sw / 2, by, sw, bh, 'rgba(0, 0, 0, 0.3)'); chFl(g, x - sw / 4, by + 3, sw / 2, bh - 6, 'rgba(255, 255, 255, 0.16)'); }   // 띠 둘
@@ -10307,8 +10307,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     vat: { r: 0.5, w: 0.9, h: 1.8, hits: 4, f: 1, bits: 'white', px: [116, 232], draw: (g, w, h) => { chBx(g, 10, h - 34, w - 20, 26, '#4a4f5c'); chBx(g, 10, 8, w - 20, 20, '#4a4f5c'); chBx(g, 16, 28, w - 32, h - 62, 'rgba(120,220,170,0.55)'); chFl(g, 19, 40, w - 38, h - 77, 'rgba(70,170,110,0.6)'); g.fillStyle = 'rgba(25,60,40,0.85)'; g.beginPath(); g.arc(w / 2, 70, 13, 0, 7); g.fill(); g.fillRect(w / 2 - 15, 84, 30, 62); g.fillRect(w / 2 - 25, 90, 9, 40); g.fillRect(w / 2 + 16, 90, 9, 40); g.fillRect(w / 2 - 13, 146, 10, 40); g.fillRect(w / 2 + 3, 146, 10, 40); for (const [x, y] of [[30, 120], [80, 100], [70, 160], [36, 180]]) { g.beginPath(); g.arc(x, y, 4, 0, 7); g.fillStyle = 'rgba(220,255,230,0.8)'; g.fill(); } } },
   });
   for (const k of CH_ENH_K) {                  // c672: 강화제 박스 — 중자리(1~2개) · 대자리(3~5개)
-    CH_PROP['ebM_' + k] = { r: 0.37, w: 0.83, h: 0.73, hits: 3.75 / 3, f: 0.9, bits: 'eb_' + k, px: [106, 94], draw: chEbDraw(k, false) };   /* c674: 크기 3분의 2 · 체력 = 보물상자의 3분의 1 */
-    CH_PROP['ebL_' + k] = { r: 0.53, w: 1.2, h: 1.03, hits: 3.75 * 2 / 3, f: 1.5, bits: 'eb_' + k, px: [154, 132], draw: chEbDraw(k, true) };   /* c674: 크기 3분의 2 · 체력 = 보물상자의 3분의 2 */
+    CH_PROP['ebM_' + k] = { r: 0.74, w: 1.66, h: 1.46, hits: 3.75 / 3, f: 1.2, bits: 'eb_' + k, px: [212, 188], draw: chEbDraw(k, false) };   /* c674: 크기 3분의 2 · 체력 = 보물상자의 3분의 1 */
+    CH_PROP['ebL_' + k] = { r: 1.06, w: 2.4, h: 2.06, hits: 3.75 * 2 / 3, f: 2, bits: 'eb_' + k, px: [308, 264], draw: chEbDraw(k, true) };   /* c674: 크기 3분의 2 · 체력 = 보물상자의 3분의 2 */
   }
   for (const P of Object.values(CH_PROP)) { P.geo = new THREE.PlaneGeometry(P.w, P.h); P.tex = chTexOf(P.px[0], P.px[1], P.draw); }
   // 네모 — L·W = 크기(칸), hp·mass = 큰 탁자(경찰차의 1/3)의 몇 배. 위에서 본 그림
