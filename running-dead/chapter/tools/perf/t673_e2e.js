@@ -6,7 +6,7 @@ const SAVE = { genes: 5, clr: {}, sub: {}, up: { hp: 0, ahp: 0, atk: 0 }, tr: {}
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 2).join(' | '))); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
   await p.goto('file:///home/user/s/running-dead/chapter/' + (process.argv[2] || 'c673') + '.html'); await p.waitForSelector('[data-ehs]', { timeout: 90000 }); await p.waitForTimeout(500);
   await p.click('[data-ehs]'); await p.waitForTimeout(300); for (const [w, u] of [['taser', 'taser_dur'], ['bomb', 'bomb_dur'], ['mutate', 'mutate_mon'], ['awaken', 'awaken_mut'], ['cash', 'cash_mach']]) { await p.click('[data-ehw="' + w + '"]'); await p.waitForTimeout(150); await p.click('[data-eu="' + u + '"]'); await p.waitForTimeout(150); }
-  await p.click('.sh .x'); await p.waitForTimeout(200);
+  await p.click('[data-ehs]'); await p.waitForTimeout(200);
   await p.click('.cb[data-cb="1e"]'); await p.waitForTimeout(400); await p.click('.gof .go'); 
   await p.waitForSelector('#ldx .go', { timeout: 120000 }); await p.waitForTimeout(300);
   const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
