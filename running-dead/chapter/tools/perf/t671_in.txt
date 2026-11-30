@@ -1,0 +1,13 @@
+(() => { const o = {};
+  /* 1. 멈칫 곡선 */
+  const c = { kind: 'citizen', flT: clock - 0 }; const at = (t, x) => { const b = Object.assign({ kind: 'citizen', flT: clock - t }, x || {}); return +CH_FLINCH(b).toFixed(2); };
+  o.flinch = [0, 0.03, 0.05, 0.1, 0.15, 0.25, 0.3].map((t) => t + ':' + at(t)).join(' '); o.flinchBoss = at(0.01, { boss: true }) + '/' + at(0.01, { bBoss: true });
+  /* 2. 건물 안 인원 — 잠든 사람까지 (bodies + 잠든 목록) */
+  const all = bodies.concat(typeof chDormB !== 'undefined' ? chDormB : []);
+  const cnt = (t) => { const Bs = buildings.filter((B) => B.type === t && !B.parent); const per = Bs.map((B) => { const P = all.filter((p) => p.kind === 'citizen' && p.home === B); return { pol: P.filter((p) => p.police && !p.soldier).length, tur: P.filter((p) => p.turret).length, sol: P.filter((p) => p.soldier && !p.turret && !p.robot).length, rob: P.filter((p) => p.robot && !p.turret).length }; }); return { n: Bs.length, pol: [Math.min(...per.map((q) => q.pol)), Math.max(...per.map((q) => q.pol))], tur: [Math.min(...per.map((q) => q.tur)), Math.max(...per.map((q) => q.tur))], sol: [Math.min(...per.map((q) => q.sol)), Math.max(...per.map((q) => q.sol))], rob: [Math.min(...per.map((q) => q.rob)), Math.max(...per.map((q) => q.rob))] }; };
+  o.army = cnt('army'); o.fire = cnt('fire'); o.police = cnt('police');
+  /* 터렛 자리: 건물 안 · 방 밖 · 정문에서의 거리 */
+  const T = all.filter((p) => p.inTur); o.turOk = T.every((t) => { const B = t.home; return t.foot.x > B.x0 && t.foot.x < B.x1 && t.foot.z > B.z0 && t.foot.z < B.z1 && !(B.rooms || []).some((Q) => t.foot.x > Q.x0 && t.foot.x < Q.x1 && t.foot.z > Q.z0 && t.foot.z < Q.z1); }); o.turN = T.length; o.turHp = T[0] && Math.round(T[0].maxHp);
+  /* 3. 보물상자 확률 */
+  const N = 190000, tb = {}; for (const t of ['bank', 'army', 'hospital', 'police', 'conv', 'store', 'house']) { const q = {}; for (let i = 0; i < N; i++) { const k = chLoot(t); q[k] = (q[k] || 0) + 1; } const v = Object.values(q).map((n) => n / N * 100); tb[t] = Object.keys(q).length + '종 ' + Math.min(...v).toFixed(2) + '~' + Math.max(...v).toFixed(2) + '%'; }
+  o.loot = tb; return JSON.stringify(o); })()

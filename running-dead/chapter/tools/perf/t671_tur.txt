@@ -1,0 +1,7 @@
+(() => { paused = true; window.__noRender = true; me.maxHp = me.hp = 1e9;
+  const all = bodies.concat(typeof chDormB !== 'undefined' ? chDormB : []); const T = all.filter((p) => p.inTur).sort((a, b) => Math.hypot(a.foot.x - me.foot.x, a.foot.z - me.foot.z) - Math.hypot(b.foot.x - me.foot.x, b.foot.z - me.foot.z))[0]; if (!T) return 'no turret';
+  const B = T.home, L = B.locks.find((q) => q.front), nx = L.side === 'e' ? 1 : L.side === 'w' ? -1 : 0, nz = L.side === 's' ? 1 : L.side === 'n' ? -1 : 0;
+  const p0 = [T.foot.x, T.foot.z]; me.foot.set(L.cx - nx * 1.2, 0, L.cz - nz * 1.2); me.space = B; me.vel.set(0, 0);
+  let hp0 = me.hp, first = -1;
+  for (let f = 0; f < 420; f++) { paused = false; pid = null; move.set(0, 0); me.foot.set(L.cx - nx * 1.2, 0, L.cz - nz * 1.2); stepWorld(1 / 60); document.querySelectorAll('#pick, .sqx, #misx, #tut').forEach((e) => e.remove()); lvOpen = false; tutOpen = false; tutQueue.length = 0; chMisQ.length = 0; camAnim = null; if (first < 0 && me.hp < hp0 - 0.5) first = f; }
+  return JSON.stringify({ dist: +Math.hypot(T.foot.x - me.foot.x, T.foot.z - me.foot.z).toFixed(1), inBodies: bodies.includes(T), sleep: !!T.sleep, firstHitFrame: first, dmg: Math.round(hp0 - me.hp), moved: +Math.hypot(T.foot.x - p0[0], T.foot.z - p0[1]).toFixed(3), turHp: Math.round(T.hp) + '/' + Math.round(T.maxHp), pin: !!T.pin }); })()

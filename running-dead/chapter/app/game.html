@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c670</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c671</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1902,6 +1902,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
           for (let n = R2(0, cap); n > 0 && pool.length; n--) { const i = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; inPut(R, list[i]); list[i] = null; }
         }
         for (const type of list) if (type !== null) inPut(B, type);
+        if (B.type === 'fire' || B.type === 'police') { inPut(B, 'police'); inPut(B, 'police'); }   /* c671: 고정 경찰 2 */
+        if (B.type === 'army') chInTurret(B);   /* c671: 고정 터렛 1 */
         if (B.type === 'gym') { let g = pickGoal(B); for (let t = 0; t < 30 && chSwNear(g.x, g.y, 1.4, chSwA).some((b) => Math.hypot(b.foot.x - g.x, b.foot.z - g.y) < 1.4); t++) g = pickGoal(B); chBoss(B, 'armor', g.x, g.y); }   // c54: 헬스장 관장 — 갇혀 있지 않다. 감염시키면 영구 덩치
         continue;
       }
@@ -2863,8 +2865,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   }
 
   const wantV = new THREE.Vector2();
-  const CH_FLINCH_T = 0.15;   // c526: 맞은 순간 이동 0 → 0.15초 동안 원래대로 (밀림 · 넉백은 그대로, 공격도 그대로)
-  const CH_FLINCH = (b) => b.flT === undefined || b.kind !== 'citizen' || b.knockT > 0 || b.pushT > 0 ? 1 : Math.min(1, Math.max(0, (clock - b.flT) / CH_FLINCH_T));
+  const CH_FLINCH_T = 0.2, CH_FLINCH_STOP = 0.05;   /* c671: 0.05초 정지 + 0.2초 회복 */   // c526: 맞은 순간 이동 0 → 0.15초 동안 원래대로 (밀림 · 넉백은 그대로, 공격도 그대로)
+  const CH_FLINCH = (b) => b.flT === undefined || b.kind !== 'citizen' || b.boss || b.bBoss || b.knockT > 0 || b.pushT > 0 ? 1 : Math.min(1, Math.max(0, (clock - b.flT - CH_FLINCH_STOP) / CH_FLINCH_T));   /* c671: 보스 제외 */
   function knockStep(b, dt) {                 // 차에 치여 날아가는 중 — 그 방향으로 튕겨 가다가 점점 느려져 멈춘다 (v137)
     b.vel.set(b.knockVX, b.knockVZ);
     if (b.knockCar) chSkid(b, dt);   // c79
@@ -7633,6 +7635,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     store: { spec: [], p: 0, rest: 90, flat: true }, conv: { spec: [], p: 0, rest: 30 }, gym: { spec: [], p: 0, rest: 30 },
     house: { spec: [], p: 0, rest: 100, flat: true },   // 집: 금고가 있는 집(5%)이면 꽝 없이 14종 균등
   };
+  for (const k of Object.keys(CH_DROP)) CH_DROP[k] = { spec: [], p: 0, rest: 100, flat: true };   /* c671: 모든 보물상자 완전 랜덤 */
   const CH_HOUSE_SAFE = 0.5;   /* c157: 50% (집 둘 중 하나) */   /* c141: 3배 (집 다섯 중 셋) */   /* c108: 집 다섯 중 하나에 금고 */
   function chLoot(type) {                     // 그 건물 금고에서 나올 것 — 아이템 이름, 꽝이면 null
     const T = CH_DROP[type]; let r = Math.random() * (T.spec.length * T.p + T.rest);   /* c142: 어느 금고든 꽝 없음 */   // c55: 랜드마크는 꽝 없음 — 꽝 몫을 나머지가 비율대로 나눠 갖는다 (창고는 꽝 10% 그대로)
@@ -8464,6 +8467,20 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       if (CHAPTER && s === CH_MIXL) chBarTurret(X);   /* c505: 난이도별 */   // c437: 총동원령 — 터렛 1기 · 샷건 경찰 2명
       chBarForm(X);
     }
+  }
+  function chMakeTurret(t) {                   // c671: 군인 바탕 → 고정 터렛 (건널목 터렛과 같은 몸 · 체력 3배)
+    t.robot = t.turret = true; chRobotAny = true; t.noLure = true; t.fixed = true; t.tick = 0; t.hp = t.maxHp = t.maxHp * 3;
+    t.r = BODY * 1.35; t.halfH = RADIUS * 1.35; t.mesh.scale.setScalar(1.35); t.mesh.geometry = chSqGeo; t.mesh.material.color.setHex(0x4d5560); chAddGun(t, 0.6, 0.2, 0x1a1d21);
+  }
+  function chInTurret(B) {                     // c671: 건물 안 터렛 — 정문에서 안쪽으로 들어간 한가운데 (방 · 벽에 안 걸리는 가장 깊은 자리)
+    const L = (B.locks || []).find((q) => q.front); if (!L) return null;
+    const nx = L.side === 'e' ? 1 : L.side === 'w' ? -1 : 0, nz = L.side === 's' ? 1 : L.side === 'n' ? -1 : 0, dep = nx ? B.x1 - B.x0 : B.z1 - B.z0;
+    for (let d = dep * 0.6; d >= 1.4; d -= 0.4) { const x = L.cx - nx * d, z = L.cz - nz * d;
+      if (x < B.x0 + 0.9 || x > B.x1 - 0.9 || z < B.z0 + 0.9 || z > B.z1 - 0.9) continue;
+      if ((B.rooms || []).some((Q) => x > Q.x0 - 0.9 && x < Q.x1 + 0.9 && z > Q.z0 - 0.9 && z < Q.z1 + 0.9)) continue;
+      const nm = chNoMix, ex = chExact; chNoMix = true; chExact = true; const t = chPut(x, z, B, 'soldier', B); chNoMix = nm; chExact = ex;
+      t.post = B; chMakeTurret(t); t.inTur = true; return t; }
+    return null;
   }
   function chBarTurret(X) {                    // c437: 건널목 통로 한가운데 한쪽 벽에 고정 터렛 (군인 바탕 · 체력 3배 · 한 번에 8발 · 감염 안 됨 · 부서지면 터짐) + 샷건 경찰 2명
     chNoMix = true;
