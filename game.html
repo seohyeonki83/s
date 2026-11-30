@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c706</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c707</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -6590,7 +6590,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         b.glow.renderOrder = (b.mesh.renderOrder || 0) - 0.01; b.glow.scale.set(3.4, 3.4, 1); b.mesh.add(b.glow);
       }
       b.glow.material.opacity = 0.15 + 0.85 * k; const sc = 3.2 + 1.4 * k; b.glow.scale.set(sc, sc, 1);
-      b.mesh.material.color.setScalar(0.85 + 0.15 * k); b.mesh.scale.setScalar(0.7 * (1 + 0.08 * k));
+      b.mesh.material.color.setScalar(0.85 + 0.15 * k); b.mesh.scale.setScalar(0.7 * 0.9 * (1 + 0.08 * k))   /* c707 */;
     }
   }
   function addSafe(S) {
@@ -6598,10 +6598,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const [x, z] = spots[Math.floor(Math.random() * spots.length)];
     const b = addBody('safe', x, z);
     b.mesh.geometry = safeGeo; b.mesh.material = new THREE.MeshBasicMaterial({ map: chestTex, color: 0xffffff, transparent: true, depthTest: false, depthWrite: false });   // v557: 금고 = 지붕 위 보물상자 그림과 같은 모양
-    b.mesh.scale.setScalar(0.7);              // v239: 그림만 70% (부딪힘 r 1.5는 그대로)
+    b.mesh.scale.setScalar(0.7 * 0.9);        // v239: 그림만 70% (부딪힘 r 1.5는 그대로)   /* c707: 10% 더 작게 */
     const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: SAFE_Q, transparent: true, depthTest: false, depthWrite: false }));   // v271: 금고 위 큰 물음표 (금고 그림에 붙어 같이 보이고 같이 사라진다)
     q.visible = false;   // v557: 물음표 대신 보물상자 그림   // v272: 금고 위로 띄우지 않고 금고 그림에 겹쳐 덮는다
-    b.fixed = true; b.r = 1.2; b.halfH = 1.425 * 0.7;   /* v295: 1.5 → 1.2 (그림 2×2칸에 맞게) */ b.hp = b.maxHp = SAFE_HP;   // 부딪힘(콜라이더) 반지름도 같이 커진다 b.station = S;
+    b.fixed = true; b.r = 1.2 * 0.9; b.halfH = 1.425 * 0.7 * 0.9;   /* c707 */   /* v295: 1.5 → 1.2 (그림 2×2칸에 맞게) */ b.hp = b.maxHp = SAFE_HP;   // 부딪힘(콜라이더) 반지름도 같이 커진다 b.station = S;
     addHpBar(b, hpFoeMat);
     S.safe = b;
     if (!CHAPTER && !S.station && !S.qm) {   // c19: 챕터는 지붕 물음표 없음 (건물 아이콘이 이미 있고, 집은 열어 봐야 안다)                // v288: 일반 건물 금고 — 지붕 가운데 물음표 (경찰서 느낌표처럼, 어둠 위)
@@ -10307,8 +10307,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     vat: { r: 0.5, w: 0.9, h: 1.8, hits: 4, f: 1, bits: 'white', px: [116, 232], draw: (g, w, h) => { chBx(g, 10, h - 34, w - 20, 26, '#4a4f5c'); chBx(g, 10, 8, w - 20, 20, '#4a4f5c'); chBx(g, 16, 28, w - 32, h - 62, 'rgba(120,220,170,0.55)'); chFl(g, 19, 40, w - 38, h - 77, 'rgba(70,170,110,0.6)'); g.fillStyle = 'rgba(25,60,40,0.85)'; g.beginPath(); g.arc(w / 2, 70, 13, 0, 7); g.fill(); g.fillRect(w / 2 - 15, 84, 30, 62); g.fillRect(w / 2 - 25, 90, 9, 40); g.fillRect(w / 2 + 16, 90, 9, 40); g.fillRect(w / 2 - 13, 146, 10, 40); g.fillRect(w / 2 + 3, 146, 10, 40); for (const [x, y] of [[30, 120], [80, 100], [70, 160], [36, 180]]) { g.beginPath(); g.arc(x, y, 4, 0, 7); g.fillStyle = 'rgba(220,255,230,0.8)'; g.fill(); } } },
   });
   for (const k of CH_ENH_K) {                  // c672: 강화제 박스 — 중자리(1~2개) · 대자리(3~5개)
-    CH_PROP['ebM_' + k] = { r: 0.74, w: 1.66, h: 1.46, hits: 3.75 / 3, f: 1.2, bits: 'eb_' + k, px: [212, 188], draw: chEbDraw(k, false) };   /* c674: 크기 3분의 2 · 체력 = 보물상자의 3분의 1 */
-    CH_PROP['ebL_' + k] = { r: 1.06, w: 2.4, h: 2.06, hits: 3.75 * 2 / 3, f: 2, bits: 'eb_' + k, px: [308, 264], draw: chEbDraw(k, true) };   /* c674: 크기 3분의 2 · 체력 = 보물상자의 3분의 2 */
+    CH_PROP['ebM_' + k] = { r: 0.555, w: 1.245, h: 1.095,   /* c707: 25% 작게 */ hits: 3.75 / 3, f: 1.2, bits: 'eb_' + k, px: [212, 188], draw: chEbDraw(k, false) };   /* c674: 크기 3분의 2 · 체력 = 보물상자의 3분의 1 */
+    CH_PROP['ebL_' + k] = { r: 0.795, w: 1.8, h: 1.545,   /* c707: 25% 작게 */ hits: 3.75 * 2 / 3, f: 2, bits: 'eb_' + k, px: [308, 264], draw: chEbDraw(k, true) };   /* c674: 크기 3분의 2 · 체력 = 보물상자의 3분의 2 */
   }
   for (const P of Object.values(CH_PROP)) { P.geo = new THREE.PlaneGeometry(P.w, P.h); P.tex = chTexOf(P.px[0], P.px[1], P.draw); }
   // 네모 — L·W = 크기(칸), hp·mass = 큰 탁자(경찰차의 1/3)의 몇 배. 위에서 본 그림
