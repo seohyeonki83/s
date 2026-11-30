@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c672</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c673</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -453,7 +453,7 @@
     if (!o.t670) { o.tr = {}; o.t670 = 1; }   /* c670: 특성 초기화 (포인트 전부 반환) */
     if (!o.t668) { o.tr = {}; o.t668 = 1; }   /* c668: 특성 30칸 개편 — 특성만 리셋 (포인트는 전부 돌려받는다) */
     if (!o.t655) { o.tr = {}; o.t655 = 1; }   /* c655: 특성만 리셋 (유전자 · 성장 · 클리어 기록은 그대로) */
-    o.enh = Object.assign({ awaken: 0, mutate: 0, taser: 0, cash: 0, bomb: 0 }, o.enh || {});   /* c672: 무기 강화제 보유량 */
+    o.enh = Object.assign({ awaken: 0, mutate: 0, taser: 0, cash: 0, bomb: 0 }, o.enh || {});   /* c672: 무기 강화제 보유량 */ o.eu = o.eu || {};   /* c673: 강화제 강화 단계 */
     try { localStorage.removeItem('rd_genes'); } catch (e) {} return o; })();
   function chSave() { try { localStorage.setItem('rd_save_v1', JSON.stringify(CH_SV)); } catch (e) {} }
   {   // c604: 홈 화면 앱을 다시 열었을 때 — 새 버전이 올라가 있으면 아웃게임 화면에서만 새로고침 (판 중에는 안 바뀐다)
@@ -487,6 +487,84 @@
   const chStrB = () => 0.05 * chTrait('str');   /* c668: 게이지 한 칸마다 +0.05 (30칸 1.5) */   /* c618: 단계마다 +0.15 (10단계 1.5) */   /* c594 */                // 괴력 — 내 미는 힘 +0.15씩
   const chLureK = (c) => { const r0 = c.military ? 8 : c.police ? 5 : 0, r = Math.max(0, r0 - 0.1 * chTrait('cash'));   /* c594 */ return (10 - r) / 10; };   // 현금 — 유혹 저항력 (군인·저격수 8 · 경찰 5) −0.2씩
   let chTzHit = false;   // 테이저 피해 중 (흡혈 안 함)
+  // ── c672: 무기 강화제 5종 — 각성 가루 · 변이 가루 · 배터리 · 현금 · 폭발 가루 ──
+  //   판 안에서 줍는 재화 (유전자처럼 줍는 즉시 저장된다). 강화제 박스(건물 안)와 수송차(길)에서 흩어져 나오고, 나만 줍는다. 쓰는 곳 = 아웃게임 강화제 탭
+  const CH_ENH_K = ['awaken', 'mutate', 'taser', 'cash', 'bomb'];
+  const CH_ENH = {
+    awaken: { nm: '각성 가루', wp: '각성 주사', col: '#ff8a1f', hi: '#ffc98a', hex: 0xff8a1f, box: ['#f08a24', '#b9600c', '#ffd9a8'], bits: [0xf08a24, 0xb9600c, 0xffffff, 0x3a3f47] },
+    mutate: { nm: '변이 가루', wp: '변이 주사', col: '#a45cff', hi: '#d9bcff', hex: 0xa45cff, box: ['#9a5cf0', '#6a34b8', '#e2ccff'], bits: [0x9a5cf0, 0x6a34b8, 0xffffff, 0x3a3f47] },
+    taser:  { nm: '배터리', wp: '테이저건', col: '#ffd21f', hi: '#fff3a8', hex: 0xffd21f, box: ['#f2c81e', '#b88f08', '#fff3b0'], bits: [0xf2c81e, 0xb88f08, 0x22252b, 0xffffff] },
+    cash:   { nm: '현금', wp: '현금', col: '#4d535d', hi: '#9aa1ad', hex: 0x9aa1ad, box: ['#474c55', '#282b31', '#9aa1ad'], bits: [0x474c55, 0x282b31, 0x58c878, 0x9aa1ad] },
+    bomb:   { nm: '폭발 가루', wp: '자폭 스위치', col: '#cfd3d8', hi: '#ffffff', hex: 0xcfd3d8, box: ['#c6cad0', '#8d939b', '#f4f5f7'], bits: [0xc6cad0, 0x8d939b, 0x2b2f36, 0xffb020] },
+  };
+  function chEnhPic(g, k, cx, cy, u, cross) {   // 안쪽 그림 — (cx, cy) 가운데, 반 크기 u. cross = 약품 박스 · 구급차의 십자 (각성 · 변이)
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+    const INK = '#12161c';
+    if (cross && (k === 'awaken' || k === 'mutate')) {
+      g.fillStyle = CH_ENH[k].col; g.fillRect(cx - u * 0.3, cy - u * 0.86, u * 0.6, u * 1.72); g.fillRect(cx - u * 0.86, cy - u * 0.3, u * 1.72, u * 0.6);
+    } else if (k === 'awaken') {              // 위로 솟는 겹화살
+      const chev = (y) => { g.beginPath(); g.moveTo(cx - u * 0.74, y + u * 0.36); g.lineTo(cx, y - u * 0.36); g.lineTo(cx + u * 0.74, y + u * 0.36); g.stroke(); };
+      for (const [w, c] of [[u * 0.66, INK], [u * 0.34, '#ffffff']]) { g.lineWidth = w; g.strokeStyle = c; chev(cy - u * 0.4); chev(cy + u * 0.44); }
+    } else if (k === 'mutate') {              // 세 갈래 돌기
+      for (const [pad, c] of [[u * 0.16, INK], [0, '#ffffff']]) { g.fillStyle = c; for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 3; g.beginPath(); g.arc(cx + Math.cos(a) * u * 0.5, cy + Math.sin(a) * u * 0.5, u * 0.36 + pad, 0, Math.PI * 2); g.fill(); } }
+      g.fillStyle = INK; g.beginPath(); g.arc(cx, cy, u * 0.2, 0, Math.PI * 2); g.fill();
+    } else if (k === 'taser') {               // 건전지 + 번개
+      g.fillStyle = INK; g.fillRect(cx - u * 0.58, cy - u * 0.7, u * 1.16, u * 1.62); g.fillRect(cx - u * 0.26, cy - u * 0.98, u * 0.52, u * 0.34);
+      g.fillStyle = '#ffffff'; g.fillRect(cx - u * 0.4, cy - u * 0.52, u * 0.8, u * 1.26);
+      g.fillStyle = INK; g.beginPath(); for (const [i, [px, py]] of [[0.14, -0.42], [-0.26, 0.16], [-0.02, 0.16], [-0.14, 0.66], [0.26, 0.02], [0.02, 0.02]].entries()) g[i ? 'lineTo' : 'moveTo'](cx + px * u, cy + (py + 0.02) * u); g.closePath(); g.fill();
+    } else if (k === 'cash') {                // 지폐
+      g.fillStyle = INK; g.fillRect(cx - u * 0.98, cy - u * 0.62, u * 1.96, u * 1.24);
+      g.fillStyle = '#58c878'; g.fillRect(cx - u * 0.82, cy - u * 0.46, u * 1.64, u * 0.92);
+      g.fillStyle = '#d6f5df'; g.beginPath(); g.arc(cx, cy, u * 0.27, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#2f8a4c'; for (const sx of [-1, 1]) { g.beginPath(); g.arc(cx + sx * u * 0.58, cy, u * 0.1, 0, Math.PI * 2); g.fill(); }
+    } else {                                  // 폭발 — 뾰족한 별
+      const star = (r0, r1, c) => { g.beginPath(); for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + i * Math.PI / 8, r = i % 2 ? r1 : r0; g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cy + Math.sin(a) * r); } g.closePath(); g.fillStyle = c; g.fill(); };
+      star(u * 1.0, u * 0.56, INK); star(u * 0.72, u * 0.4, '#ff7a1a'); star(u * 0.4, u * 0.2, '#ffe14a');
+    }
+    g.restore();
+  }
+  function chEnhDraw(g, k, S) {                // 강화제 한 알 — 육각 모양은 다섯 종류가 같고, 색과 안쪽 그림만 다르다
+    const E = CH_ENH[k], c = S / 2, R = S * 0.47;
+    const hex = (r) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](c + Math.cos(a) * r, c + Math.sin(a) * r); } g.closePath(); };
+    g.lineJoin = 'round';
+    hex(R); g.fillStyle = '#0b0e12'; g.fill();
+    hex(R * 0.86); g.fillStyle = E.col; g.fill();
+    g.save(); hex(R * 0.86); g.clip(); g.fillStyle = 'rgba(255, 255, 255, 0.26)'; g.fillRect(0, 0, S, c * 0.7); g.fillStyle = 'rgba(0, 0, 0, 0.2)'; g.fillRect(0, c * 1.44, S, S); g.restore();
+    hex(R * 0.8); g.lineWidth = S * 0.028; g.strokeStyle = E.hi; g.stroke();
+    chEnhPic(g, k, c, c, S * 0.235);
+  }
+  const chEnhUrl = {};
+  const chEnhImg = (k, px) => { if (!chEnhUrl[k]) { const c = document.createElement('canvas'); c.width = c.height = 96; chEnhDraw(c.getContext('2d'), k, 96); chEnhUrl[k] = c.toDataURL(); } return `<img src="${chEnhUrl[k]}" width="${px}" height="${px}" style="display:block;flex:none">`; };
+  // ── c673: 강화제 강화 — 무기마다 2개씩 10가지, 각 10단계. 비용 = 그 무기의 강화제 10 · 11 · … · 19개 (한 가지 만렙에 145개)
+  //   원래 있던 수치(유혹 · 감전 · 산성 시간 · 미는 힘 · 사거리 · 범위 공격 거리) = 0단계가 기본값, 단계마다 10분의 1씩 (chEuLin)
+  //   새로 생기는 능력(기계 유혹 · 오작동 · 끈적임 · 회피) = 1단계가 최저값, 10단계가 최고값 (chEuNew). 모양은 1단계를 찍을 때만 바뀐다
+  const chEu = (id) => Math.max(0, Math.min(10, (CH_SV.eu || {})[id] || 0));
+  const chEuCost = (lv) => 10 + lv;
+  const chEuLin = (id, a, b) => a + (b - a) * chEu(id) / 10;
+  const chEuNew = (id, a, b) => { const L = chEu(id); return L ? a + (b - a) * (L - 1) / 9 : 0; };
+  const chEuF = (v) => String(+(+v).toFixed(1));
+  const CH_EU_TABS = ['cash', 'taser', 'bomb', 'awaken', 'mutate'];
+  const chEuInj = (k, who) => [
+    { id: k + '_mon', nm: '괴물화', look: '머리에 뿔이 돋음', ds: who + ' 덩치로 변하면 미는 힘이 세지고 차와 바리케이트도 밀어냅니다. 히드라로 변하면 사거리가 늘어납니다.', fx: (L) => `덩치 미는 힘 +${chEuF(0.3 * L)} · 히드라 사거리 ×${(1 + 0.05 * L).toFixed(2)}` },
+    { id: k + '_mut', nm: '돌연변이화', look: '몸에 돌기가 돋음', ds: who + ' 덩치로 변하면 앞쪽 70도 안의 적을 한꺼번에 때립니다. 히드라로 변하면 공격을 일정 확률로 피합니다.', fx: (L) => L ? `덩치 범위 공격 거리 ×${(0.2 * L).toFixed(1)} · 히드라 회피 ${chEuF(5 + (L - 1) * 25 / 9)}%` : '범위 공격 · 회피 없음' },
+  ];
+  const CH_EU = {
+    cash: [
+      { id: 'cash_mach', nm: '기계 유혹', look: '현금에 비트코인이 섞임', ds: '기계(드론 · 사각 로봇 · 보스 차량)도 뿌린 것에 홀립니다.', fx: (L) => L ? `기계가 ${chEuF(1 + (L - 1) * 4 / 9)}초 동안 홀림` : '기계는 홀리지 않음' },
+      { id: 'cash_str', nm: '강한 유혹', look: '뿌리는 양이 2배', ds: '인간이 더 오래 정신을 팔립니다. 기계가 홀리는 시간은 기계 유혹만 따릅니다.', fx: (L) => `유혹 ${chEuF(4 + 0.6 * L)}초` },
+    ],
+    taser: [
+      { id: 'taser_dur', nm: '지속력', look: '전류가 노란색으로', ds: '감전이 오래갑니다. 강화하기 전에는 가는 흰색 전류가 나갑니다.', fx: (L) => `감전 ${chEuF(1 + 0.5 * L)}초` },
+      { id: 'taser_mal', nm: '오작동', look: '맞은 자리에 파란 불꽃', ds: '테이저에 맞은 기계(드론 · 사각 로봇 · 터렛)가 일정 확률로 오작동해 한동안 인간을 공격합니다. 보스는 걸리지 않습니다.', fx: (L) => L ? `오작동 확률 ${chEuF(5 + (L - 1) * 20 / 9)}%` : '오작동 없음' },
+    ],
+    bomb: [
+      { id: 'bomb_dur', nm: '지속력', look: '묻는 산성 덩어리가 2배로', ds: '적에게 묻은 산성이 오래갑니다.', fx: (L) => `산성 ${chEuF(4 + 0.3 * L)}초` },
+      { id: 'bomb_stk', nm: '끈적임', look: '보라색 덩어리가 섞임', ds: '산성이 묻은 적의 모든 동작(이동 · 공격)이 느려집니다.', fx: (L) => L ? `산성 묻은 적 ${chEuF(10 + (L - 1) * 70 / 9)}% 느려짐` : '느려지지 않음' },
+    ],
+    awaken: chEuInj('awaken', '각성한 내가'),
+    mutate: chEuInj('mutate', '변이한 동료가'),
+  };
+  const chEuCan = () => CH_EU_TABS.reduce((n, k) => n + CH_EU[k].filter((u) => chEu(u.id) < 10 && ((CH_SV.enh || {})[k] || 0) >= chEuCost(chEu(u.id))).length, 0);   // 지금 찍을 수 있는 강화 수
   const CH_TRD = [   // c668: fx(L) — L = 게이지 칸 수 (0 ~ 30). step = 3칸이 다 차야 효과가 나는 특성
     { k: 'start', ic: '🧟', nm: '시작 동료', step: true, fx: (L) => { const S = Math.floor(L / 3), n = Math.ceil(S / 2), m = S && S % 2 === 0 ? 1 : 0; return S ? '판 시작 시 ' + [n ? '일반 좀비 ' + n : '', m ? '새끼 좀비 1' : ''].filter(Boolean).join(' + ') : '없음'; } },
     { k: 'str', ic: '🦾', nm: '괴력', fx: (L) => `내 미는 힘 +${+(0.05 * L).toFixed(2)}` },
@@ -597,7 +675,15 @@
 #outg .ug .pc{font-size:22px;font-weight:900;color:#7fe3ff;min-width:56px;text-align:right}
 #outg .ub{padding:10px 12px;border-radius:12px;background:#2f6fe0;font-weight:900;font-size:14px;display:flex;align-items:center;gap:4px;white-space:nowrap}
 #outg .ub:disabled{background:#3a4250;color:#8a93a3}
-#outg .bt{gap:10px}#outg .bt .ugb{width:min(170px,43vw);position:relative}#outg .ugb.trb{background:linear-gradient(#b36bff,#7a35d0);box-shadow:0 4px 0 #4a1d85}
+#outg .bt{gap:6px}#outg .bt .ugb{width:min(120px,30.5vw);position:relative;font-size:17px;gap:5px;padding:13px 0}#outg .bt .ugb .i{font-size:19px;display:flex}#outg .ugb.trb{background:linear-gradient(#b36bff,#7a35d0);box-shadow:0 4px 0 #4a1d85}#outg .ugb.ehb{background:linear-gradient(#3fcf8e,#16935a);box-shadow:0 4px 0 #0b5a35}
+#outg .ehw{display:flex;gap:5px;margin:8px 0}#outg .ehw span{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;background:#11161e;border:1px solid #2a3442;border-radius:10px;padding:5px 0;font:900 14px system-ui;color:#e8ecf2}#outg .ehw span.on{border-color:#5fd38f;box-shadow:0 0 8px rgba(95,211,143,.35)}
+#outg .eht{display:flex;gap:5px;margin:0 0 8px}#outg .eht button{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:#1e2530;border:2px solid #2a3442;border-radius:12px;padding:7px 2px 6px;color:#c9d1dc;font:800 11px system-ui;white-space:nowrap}#outg .eht button.on{border-color:#5fd38f;background:#1c3328;color:#fff}#outg .eht button i{position:absolute;top:-5px;right:-4px;width:11px;height:11px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 2px #161c25}
+#outg .ehn{display:flex;align-items:center;gap:5px;font:800 12px system-ui;color:#9aa6b8;margin:0 0 8px}#outg .ehn b{color:#fff}
+#outg .ehc{background:#1e2530;border:2px solid #2a3442;border-radius:14px;padding:11px 12px 12px;margin-bottom:8px}#outg .ehc .h{display:flex;align-items:baseline;justify-content:space-between}#outg .ehc .n1{font-weight:900;font-size:17px}#outg .ehc .lv{font:900 13px system-ui;color:#5fd38f;position:relative}
+#outg .ehc .g10{display:flex;gap:3px;margin:8px 0}#outg .ehc .g10 i{flex:1;height:12px;border-radius:3px;background:#0d1118;box-shadow:0 0 0 1px #343d4c}#outg .ehc .g10 i.on{background:#5fd38f;box-shadow:0 0 0 1px #5fd38f,0 0 6px rgba(95,211,143,.5)}
+#outg .ehc .dd{font-size:13px;line-height:1.5;color:#d9e1ec;font-weight:600;word-break:keep-all}#outg .ehc .de{margin-top:8px;background:#11161e;border-radius:12px;padding:7px 10px;font-size:13px;font-weight:700;color:#d9e1ec}#outg .ehc .de div{display:flex;gap:8px;margin:3px 0}#outg .ehc .de span{flex:none;width:30px;color:#8fa0b8;font-weight:900}#outg .ehc .de small{color:#8fa0b8;font-weight:800}#outg .ehc .de .lk{color:#ffd34d}
+#outg .ehc .up{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;padding:12px 0;border-radius:14px;background:linear-gradient(#3fcf8e,#16935a);box-shadow:0 3px 0 #0b5a35;font-weight:900;font-size:16px;color:#fff}#outg .ehc .up:disabled{background:#3a4250;box-shadow:none;color:#8a93a3}#outg .ehc .mxb{margin-top:10px;text-align:center;font-weight:900;color:#5fd38f;font-size:16px;padding:8px 0}
+#outg .ehc.pop{animation:ehflash .7s ease-out}@keyframes ehflash{0%{border-color:#2a3442}25%{border-color:#5fd38f;box-shadow:0 0 18px rgba(95,211,143,.55)}100%{border-color:#2a3442}}
 #outg .ugb .bd2{position:absolute;top:-8px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ff3b5c;color:#fff;font-size:13px;line-height:22px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
 #outg .ug{position:relative}#outg .ug .gw{display:flex;align-items:center;gap:4px;margin-top:8px}#outg .ug .ge{flex:none;display:flex;opacity:.35;filter:grayscale(.6)}#outg .ug .ge.gon{opacity:1;filter:none;animation:geglow .35s ease-out}@keyframes geglow{0%{transform:scale(1)}60%{transform:scale(1.6)}100%{transform:scale(1.3)}}
 #outg .tpw{display:inline-flex;align-items:center;gap:3px;color:#c79bff}#outg .tpw.bump{animation:tpbump .5s ease-out}@keyframes tpbump{0%{transform:scale(1)}35%{transform:scale(1.5);text-shadow:0 0 12px #c79bff}100%{transform:scale(1)}}
@@ -672,7 +758,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
         const ok = okN(n);
         h += `<button class="nd ${ok ? '' : 'lk'} ${n === curN ? 'cur' : ''} ${['e', 'n', 'h'].some((q) => cleared(n + q)) ? 'dn' : ''}" data-st="${n}" style="left:${x}%;top:${y}%"><div class="nm">${!ok ? '<span class="lkI">🔒 </span>' : ''}${CH_STG_INFO[n].nm}</div><div class="cbx">${['e', 'n', 'h'].map((q) => `<i class="cb ${cleared(n + q) ? 'on' : ''}" data-cb="${n + q}"></i>`).join('')}</div></button>`;
       });
-      h += `</div></div><div class="hint">← 지도를 밀어서 둘러보기 →</div><div class="bt"><button class="ugb" data-ug="1"><span class="i">💪</span>성장</button><button class="ugb trb" data-trs="1"><span class="i">${CH_TP_I(24)}</span>특성${chTpLeft() > 0 ? `<span class="bd2">${chTpLeft()}</span>` : ''}</button></div>`;
+      h += `</div></div><div class="hint">← 지도를 밀어서 둘러보기 →</div><div class="bt"><button class="ugb" data-ug="1"><span class="i">💪</span>성장</button><button class="ugb trb" data-trs="1"><span class="i">${CH_TP_I(20)}</span>특성${chTpLeft() > 0 ? `<span class="bd2">${chTpLeft()}</span>` : ''}</button><button class="ugb ehb" data-ehs="1"><span class="i">${chEnhImg('taser', 20)}</span>강화제${chEuCan() > 0 ? `<span class="bd2">${chEuCan()}</span>` : ''}</button></div>`;   /* c673: 강화제 탭 */
       ov.innerHTML = h;
       const m = ov.querySelector('.map'), nd = ov.querySelector(anim ? (anim.t ? '.nd[data-tn]' : `.nd[data-st="${anim.n}"]`) : `.nd[data-st="${curN}"]`); if (m && nd && keep === undefined) requestAnimationFrame(() => { m.scrollLeft = Math.max(0, nd.offsetLeft + nd.offsetParent.offsetLeft - m.clientWidth / 2); }); else if (m && keep !== undefined) m.scrollLeft = keep;
     };
@@ -754,6 +840,31 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
           if (rl && rl.animate) rl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.7)', color: '#ffd34d', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 600, easing: 'ease-out' }); }
       }
     };
+    let ehSel = 'cash';   // c673: 강화제 창 — 고른 무기
+    const ehSheet = (pop) => {   // c673: 위 = 가진 강화제 5종 · 무기 탭 5개 · 아래 = 고른 무기의 강화 2개 (10칸 게이지 · 설명 · 모양 · 지금/다음 · 강화 버튼)
+      const prev = sheet && sheet.querySelector('.sh'), keep = prev ? prev.scrollTop : 0, have = (k) => (CH_SV.enh || {})[k] || 0;
+      const bar = `<div class="ehw">${CH_EU_TABS.map((k) => `<span class="${k === ehSel ? 'on' : ''}" data-h="${k}">${chEnhImg(k, 22)}<b>${have(k)}</b></span>`).join('')}</div>`;
+      const tabs = `<div class="eht">${CH_EU_TABS.map((k) => { const n = CH_EU[k].filter((u) => chEu(u.id) < 10 && have(k) >= chEuCost(chEu(u.id))).length; return `<button class="${k === ehSel ? 'on' : ''}" data-ehw="${k}">${chEnhImg(k, 26)}<span>${CH_ENH[k].wp}</span>${n ? '<i></i>' : ''}</button>`; }).join('')}</div>`;
+      const card = (u) => { const L = chEu(u.id), mx = L >= 10, c = chEuCost(L);
+        return `<div class="ehc${pop === u.id ? ' pop' : ''}" data-u="${u.id}"><div class="h"><div class="n1">${u.nm}</div><div class="lv">${mx ? 'MAX' : L + ' / 10'}</div></div>` +
+          `<div class="g10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < L ? 'on' : ''}"></i>`).join('')}</div><div class="dd">${u.ds}</div>` +
+          `<div class="de"><div><span>모양</span><b class="${L ? '' : 'lk'}" style="font-weight:700">${u.look}${L ? '' : ' <small>· 1단계를 찍으면 바뀜</small>'}</b></div><div><span>지금</span>${u.fx(L)}</div>${mx ? '' : `<div><span>다음</span>${u.fx(L + 1)}</div>`}</div>` +
+          (mx ? `<div class="mxb">MAX</div>` : `<button class="up" data-eu="${u.id}" ${have(ehSel) >= c ? '' : 'disabled'}>강화 · ${chEnhImg(ehSel, 20)} ${c}</button>`) + `</div>`; };
+      openSheet(`<div class="hd"><div><div class="t2">강화제</div></div><button class="x">✕</button></div><div class="ds">판 안에서 주운 강화제로 무기를 영구히 강화합니다. 강화제 박스와 수송차에서 나옵니다.</div>` + bar + tabs +
+        `<div class="ehn">${chEnhImg(ehSel, 18)}<span>${CH_ENH[ehSel].nm} <b>${have(ehSel)}</b>개 · ${CH_ENH[ehSel].wp} 강화에 씁니다</span></div>` + CH_EU[ehSel].map(card).join(''),
+        (b) => { if (b.dataset.ehw) { ehSel = b.dataset.ehw; ehSheet(); return; }
+          const id = b.dataset.eu; if (!id) return; const L = chEu(id), c = chEuCost(L); if (L >= 10 || have(ehSel) < c) return;
+          CH_SV.enh[ehSel] = have(ehSel) - c; CH_SV.eu[id] = L + 1; chSave(); { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } ehSheet(id); });
+      const t = sheet && sheet.querySelector('.sh'); if (t) t.scrollTop = keep;
+      if (pop && sheet) {   // 강화 연출 — 방금 찬 칸이 톡 · 단계 숫자가 팡 하고 '+1'
+        const cd = sheet.querySelector('.ehc.pop'), L = chEu(pop), c1 = cd && cd.querySelectorAll('.g10 i')[L - 1], lv = cd && cd.querySelector('.lv');
+        if (c1 && c1.animate) c1.animate([{ transform: 'scale(2.2)', filter: 'brightness(2.2)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 300, easing: 'ease-out' });
+        if (lv && lv.animate) { lv.style.transformOrigin = 'right center'; lv.animate([{ transform: 'scale(1)', color: '#5fd38f' }, { transform: 'scale(1.9)', color: '#ffd34d', offset: 0.35 }, { transform: 'scale(1)', color: '#5fd38f' }], { duration: 650, easing: 'cubic-bezier(.2,1.6,.4,1)' });
+          const fl = document.createElement('span'); fl.textContent = L === 1 ? '모양 변화!' : '+1'; fl.style.cssText = 'position:absolute;right:0;top:-4px;font:900 ' + (L === 1 ? 15 : 22) + 'px system-ui;color:#ffd34d;text-shadow:0 0 10px rgba(255,211,77,.85);pointer-events:none;white-space:nowrap'; lv.appendChild(fl);
+          if (fl.animate) fl.animate([{ transform: 'translateY(6px) scale(.4)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.25)', opacity: 1, offset: 0.25 }, { transform: 'translateY(-20px) scale(1)', opacity: 1, offset: 0.7 }, { transform: 'translateY(-36px) scale(1)', opacity: 0 }], { duration: 1100, easing: 'ease-out', fill: 'forwards' }); setTimeout(() => fl.remove(), 1150); }
+        const hv = sheet.querySelector('.ehw span.on b'); if (hv && hv.animate) hv.animate([{ transform: 'scale(1.6)', color: '#ff8a8a' }, { transform: 'scale(1)', color: '#e8ecf2' }], { duration: 450, easing: 'ease-out' });
+      }
+    };
     const tutSheet = () => {   // c520: 튜토리얼 상세 — 생체 연구소 · 목표 탈출하기
       openSheet(`<div class="hd"><div><div class="t1">튜토리얼</div><div class="t2">생체 연구소</div></div><button class="x">✕</button></div><div class="ds">${CH_STORY.t}</div>` +
         `<div class="cd"><div class="k">목표</div><div class="v">생체 실험실을 탈출하라</div></div>` +
@@ -777,6 +888,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.ug) { upSheet(); return; }
       if (b.dataset.trs) { trSheet(); return; }   /* c592 */
+      if (b.dataset.ehs) { ehSheet(); return; }   /* c673 */
       if (b.dataset.set) { setSheet(); return; }
       if (b.dataset.tn) { tutSheet(); return; }
       if (b.dataset.st) { const n = +b.dataset.st; if (!chUnlocked(n, 'e')) { b.animate([{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-46%,-50%)' }, { transform: 'translate(-54%,-50%)' }, { transform: 'translate(-50%,-50%)' }], { duration: 250 }); return; }
@@ -3162,7 +3274,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   function chKbAbs(z) {                        // c436: 넉백 이기는 힘 = 방탄복 개수 (덩치는 2개를 타고난다 · 괴물 덩치는 빨간 별마다 +1 · 나는 내 방탄복에 더한다)
     if (CH_ET && z === me) return 1e9;   // c463
     let n = z === me && owned.vest ? 1 + lvE('vest') : 0;
-    if (z.mut === 'armor') { n += 2; const B = chMB(z); if (B && B.id === 'monster') n += B.r; }
+    if (z.mut === 'armor') { n += 2; const B = chMB(z); if (B && B.id === 'monster') n += B.r / 2;   /* c673: 괴물화 10단계에 +5 (전 빨간 별 5개와 같다) */ }
     if (z.bombing) n += 2;   // c460: 자폭하러 가는 동료 = 방탄복 2개
     return n ? SNIPER_KD / 12 * (2 + 2.5 * (n - 1)) : 0;
   }
@@ -3998,7 +4110,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
 
   const ARMOR_KB = 2.3, ARMOR_KT = 0.4;       // v295: 덩치에 맞으면 처음 이 속도(칸/초)로 밀려나 이 시간 동안 점점 느려진다 — v300: 거리 2배, v301: 0.32 → 0.46칸 (1.5배, 2 → 2.3칸/초 · 0.25 → 0.4초)
   function landHit(a, v, dmg = DAMAGE) {
-    if (CHAPTER && v && v.mut === 'hydra' && isZombie(v) && chTrait('mut') && a && !isZombie(a) && Math.random() < chDodgeP()) { v.missAt = clock; chMissPop(v); return; }   /* c595: 돌연변이 — 히드라 회피 */
+    if (CHAPTER && v && v.mut === 'hydra' && isZombie(v) && a && !isZombie(a) && Math.random() < chEuNew((v === me ? 'awaken' : 'mutate') + '_mut', 0.05, 0.30)   /* c673: 돌연변이화 — 히드라 회피 5% ~ 30% */) { v.missAt = clock; chMissPop(v); return; }   /* c595: 돌연변이 — 히드라 회피 */
     if (a && a.bBoss) dmg *= 2;   // c539: 기지 수호 로봇 공격 2배
     if (CHAPTER && v && v.kind === 'citizen' && a && isZombie(a)) v.flT = clock;   // c526: 우리한테 맞으면 움찔 — 제 발로 가는 이동만 0에서 0.15초 동안 회복
     if (CHAPTER && a && a.kind === 'citizen' && (v.kind === 'ally' || v === me) && !v.dead) v.objOff = clock + 2;   /* c64: 나도 */   // c58: 맞은 동료는 2초 동안 사물을 안 노린다
@@ -4023,14 +4135,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     if (v.madIn > 0) dmg = 0;   // c480: 오작동 연출 중 무적
     if (CHAPTER && isZombie(v) && v.bombing) dmg *= 0.5;   // c432: 자폭하러 가는 동료는 받는 피해 절반
     if (isZombie(v) && v.mut) dmg *= v.mut === 'armor' ? (v === me ? 0.5 /* v581: 덩치로 각성한 나 받는 피해 −50% */ : TEST_ARMOR ? 0 : 0.2) : 0.9;   /* v558: 각성한 나는 덩치여도 −80% 없음 */   // v275: 갑옷좀비 받는 피해 80% 줄임, 히드라 10% 줄임
-    if (a.mut === 'armor' && (!CHAPTER || chMonster(a)) && (v.kind === 'citizen' ||   /* c485: 덩치 범위 공격은 괴물(빨간 별)부터 */ (CHAPTER && v.kind === 'obj' && v.type === 'car' && !v.dead && chMonster(a))) && !a.splashing) {   /* c430: 괴물 덩치는 차·바리케이트를 쳐도 */   // v275: 갑옷좀비 — 앞쪽 80° 부채꼴, 근접 거리 1.2배 안 다른 적도 30%
+    if (a.mut === 'armor' && (!CHAPTER || chSplK(a) > 0)   /* c673: 범위 공격 = 돌연변이화 */ && (v.kind === 'citizen' ||   /* c485: 덩치 범위 공격은 괴물(빨간 별)부터 */ (CHAPTER && v.kind === 'obj' && v.type === 'car' && !v.dead && chMonster(a))) && !a.splashing) {   /* c430: 괴물 덩치는 차·바리케이트를 쳐도 */   // v275: 갑옷좀비 — 앞쪽 80° 부채꼴, 근접 거리 1.2배 안 다른 적도 30%
       const R = (MELEE + (a.r - BODY)) * 1.2 * 2 * (CHAPTER ? chSplK(a) : 1), fx = v.foot.x - a.foot.x,   /* c378: 범위 = 촉매제 없으면 지금의 80%, 다 강화하면 1.5배 */ fz = v.foot.z - a.foot.z, fl = Math.hypot(fx, fz) || 1;
       a.splashing = true;
       for (const c of bodies) {
         if (c === v || c.kind !== 'citizen' || c.hp <= 0 || !chSameSp(c.space, a.space)) continue;
         const dx = c.foot.x - a.foot.x, dz = c.foot.z - a.foot.z, d = Math.hypot(dx, dz);
-        if (d > R || d < 1e-3 || (dx * fx + dz * fz) / (d * fl) < Math.cos((CHAPTER ? 75 : 45) * Math.PI / 180)) continue;   /* c378: 앞쪽 150° (좌우 75°씩) */   // v378: 앞쪽 90° · 거리 2배
-        landHit(a, c, (a === me ? CH_UPK.atk * ALLY_DAMAGE * (1 + 0.07 * up.arm) * (CHAPTER ? 3 : 1.3 * 1.3 * 2) : v.kind === 'citizen' ? dmg : zDamage(a)) * (CHAPTER ? (chMonster(a) ? 1 : 0.5) : 0.3));   /* c430: 괴물은 범위 피해 100% */   /* c378: 범위 안 적은 50% (넉백도 같이) */   // v558: 각성한 나의 범위 공격 = 덩치 범위 데미지
+        if (d > R || d < 1e-3 || (dx * fx + dz * fz) / (d * fl) < Math.cos((CHAPTER ? 35 : 45) * Math.PI / 180)   /* c673: 앞쪽 70도 고정 */) continue;   /* c378: 앞쪽 150° (좌우 75°씩) */   // v378: 앞쪽 90° · 거리 2배
+        landHit(a, c, (a === me ? CH_UPK.atk * ALLY_DAMAGE * (1 + 0.07 * up.arm) * (CHAPTER ? 3 : 1.3 * 1.3 * 2) : v.kind === 'citizen' ? dmg : zDamage(a)) * (CHAPTER ? 1 : 0.3));   /* c430: 괴물은 범위 피해 100% */   /* c378: 범위 안 적은 50% (넉백도 같이) */   // v558: 각성한 나의 범위 공격 = 덩치 범위 데미지
       }
       a.splashing = false;
     }
@@ -6098,12 +6210,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   const chBtcGeo = new THREE.CircleGeometry(0.5, 28).rotateX(-Math.PI / 2), chBtcMat = new THREE.MeshBasicMaterial({ map: chBtcTex, transparent: true, depthWrite: false });   // c469: 비트코인 (돈다발의 2배 크기)
   IC.btc = svgI('<circle cx="12" cy="12" r="10.5" fill="#c96f05"/><circle cx="12" cy="12" r="9" fill="#f7931a"/><text x="12.4" y="17" text-anchor="middle" font-size="14" font-weight="900" font-family="system-ui,sans-serif" fill="#fff">₿</text>');
   function chCashLook() {                      // c469: 빨간 별부터 현금 → 비트코인 (버튼 아이콘 · 색)
-    const red = chRedR('cash') > 0, O = chItem0.cash || (chItem0.cash = { name: ITEM.cash.name, icon: ITEM.cash.icon, col: ITEM.cash.col });
+    const red = false   /* c673: 버튼은 늘 현금 */, O = chItem0.cash || (chItem0.cash = { name: ITEM.cash.name, icon: ITEM.cash.icon, col: ITEM.cash.col });
     ITEM.cash.icon = red ? IC.btc : O.icon; ITEM.cash.col = red ? '#f7931a' : O.col; ITEM.cash.name = red ? '비트코인' : O.name;
     const it = items.find((x) => x.kind === 'cash'); if (it && it.el) { const ic = it.el.querySelector('.ic'); if (ic) ic.innerHTML = ITEM.cash.icon; it.el.style.setProperty('--c', ITEM.cash.col); }
   }
+  let chBtcSeq = false;
   function chCashMesh() {
-    if (chRedR('cash')) { const g = new THREE.Mesh(chBtcGeo, chBtcMat); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTex, color: 0xffffff, transparent: true, depthTest: false, depthWrite: false })); s.position.set(0.2, 0.15, -0.1); s.scale.setScalar(0.4); s.renderOrder = -0.5; g.add(s); g.glint = s; g.ph = Math.random() * 6.28; return g; }   // c469                      // c427: 고른 길에 맞는 뿌리는 것 (다이아몬드 · 금괴 · 돈다발) + 반짝임
+    if (chEu('cash_mach') && (chBtcSeq = !chBtcSeq)) {   /* c673: 기계 유혹 — 둘에 하나는 비트코인 */ const g = new THREE.Mesh(chBtcGeo, chBtcMat); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTex, color: 0xffffff, transparent: true, depthTest: false, depthWrite: false })); s.position.set(0.2, 0.15, -0.1); s.scale.setScalar(0.4); s.renderOrder = -0.5; g.add(s); g.glint = s; g.ph = Math.random() * 6.28; return g; }   // c469                      // c427: 고른 길에 맞는 뿌리는 것 (다이아몬드 · 금괴 · 돈다발) + 반짝임
     const br = chBr.cash; if (br !== 'dia' && br !== 'gold') return null;
     const g = new THREE.Mesh(br === 'dia' ? chDiaGeo : chGoldGeo, br === 'dia' ? chDiaMat : chGoldMat), top = new THREE.Mesh(br === 'dia' ? chDiaGeo2 : chGoldGeo2, br === 'dia' ? chDiaMat2 : chGoldMat2); top.position.y = 0.003; g.add(top);
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTex, color: 0xffffff, transparent: true, depthTest: false, depthWrite: false })); s.position.set(0.12, 0.15, -0.05); s.scale.setScalar(0.3); s.renderOrder = -0.5; g.add(s); g.glint = s; g.ph = Math.random() * 6.28;
@@ -6137,7 +6250,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   const chStars = (n) => '★'.repeat(Math.max(0, Math.min(5, n)));   /* c468: 흰 별 5개 */   // c26: 강화 단계 = 별 (최대 5개)
   const chStarsK = (k, n) => CHAPTER && n >= chLvMax(k) ? 'MAX' : CHAPTER && n > 5 ? `<span style="color:#ff3b30">${'★'.repeat(n - 5)}</span>` : chStars(n);   /* c468: 흰 ★5 다음은 빨간 별 */   /* c422: 흰 ★6 다음은 빨간 별 */   // c283: 끝까지 강화 = 노란 MAX
   const starTag = (n, k) => n ? ` <span style="color:#ffd34d;letter-spacing:-1px">${k ? chStarsK(k, n) : chStars(n)}</span>` : '';
-  const lvText = (kind) => { const n = lv(kind); if (!CHAPTER) return `지금 (강화 ${n}단계): ${statLine(kind, n)}<br>다음 강화: ${statLine(kind, n + 1)}`; const max = n >= chLvMax(kind); return `지금${starTag(n, kind)}${max ? ' (최대)' : ''}: ${statLine(kind, n)}` + (max ? '' : `<br>다음 강화${starTag(n + 1, kind)}: ${statLine(kind, n + 1)}`); };
+  const lvText = (kind) => { const n = lv(kind); if (!CHAPTER) return `지금 (강화 ${n}단계): ${statLine(kind, n)}<br>다음 강화: ${statLine(kind, n + 1)}`; const max = n >= chLvMax(kind); return `지금${starTag(n, kind)}${max ? ' (최대)' : ''}: ${statLine(kind, n)}` + (max ? '' : `<br>다음 강화${starTag(n + 1, kind)}: ${statLine(kind, n + 1)}`) + chEuTail(kind)   /* c673 */; };
   let level = 0, xp = 0, pendingLv = 0, lvOpen = false, hasVest = false, vestEl = null, victoryOn = false;
   const needXp = (L) => CHAPTER ? Math.max(1, Math.round(15 + 0.1 * L * L - 10 * Math.exp(-L / 5))) :   /* c566: 첫 레벨업 5명 — 빼는 양이 레벨마다 줄어 Lv20쯤 원래 곡선과 같아진다 */ Math.round(5 * Math.pow(1.13, L));   /* c396: 제곱 곡선 — 처음 15명, 레벨마다 0.1 × 레벨²만큼 더 (레벨 20까지 548명 · 30까지 1307명 · 50까지 4795명) */   /* c254: 1.13배씩 */   /* c158: 처음 5명, 1.2배씩 */   /* c96: 1.2배씩 */   /* c92: 처음 7명, 1.3배씩 */   /* c74: 챕터도 처음 10명, 1.3배씩 (c28~c73은 처음 20명, 1.2배씩) */   // 레벨 L → L+1 에 새로 필요한 수 (v238: 처음 10, 1.3배씩)
   const vestK = (n) => CHAPTER ? 1 - 0.1 * (n + 1) : Math.pow(0.8, n + 1);   /* c21: 방탄복 10%, 강화마다 +10%p (60%까지) */   // v582: 원거리 20% 감쇄, 강화마다 남은 데미지에서 20%씩 더
@@ -6152,7 +6265,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   const legK = () => 1 + 0.07 * up.leg + (CHAPTER && owned.shoes ? 0.05 * (1 + lvE('shoes')) : 0);   /* c224: 운동화 = 나·동료·변이 · c257: 5%씩 */      // 빠른 다리 — 나·동료 이동 속도 레벨당 +5% (v256)
   const meSpeed = () => MY_SPEED * (legK() + (!CHAPTER && owned.shoes ? 0.07 * (1 + lvE('shoes')) : 0)   /* c198: 7%씩 */   /* v568: 운동화 처음 +15%, 강화마다 +10% */) * (me && me.mut === 'armor' ? MUT_SPEED : 1);   /* c313: 히드라는 일반 속도 */   // v558: 각성 중엔 변이 속도   // v275: 운동화 +10% (도구 다루기마다 +3%) — 빠른 다리와 더한다
   const chCashStep = (n) => 1 + 1.4 / 12 * n;   // c429: 현금 사거리 배율 (★0 = 1 · 흰 ★6 = 1.7 · 다이아몬드 빨간 ★6 = 2.4)
-  const cashK = () => CHAPTER ? 1.2 * 1.15 * 1.25   /* c495: 25% 늘림 · c443: 15% 늘림 */ * chCashStep(Math.min(5, lv('cash')))   /* c469 */ : 1.2 + lv('cash') * 1.56 / 7.2;   /* c429 */   /* c258: 8.64칸에서 1.56칸씩 → 최대 18칸 */   /* c140: 알아채는 거리 8.64칸 + 강화마다 1칸 (기준 시야 7.2칸에 곱하는 값) */   /* v339: 1.2 · 1.4 · 1.6 · 1.8배 */   /* v338: 20% 더 줄임 */   /* v333: 10% 줄임 */   // v275: 기본 10% 줄임 (1.94 → 1.74배)   // 사람들이 돈다발을 알아채는 거리 배율 — v238: 기본 1.936배 (v237 1.76배에서 10% 더), 똑똑한 두뇌마다 +20%
+  const cashK = () => CHAPTER ? 1.2 * 1.15 * 1.25   /* c495: 25% 늘림 · c443: 15% 늘림 */ * (1 + (1.1 * chCashStep(5) - 1) / 10 * Math.min(10, lv('cash')))   /* c673: 옛 5단계 거리의 1.1배까지 10등분 */   /* c469 */ : 1.2 + lv('cash') * 1.56 / 7.2;   /* c429 */   /* c258: 8.64칸에서 1.56칸씩 → 최대 18칸 */   /* c140: 알아채는 거리 8.64칸 + 강화마다 1칸 (기준 시야 7.2칸에 곱하는 값) */   /* v339: 1.2 · 1.4 · 1.6 · 1.8배 */   /* v338: 20% 더 줄임 */   /* v333: 10% 줄임 */   // v275: 기본 10% 줄임 (1.94 → 1.74배)   // 사람들이 돈다발을 알아채는 거리 배율 — v238: 기본 1.936배 (v237 1.76배에서 10% 더), 똑똑한 두뇌마다 +20%
   const lureHits = () => CHAPTER ? CH_WV('cashH', lv('cash')) : 1 + lv('cash');   /* c258: 1 · 2 · 4 · 5 · 6 · 8 · 9대 */   /* v339: 2 · 4 · 6 · 8대 */   /* v333: 처음 4 → 3대 */    // v269: 유혹 중 4대째 맞으면 정신 차린다, 두뇌마다 +2 (4, 6, 8 …)
   function gainXp() {
     xp++;
@@ -6256,7 +6369,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       it.el.classList.toggle('empty', it.ammo <= 0);
       it.el.style.filter = it.off ? 'grayscale(1)' : ''; it.el.style.opacity = it.off ? '0.45' : '';   // c21: 꺼진 도구는 회색
       if (it.off) { it.el.style.setProperty('--p', 0); it.el.querySelector('.n').textContent = ''; it.el.classList.remove('empty'); }
-      else if (it.kind === 'awaken') { it.el.style.setProperty('--p', Math.round(it.acc / 25 * 100)); { const m = chAccMax() / 25 * 100, bg = `conic-gradient(var(--c) calc(var(--p) * 1%), rgba(255, 255, 255, 0.16) 0 ${m}%, transparent 0)`; if (it.el.style.background !== bg) it.el.style.background = bg; } { const v = it.drain ? Math.ceil(it.acc) : Math.floor(it.acc), N = it.el.querySelector('.n'), h = `<span style="font-size:13px">${v}</span><span style="font-size:8px;margin-left:1px">초</span>`; if (N.innerHTML !== h) N.innerHTML = h; } it.el.classList.toggle('empty', !it.drain && it.acc < 1); }   // 각성 주사는 모인 시간(초) — c29: 쓰는 동안은 남은 시간이 거꾸로 줄어든다
+      else if (it.kind === 'awaken') { it.el.style.setProperty('--p', Math.round(it.acc / 28 * 100)   /* c673: 눈금 = 28초 */); { const m = chAccMax() / 28 * 100, bg = `conic-gradient(var(--c) calc(var(--p) * 1%), rgba(255, 255, 255, 0.16) 0 ${m}%, transparent 0)`; if (it.el.style.background !== bg) it.el.style.background = bg; } { const v = it.drain ? Math.ceil(it.acc) : Math.floor(it.acc), N = it.el.querySelector('.n'), h = `<span style="font-size:13px">${v}</span><span style="font-size:8px;margin-left:1px">초</span>`; if (N.innerHTML !== h) N.innerHTML = h; } it.el.classList.toggle('empty', !it.drain && it.acc < 1); }   // 각성 주사는 모인 시간(초) — c29: 쓰는 동안은 남은 시간이 거꾸로 줄어든다
     }
   }
   const CASH_LIFE = 5;   /* v333: 10 → 5초 */                       // v235: 돈다발은 10초 뒤 사라진다
@@ -6307,12 +6420,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       if (CHAPTER) for (const T of chTanks) if (!T.wreck && !(T.stunT > 0)) {   /* c454 */   /* c194: 건물 안이어도 (공격선만 본다) */ const d = Math.max(0, Math.hypot(T.x - me.foot.x, T.z - me.foot.z) - CAR_L * CH_TK_KL / 2);   /* c195: 몸 둘레부터 */ if (d <= me.sense && !fireBlocked(me.foot.x, me.foot.z, T.x, T.z)) cand.push({ c: T, k: 98, d }); }   // c191: 보스도 감전
       if (CHAPTER) for (const d of chDrones) { if (d.dead || d.stunT > 0) continue; const q = Math.hypot(d.x - me.foot.x, d.z - me.foot.z); if (q <= me.sense && !fireBlocked(me.foot.x, me.foot.z, d.x, d.z)) cand.push({ c: d, k: 999, d: q }); }   // c374 · c379: 드론은 무조건 1순위 (변이될 사람보다도 먼저)
       cand.sort((a, b) => b.k - a.k || a.d - b.d);
-      const hit = cand.slice(0, CH_WV('taserN', lv('taser')));   /* c21: 대상만 늘어난다 (1 → 6명) */  // 한 번에 맞히는 수 = 1 + 똑똑한 두뇌 (v201)
-      for (const { c } of hit) { if (chTaserDmg(c)) { zaps.push({ to: c, t: 0.45 }); continue; }   /* c592: 배터리 강화 — 맞는 순간 피해 (기계는 터진다) */ if (chRedR('taser')) { const f = puff(c.foot ? c.foot.x : c.x, 0.8, c.foot ? c.foot.z : c.z, 0x4aa8ff, 0.6, 2.2, 0.22, 0, 0, 0, 1); f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true; }   /* c480: 빨간 별 — 맞은 자리 파랑 번쩍 */ if (chMadRoll(c)) { zaps.push({ to: c, t: 0.45 }); continue; }   /* c480: 기계 오작동 */ if (c.drone) { c.stunT = chTaserT(c);   /* c431 */ zaps.push({ to: c, t: 0.45 }); continue; }   /* c374: 드론 — 땅에 떨어져 감전 */ if (c.tank) { c.stunT = chTaserT(c);   /* c431 */   /* c270: 보스도 같다 */ c.vx = c.vz = 0; zaps.push({ to: c, t: 0.45 }); continue; }   /* c191: 보스 = 3분의 1 */ c.stunT = chTaserT(c);   /* c431 */   /* c139 */ c.vel.set(0, 0); zaps.push({ to: c, t: 0.45 }); }
+      const tzN = CHAPTER ? 1 + 0.5 * Math.min(10, lv('taser')) : CH_WV('taserN', lv('taser')), hit = cand.slice(0, Math.ceil(tzN)), tzHalf = tzN % 1 && hit.length === Math.ceil(tzN) ? hit[hit.length - 1].c : null;   /* c673: 1명 · 0.5명씩 (10단계 6명) — 0.5 = 맨 끝 한 명은 감전 시간 절반 */   /* c21: 대상만 늘어난다 (1 → 6명) */  // 한 번에 맞히는 수 = 1 + 똑똑한 두뇌 (v201)
+      for (const { c } of hit) { chTzK = c === tzHalf ? 0.5 : 1; if (chTaserDmg(c)) { zaps.push({ to: c, t: 0.45 }); continue; }   /* c592: 배터리 강화 — 맞는 순간 피해 (기계는 터진다) */ if (chEu('taser_mal')) { const f = puff(c.foot ? c.foot.x : c.x, 0.8, c.foot ? c.foot.z : c.z, 0x4aa8ff, 0.6, 2.2, 0.22, 0, 0, 0, 1); f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true; }   /* c480: 빨간 별 — 맞은 자리 파랑 번쩍 */ if (chMadRoll(c)) { zaps.push({ to: c, t: 0.45 }); continue; }   /* c480: 기계 오작동 */ if (c.drone) { c.stunT = chTaserT(c);   /* c431 */ zaps.push({ to: c, t: 0.45 }); continue; }   /* c374: 드론 — 땅에 떨어져 감전 */ if (c.tank) { c.stunT = chTaserT(c);   /* c431 */   /* c270: 보스도 같다 */ c.vx = c.vz = 0; zaps.push({ to: c, t: 0.45 }); continue; }   /* c191: 보스 = 3분의 1 */ c.stunT = chTaserT(c);   /* c431 */   /* c139 */ c.vel.set(0, 0); zaps.push({ to: c, t: 0.45 }); }
+      chTzK = 1; if (tzHalf) for (const zp of zaps) if (zp.to === tzHalf) zp.h = true;   /* c673: 절반 대상은 번개도 가늘게 */
       if (!hit.length) zaps.push({ to: null, t: 0.2 });
     } else {                                  // 돈다발 3개를 내 둘레 2~4칸에 뿌린다 (나와 같은 공간)
       const fresh = [];
-      for (let i = 0; i < CASH_N; i++) {      // v237: 한 번에 늘 3개 (두뇌로 안 늘어난다)
+      for (let i = 0, cn = CASH_N * (CHAPTER && chEu('cash_str') ? 2 : 1)   /* c673: 강한 유혹 — 2배로 뿌린다 */; i < cn; i++) {      // v237: 한 번에 늘 3개 (두뇌로 안 늘어난다)
         for (let t = 0; t < 30; t++) {
           const a = Math.random() * Math.PI * 2, r = CASH_R[0] + Math.random() * (CASH_R[1] - CASH_R[0]);
           const x = me.foot.x + Math.cos(a) * r, z = me.foot.z + Math.sin(a) * r;
@@ -6322,7 +6436,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
           if (!mesh) { mesh = new THREE.Mesh(cashGeo, cashMat); const band = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.38).rotateX(-Math.PI / 2), cashBandMat); band.position.y = 0.002; mesh.add(band); }
           mesh.position.set(x, 0.03, z); mesh.rotation.y = Math.random() * Math.PI; mesh.renderOrder = -0.55;
           scene.add(mesh);
-          cashes.push({ x, z, space: me.space, mesh, t: CHAPTER ? CH_WV('cashT', chLvB('cash')) * chLingK() * chDiaK() : Math.max(CASH_LIFE, CH_WV('cashT', lv('cash')) + 1.5), who: new Set() });   /* c420: 돈다발 = 유혹 시간(하양 기준)만큼만 있다가 바로 사라진다 */
+          cashes.push({ x, z, space: me.space, mesh, t: CHAPTER ? chEuLin('cash_str', 4, 10) * chLingK() : Math.max(CASH_LIFE, CH_WV('cashT', lv('cash')) + 1.5), who: new Set() });   /* c420: 돈다발 = 유혹 시간(하양 기준)만큼만 있다가 바로 사라진다 */
           fresh.push(cashes[cashes.length - 1]);
           break;
         }
@@ -6339,7 +6453,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
         if (bd === Infinity) continue;
         if (bd <= SENSE * cashK()) enterLured(c);   // (c427: 아래 줄 다음에 차 · 기계)   /* c138: 바로 홀리는 거리도 기준 인지거리(3.6칸)로 통일 */ else { enterAlert(c); c.lureAlert = true; c.timer *= 0.5 / (c.soft ? CH_SOFT_ALERT : 1); }   /* c84: 돈을 보고 서 있는 시간은 그대로 */   // v275: 돈 보고 경계하는 시간 절반
       }
-      if (CHAPTER && chRedR('cash')) { chDiaCars(fresh); chGoldMachines(fresh); }   // c469: 빨간 별 — 차에서 내려 뛰어오고 · 기계도 홀린다
+      if (CHAPTER && chEu('cash_mach')) chGoldMachines(fresh);   /* c673: 기계 유혹 (차에서 내려 뛰어오는 것은 없앰) */   // c469: 빨간 별 — 차에서 내려 뛰어오고 · 기계도 홀린다
     }
     refreshItems();
   }
@@ -6363,7 +6477,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       for (const c of bodies.slice(n0)) if (c.kind === 'citizen') { for (const k of fresh) k.who.add(c); enterLured(c); } }
   }
   function chGoldMachines(fresh) {             // c427: 금 — 기계도 홀린다 (날아와 내려앉는 시간까지 유혹 시간)
-    const r = chRedR('cash'); if (!r) return; const TM = r * chLingK();   /* c496: 기계 1초 · 1초씩 (빨★5 = 5초) */   // c469: 기계 1초 · 빨간 별마다 +0.5초 (잔류제)
+    const r = chEuNew('cash_mach', 1, 5); if (!r) return; const TM = r * chLingK();   /* c673: 1초 ~ 5초 */   /* c496: 기계 1초 · 1초씩 (빨★5 = 5초) */   // c469: 기계 1초 · 빨간 별마다 +0.5초 (잔류제)
     for (const d of chDrones) { if (d.dead) continue; const k = chNearFresh(fresh, d.x, d.z, SIGHT * cashK() + 4, null, true);   /* c498 */ if (!k) continue; d.lureT = TM; d.lureK = k; d.tg = null; }
     for (const c of bodies) { if (!c.robot || c.turret || c.state === 'held' || c.state === 'lured') continue; const k = chNearFresh(fresh, c.foot.x, c.foot.z, SIGHT * cashK() + 4, c.space); if (!k) continue; c.robotLure = TM; for (const q of fresh) q.who.add(c); enterLured(c); }   // c436: 로봇도 금에 홀린다 (드론과 같은 비율)
     for (const tk of chTanks) if (!tk.wreck) { const k = chNearFresh(fresh, tk.x, tk.z, SIGHT * cashK() + 4, null);   /* c454 */ if (k) { tk.lureT = TM; tk.lureX = k.x; tk.lureZ = k.z; } }
@@ -6382,7 +6496,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   }
   function enterLured(c) { c.diaF = CHAPTER && chBr.cash === 'dia' && c.maxHp > 0 && Math.random() < chBrR('cash', 'dia') / 6;   /* c429: 다이아몬드 — 싸우는 쪽으로 바뀔 확률 */ c.state = 'lured'; c.lureAlert = false; c.foe = null; c.locked = false; c.lureHit = 0; c.pickT = 0; c.lureT = 0; }
   function luredStep(c, dt) {                 // 유혹: 좀비는 안 보고 가장 가까운 돈다발로 달려간다. 닿으면 돈다발이 사라진다
-    if ((c.lureT = (c.lureT || 0) + dt) >= (c.robot ? (c.robotLure || 0) : 1) * (c.robot ? 1 : CH_WV('cashT', chLvB('cash')) * chLingK() * chDiaK()) * (c.robot ? 1 : 1) * (c.robot ? 1 / 0.2 : 1) * chLureK(c)   /* c592: 현금 강화 — 유혹 저항력 */) {   /* c139: 유혹 시간 — 저격수·군인 80% · 경찰 50% 짧다 */   /* v516: 군인·저격수 0.7초, 경찰 1.5초 */ c.state = 'normal'; c.ignoreCash = new Set(cashes); enterNormal(c); return; }   // v456: 군인·저격수는 최대 1.5초만 홀린다
+    if ((c.lureT = (c.lureT || 0) + dt) >= (c.robot ? (c.robotLure || 0) : 1) * (c.robot ? 1 : chEuLin('cash_str', 4, 10) * chLingK()) * (c.robot ? 1 : 1) * (c.robot ? 1 / 0.2 : 1) * chLureK(c)   /* c592: 현금 강화 — 유혹 저항력 */) {   /* c139: 유혹 시간 — 저격수·군인 80% · 경찰 50% 짧다 */   /* v516: 군인·저격수 0.7초, 경찰 1.5초 */ c.state = 'normal'; c.ignoreCash = new Set(cashes); enterNormal(c); return; }   // v456: 군인·저격수는 최대 1.5초만 홀린다
     if (CHAPTER && chBr.cash === 'dia' && c.diaF && c.maxHp > 0 && c.hp > 0 && chDiaFight(c, dt)) return;   // c427: 다이아몬드 — 근접형은 싸우는 중 (원거리는 쏘고 아래로 — 다이아몬드 쪽으로)
     const s = seeCash(c, SIGHT * cashK());
     if (!s) { enterNormal(c); return; }      // 볼 수 있는 돈다발이 없으면 유혹 끝
@@ -6702,8 +6816,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   }
   const MUT_SPEED = 1.25 * 1.15;   /* v347: 15% 더 */                     // v304: 변이 좀비 이동 속도 배율
   const CH_MUT_TT = [5, 9, 13, 17, 21, 25];   // c485: 5초 · 4초씩 (변이 · 각성 둘 다)   // c484: 변이 · 각성 시간 (★0~★5, 둘이 같다 — 예전 ★6 끝값 24초를 ★5에, 소수점은 올림)
-  const MUT_T = () => CH_MUT_TT[chLvB('mutate')];   /* c442: 잔류제 안 걸림 (c441 되돌림) */   /* c430 */   /* c21: 변이 10초, 강화마다 +3초 (주사 개수 +1은 테스트맵 그대로) */                            // 변이 유지 시간 — v299: 기본 20 → 23초, 도구 다루기마다 +2 → +4초
-  const itemMax = (k) => k === 'mutate' ? CH_WV('mutN', chLvB('mutate'))   /* c505: 빨간 별에서 4발 되던 것 */ : CHAPTER && k === 'taser' ? 3   /* c420: 장탄 3 고정 */ : ITEM[k].max;   // 변이 주사 장탄 +1씩
+  const chMutT10 = (n) => 5 + 2.3 * Math.max(0, Math.min(10, n));   // c673: 변이 · 각성 시간 — 5초 · 2.3초씩 (10단계 28초)
+  const MUT_T = () => CHAPTER ? chMutT10(lv('mutate')) : CH_MUT_TT[chLvB('mutate')];   /* c442: 잔류제 안 걸림 (c441 되돌림) */   /* c430 */   /* c21: 변이 10초, 강화마다 +3초 (주사 개수 +1은 테스트맵 그대로) */                            // 변이 유지 시간 — v299: 기본 20 → 23초, 도구 다루기마다 +2 → +4초
+  const itemMax = (k) => k === 'mutate' ? (CHAPTER ? 3   /* c673: 장탄 3 고정 */ : CH_WV('mutN', chLvB('mutate')))   /* c505: 빨간 별에서 4발 되던 것 */ : CHAPTER && k === 'taser' ? 3   /* c420: 장탄 3 고정 */ : ITEM[k].max;   // 변이 주사 장탄 +1씩
   const bookCut = () => owned.book ? (CHAPTER ? 0.05 + 0.09 * lvE('book') : 0.07 * (1 + lvE('book'))) : 0;   /* c373: 5% · 14 · 23 · 32 · 41 · 50% */   /* c198: 7%씩 */   /* c21: 백과사전 5%, 강화마다 +5%p (30%까지) */   /* v582: 7%, 강화마다 남은 쿨타임에서 7%씩 */   // v286: 백과사전 — 사용 도구 쿨타임 7% 줄임, 도구 다루기마다 3%p씩 더
   const itemReload = (k) => (k === 'bomb' ? 40 * 1.15 * 1.1 * 0.75   /* c279: 25% 줄임 (상수끼리라 미리 계산됨) */   /* c21: 자폭 쿨타임은 고정 — 강화는 범위로 간다 */ /* v559: +10% 더 */ : ITEM[k].reload * (k === 'taser' ? 1.1 * (CHAPTER ? 1.3 : 1) : 1) * (CHAPTER && k === 'mutate' ? 40 / 35 : 1)   /* c485: 한 발 40초 */)   /* c371: 변이 주사 쿨타임 15% 늘림 */   /* c251: 테이저 쿨타임 30% 늘림 */   /* v556: 자폭 +15% · 테이저 +10% */ * (1 - bookCut());   // 자폭 쿨타임 −3초씩 → 그 위에 백과사전
   function refreshBadges() {                  // 패시브 배지 아래 숫자
@@ -6748,11 +6863,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   const MUT_COL = { armor: 0x1f3d99, hydra: 0x2fb84a };
   const TEST_ARMOR = false;   /* v351: 시험 끝 */                    // v348: 시험용 — 변이는 덩치만, 덩치는 안 죽고 안 풀린다 (false면 원래대로)
   function chCatT() { return CHAPTER && owned.catalyst ? (1 + lvE('catalyst')) / 6 : 0; }   // c373: 촉매제 진행 (획득 1/6 … 다 강화 6/6)
-  function chMB(z) { if (!CHAPTER || !z) return null; const k = z === me ? 'awaken' : 'mutate', r = chRedR(k); return r ? { id: 'monster', r } : null; }   /* c485: 빨간 별 = 괴물 좀비 (빨★1~5) */   // c430: 그 좀비의 갈림길 (나 = 각성 주사 · 동료 = 변이 주사)
+  const chEuZ = (z, u) => chEu((z === me ? 'awaken' : 'mutate') + u);   // c673: 그 좀비가 받는 주사 강화 단계 (나 = 각성 주사 · 동료와 맵 변이 = 변이 주사)
+  function chMB(z) { if (!CHAPTER || !z) return null; const r = chEuZ(z, '_mon'); return r ? { id: 'monster', r } : null; }   /* c673: 괴물화 1단계부터 괴물 (r = 1 ~ 10) */
   const chMonster = (z) => { const B = chMB(z); return !!B && B.id === 'monster'; };
-  function chArmF(z) { const B = chMB(z); return (7 + (B && B.id === 'monster' ? 7 * B.r / 5 * chMutK() : 0) + (z === me ? chStrB() : 0))   /* c592: 돌연변이 · 괴력 */ * (z.bombing ? 3 : 1); }   /* c485: 빨★5 = 14 */   /* c460: 자폭 중 3배 */   /* c447: 기본 7 (괴물 ★6 = 14) */   /* c445: 기본 5 (괴물 ★6 = 9) */   // c430: 덩치 미는 힘 (괴물 10 → 14)
-  function chHydK(z) { const B = chMB(z); return B && B.id === 'monster' ? 1 + B.r / 5 * chMutK() : 1;   /* c592: 돌연변이 */ }   /* c485: 빨★5 = ×2 */   // c420: 히드라 사거리 1배 고정 (촉매제와 상관없다)   // c373: 히드라 사거리 — 원래의 2/3, 촉매제 다 올리면 1.3배
-  function chSplK(z) { const B = chMB(z); return B && B.id === 'monster' ? (0.5 + 0.25 * (B.r - 1)) * chMutK() : 0;   /* c592: 돌연변이 */ }   /* c485: 범위 공격은 괴물부터 — ×0.5 · 0.75 · 1 · 1.25 · 1.5 */   // c430: 덩치 범위 공격 거리 — 0.5배 (괴물이면 1.5배까지)   // c420: 덩치 범위 공격 크기 1배 고정   // c378: 덩치 범위 공격 크기 — 촉매제 없으면 0.8배, 다 강화하면 1.5배
+  function chArmF(z) { return (7 + (CHAPTER && z ? 0.3 * chEuZ(z, '_mon') : 0) + (z === me ? chStrB() : 0)) * (z.bombing ? 3 : 1); }   // c673: 덩치 미는 힘 7 · 괴물화 +0.3씩 (10단계 +3) · 나는 괴력이 더해진다 · 자폭 중 3배
+  function chHydK(z) { return CHAPTER && z ? 1 + 0.05 * chEuZ(z, '_mon') : 1; }   // c673: 히드라 사거리 — 괴물화 +5%씩 (10단계 1.5배)
+  function chSplK(z) { return CHAPTER && z ? 0.2 * chEuZ(z, '_mut') : 0; }   // c673: 덩치 범위 공격 거리 — 돌연변이화 0.2배씩 (10단계 2배)
   function chArmK() { return 10 / 11; }   // c420: 덩치 미는 힘 10 고정 (11 기준)   /* c377: 다 강화하면 미는 힘 13 (11 기준) */   // c373: 덩치 미는 힘 — 원래의 2/3, 촉매제 다 올리면 1.2배
   function mutate(z, force) {   /* c53: force = 정해진 변이를 영구로 (철창 수감자) */
     if (z.mut) unmutate(z);
@@ -6902,7 +7018,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     const all = zombies.filter((z) => z !== me && isZombie(z) && !z.mad);   /* c480 */
     if (!all.length) return false;
     const al = all.filter((z) => !z.mut); if (!al.length) return false;   // c288: 변이 좀비는 자폭하지 않는다   // v521: 변이 좀비는 최후순위 — 일반 동료가 하나도 없을 때만
-    const R = 1.7 + 0.5 * chLvB('bomb') + 0.085 * chTrait('bomb');   /* c594: 20단계 */   /* c592: 자폭 스위치 폭발력 강화 */   /* c501: 1.7칸 · 0.5칸씩 · ★5 4.2칸 */   /* c483: 2칸 · 1칸씩 · ★5 7칸 */   /* c422 */   /* c139: 1.5칸에서 강화마다 +1칸 */   // c21: 자폭 범위 = 내 덮치는 거리(3.24칸), 강화마다 +20% (2배까지)   // v559: 20% 줄임 (5.4 → 4.32칸) — v556: 1.5배
+    const R = 1.7 + (CHAPTER ? 0.3 * Math.min(10, lv('bomb')) : 0.5 * chLvB('bomb')) + 0.085 * chTrait('bomb');   /* c673: 1.7칸 · 0.3칸씩 · 10단계 4.7칸 */   /* c594: 20단계 */   /* c592: 자폭 스위치 폭발력 강화 */   /* c501: 1.7칸 · 0.5칸씩 · ★5 4.2칸 */   /* c483: 2칸 · 1칸씩 · ★5 7칸 */   /* c422 */   /* c139: 1.5칸에서 강화마다 +1칸 */   // c21: 자폭 범위 = 내 덮치는 거리(3.24칸), 강화마다 +20% (2배까지)   // v559: 20% 줄임 (5.4 → 4.32칸) — v556: 1.5배
     if (CHAPTER) return chBombPick(al, R);   // c352
     const tier = (c) => CHAPTER ? chTier(c) : c.sniper ? 5 : c.soldier ? 4 : c.police ? 3 : c.attacker ? 2 : c.guard ? 1 : 0;
     let best = null, bT = -1, bN = -1, bD = Infinity, bS = -1, ties = [];
@@ -6982,7 +7098,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   function explode(z, R) {
     const x = z.foot.x, zz = z.foot.z;
     // v277: 터지는 순간 큰 섬광 — 짧고 과할 만큼 크게 (흰빛 + 연두빛 번짐, 화면도 번쩍)
-    const PU = CHAPTER && chRedR('bomb') > 0;   // c502: 빨간 별 — 터지는 산성도 밝은 보라
+    const PU = false, PX = CHAPTER && chEu('bomb_stk') > 0;   /* c673: 끈적임 — 튀는 덩어리에 보라가 섞인다 (섬광 · 연기는 그대로 녹색) */   // c502: 빨간 별 — 터지는 산성도 밝은 보라
     for (const [col, s0, s1, life] of PU ? [[0xffffff, 3, 26, 0.26], [0xf6e2ff, 2, 16, 0.36], [0xe2a6ff, 1, 9, 0.45]] : [[0xffffff, 3, 26, 0.26], [0xf2ffd0, 2, 16, 0.36], [0xd8ff9a, 1, 9, 0.45]]) {
       const f = puff(x, 0.8, zz, col, s0, s1, life, 0, 0, 0, 1);
       f.s.renderOrder = UI - 0.6; f.peak = true; f.s.material.opacity = 1;
@@ -6990,7 +7106,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     screenFlash(x, zz);
     for (let i = 0; i < 16; i++) {           // 녹색 시체 덩어리가 사방으로 튀어 바닥에 남는다
       const a = Math.random() * Math.PI * 2, sp = rand(2.5, 6);
-      const f = puff(x, 0.3, zz, PU ? (i % 2 ? 0xb24dff : 0xd58cff) : i % 2 ? 0x3f8f2a : 0x6fcf3f, rand(0.35, 0.6), rand(0.4, 0.7), rand(2.2, 3.2), Math.cos(a) * sp, 0, Math.sin(a) * sp, 0.95);
+      const f = puff(x, 0.3, zz, PX && i % 3 === 0 ? 0xb24dff : i % 2 ? 0x3f8f2a : 0x6fcf3f, rand(0.35, 0.6), rand(0.4, 0.7), rand(2.2, 3.2), Math.cos(a) * sp, 0, Math.sin(a) * sp, 0.95);
       f.s.material.map = flashTex;
     }
     for (let i = 0; i < 8; i++) { const a = Math.random() * 6.28; puff(x, 0.5, zz, PU ? 0xc9a3e6 : 0x8fa36a, 0.8, 2.2, rand(0.8, 1.3), Math.cos(a) * 1.2, rand(0.4, 1), Math.sin(a) * 1.2, 0.55); }
@@ -7020,7 +7136,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     for (const d of chDrones) if (d.statT > 0) { d.statT -= dt; if ((d.statFx = (d.statFx || 0) - dt) <= 0) { d.statFx = rand(0.12, 0.22); const a = Math.random() * 6.283; const f = puff(d.x + Math.cos(a) * 0.5, (d.air ?? 1) + 0.6, d.z + Math.sin(a) * 0.5, 0x4aa8ff, 0.12, 0.32, 0.14, 0, 0.3, 0, 0.95); f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; } }
   }
   function chBombLook() {                      // c479: 빨간 별부터 자폭 스위치 · 산성이 보라
-    const red = chRedR('bomb') > 0, O = chItem0.bomb || (chItem0.bomb = { name: ITEM.bomb.name, icon: ITEM.bomb.icon, col: ITEM.bomb.col });
+    const red = false   /* c673: 버튼 · 기본 산성은 늘 녹색 (보라는 섞이는 덩어리만) */, O = chItem0.bomb || (chItem0.bomb = { name: ITEM.bomb.name, icon: ITEM.bomb.icon, col: ITEM.bomb.col });
     ITEM.bomb.icon = red ? IC.bombHot : O.icon; ITEM.bomb.col = red ? '#d07bff' : O.col; gooMat.color.setHex(red ? 0xd58cff : 0x5fcf3a);   /* c502: 밝은 보라 */
     const it = items.find((x) => x.kind === 'bomb'); if (it && it.el) { const ic = it.el.querySelector('.ic'); if (ic) ic.innerHTML = ITEM.bomb.icon; it.el.style.setProperty('--c', ITEM.bomb.col); }
   }
@@ -7127,8 +7243,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   }
   function chMadRoll(c) { const ok = chMadRoll0(c); if (ok) chGeneAdd(1); return ok; }   // c505: 오작동 = 적에서 사라짐 · c528: c517에서 결과 창을 바꾸다 같이 지워졌던 것 되살림
   function chMadRoll0(c) {
-    const r = chRedR('taser'); if (!r || c.tank || c.boss || c.mad || !(c.drone || c.robot)) return false;
-    if (Math.random() >= 0.25 + 0.05 * (r - 1)) return false;
+    const r = chEuNew('taser_mal', 0.05, 0.25); if (!r || c.tank || c.boss || c.bBoss || c.mad || !(c.drone || c.robot)) return false;
+    if (Math.random() >= r) return false;   /* c673: 5% ~ 25% (보스 제외) */
     if (c.drone) { const i = chDrones.indexOf(c); if (i >= 0) chDrones.splice(i, 1); Object.assign(c, { mad: true, madIn: 2, madLeft: CH_MAD_T, stunT: 0, goo: 0, acid: 0, statT: 0, lureT: 0, tg: null, burst: 0, atkT: 0.3, madT: 0, hp: c.maxHp }); c.madS = chMadIcon(); chMadDr.push(c); return true; }
     const col = c.mesh.material.color.getHex(), mh = c.maxHp, fixed = c.fixed;
     makeZombie(c);   // 우리 편 (적이 공격한다) — 그림은 로봇 그대로
@@ -7181,12 +7297,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     }
   }
   function chTaserLook() {                     // c468: 빨간 별부터 테이저건이 노랑 → 파랑
-    const red = chRedR('taser') > 0, O = chItem0.taser || (chItem0.taser = { name: ITEM.taser.name, icon: ITEM.taser.icon, col: ITEM.taser.col });
-    ITEM.taser.col = red ? '#4aa8ff' : O.col; ITEM.taser.icon = red ? O.icon.replace('#ffd23a', '#4aa8ff') : O.icon;
+    const red = chEu('taser_dur') > 0, O = chItem0.taser || (chItem0.taser = { name: ITEM.taser.name, icon: ITEM.taser.icon, col: ITEM.taser.col });   /* c673: 기본 = 흰색 · 지속력을 찍으면 노랑 */
+    ITEM.taser.col = red ? O.col : '#e8eef5'; ITEM.taser.icon = red ? O.icon : O.icon.split('#ffd23a').join('#f2f6fb');
     const it = items.find((x) => x.kind === 'taser'); if (it && it.el) { const ic = it.el.querySelector('.ic'); if (ic) ic.innerHTML = ITEM.taser.icon; it.el.style.setProperty('--c', ITEM.taser.col); }
   }
-  function chTaserT(e) {                       // c431: 테이저 감전 시간 (전이 감전이면 +0.3초씩 · 숙주로 등록)
-    const r = chBrR('taser', 'chain'), T = (CH_WV('taserT', lv('taser')) + 0.3 * r) * chLingK();
+  let chTzK = 1;   // c673: 지금 대상의 감전 시간 배율 (절반 대상 0.5)
+  function chTaserT(e) {                       // c673: 테이저 감전 시간 = 지속력 강화 (1초 → 6초) · 잔류제
+    const r = 0, T = (CHAPTER ? chEuLin('taser_dur', 1, 6) : CH_WV('taserT', lv('taser'))) * chLingK() * chTzK;
     if (r) chChainL.push({ e, t: T, k: 0.8, r });
     // c481: 정전기 삭제 (c468)
     return T;
@@ -7240,10 +7357,16 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     for (const tk of chTanks) if (!tk.wreck && Math.hypot(tk.x - x, tk.z - z) - CAR_L * CH_TK_KL / 2 <= Rr) {   /* c454 */ tk.stunT = Math.max(tk.stunT || 0, T); tk.vx = tk.vz = 0; zaps.push({ to: tk, t: 0.3 }); }
   }
   const chHornMat = new THREE.MeshBasicMaterial({ color: 0xb3121b, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide });   // c448: 괴물 뿔
+  const chBumpMat = new THREE.MeshBasicMaterial({ color: 0xf2e8c4, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide }), chBumpMatD = new THREE.MeshBasicMaterial({ color: 0x3a2c18, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide });   // c673: 돌연변이 돌기 (뼈색 · 어두운 테두리)
   function chMutLook(z) {                      // c430: 괴물 = 빨간 후광 · 흡수 = 흡수한 무기 색 후광 (깜빡)
     const B = z.mut ? chMB(z) : null, bc = chBr.bomb === 'sticky' ? 0x9b59ff : chBr.bomb === 'split' ? 0xff7fbf : 0x5fcf3a;
     const want = null; void bc;   // c486: 괴물은 뿔만 — 발광 테두리 없음
     const horn = !!B;   // c448: 괴물 = 뿔 · c453: 흡수도
+    const bump = !!z.mut && chEuZ(z, '_mut') > 0;   // c673: 돌연변이화 = 몸 둘레 돌기
+    if (bump && !z.brBump) { const g = new THREE.Group(), tri = (a, r0, r1, w, mat, zz) => { const sh = new THREE.Shape(); sh.moveTo(Math.cos(a - w) * r0, Math.sin(a - w) * r0); sh.lineTo(Math.cos(a + w) * r0, Math.sin(a + w) * r0); sh.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); sh.closePath(); const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), mat); m.renderOrder = 1; m.position.z = zz; g.add(m); };
+      for (const dg of [150, 186, 222, 258, 294, 330, 6, 34]) { const a = dg * Math.PI / 180; tri(a, RADIUS * 0.86, RADIUS * 1.36, 0.2, chBumpMatD, 0.012); tri(a, RADIUS * 0.9, RADIUS * 1.26, 0.14, chBumpMat, 0.016); }
+      z.mesh.add(g); z.brBump = g; }
+    else if (!bump && z.brBump) { z.mesh.remove(z.brBump); z.brBump = null; }
     if (horn && !z.brHorn) { const g = new THREE.Group(); for (const sd of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(sd * 0.12, 0.36); sh.lineTo(sd * 0.32, 0.38); sh.lineTo(sd * 0.36, 0.78); sh.lineTo(sd * 0.27, 0.6); sh.closePath(); const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), chHornMat); m.renderOrder = 1; g.add(m); } g.position.z = 0.015; g.scale.set(1.5, 1.5, 1); g.position.y = -0.37 * 0.5;   /* c486: 뿔 1.5배 (뿌리 자리는 그대로) */ z.mesh.add(g); z.brHorn = g; }
     else if (!horn && z.brHorn) { z.mesh.remove(z.brHorn); z.brHorn = null; }
     if (want === null) { if (z.brHalo) { z.mesh.remove(z.brHalo); z.brHalo.material.dispose(); z.brHalo = null; } return; }
@@ -7253,15 +7376,19 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   function chAbsorbHit(a, v) {                 // c430: 흡수 좀비에게 맞은 적 — 흡수한 무기 효과 (그 무기 지속 시간 × 빨간 별 ÷ 6)
     const B = chMB(a); if (!B || B.id !== 'absorb' || !B.r) return; const k = B.r / 6;
     if (chAbsK === 'taser' && chHas('taser')) { v.stunT = Math.max(v.stunT || 0, CH_WV('taserT', chLvB('taser')) * chLingK() * k); v.vel.set(0, 0); }
-    else if (chAbsK === 'bomb' && chHas('bomb')) gooOn(v, ((4 + 0.6 * chLvB('bomb'))) * chLingK() * k);
+    else if (chAbsK === 'bomb' && chHas('bomb')) gooOn(v, chGooT() * k);
   }
+  const chGooT = () => (CHAPTER ? chEuLin('bomb_dur', 4, 7) : 4 + 0.6 * chLvB('bomb')) * chLingK();   // c673: 자폭 산성 시간 = 지속력 강화 (4초 → 7초) · 잔류제
+  const chGooSz = () => CHAPTER && !chEu('bomb_dur') ? 0.5 : 1;   // c673: 묻는 덩어리 — 기본은 절반 크기, 지속력을 찍으면 2배 (원래 크기)
+  const gooPuMat = new THREE.SpriteMaterial({ map: flashTex, color: 0xb24dff, transparent: true, depthTest: false, depthWrite: false });   // c673: 끈적임 — 보라 덩어리
+  const chGooM = (i) => CHAPTER && chEu('bomb_stk') && i === 1 ? gooPuMat : gooMat;   // 셋 중 하나는 보라
   function gooOn(c, T) {                         // 영구: 좀비가 될 때까지 이동·공격 20% 느리게 + 초당 1 데미지
-    c.gooLeft = Math.max(c.goo ? c.gooLeft : 0, T ?? ((4 + 0.6 * chLvB('bomb'))) * chLingK());   /* c430: T = 흡수 좀비 */   /* c420: 잔류제 */   // c286: 남은 시간과 새 시간 중 긴 쪽   // c123: 10초, 강화마다 +1초 (다시 맞으면 시간만 새로)
+    c.gooLeft = Math.max(c.goo ? c.gooLeft : 0, T ?? chGooT());   /* c430: T = 흡수 좀비 */   /* c420: 잔류제 */   // c286: 남은 시간과 새 시간 중 긴 쪽   // c123: 10초, 강화마다 +1초 (다시 맞으면 시간만 새로)
     if (c.acid) c.acid.length = 0;   // c287: 산성 폭발은 자폭 산성으로 교체
     if (c.goo) return;
     c.goo = true; c.gooT = 0; c.smokeT = 0;
     const g = new THREE.Group();
-    for (const [ox, oy, sc] of [[0.18, 0.12, 0.42], [-0.16, -0.08, 0.32], [0.05, -0.22, 0.26]]) { const s = new THREE.Sprite(gooMat); s.position.set(ox, oy, 0.02); s.scale.setScalar(sc); s.renderOrder = 1; g.add(s); }
+    for (const [gi, [ox, oy, sc]] of [[0.18, 0.12, 0.42], [-0.16, -0.08, 0.32], [0.05, -0.22, 0.26]].entries()) { const s = new THREE.Sprite(chGooM(gi)); s.position.set(ox, oy, 0.02); s.scale.setScalar(sc * chGooSz()); s.renderOrder = 1; g.add(s); }
     c.mesh.add(g); c.gooS = g;
   }
   const minusTex = (() => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const g = cv.getContext('2d'); g.font = '800 52px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,0.75)'; g.strokeText('-2', 64, 34); g.fillStyle = '#ff4a3d'; g.fillText('-2', 64, 34); return new THREE.CanvasTexture(cv); })();   // v294: 빨강 (연두였다), 2배 해상도
@@ -7362,7 +7489,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       if ((c.gooLeft -= dt) <= 0) { if (c.gooS) { c.mesh.remove(c.gooS); c.gooS = null; } c.goo = false; continue; }   // c123: 시간이 다 되면 사라진다
       if ((c.smokeT -= dt) <= 0 && c.mesh.visible) {   // 묻은 데서 작은 연기
         c.smokeT = rand(0.25, 0.45);
-        puff(c.foot.x + rand(-0.25, 0.25), 0.7, c.foot.z + rand(-0.15, 0.15), CHAPTER && chRedR('bomb') ? 0xd9b3f2 : 0xa9c28a, 0.12, 0.42, 0.9,   /* c502: 묻은 산성 연기도 보라 */ rand(-0.1, 0.1), 0.7, rand(-0.1, 0.1), 0.55);
+        puff(c.foot.x + rand(-0.25, 0.25), 0.7, c.foot.z + rand(-0.15, 0.15), 0xa9c28a, 0.12, 0.42, 0.9,   /* c502: 묻은 산성 연기도 보라 */ rand(-0.1, 0.1), 0.7, rand(-0.1, 0.1), 0.55);
       }
       if ((c.gooT += dt) < CH_DOT_T) continue;   // c401: 1초마다   // v344: 1초 → 0.5초마다 1
       c.gooT -= CH_DOT_T;
@@ -7416,7 +7543,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     if (reviveT > 0) { const p = Math.ceil(reviveT); reviveT = Math.max(0, reviveT - dt); if (Math.ceil(reviveT) !== p) refreshBadges(); }
     stimTick(dt);
     if (CHAPTER) rageTick(dt);
-    if (CHAPTER) for (const z of zombies) { if (z.mut === 'armor') z.force = chArmF(z);   /* c430 */ if (z.mut || z.brHalo || z.brHorn) chMutLook(z);   /* c503: 변이가 풀리면 뿔도 지운다 */ }   // c373: 덩치 미는 힘 = 원래(11)의 2/3 · 촉매제로 1.2배까지
+    if (CHAPTER) for (const z of zombies) { if (z.mut === 'armor') z.force = chArmF(z);   /* c430 */ if (z.mut || z.brHalo || z.brHorn || z.brBump) chMutLook(z);   /* c503: 변이가 풀리면 뿔도 지운다 */ }   // c373: 덩치 미는 힘 = 원래(11)의 2/3 · 촉매제로 1.2배까지
     for (const z of zombies) if (z.mut && !(TEST_ARMOR && z.mut === 'armor') && (z.mutT -= dt) <= 0) unmutate(z);   // 변이 끝
     stepSpits(dt);
     gooTick(dt); if (CHAPTER) { chAcidTick(dt); chSpikeTick(dt); }   /* c595 */   // c224
@@ -7563,7 +7690,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   function chPopBtn(k) { const el = (items.find((x) => x.kind === k) || {}).el; if (el) { el.classList.remove('pop'); el.getBoundingClientRect(); el.classList.add('pop'); } }
   function chDetShow(ov, k) {                  // c274: 카드를 누르면 확인 버튼 위에 자세한 설명 (검은 반투명 판을 한 겹 더)
     const el = ov.querySelector('.det'); if (!el || !ITEM[k]) return;
-    const n = lv(k), now = chHas(k) ? lvText(k) : `획득 시: ${statLine(k, 0)}`;
+    const n = lv(k), now = chHas(k) ? lvText(k) : `획득 시: ${statLine(k, 0)}` + chEuTail(k);
     el.innerHTML = `<div class="dn"><span class="di">${ITEM[k].icon}</span><span>${ITEM[k].name}</span></div><div class="dt">${CH_DETAIL[k] || ITEM_TEXT[k][0]}</div><div class="dl">${now}</div>`;
     el.classList.add('on'); void n;
   }
@@ -7706,12 +7833,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   const chBrR = (k, id) => CHAPTER && chBr[k] === id ? Math.max(0, lv(k) - 6) : 0;   // 그 길의 빨간 별 수 (안 골랐으면 0)
   const chLvB = (k) => Math.min(5, lv(k));   /* c468: 원래 수치는 흰 ★5에서 멈춘다 */
   const chRedR = (k) => CHAPTER ? Math.max(0, Math.min(10, lv(k)) - 5) : 0;   /* c618: 11~13단계는 10단계 효과 그대로 */   // c468: 빨간 별 수 (갈림길 없이 한 길)     // c422: 원래 수치는 흰 ★6에서 멈춘다
-  const chStickyK = () => 1 - 0.15 * chRedR('bomb');   // c479: 빨간 별마다 15%씩 느리게 (빨★5 = 75%)
+  const chStickyK = () => 1 - (CHAPTER ? chEuNew('bomb_stk', 0.10, 0.80) : 0);   /* c673: 끈적임 강화 — 10% ~ 80% 느리게 */   // c479: 빨간 별마다 15%씩 느리게 (빨★5 = 75%)
   const chSlowK = (b) => Math.min(b.statT > 0 ? CH_STAT_SLOW : 1, CHAPTER && b.goo ? chStickyK() : 1);   // c479: 정전기 · 보라 산성 — 둘 중 더 느린 쪽, 모든 동작   // 끈적 산성 — 15%씩 느리게 (90%까지)
   const chLvMax = (k) => k === 'bag' ? 3 : /* c198: 빠루도 5번 (+120%) */ ITEM[k] && !ITEM[k].passive ? (k === 'taser' || k === 'cash' || k === 'bomb' || k === 'mutate' || k === 'awaken' ? (CHAPTER ? chWpnMax() : 10) : 5)   /* c618: 무기 한도 3 + 무기 해금 */   /* c485: 변이 · 각성도 10단계 */   /* c479: 자폭 스위치도 10단계 */   /* c469: 현금도 10단계 */   /* c468: 갈림길 없앰 — 테이저건 10단계 (흰 5 · 빨강 5), 나머지 무기는 정해질 때까지 ★5 */   /* c422: 갈림길이 있는 무기는 빨간 ★6까지 */ : 10;   /* c504: 장비도 10단계 (가방은 3) */   /* c139: 무기는 6번까지 강화 */   // c21: 가방은 4개가 끝 (도구 칸 5개가 다 열린다)
   const chHas = (k) => ITEM[k].passive ? !!owned[k] : items.some((x) => x.kind === k);
   const chToolCap = () => CH_ET ? SLOT_A.length : Math.min(SLOT_A.length, 1 + (owned.bag ? 1 + lv('bag') : 0));   // c21: 쓸 수 있는 도구는 처음 1개 — 가방 하나마다 +1, 최대 5
-  const chAccMax = () => CH_MUT_TT[chLvB('awaken')];   /* c484 */   /* c430 */   // c21: 각성 주사 — 모을 수 있는 시간(초). 가득 차는 데는 늘 40초
+  const chAccMax = () => CHAPTER ? chMutT10(lv('awaken')) : CH_MUT_TT[chLvB('awaken')];   /* c484 */   /* c430 */   // c21: 각성 주사 — 모을 수 있는 시간(초). 가득 차는 데는 늘 40초
   function chSlots() {                        // c21: 도구는 얻은 순서대로 칸 수만큼만 켜진다 — 칸이 없으면 회색으로 붙어만 있다가, 가방을 얻으면 먼저 얻은 것부터 켜진다
     items.forEach((it, i) => {
       const off = i >= chToolCap();
@@ -7730,12 +7857,20 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     for (let i = 0; i < pool.length; i++) if ((q -= w[i]) < 0) return pool[i];
     return null;
   }
+  const chEuTail = (k) => {                    // c673: 설명 창 맨 아래 한 줄 — 아웃게임 강화제 강화로 정해지는 값 (판 안에서는 안 변한다)
+    if (!CHAPTER) return ''; let t = '';
+    if (k === 'bomb') t = `산성 ${chEuF(chEuLin('bomb_dur', 4, 7))}초` + (chEu('bomb_stk') ? ` · 끈적임 ${chEuF(chEuNew('bomb_stk', 10, 80))}%` : '');
+    else if (k === 'taser') t = `감전 ${chEuF(chEuLin('taser_dur', 1, 6))}초` + (chEu('taser_mal') ? ` · 기계 오작동 ${chEuF(chEuNew('taser_mal', 5, 25))}%` : '');
+    else if (k === 'cash') t = `유혹 ${chEuF(chEuLin('cash_str', 4, 10))}초` + (chEu('cash_mach') ? ` · 기계 ${chEuF(chEuNew('cash_mach', 1, 5))}초` : '');
+    else if (k === 'mutate' || k === 'awaken') { const a = chEu(k + '_mon'), b = chEu(k + '_mut'); t = [a ? `괴물화 ${a}단계 (힘 +${chEuF(0.3 * a)} · 사거리 ×${(1 + 0.05 * a).toFixed(2)})` : '', b ? `돌연변이화 ${b}단계 (범위 ×${(0.2 * b).toFixed(1)} · 회피 ${chEuF(chEuNew(k + '_mut', 5, 30))}%)` : ''].filter(Boolean).join(' · '); }
+    return t ? `<br><span style="color:#7fdca6">강화제: ${t}</span>` : ''; };
+  const chTzNm = (n) => { const v = 1 + 0.5 * n; return v % 1 ? `${Math.floor(v)}명 + 1명(절반 시간)` : `${v}명`; };   // 테이저 명수 표시 — 0.5 = 한 명 더, 감전 시간 절반
   const CH_STAT = {                           // c21: 획득창·설명창에 나오는 수치 (n = 강화 단계)
-    bomb: (n) => `터지는 범위 ${+(1.7 + 0.5 * Math.min(5, n) + 0.085 * chTrait('bomb')).toFixed(1)}칸 · 산성 ${+(4 + 0.6 * Math.min(5, n)).toFixed(1)}초` + (n > 5 ? ` · 보라 산성 — 맞은 적 ${15 * (n - 5)}% 느려짐` : ''),   /* c479 */   /* c474 */
-    mutate: (n) => `주사 ${CH_WV('mutN', n)}개 · 변이 ${CH_MUT_TT[Math.min(5, n)]}초` + (n > 5 ? ` · 괴물 — 히드라 사거리 ×${(1 + (n - 5) / 5).toFixed(1)} · 덩치 힘 ${(7 + 7 * (n - 5) / 5).toFixed(1)} · 범위 공격 ×${(0.5 + 0.25 * (n - 6)).toFixed(2)}` : ''),   /* c484 */
-    taser: (n) => `한 번에 ${CH_WV('taserN', n)}명 · ${CH_WV('taserT', n)}초 감전 · 장탄 3` + (n > 5 ? ` · 기계 오작동 ${25 + 5 * (n - 6)}%` : ''),   /* c481 */   /* c420 */   /* c251 */
-    awaken: (n) => `최대 사용 시간 ${CH_MUT_TT[Math.min(5, n)]}초 · 가득 차는 데 40초` + (n > 5 ? ` · 괴물 — 히드라 사거리 ×${(1 + (n - 5) / 5).toFixed(1)} · 덩치 힘 ${(7 + 7 * (n - 5) / 5).toFixed(1)} · 범위 공격 ×${(0.5 + 0.25 * (n - 6)).toFixed(2)}` : ''),   /* c484 */
-    cash: (n) => `유혹 ${CH_WV('cashT', Math.min(5, n))}초 · 알아채는 거리 ${(8.64 * 1.15 * 1.25 * chCashStep(Math.min(5, n))).toFixed(1)}칸` + (n > 5 ? ` · 비트코인 — 기계 ${n - 5}초 · 차에서 내려 뛰어온다` : '')   /* c469 */   /* c429 */,   /* c226 */
+    bomb: (n) => `터지는 범위 ${chEuF(1.7 + 0.3 * n + 0.085 * chTrait('bomb'))}칸`,   /* c673: 판 안에서는 범위만 큰다 (나머지는 강화제 강화 — 아래 chEuTail 줄) */
+    mutate: (n) => `변이 ${chEuF(chMutT10(n))}초 · 주사 3개`,   /* c673 */
+    taser: (n) => `한 번에 ${chTzNm(n)} · 장탄 3`,   /* c673 */
+    awaken: (n) => `최대 사용 시간 ${chEuF(chMutT10(n))}초 · 가득 차는 데 40초`,   /* c673 */
+    cash: (n) => `알아채는 거리 ${(8.64 * 1.15 * 1.25 * (1 + (1.1 * chCashStep(5) - 1) / 10 * n)).toFixed(1)}칸`,   /* c673 */
     book: (n) => `무기 쿨타임 -${5 + 9 * n}%`,
     bag: (n) => `무기 ${Math.min(5, 2 + n)}칸`,
     rage: (n) => `30초마다 동료 1명 · 공격 속도 +${10 + 10 * n}%`,   /* c420 */
@@ -7752,7 +7887,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     catalyst: (n) => `변이 좀비 공격력·최대 체력 +${5 * (1 + n)}%`,   /* c420 */
     blood: (n) => `내 최대 체력 +${12 * (1 + n)}%`,
   };
-  for (const k of Object.keys(CH_BRANCH)) { const f = CH_STAT[k]; CH_STAT[k] = (n) => { if (n <= 6) return f(n); const B = CH_BRANCH[k].find((b) => b.id === chBr[k]); return f(6) + ' · ' + (B ? `${B.name}: ${B.line(n - 6)}` : '갈림길 — 둘 중 하나 선택'); }; }   // c422
+  for (const k of (false ? Object.keys(CH_BRANCH) : [])) {   /* c673: 갈림길 표시 끔 — 7단계부터 설명이 6단계 값 + '갈림길'로 뜨던 것 */ const f = CH_STAT[k]; CH_STAT[k] = (n) => { if (n <= 6) return f(n); const B = CH_BRANCH[k].find((b) => b.id === chBr[k]); return f(6) + ' · ' + (B ? `${B.name}: ${B.line(n - 6)}` : '갈림길 — 둘 중 하나 선택'); }; }   // c422
   const CH_BADGE = { rage: () => '+' + (10 + 10 * lvE('rage')) + '%', absorb: () => '흡수 ' + (2 + 2.5 * lvE('absorb')), crowbar: () => '+' + 15 * (1 + lvE('crowbar')) + '%', shoes: () => '+' + 5 * (1 + lvE('shoes')) + '%' };   // 배지 아래 짧은 수치
   Object.assign(ITEM_TEXT, {                  // c21: 바뀐 규칙에 맞춘 설명
     taser: ['대상을 감전시켜 멈춥니다.', '강화 시 감전 대상과 시간이 늘어납니다.'],
@@ -7763,6 +7898,20 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     vest: ['원거리 공격, 총격 데미지 감소, 충격에 밀리지 않음', '강화 시 더 많이 줄이고 더 강한 충격도 버팁니다.'],   /* c273 */
     crowbar: ['나와 동료들이 건물과 사물에 입히는 피해가 늘어납니다.', '강화 시 피해가 더 늘어납니다.'],
     rage: ['동료들의 공격 속도를 올립니다. 30초마다 동료 한 마리씩 분노 바이러스에 걸리고, 변이한 동료가 먼저 걸립니다. 나는 걸리지 않습니다.', '강화 시 오르는 폭이 커집니다 (이미 걸린 동료도).'],   // c22
+  });
+  Object.assign(ITEM_TEXT, {                  // c673: 판 안 강화는 무기마다 한 가지만 큰다
+    taser: ['대상을 감전시켜 멈춥니다.', '강화 시 한 번에 감전시키는 대상이 늘어납니다.'],
+    cash: ['인간들이 정신 못 차립니다.', '강화 시 더 먼 곳의 인간도 알아챕니다.', '훈련된 인간은 유혹에 강합니다.'],
+    awaken: ['충전한 시간만큼 변이하고, 게이지가 찬 만큼 체력을 회복합니다 (가득이면 20%).', '강화 시 최대 사용 시간이 늘어납니다.'],
+    mutate: ['가장 가까운 동료 하나가 체력이 가득 차며 잠시 변이합니다.', '강화 시 변이가 더 오래 갑니다.'],
+    bomb: ['가장 위험한 적 곁의 동료 하나가 터지며 산성 덩어리를 뿌립니다.', '강화 시 터지는 범위가 넓어집니다.'],
+  });
+  Object.assign(CH_DETAIL, {                  // c673: 자세한 설명도 새 규칙으로
+    bomb: '가장 위험한 적 곁의 동료 하나가 가장 가까운 인간에게 돌진해 터지며 산성 덩어리를 뿌립니다. 산성이 묻은 적은 계속 피해를 받습니다. 강화하면 터지는 범위가 넓어집니다. 산성 시간과 끈적임은 강화제로 올립니다.',
+    mutate: '가장 가까운 동료 하나의 체력을 가득 채우고 잠시 변이 좀비로 만듭니다. 변이 좀비는 더 세고 빠릅니다. 주사는 3개를 들고 다닙니다. 강화하면 변이가 더 오래 갑니다. 괴물화와 돌연변이화는 강화제로 올립니다.',
+    taser: '주변 적에게 전기를 쏴 잠시 멈추게 합니다. 보스도 멈춥니다. 장탄 3발을 연달아 쓸 수 있고, 강화하면 한 번에 감전시키는 수가 늘어납니다 (반 명 = 한 명 더, 감전 시간 절반). 감전 시간과 기계 오작동은 강화제로 올립니다.',
+    awaken: '충전된 게이지만큼 내가 변이 좀비로 변하고, 게이지가 찬 만큼 체력을 회복합니다. 강화하면 한 번에 쓸 수 있는 시간이 늘어납니다. 괴물화와 돌연변이화는 강화제로 올립니다.',
+    cash: '바닥에 돈을 뿌려 인간들이 정신 못 차리고 돈을 쫓게 만듭니다. 훈련된 인간은 유혹에 강합니다. 유혹된 인간은 맞아도 유혹 시간이 끝날 때까지 돈을 쫓습니다. 강화하면 더 먼 곳의 인간도 알아챕니다. 유혹 시간과 기계 유혹은 강화제로 올립니다.',
   });
   function chLingK() { return CHAPTER && owned.linger ? 1 + 0.05 * (1 + lvE('linger')) : 1; }   // c420: 잔류제 — 적이 입은 부정적 효과(감전 · 산성 · 유혹) 시간 배율 (5%씩, 다 강화하면 30%)
   function chCatB() { return CHAPTER && owned.catalyst ? 0.05 * (1 + lvE('catalyst')) : 0; }   // c420: 촉매제 — 변이 좀비(나 포함) 공격력·최대 체력 +5%씩
@@ -7784,7 +7933,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     ov.id = 'acq';
     ov.innerHTML = (d.passive ? '' : `<div style="font:900 40px/1 var(--font);letter-spacing:2px;color:#ff7a4a;text-shadow:0 0 14px rgba(255,80,0,0.9),0 4px 10px rgba(0,0,0,0.85);animation:wpnpop 0.45s ease-out both;margin-bottom:12px">무기 강화</div>`) + `<div class="big">${d.icon}</div><div class="t">${d.name} ${max ? (kind === 'bag' ? '(이미 최대)' : '(이미 최대 강화)') : kind === 'bag' ? '획득' : '강화'}</div>` +
       `<div style="margin-top:6px;font:900 22px/1 var(--font);color:#ffd34d;letter-spacing:1px;text-shadow:0 2px 6px rgba(0, 0, 0, 0.7)">${chStarsK(kind, max ? n : n + 1)}</div><div class="ds">${itemDesc(kind)}<div class="up">` +   // c26: 강화 단계는 별로
-      (max ? `지금${starTag(n, kind)} (최대): ${statLine(kind, n)}` : `지금${starTag(n, kind)}: ${statLine(kind, n)}<br>${kind === 'bag' ? '획득 뒤' : '강화 뒤'}${starTag(n + 1, kind)}: ${statLine(kind, n + 1)}`) + `</div></div>`;
+      (max ? `지금${starTag(n, kind)} (최대): ${statLine(kind, n)}` : `지금${starTag(n, kind)}: ${statLine(kind, n)}<br>${kind === 'bag' ? '획득 뒤' : '강화 뒤'}${starTag(n + 1, kind)}: ${statLine(kind, n + 1)}`) + chEuTail(kind) + `</div></div>`;   /* c673 */
     stage.appendChild(ov); ov.dataset.kind = kind; if (max) ov.dataset.ds = '이미 최대라 더 늘어나지 않습니다';
     (kind === 'bag' && chCanDis(kind) ? chTwoOk : tapOk)(ov, max ? '확인' : kind === 'bag' ? '획득' : '강화', () => {   /* c497: 가방은 획득 */   // c413: 또 얻은 가방도 분해할 수 있다 (강화할 무기가 있을 때만)
       if (ov.dataset.done) return;
@@ -7810,7 +7959,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   }
   // ── c25 · c27: 레벨업 = 도구·장비 14종 가운데 랜덤 3장 중 하나를 고른다 — 없는 것이면 새로 얻고, 가진 것이면 강화 +1 ──
   const CH_SHORT = {                          // 카드 한 줄에 쓰는 짧은 수치 — [이름표, n단계 값]
-    bomb: ['', (n) => `${+(1.7 + 0.5 * Math.min(5, n) + 0.085 * chTrait('bomb')).toFixed(1)}칸·${+(4 + 0.6 * Math.min(5, n)).toFixed(1)}초`], mutate: ['', (n) => `${CH_WV('mutN', n)}개·${CH_MUT_TT[Math.min(5, n)]}초`], taser: ['', (n) => `${CH_WV('taserN', n)}명·${CH_WV('taserT', n)}초`], awaken: ['최대', (n) => `${CH_MUT_TT[Math.min(5, n)]}초`], cash: ['유혹', (n) => `${CH_WV('cashT', Math.min(5, n))}초`]   /* c496: 빨간 별에서 10초로 잘못 뜨던 것 */   /* c420 */   /* c226 */,
+    bomb: ['범위', (n) => `${chEuF(1.7 + 0.3 * n + 0.085 * chTrait('bomb'))}칸`], mutate: ['변이', (n) => `${chEuF(chMutT10(n))}초`], taser: ['', (n) => `${chEuF(1 + 0.5 * n)}명`], awaken: ['최대', (n) => `${chEuF(chMutT10(n))}초`], cash: ['거리', (n) => `${(8.64 * 1.15 * 1.25 * (1 + (1.1 * chCashStep(5) - 1) / 10 * n)).toFixed(1)}칸`],   /* c673: 판 안에서 크는 한 가지만 */
     book: ['쿨타임', (n) => `-${5 + 9 * n}%`], bag: ['무기', (n) => `${Math.min(5, 2 + n)}칸`], rage: ['공속', (n) => `+${10 + 10 * n}%`], crowbar: ['건물', (n) => `+${15 * (1 + n)}%`], absorb: ['흡수', (n) => `${2 + 2.5 * n}`], vest: ['총격', (n) => `-${10 * (1 + n)}%`]   /* c278: 카드는 총격만 (밀림은 설명 칸에) */,
     shoes: ['이동', (n) => `+${5 * (1 + n)}%`], parasite: ['확률', (n) => `${20 + 5 * n}%`], teeth: ['감염', (n) => `${Math.round(100 + 80 / 6 * (1 + n))}%`], acid: ['확률', (n) => `${30 + 10 * n}%`], acidp: ['도트', (n) => `+${1 + n}`], linger: ['지속', (n) => `+${5 * (1 + n)}%`],   /* c420 */   /* c224 */ catalyst: ['변이', (n) => `+${5 * (1 + n)}%`], blood: ['체력', (n) => `+${12 * (1 + n)}%`], revive: ['쿨타임', (n) => `${Math.round(120 * Math.pow(0.9, n))}초`],
   };
@@ -8527,7 +8676,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     chDroneFx(d, dt);   // c380
     { const want = d.goo > 0 ? 'goo' : d.acid > 0 ? 'acid' : null;   // c393: 산성이 묻으면 사람처럼 녹색 덩어리가 덕지덕지 (자폭 산성 = 진한 녹색, 산성 폭발 = 연두)
       if (want !== d.slimeK) { if (d.slime) { d.s.remove(d.slime); d.slime = null; }
-        if (want) { const g = new THREE.Group(), mat = want === 'goo' ? gooMat : chAcidMat; for (const [ox, oy, sc] of [[0.2, 0.1, 0.34], [-0.18, -0.06, 0.28], [0.04, -0.22, 0.24], [-0.06, 0.22, 0.2]]) { const s = new THREE.Sprite(mat); s.position.set(ox, oy, 0.02); s.scale.setScalar(sc); s.renderOrder = UI - 0.95; g.add(s); } d.s.add(g); d.slime = g; }
+        if (want) { const g = new THREE.Group(), mat = want === 'goo' ? gooMat : chAcidMat; for (const [gi, [ox, oy, sc]] of [[0.2, 0.1, 0.34], [-0.18, -0.06, 0.28], [0.04, -0.22, 0.24], [-0.06, 0.22, 0.2]].entries()) { const s = new THREE.Sprite(want === 'goo' ? chGooM(gi) : mat); s.position.set(ox, oy, 0.02); s.scale.setScalar(sc * (want === 'goo' ? chGooSz() : 1)); s.renderOrder = UI - 0.95; g.add(s); } d.s.add(g); d.slime = g; }
         d.slimeK = want; } }
     { const v = chDroneVis(d); d.s.visible = v; d.sh.visible = v; }   // c381: 그림자 자리가 밝은 곳(나·동료 시야 전체, 벽에 안 가림)일 때만 드론이 보인다 — 그림이 어둠 위에 그려져도 보이고, 그림자가 어둠이면 그림이 밝은 원 안이어도 안 보인다
     const k = 1 - Math.min(0.35, y / 8); d.sh.scale.setScalar(k); d.s.material.rotation = d.stunT > 0 ? 0.5 : Math.sin(d.bob * 0.7) * 0.06; d.s.material.color.setHex(d.stunT > 0 && Math.floor(clock * 14) % 2 ? 0x8fdcff : 0xffffff);   /* c390: 감전 중 번쩍번쩍 (사람·장갑차와 같은 깜빡임) */
@@ -8665,7 +8814,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     for (const d of chDrones.slice()) { if (d.dead || Math.hypot(d.x - x, d.z - z) > R + d.r || (blk && blocked(x, z, d.x, d.z))) continue; if (d.goo <= 0) { d.acid = Math.max(d.acid, T); } chHitPop(d.x + 0.6, d.z, chAcidHitN()); chDroneDmg(d, chAcidHit()); }
   }
   function chDroneGooAt(x, z, R) {             // 산성 자폭 원기둥 — 그림자 점이 원 안이면 자폭 산성 (산성 폭발은 이걸로 바뀐다)
-    for (const d of chDrones) { if (d.dead || Math.hypot(d.x - x, d.z - z) > R + d.r || blocked(x, z, d.x, d.z)) continue; d.goo = Math.max(d.goo, ((4 + 0.6 * chLvB('bomb'))) * chLingK());   /* c420 */ d.acid = 0; }
+    for (const d of chDrones) { if (d.dead || Math.hypot(d.x - x, d.z - z) > R + d.r || blocked(x, z, d.x, d.z)) continue; d.goo = Math.max(d.goo, chGooT());   /* c420 */ d.acid = 0; }
   }
   function chDroneSeen() {                     // 내 시야 안 드론 (거리 · 벽에 안 가림)
     return chDrones.filter((d) => !d.dead && Math.hypot(d.x - me.foot.x, d.z - me.foot.z) <= me.sense && !fireBlocked(me.foot.x, me.foot.z, d.x, d.z));
@@ -9331,11 +9480,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     if (o.obj.hp <= 0) { o.obj.hp = 0; breakObj(o.obj); }
   }
   function chTankGoo(car) {                    // 산성 — 이동·공격 20% 느리게 + 초당 2 데미지 (사람과 같다)
-    car.gooLeft = Math.max(car.goo ? car.gooLeft : 0, ((4 + 0.6 * chLvB('bomb'))) * chLingK());   /* c420 */   // c286   // c123
+    car.gooLeft = Math.max(car.goo ? car.gooLeft : 0, chGooT());   /* c420 */   // c286   // c123
     if (car.acid) car.acid.length = 0;   // c287
     if (car.goo) return;
     car.goo = true; car.gooT = 0; car.gooS = [];
-    for (const [ox, oz, sc] of [[0.3, 0.1, 0.5], [-0.35, -0.12, 0.4], [0, 0.2, 0.34]]) { const s = new THREE.Sprite(gooMat); s.position.set(ox, 0.3, oz); s.scale.setScalar(sc); s.renderOrder = 1; car.g.add(s); car.gooS.push(s); }
+    for (const [gi, [ox, oz, sc]] of [[0.3, 0.1, 0.5], [-0.35, -0.12, 0.4], [0, 0.2, 0.34]].entries()) { const s = new THREE.Sprite(chGooM(gi)); s.position.set(ox, 0.3, oz); s.scale.setScalar(sc * chGooSz()); s.renderOrder = 1; car.g.add(s); car.gooS.push(s); }
   }
   function chTankDead(car) {
     if (car.gtP) chGtBoom(car);   // c617: 터렛도 같이 터진다
@@ -9889,53 +10038,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   const chFl = (g, x, y, w, h, fill) => { g.fillStyle = fill; g.fillRect(x, y, w, h); };
   const chDot = (g, x, y, r, fill) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); g.lineWidth = 6; g.strokeStyle = 'rgba(0, 0, 0, 0.85)'; g.stroke(); };
   // 둥근 몸 — r = 부딪힘 반지름, w·h = 그림 크기(칸), hits = 체력(내 기본 공격 몇 대), f = 미는 힘(좀비 = 1), store = 보관함
-  // ── c672: 무기 강화제 5종 — 각성 가루 · 변이 가루 · 배터리 · 현금 · 폭발 가루 ──
-  //   판 안에서 줍는 재화 (유전자처럼 줍는 즉시 저장된다). 강화제 박스(건물 안)와 수송차(길)에서 흩어져 나오고, 나만 줍는다. 쓰는 곳 = 아웃게임 강화제 탭
-  const CH_ENH_K = ['awaken', 'mutate', 'taser', 'cash', 'bomb'];
-  const CH_ENH = {
-    awaken: { nm: '각성 가루', wp: '각성 주사', col: '#ff8a1f', hi: '#ffc98a', hex: 0xff8a1f, box: ['#f08a24', '#b9600c', '#ffd9a8'], bits: [0xf08a24, 0xb9600c, 0xffffff, 0x3a3f47] },
-    mutate: { nm: '변이 가루', wp: '변이 주사', col: '#a45cff', hi: '#d9bcff', hex: 0xa45cff, box: ['#9a5cf0', '#6a34b8', '#e2ccff'], bits: [0x9a5cf0, 0x6a34b8, 0xffffff, 0x3a3f47] },
-    taser:  { nm: '배터리', wp: '테이저건', col: '#ffd21f', hi: '#fff3a8', hex: 0xffd21f, box: ['#f2c81e', '#b88f08', '#fff3b0'], bits: [0xf2c81e, 0xb88f08, 0x22252b, 0xffffff] },
-    cash:   { nm: '현금', wp: '현금', col: '#4d535d', hi: '#9aa1ad', hex: 0x9aa1ad, box: ['#474c55', '#282b31', '#9aa1ad'], bits: [0x474c55, 0x282b31, 0x58c878, 0x9aa1ad] },
-    bomb:   { nm: '폭발 가루', wp: '자폭 스위치', col: '#cfd3d8', hi: '#ffffff', hex: 0xcfd3d8, box: ['#c6cad0', '#8d939b', '#f4f5f7'], bits: [0xc6cad0, 0x8d939b, 0x2b2f36, 0xffb020] },
-  };
   for (const k of CH_ENH_K) CH_BITS['eb_' + k] = CH_ENH[k].bits;
-  function chEnhPic(g, k, cx, cy, u, cross) {   // 안쪽 그림 — (cx, cy) 가운데, 반 크기 u. cross = 약품 박스 · 구급차의 십자 (각성 · 변이)
-    g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
-    const INK = '#12161c';
-    if (cross && (k === 'awaken' || k === 'mutate')) {
-      g.fillStyle = CH_ENH[k].col; g.fillRect(cx - u * 0.3, cy - u * 0.86, u * 0.6, u * 1.72); g.fillRect(cx - u * 0.86, cy - u * 0.3, u * 1.72, u * 0.6);
-    } else if (k === 'awaken') {              // 위로 솟는 겹화살
-      const chev = (y) => { g.beginPath(); g.moveTo(cx - u * 0.74, y + u * 0.36); g.lineTo(cx, y - u * 0.36); g.lineTo(cx + u * 0.74, y + u * 0.36); g.stroke(); };
-      for (const [w, c] of [[u * 0.66, INK], [u * 0.34, '#ffffff']]) { g.lineWidth = w; g.strokeStyle = c; chev(cy - u * 0.4); chev(cy + u * 0.44); }
-    } else if (k === 'mutate') {              // 세 갈래 돌기
-      for (const [pad, c] of [[u * 0.16, INK], [0, '#ffffff']]) { g.fillStyle = c; for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 3; g.beginPath(); g.arc(cx + Math.cos(a) * u * 0.5, cy + Math.sin(a) * u * 0.5, u * 0.36 + pad, 0, Math.PI * 2); g.fill(); } }
-      g.fillStyle = INK; g.beginPath(); g.arc(cx, cy, u * 0.2, 0, Math.PI * 2); g.fill();
-    } else if (k === 'taser') {               // 건전지 + 번개
-      g.fillStyle = INK; g.fillRect(cx - u * 0.58, cy - u * 0.7, u * 1.16, u * 1.62); g.fillRect(cx - u * 0.26, cy - u * 0.98, u * 0.52, u * 0.34);
-      g.fillStyle = '#ffffff'; g.fillRect(cx - u * 0.4, cy - u * 0.52, u * 0.8, u * 1.26);
-      g.fillStyle = INK; g.beginPath(); for (const [i, [px, py]] of [[0.14, -0.42], [-0.26, 0.16], [-0.02, 0.16], [-0.14, 0.66], [0.26, 0.02], [0.02, 0.02]].entries()) g[i ? 'lineTo' : 'moveTo'](cx + px * u, cy + (py + 0.02) * u); g.closePath(); g.fill();
-    } else if (k === 'cash') {                // 지폐
-      g.fillStyle = INK; g.fillRect(cx - u * 0.98, cy - u * 0.62, u * 1.96, u * 1.24);
-      g.fillStyle = '#58c878'; g.fillRect(cx - u * 0.82, cy - u * 0.46, u * 1.64, u * 0.92);
-      g.fillStyle = '#d6f5df'; g.beginPath(); g.arc(cx, cy, u * 0.27, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#2f8a4c'; for (const sx of [-1, 1]) { g.beginPath(); g.arc(cx + sx * u * 0.58, cy, u * 0.1, 0, Math.PI * 2); g.fill(); }
-    } else {                                  // 폭발 — 뾰족한 별
-      const star = (r0, r1, c) => { g.beginPath(); for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + i * Math.PI / 8, r = i % 2 ? r1 : r0; g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cy + Math.sin(a) * r); } g.closePath(); g.fillStyle = c; g.fill(); };
-      star(u * 1.0, u * 0.56, INK); star(u * 0.72, u * 0.4, '#ff7a1a'); star(u * 0.4, u * 0.2, '#ffe14a');
-    }
-    g.restore();
-  }
-  function chEnhDraw(g, k, S) {                // 강화제 한 알 — 육각 모양은 다섯 종류가 같고, 색과 안쪽 그림만 다르다
-    const E = CH_ENH[k], c = S / 2, R = S * 0.47;
-    const hex = (r) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](c + Math.cos(a) * r, c + Math.sin(a) * r); } g.closePath(); };
-    g.lineJoin = 'round';
-    hex(R); g.fillStyle = '#0b0e12'; g.fill();
-    hex(R * 0.86); g.fillStyle = E.col; g.fill();
-    g.save(); hex(R * 0.86); g.clip(); g.fillStyle = 'rgba(255, 255, 255, 0.26)'; g.fillRect(0, 0, S, c * 0.7); g.fillStyle = 'rgba(0, 0, 0, 0.2)'; g.fillRect(0, c * 1.44, S, S); g.restore();
-    hex(R * 0.8); g.lineWidth = S * 0.028; g.strokeStyle = E.hi; g.stroke();
-    chEnhPic(g, k, c, c, S * 0.235);
-  }
   const chEbDraw = (k, big) => (g, w, h) => {  // 강화제 박스 — 뚜껑 달린 단단한 상자. 모양은 같고 색 · 가운데 표식만 다르다 (약품 박스 둘은 십자)
     const [c0, c1, c2] = CH_ENH[k].box, lid = big ? 34 : 26, top = big ? 12 : 10, by = top + lid - 4, bh = h - by - 8, cx = w / 2, cy = by + bh / 2 + 1, rb = big ? 46 : 33;
     chBx(g, 10, by, w - 20, bh, c0);                                            // 몸통
@@ -11282,11 +11385,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     if (th.kind === 'obj') { z.objT = th; z.objF = objFrame; }
     if (z === me) th.hotF = objFrame;
   }
+  if (CHAPTER) chTaserLook();   // c673: 테이저 색 (기본 흰색 · 지속력 노랑)을 처음부터
   // ── c672: 강화제 조각 — 유전자처럼 뾰로롱 튀어나와 땅에 떨어진다. 나만 줍고, 줍는 즉시 저장된다 ──
-  const chRunEnh = { awaken: 0, mutate: 0, taser: 0, cash: 0, bomb: 0 }, chEnhTexC = {}, chEnhUrl = {};
+  const chRunEnh = { awaken: 0, mutate: 0, taser: 0, cash: 0, bomb: 0 }, chEnhTexC = {};
   let chEnhEl = null;
   const chEnhTex = (k) => chEnhTexC[k] || (chEnhTexC[k] = chTexOf(96, 96, (g) => chEnhDraw(g, k, 96)));
-  const chEnhImg = (k, px) => { if (!chEnhUrl[k]) { const c = document.createElement('canvas'); c.width = c.height = 96; chEnhDraw(c.getContext('2d'), k, 96); chEnhUrl[k] = c.toDataURL(); } return `<img src="${chEnhUrl[k]}" width="${px}" height="${px}" style="display:block;flex:none">`; };
   function chEnhDrop(k, n, x, z, space, r0, r1) {   // n개가 사방으로 — r0~r1칸 (박스는 좁게 · 수송차는 넓게). 벽 · 다른 건물 · 강 너머로는 안 튄다
     const a0 = Math.random() * 6.283, E = CH_ENH[k];
     for (let i = 0; i < n; i++) {
@@ -11970,8 +12073,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       for (let i = 1; i < n; i++) { const t = i / n, jx = (Math.random() - 0.5) * 12, jy = (Math.random() - 0.5) * 12; smellCtx.lineTo(ax + (bx - ax) * t + jx, ay - 14 + (by - ay) * t + jy); }
       smellCtx.lineTo(bx, by - 14);
       smellCtx.globalAlpha = Math.min(1, zp.t / 0.15);
-      smellCtx.lineWidth = 7; smellCtx.strokeStyle = 'rgba(40, 150, 255, 0.85)'; smellCtx.stroke();
-      smellCtx.lineWidth = 2.5; smellCtx.strokeStyle = '#ffffff'; smellCtx.stroke();
+      { const ty = !CHAPTER ? 2 : chEu('taser_dur') ? 1 : 0, hk = zp.h ? 0.6 : 1;   /* c673: 기본 = 가는 흰색 · 지속력 = 노랑 (절반 대상은 더 가늘게) */
+        smellCtx.lineWidth = (ty ? 7 : 3.4) * hk; smellCtx.strokeStyle = ty === 2 ? 'rgba(40, 150, 255, 0.85)' : ty ? 'rgba(255, 200, 30, 0.9)' : 'rgba(255, 255, 255, 0.4)'; smellCtx.stroke();
+        smellCtx.lineWidth = (ty ? 2.5 : 1.5) * hk; smellCtx.strokeStyle = ty === 1 ? '#fff6c8' : '#ffffff'; smellCtx.stroke(); }
       smellCtx.globalAlpha = 1;
     }
     if (!isZombie(me)) return;
