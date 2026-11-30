@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c660</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c661</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3139,6 +3139,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     return n ? SNIPER_KD / 12 * (2 + 2.5 * (n - 1)) : 0;
   }
   function giveKnock(z, kx, kz, v, T) {       // 방향(kx, kz), 처음 속도 v, 시간 T — 내가 흡수복을 입었으면 깎는다. 밀렸으면 true
+    if (z && z.pin) return false;   /* c661: 박힌 터렛은 넉백 없음 */
     if (z && z.missAt === clock) return false;   // c595: 회피한 공격은 넉백도 없다
     if (CH_ET && z === me) return false;   // c463: 적 테스트 — 나는 넉백 안 당함
     const kl = Math.hypot(kx, kz) || 1;
@@ -5872,6 +5873,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     if (meMoving && !moving) for (const b of bodies) if (b.kind === 'ally') { freshSlot(b); b.phase = 'track'; }   // 내가 멈추면 동료는 자리를 새로 뽑고 그리로 간다
     meMoving = moving;
     updateArea(dt);                           // 영역 중심을 내 이동 방향으로 밀거나 나에게로 되돌린다
+    if (CHAPTER && chRobotAny) chPinTurrets();   /* c661: 걸음 시작 전에도 박힌 자리 */
     for (const b of bodies) {                 // 걸음 전 자리·공간 — 건물 사람이 문 밖으로 나가면 그때부터 활동 영역 제한이 풀린다
       if (b.sleep) continue;
       if (b.out && (b.fixed || ((lazyFrame + (b.lazyK === undefined ? (b.lazyK = Math.floor(Math.random() * 8)) : b.lazyK)) & 7))) { b.px = b.foot.x; b.pz = b.foot.z; continue; }   // c85: 길거리 사물 — 박힌 것은 공간이 안 바뀐다 · 안 박힌 것은 8걸음에 한 번만 다시 본다
@@ -5921,7 +5923,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER) { chSlabCollide(); chOutCars(); }   // c70: 건물 안 네모 사물 · c85: 밀린 길거리 사물은 차 밖으로
     for (const b of bodies) if (!b.fixed && !b.sleep && !(b.out && b.foot.x === b.px && b.foot.z === b.pz)) wallCollide(b);   // 벽은 마지막에 — 서로 밀다가 벽을 넘지 않게 (c85: 이번 걸음에 안 밀린 길거리 사물은 건너뛴다)
     if (CHAPTER) for (const b of bodies) if (!b.fixed && !b.sleep && !(b.out && b.foot.x === b.px && b.foot.z === b.pz)) riverCollide(b);
-    if (CHAPTER && chRobotAny) for (const b of bodies) if (b.turret) { if (!b.pin) b.pin = [b.foot.x, b.foot.z]; b.foot.x = b.pin[0]; b.foot.z = b.pin[1]; if (b.vel) b.vel.set(0, 0); b.knockT = 0; }   /* c660: 터렛 붙박이 */   // c3: 강
+    if (CHAPTER && chRobotAny) chPinTurrets();   /* c660 · c661: 터렛 붙박이 */   // c3: 강
     for (const b of bodies) {                 // 지도(미니맵) 밖으로는 못 나간다 (v174)
       if (b.sleep) continue;
       const r = b.r || BODY;
@@ -11015,6 +11017,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
           if (hu - Math.abs(u) < hv - Math.abs(v)) u = (u < 0 ? -1 : 1) * hu; else v = (v < 0 ? -1 : 1) * hv;   // 안 부서진 것은 차 밖으로 밀려난다 (범퍼 앞이면 밀려간다)
           b.foot.x = car.x + u * fx - v * fz; b.foot.z = car.z + u * fz + v * fx; } } }
   }
+  function chPinTurrets() { for (const b of bodies) if (b.turret) { if (!b.pin) b.pin = [b.foot.x, b.foot.z]; b.foot.x = b.pin[0]; b.foot.z = b.pin[1]; if (b.vel) b.vel.set(0, 0); b.knockT = 0; } }   // c661: 땅에 박힌 터렛 (건트럭 터렛은 bodies에 없다)
   function chBigCollide() {                    // 큰 사물(분수·동상·굴착기 …)은 몸 부딪힘 계산의 범위(0.6칸) 밖이라 따로 본다 — 겹친 몸을 밖으로 민다
     for (const p of chBigOut) { if (p.sleep || p.dead) continue;
       for (const b of byX) { if (b === p || b.fixed || b.mode === 'pounce') continue; const dx = b.foot.x - p.foot.x; if (dx > p.r + 0.7 || dx < -p.r - 0.7) continue;
