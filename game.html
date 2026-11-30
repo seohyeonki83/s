@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c713</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c714</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1925,7 +1925,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       for (let i = 0; i < 18; i++) { const a = a0 + (i / 17 - 0.5) * (Math.PI / 3) + rand(-0.04, 0.04), v = sp * rand(0.8, 1.0);   // 산탄 13알 — 부채꼴 끝까지
         for (let j = 0; j < 3; j++) { const f = puff(mx, 0.6, mz, j ? 0xffc864 : 0xfff6c8, j ? 0.22 - j * 0.04 : 0.3, 0.08, life, Math.cos(a) * v, 0, Math.sin(a) * v, j ? 0.7 - j * 0.2 : 1, j * 0.018); f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true; } }   // 알갱이 + 꼬리 2개
     }
-    const dmg = CH_DMG_PO / 5 * 1.4;   /* c640: 40% 올림 */
+    const dmg = CH_DMG_PO / 5 * 1.4 * 2;   /* c714: 2배 */   /* c640: 40% 올림 */
     for (const t of nearIn(zCells, c.foot.x, c.foot.z, R + 1, chSgBuf)) {
       if (!isZombie(t) || t.space !== c.space) continue;
       const ex = t.foot.x - c.foot.x, ez = t.foot.z - c.foot.z, e = Math.hypot(ex, ez);
@@ -1942,7 +1942,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chGunQ.copy(camera.quaternion).invert(); chGunV.set(dx, 0, dz).applyQuaternion(chGunQ); b.aimGun.rotation.z = Math.atan2(chGunV.y, chGunV.x);
   }
   function chVig(c) {                         // 자경단 = 공격형과 같은 수치 + 근접 넉백 1, 빨강, 몽둥이
-    c.vig = true; c.mesh.material.color.setHex(0xc62828); chSoftOff(c);   /* c84 */
+    c.vig = true; c.mesh.material.color.setHex(0xc62828); chSoftOff(c);   /* c84 */ if (CHAPTER) { const k = (c.hp85 ? 1 / 0.85 : 1) * 0.9; c.hp85 = false; c.maxHp *= k; c.hp *= k; }   /* c714: 빨강 체력 10% 깎음 (주황 15% 대신) */
     const s = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.95), new THREE.MeshBasicMaterial({ color: 0x8a5a30, transparent: true, depthTest: false, depthWrite: false }));
     s.geometry.translate(0, 0.45, 0);         // 손잡이 쪽이 축
     s.position.set(0.42, 0.05, 0.01); s.rotation.z = -0.5; s.renderOrder = 1;
@@ -2756,7 +2756,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (type) {
       c.mesh.material.color.setHex(COLOR[type]);
       c.hp = c.maxHp = c.sniper ? POLICE_HP * 2 * 1.1 / 2 :   /* v540: 저격수 체력 = 군인의 절반 (184.8) */ c.police ? POLICE_HP * (c.soldier ? 2 * 1.1 : 0.95) :   /* v517: 군인 체력 10% 상승 (336 → 369.6) */   /* v497: 경찰 체력 5%만 줄임 (168 → 159.6) */ GUARD_HP * (c.guard ? 0.95 : 1) * (CHAPTER ? 0.9 : 1);   /* c97: 노랑·주황·빨강 체력 10% 줄임 */   /* v497: 주황(수비형) 체력 5%만 줄임 (200 → 190) */   /* v494: 경찰만 체력 10% 줄임 (168 → 151.2) */   /* v459: 군인 체력 1/3 줄임 (504 → 336) */   /* v441: 군인 체력 2배 (252 → 504), 저격수는 17.6 그대로 */   // v439: 저격수 체력 = 군인의 7% (약 17.6) — v397~v438은 0 (바로 덮치기)
-      if (CHAPTER) c.hp = c.maxHp = c.maxHp * 0.95 * 0.9 * 1.1 * 0.95;   // c153: 적 체력 5% 줄임 · c230: 10% 더 · c232: 10% 올림 · c245: 5% 줄임
+      if (CHAPTER) c.hp = c.maxHp = c.maxHp * 0.95 * 0.9 * 1.1 * 0.95;   /* c714: 노랑 · 주황 15% 깎음 */ if (CHAPTER && (c.guard || c.attacker)) { c.hp = c.maxHp = c.maxHp * 0.85; c.hp85 = true; }   // c153: 적 체력 5% 줄임 · c230: 10% 더 · c232: 10% 올림 · c245: 5% 줄임
       addHpBar(c, hpFoeMat);
     }
     if (c.police) {                      // 쏠 때 번쩍이는 노란 선 (원 밑에 깔린다)
@@ -3417,7 +3417,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (d > range || fireBlocked(c.foot.x, c.foot.z, z.foot.x, z.foot.z)) { c.inRange = false; steer(c.vel, CHAPTER && c.gar ? wantV.set(0, 0) : toward(c, z.foot.x, z.foot.z, copSpeed(c)), accelOf(c) * dt); moveShoot(c, dt); return; }   /* c60: 수비대는 안 다가간다 */   // 사거리 밖이거나 벽에 막힘 → 다가간다 (v297: 열린 문 틈으로는 쏜다)
     c.inRange = true;
     steer(c.vel, wantV.set(0, 0), accelOf(c) * dt);
-    if (c.atkT <= 0) { if (c.soldier) { c.burstN = c.turret ? 8 : 4; c.burstT = 0; c.burstZ = z;   /* c437: 터렛 8발 */ c.burstX = z.foot.x; c.burstZz = z.foot.z; } else if (c.sg) chShotgun(c, z); else shoot(c, z); c.atkT = HIT_EVERY * (c.sniper ? 4 : c.sg ? 1 / HIT_EVERY : 1); }   /* c573: 샷건 1초마다 */   /* c436: 샷건 공속 = 저격수의 2.5배 */   // v410: 군인은 4발 연사   // v401: 저격수는 경찰 공격 속도의 1/4 (3.1초마다)
+    if (c.atkT <= 0) { if (c.soldier) { c.burstN = c.turret ? 8 : 4; c.burstT = 0; c.burstZ = z;   /* c437: 터렛 8발 */ c.burstX = z.foot.x; c.burstZz = z.foot.z; } else if (c.sg) chShotgun(c, z); else shoot(c, z); c.atkT = HIT_EVERY * (c.sniper ? 4 : c.sg ? 1 / HIT_EVERY / 0.75 /* c714: 공속 25% 줄임 */ : 1); }   /* c573: 샷건 1초마다 */   /* c436: 샷건 공속 = 저격수의 2.5배 */   // v410: 군인은 4발 연사   // v401: 저격수는 경찰 공격 속도의 1/4 (3.1초마다)
   }
 
   function moveShoot(c, dt, own) {                // v443: 군인·저격수는 움직이면서도 쏜다 — 움직이는 동안은 쿨타임이 절반 속도로 흐른다 (공격 속도 절반)
@@ -8986,7 +8986,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (c.aimGun) { c.mesh.remove(c.aimGun); c.aimGun = null; } if (c.sg) { c.sg = false; c.baseCol = undefined; c.mesh.geometry = circleGeo; }   /* c583: 하양 · 노랑으로 바뀌면 총도 내려놓는다 */
     c.mesh.material.color.setHex(COLOR[to === 'guard' ? 'guard' : 'citizen']);
     if (!c.soft) { c.soft = true; c.sight *= CH_SOFT_SIGHT; }
-    if (to === 'guard') { c.hp = c.maxHp = CH_SK * CH_E7H * GUARD_HP * 0.95 * 0.9 * 0.95 * 0.9 * 1.1 * 0.95;   /* c555 */   /* c505 */   /* c230 · c232 · c245 */ if (!c.hpBar) addHpBar(c, hpFoeMat); }
+    if (to === 'guard') { c.hp = c.maxHp = CH_SK * CH_E7H * GUARD_HP * 0.95 * 0.9 * 0.95 * 0.9 * 1.1 * 0.95 * 0.85;   /* c714: 노랑 15% 깎음 */   /* c555 */   /* c505 */   /* c230 · c232 · c245 */ if (!c.hpBar) addHpBar(c, hpFoeMat); }
     else { c.hp = c.maxHp = 0; if (c.hpBar) { scene.remove(c.hpBar); c.hpBar = null; } }
     c.hpDisp = c.hp; enterNormal(c);
   }
@@ -9816,15 +9816,16 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         const cut = Math.random() < 0.5 ? 0 : 1 + Math.floor(Math.random() * (L.length - 1)), C = cut ? [L.slice(0, cut), L.slice(cut)] : [L];
         for (const c of C) { c.sort((a, b) => (b === S_) - (a === S_)); P.push(['C', c]); }
       }   /* c461: 1팀 저1군3 · 2팀 저2군4 · 3팀 저2군6 (보스 뒤 반복도 3팀) */   /* c459: 보스 뒤 반복 팀 저2군6 */   /* c457: 4번째를 2 · 3번째에 나눔 — 저1군3 · 저3군8 · 저4군10 */
+      P[0][1].push('robot');   /* c714: 특공대마다 사각 로봇 1 */
       chSfMore(P.map(([, c]) => c));   /* c581 */
       P.forEach(([m, c], k) => teamWait.push(m === 'W' ? { comp: c, t: k * 3, first: false, seg, hold: true, sfw: i + 1 } : { car: c, t: k * 3, seg: k ? chTeamSeg2(seg) : seg, hold: true, sfw: i + 1 }));   /* c505: 몇 번째 특공대 */
       return;
     }   /* c223: 2대 · 차마다 군인 1명 빼고 */
     const q = Math.random(), G6 = [G_, G_, G_, G_, G_, G_];
-    if (q < 0.1) { const C1 = [S_, G_, G_, G_]; chSfMore([C1]); teamWait.push({ car: C1, t: 0, seg, hold: true }); return; }   /* c581 */   // 쉬어 가는 차례 — 군인차 1대
+    if (q < 0.1) { const C1 = [S_, G_, G_, G_, 'robot'];   /* c714 */ chSfMore([C1]); teamWait.push({ car: C1, t: 0, seg, hold: true }); return; }   /* c581 */   // 쉬어 가는 차례 — 군인차 1대
     const L = q < 0.3 ? [G6, G6.slice()] : q < 0.65 ? [[S_, G_, G_, S_, G_], [S_, G_, G_, G_]] : [[S_, G_, G_, S_, G_], G6];
     if (Math.random() < 0.5) L.reverse();
-    L[0] = L[0].slice(); L[1] = L[1].slice(); chSfMore(L);   /* c581 */
+    L[0] = L[0].slice(); L[1] = L[1].slice(); L[0].push('robot');   /* c714: 특공대마다 사각 로봇 1 */ chSfMore(L);   /* c581 */
     teamWait.push({ car: L[0], t: 0, seg, hold: true }, { car: L[1], t: rand(0, 5), seg: chTeamSeg2(seg), hold: true });
   }
   // ── c64: 근접 거리 안에 적(사람)이 있으면 사물(문·차·바리케이트·금고)보다 그 적을 먼저 친다 — 나도 동료도 ──
