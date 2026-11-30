@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c679</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c680</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -749,7 +749,7 @@
 #outg .top{position:absolute;left:0;right:0;top:0;z-index:7;background:none;pointer-events:none}#outg .top>*{pointer-events:auto}#outg .top .ttl{pointer-events:none}
 #outg .top .gp{background:rgba(10,14,20,.72);border-color:rgba(255,255,255,.16);box-shadow:0 2px 8px rgba(0,0,0,.4)}#outg .top .gp.tpw{color:#fff;gap:6px}#outg .top .tb{background:rgba(10,14,20,.72);border-color:rgba(255,255,255,.16)}
 #outg .hint{display:none}
-#outg .map{flex:1 1 0}
+#outg .map{flex:1 1 0;align-items:flex-end}
 #outg .pn{flex:none;max-height:74%}
 #outg .pn .sh{padding:12px 16px 12px}
 #outg .pn .hd{margin-bottom:8px}#outg .pn .hd .t2{font-size:20px}
@@ -801,7 +801,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       });
       h += `</div></div><div class="pn"></div></div><div class="bt"><button class="ugb${mode === 'ug' ? ' on' : ''}" data-ug="1"><span class="i">💪</span>성장</button><button class="ugb trb${mode === 'trs' ? ' on' : ''}" data-trs="1"><span class="i">${CH_TP_I(20)}</span>특성${chTpLeft() > 0 ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb ehb${mode === 'ehs' ? ' on' : ''}" data-ehs="1"><span class="i">${chEnhImg('taser', 20)}</span>무기 강화${chEuCan() > 0 ? `<span class="bd2 dot"></span>` : ''}</button></div>`;   /* c678: 아래 탭은 늘 나와 있다 */
       ov.innerHTML = h;
-      if (mode !== 'ug' && mode !== 'set') stagePanel();   // 성장 · 설정은 부른 쪽이 곧바로 다시 그린다
+      if (mode !== 'ug' && mode !== 'set') stagePanel(); else fitMap();   // 성장 · 설정은 부른 쪽이 곧바로 다시 그린다
       const m = ov.querySelector('.map'), nd = ov.querySelector(selN ? `.nd[data-st="${selN}"]` : '.nd[data-tn]'); if (m && nd && keep === undefined) requestAnimationFrame(() => { m.scrollLeft = Math.max(0, nd.offsetLeft + nd.offsetParent.offsetLeft - m.clientWidth / 2); }); else if (m && keep !== undefined) m.scrollLeft = keep;
     };
     let sheet = null;   // 지금 열린 화면 — 성장 · 설정이면 지도 아래 칸(.pn), 특성 · 무기 강화면 지도까지 덮는 판 (스테이지 설명만 떠 있으면 null)
@@ -827,14 +827,16 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       h += ok ? `<button class="go" data-go="1">시작하기</button>` : `<button class="go" disabled>🔒 ${chLockWhy(n, d)}</button>`;
       return h;
     };
-    const stagePanel = () => { const P = ov.querySelector('.pn'); if (!P) return; P.innerHTML = `<div class="sh">${stageHtml(selN, selD)}</div>`; P.scrollTop = 0;
+    let mapH = 0;   // c680: 스테이지 칸일 때의 지도 높이
+    const fitMap = () => { const m = ov.querySelector('.map'), I = m && m.querySelector('.in'); if (!I) return; if (!mode) { I.style.height = ''; mapH = m.clientHeight; } else if (mapH && (mode === 'ug' || mode === 'set')) I.style.height = Math.min(mapH, m.clientHeight) + 'px'; };
+    const stagePanel = () => { const P = ov.querySelector('.pn'); if (!P) return; P.innerHTML = `<div class="sh">${stageHtml(selN, selD)}</div>`; P.scrollTop = 0; fitMap();
       P.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled || !b.dataset.go) return;
         if (b.dataset.go === 't') { ov.remove(); tut(); return; }
         CH_UPK.hp = 1 + CH_UP_K * chUpLv('hp'); CH_UPK.ahp = 1 + CH_UP_K * chUpLv('ahp'); CH_UPK.atk = 1 + CH_UP_K * chUpLv('atk');   /* c592 */ CH_SV.last = selN + selD; chSave();   /* c678: 마지막에 한 곳 — 다음에 지도를 열면 여기부터 */ ov.remove(); go(selN, selD); }; };
     const tabOn = () => { for (const b of ov.querySelectorAll('.bt .ugb')) b.classList.toggle('on', !!((b.dataset.ug && mode === 'ug') || (b.dataset.trs && mode === 'trs') || (b.dataset.ehs && mode === 'ehs'))); const t = ov.querySelector('.top .tb'); if (t) t.classList.toggle('on', mode === 'set'); };
     const setMode = (m) => {                   // 탭을 누르면 그 화면으로 바로 넘어가고, 같은 탭을 한 번 더 누르면 닫힌다 (닫히면 지도 아래 칸은 다시 스테이지 설명)
       mode = m && m !== mode ? m : null; closeSheet(); tabOn();
-      if (mode === 'ug') upSheet(); else if (mode === 'trs') trSheet(); else if (mode === 'ehs') ehSheet(); else if (mode === 'set') setSheet(); else stagePanel(); };
+      if (mode === 'ug') upSheet(); else if (mode === 'trs') trSheet(); else if (mode === 'ehs') ehSheet(); else if (mode === 'set') setSheet(); else stagePanel(); fitMap(); };
     const markSel = () => { const k = selN ? selN + selD : 't'; for (const c of ov.querySelectorAll('.cb')) c.classList.toggle('sel', c.dataset.cb === k); for (const x of ov.querySelectorAll('.nd')) x.classList.toggle('seln', selN ? +x.dataset.st === selN : !!x.dataset.tn); };
     const pick = (n, d) => { selN = n; selD = n ? (d || defD(n)) : null; mode = null; closeSheet(); tabOn(); markSel(); stagePanel(); };   // 지도에서 스테이지 · 난이도를 골랐다 → 아래 칸에 그 설명
     const chTpFly = (sh) => {   // c679: 게이지 끝 특성 아이콘이 위 재화 줄 '특성 포인트'로 날아가 박히고, 그때 숫자가 오른다
