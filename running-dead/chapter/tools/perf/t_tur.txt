@@ -1,0 +1,6 @@
+(() => { me.hp = me.maxHp = 1e9; paused = true; window.__noRender = true;
+  const T = bodies.filter((b) => b.turret); if (!T.length) return 'no turret';
+  const p0 = T.map((t) => [t.foot.x, t.foot.z]);
+  for (let f = 0; f < 120; f++) { paused = false; me.hp = me.maxHp; if (f === 1) for (const t of T) { t.foot.x += 1.5; t.vel && t.vel.set(5, 5); }
+    stepWorld(1 / 60); document.querySelectorAll('#pick, .sqx, #misx').forEach((e) => e.remove()); lvOpen = false; chMisQ.length = 0; }
+  return JSON.stringify({ n: T.length, maxMove: Math.max(...T.map((t, i) => Math.hypot(t.foot.x - p0[i][0], t.foot.z - p0[i][1]))).toFixed(3) }); })()
