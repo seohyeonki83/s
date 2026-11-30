@@ -1,0 +1,1 @@
+C696_R = [('<span style="font-size:22px;display:flex">${chMisIcon(i)}</span>', '<span style="font-size:22px;display:flex;flex:none">${chMisIcon(i).replace(\'class="mi"\', \'class="mi" width="26" height="22"\')}</span>')]
