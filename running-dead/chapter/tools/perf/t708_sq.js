@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.addInitScript(() => { window.__seed = 145421; });
+  const p = await ctx.newPage(); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file://' + __dirname + '/../var/' + process.argv[2] + '.html');
+  await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 }); await p.waitForTimeout(800);
+  const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
+  await press('#ldx .go'); await p.waitForTimeout(1500); await press('.okBtn'); await p.waitForTimeout(1200); await press('.okBtn'); await p.waitForTimeout(800);
+  const r = await p.evaluate(() => new Promise((res) => { const R = window.__rd; R.ev(`showSquad()`); const t0 = performance.now(); let up = null;
+    const f = () => { const t = performance.now() - t0; if (up === null && !R.ev('paused')) up = Math.round(t); if (!R.ev('squadAnim')) { res('unpause ' + up + 'ms, anim end ' + Math.round(t) + 'ms, txt=' + document.querySelector('.sqx b')); return; } if (t > 6000) { res('timeout'); return; } requestAnimationFrame(f); }; requestAnimationFrame(f); }));
+  console.log(r); await b.close(); })();
