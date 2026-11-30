@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c699</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c700</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -797,7 +797,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         const ok = okN(n);
         h += `<div class="nd ${ok ? '' : 'lk'} ${n === curN ? 'cur' : ''} ${['e', 'n', 'h'].some((q) => cleared(n + q)) ? 'dn' : ''}${n === selN ? ' seln' : ''}" data-st="${n}" style="left:${x}%;top:${y}%"><div class="nm">${!ok ? '<span class="lkI">🔒 </span>' : ''}${CH_STG_INFO[n].nm}</div><div class="cbx">${['e', 'n', 'h'].map((q) => `<span class="cw"><i class="cb ${cleared(n + q) ? 'on' : ''}${ok && !chUnlocked(n, q) ? ' lkd' : ''}${n === selN && q === selD ? ' sel' : ''}" data-cb="${n + q}"></i><span class="dd">${CH_DIA(!!CH_SV.sub[n + q + '0'], 12)}${CH_DIA(!!CH_SV.sub[n + q + '1'], 12)}</span></span>`).join('')}</div></div>`;   /* c678: 동그라미 = 난이도 탭 버튼 */
       });
-      h += `</div></div><div class="pn"></div><div class="gof"></div></div><div class="bt"><button class="ugb${mode === 'ug' ? ' on' : ''}" data-ug="1"><span class="i">💪</span>성장</button><button class="ugb trb${mode === 'trs' ? ' on' : ''}" data-trs="1"><span class="i">${CH_TP_I(20)}</span>특성${chTpLeft() > 0 ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb ehb${mode === 'ehs' ? ' on' : ''}" data-ehs="1"><span class="i">${chEnhImg('taser', 20)}</span>무기 강화${chEuCan() > 0 ? `<span class="bd2 dot"></span>` : ''}</button></div>`;   /* c678: 아래 탭은 늘 나와 있다 */
+      h += `</div></div><div class="pn"></div><div class="gof"></div></div><div class="bt"><button class="ugb${mode === 'ug' ? ' on' : ''}" data-ug="1"><span class="i">💪</span>성장</button><button class="ugb trb${mode === 'trs' ? ' on' : ''}" data-trs="1"><span class="i">${CH_TP_I(20)}</span>특성${CH_TR_ON.some((k) => chTrait(k) < CH_TR_MAX && chTpLeft() >= chTrCost(chTrait(k))) ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb ehb${mode === 'ehs' ? ' on' : ''}" data-ehs="1"><span class="i">${chEnhImg('taser', 20)}</span>무기 강화${chEuCan() > 0 ? `<span class="bd2 dot"></span>` : ''}</button></div>`;   /* c678: 아래 탭은 늘 나와 있다 */
       ov.innerHTML = h;
       if (mode !== 'ug' && mode !== 'set') stagePanel(); else fitMap();   // 성장 · 설정은 부른 쪽이 곧바로 다시 그린다
       const m = ov.querySelector('.map'), nd = ov.querySelector(selN ? `.nd[data-st="${selN}"]` : '.nd[data-tn]'); if (m && nd && keep === undefined) requestAnimationFrame(() => { m.scrollLeft = Math.max(0, nd.offsetLeft + nd.offsetParent.offsetLeft - m.clientWidth / 2); }); else if (m && keep !== undefined) m.scrollLeft = keep;
