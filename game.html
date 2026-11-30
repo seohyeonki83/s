@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c696</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c697</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3056,6 +3056,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const GUARD_PACE = 0.8;      // 수비형 이동 속도 배율 (v150에 20% 내림) — 걷기·배회·패닉·초패닉 전부
   const LURED_FORCE = MY_FORCE * 1.5;   // 돈다발로 달려가는 사람의 미는 힘(무게) = 나의 1.5배 (v196) — 유혹이 풀리면 원래대로
   const INFECT_DECAY = 0.1;   // 저장된 감염 게이지가 빠지는 속도 — 꽉 찬 게이지(100)가 10초에 0 (v213)
+  function chDownA(b) { return CHAPTER && b.kind === 'citizen' && b.maxHp > 0 && b.hp <= 0 ? 0.2 : 1; }   // c697: 체력이 다한 적 — 공격 속도 5분의 1
   function chDownK(b) { return CHAPTER && b.kind === 'citizen' && b.maxHp > 0 && b.hp <= 0 ? 0.5 : 1; }   // c418: 체력이 다한 적 — 공격 속도·이동 속도 반
   function updateCitizen(c, dt) {
     if (c.fb) chFightBoostTick(c, dt);   // c54
@@ -3161,7 +3162,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   //   쫓지는 않고 그 자리에 서서, 상대가 근접 거리에 들어오면 1초마다 때린다.
   function guardFight(c, dt) {
     steer(c.vel, wantV.set(0, 0), ACCEL * dt);
-    if (c.atkT > 0) c.atkT -= dt * (c.goo && !CHAPTER ? 0.56 : 1) * chDownK(c);   /* c421: 챕터 — 산성 둔화 없음 */   /* c418 */   // v275: 산성 덩어리 묻으면 공격 속도 20% 느리게
+    if (c.atkT > 0) c.atkT -= dt * (c.goo && !CHAPTER ? 0.56 : 1) * chDownA(c);   /* c421: 챕터 — 산성 둔화 없음 */   /* c418 */   // v275: 산성 덩어리 묻으면 공격 속도 20% 느리게
     const gap = (z) => Math.hypot(z.foot.x - c.foot.x, z.foot.z - c.foot.z);
     const holds = (z) => z && isZombie(z) && z.engaging === c && gap(z) <= GUARD_CLOSE;   // 아직 상대가 될 수 있나
     if (!holds(c.foe)) {
@@ -3183,7 +3184,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   //   그 상대가 도망가거나 멀어지면(1.5칸 밖) 또는 죽으면 다시 쫓는 중 → 가장 가까운 좀비. 시야 안에 좀비가 없으면 일반으로 돌아간다.
   //   HP가 0이 되면 놀람 없이 도망간다 (landHit) — 그 뒤로는 좀비를 봐도 일반 시민처럼 도망간다.
   function attackerFight(c, dt) {
-    if (c.atkT > 0) c.atkT -= dt * (c.goo && !CHAPTER ? 0.56 : 1) * chDownK(c);   /* c421: 챕터 — 산성 둔화 없음 */   /* c418 */   // v275: 산성 덩어리 묻으면 공격 속도 20% 느리게
+    if (c.atkT > 0) c.atkT -= dt * (c.goo && !CHAPTER ? 0.56 : 1) * chDownA(c);   /* c421: 챕터 — 산성 둔화 없음 */   /* c418 */   // v275: 산성 덩어리 묻으면 공격 속도 20% 느리게
     if (c.notice > 0) c.notice -= dt;
     const tick = (c.tick -= dt) <= 0;
     if (tick) c.tick += TICK;
@@ -3215,7 +3216,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const evBuf = [];
   function sniperEvade(c, dt) {
     if (CHAPTER && c.hold && Math.hypot(c.foot.x - c.hold.x, c.foot.z - c.hold.z) > CH_HOLD_DOM + 1.5) { c.isolated = true; enterFight(c, null, true); return; }   // c59: 사수지역 저격수 — 자리에서 너무 멀리는 안 물러난다 (그 자리에서 쏜다)               // v396: 도망 중 시야 = 시민 시야(7.2칸) — 그 안에 좀비가 없으면 바로 다시 저격
-    if (c.atkT > 0) c.atkT -= dt * (c.goo && !CHAPTER ? 0.56 : 1) * chDownK(c);   /* c421: 챕터 — 산성 둔화 없음 */   /* c418 */   // 도망치는 동안에도 쿨타임은 흐른다
+    if (c.atkT > 0) c.atkT -= dt * (c.goo && !CHAPTER ? 0.56 : 1) * chDownA(c);   /* c421: 챕터 — 산성 둔화 없음 */   /* c418 */   // 도망치는 동안에도 쿨타임은 흐른다
     if ((c.spAvg || 0) < SNIPER_EVADE * 0.3) c.stuckT = (c.stuckT || 0) + dt; else c.stuckT = 0;   // v411: 회피 속도의 30%도 못 내면 막힘
     if (c.stuckT >= 2) { c.stuckT = 0; c.isolated = true; enterFight(c, null, true); return; }   // 2초 넘게 막힘 → 고립: 회피를 버리고 제자리에서 공격
     const list = [];
@@ -3389,7 +3390,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     giveKnock(z, z.foot.x - c.foot.x, z.foot.z - c.foot.z, v, T);
   }
   function policeFight(c, dt) {
-    if (c.atkT > 0) c.atkT -= dt * (c.goo && !CHAPTER ? 0.56 : 1) * chDownK(c);   /* c421: 챕터 — 산성 둔화 없음 */   /* c418 */   // v275: 산성 덩어리 묻으면 공격 속도 20% 느리게
+    if (c.atkT > 0) c.atkT -= dt * (c.goo && !CHAPTER ? 0.56 : 1) * chDownA(c);   /* c421: 챕터 — 산성 둔화 없음 */   /* c418 */   // v275: 산성 덩어리 묻으면 공격 속도 20% 느리게
     if (c.notice > 0) c.notice -= dt;
     const tick = (c.tick -= dt) <= 0;
     if (tick) c.tick += TICK;
@@ -3421,7 +3422,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
 
   function moveShoot(c, dt, own) {                // v443: 군인·저격수는 움직이면서도 쏜다 — 움직이는 동안은 쿨타임이 절반 속도로 흐른다 (공격 속도 절반)
     if (!c.military) return;
-    if (c.atkT > 0) { c.atkT += own ? -dt * (c.goo && !CHAPTER ? 0.56 : 1) * chDownK(c) : 0;   /* c421 */   /* c418 */ return; }   /* v540: 이동 중에도 공격 속도 그대로 */   // own: 쿨타임을 여기서 직접 흘린다 (평소 이동 중)
+    if (c.atkT > 0) { c.atkT += own ? -dt * (c.goo && !CHAPTER ? 0.56 : 1) * chDownA(c) : 0;   /* c421 */   /* c418 */ return; }   /* v540: 이동 중에도 공격 속도 그대로 */   // own: 쿨타임을 여기서 직접 흘린다 (평소 이동 중)
     if (c.burstN > 0) return;
     const z = nearestZombie(c, c.boostT > 0 ? c.boostSight : c.fb ? c.sight0 : c.sight, true);
     if (!z) return;
@@ -6543,7 +6544,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   const chDiaBuf = [];
   function chDiaFight(c, dt) {                 // c427: 다이아몬드 — 공격할 수 있는 인간은 유혹 시간 동안 가장 가까운 인간을 친다 (근접 = 다가가 때림 · 원거리 = 쏘면서 다이아몬드로)
-    if (c.atkT > 0) c.atkT -= dt * chDownK(c);
+    if (c.atkT > 0) c.atkT -= dt * chDownA(c);
     const rng = c.police || c.soldier || c.sniper, R = rng ? c.sight : c.sense;
     let t = null, bd = R;
     for (const o of nearIn(cCells, c.foot.x, c.foot.z, R, chDiaBuf)) { if (o === c || o.kind !== 'citizen' || o.state === 'held' || o.space !== c.space || o.sleep) continue; const d = Math.hypot(o.foot.x - c.foot.x, o.foot.z - c.foot.z); if (d < bd && !(rng ? fireBlocked : blocked)(c.foot.x, c.foot.z, o.foot.x, o.foot.z)) { bd = d; t = o; } }
