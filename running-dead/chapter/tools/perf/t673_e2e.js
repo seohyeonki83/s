@@ -7,7 +7,7 @@ const SAVE = { genes: 5, clr: {}, sub: {}, up: { hp: 0, ahp: 0, atk: 0 }, tr: {}
   await p.goto('file:///home/user/s/running-dead/chapter/' + (process.argv[2] || 'c673') + '.html'); await p.waitForSelector('[data-ehs]', { timeout: 90000 }); await p.waitForTimeout(500);
   await p.click('[data-ehs]'); await p.waitForTimeout(300); for (const [w, u] of [['taser', 'taser_dur'], ['bomb', 'bomb_dur'], ['mutate', 'mutate_mon'], ['awaken', 'awaken_mut'], ['cash', 'cash_mach']]) { await p.click('[data-ehw="' + w + '"]'); await p.waitForTimeout(150); await p.click('[data-eu="' + u + '"]'); await p.waitForTimeout(150); }
   await p.click('.sh .x'); await p.waitForTimeout(200);
-  await p.click('.cb[data-cb="1e"]'); await p.waitForTimeout(400); await p.click('.pn .go'); 
+  await p.click('.cb[data-cb="1e"]'); await p.waitForTimeout(400); await p.click('.gof .go'); 
   await p.waitForSelector('#ldx .go', { timeout: 120000 }); await p.waitForTimeout(300);
   const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
   await press('#ldx .go'); await p.waitForTimeout(1500); await press('.okBtn'); await p.waitForTimeout(1200); await press('.okBtn'); await p.waitForTimeout(4000);
