@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c712</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c713</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -556,7 +556,7 @@
   ];
   const CH_EU = {
     cash: [
-      { id: 'cash_mach', nm: '기계 유혹', look: '현금에 비트코인이 섞임', ds: '기계(드론 · 사각 로봇 · 보스 차량)도 뿌린 것에 홀립니다.', fx: (L) => L ? `기계가 ${chEuF(1 + (L - 1) * 4 / 9)}초 동안 홀림` : '기계는 홀리지 않음' },
+      { id: 'cash_mach', nm: '기계 유혹', look: '현금에 비트코인이 섞임', ds: '기계(드론 · 사각 로봇 · 보스 차량)도 뿌린 것에 홀립니다.', fx: (L) => L ? `기계가 ${chEuF(2 + (L - 1) * 4 / 9)}초 동안 홀림` : '기계는 홀리지 않음' },
       { id: 'cash_str', nm: '강한 유혹', look: '뿌리는 양이 2배', ds: '인간이 더 오래 정신을 팔립니다. 기계가 홀리는 시간은 기계 유혹만 따릅니다.', fx: (L) => `유혹 ${chEuF(3 + 0.5 * L)}초` },
     ],
     taser: [
@@ -905,7 +905,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       { ds: `${who} 변이했을 때 더 강해집니다.`, v: (L) => `덩치 좀비 힘 +${chEuF(0.3 * L)}<br>히드라 좀비 사거리 ×${(1 + 0.05 * L).toFixed(2)}` },
       { ds: `${who} 변이하면 특수 능력이 생깁니다.`, v: (L) => L ? `덩치 좀비 스플래시 데미지 ×${L}<br>히드라 좀비 회피 ${chEuF(5 + (L - 1) * 25 / 9)}%` : '덩치 좀비 특수 능력 없음<br>히드라 좀비 특수 능력 없음' } ];
     const CH_EU2 = {   // c693: 강화 설명 · 지금/다음 (L = 단계 0 ~ 10)
-      cash: [{ ds: '비트코인을 섞어 뿌립니다. 기계도 유혹당합니다.', v: (L) => L ? `기계 홀리는 시간 ${chEuF(chEuNew0(L, 1, 5))}초` : '기계는 홀리지 않음' }, { ds: '더 강하게 인간을 유혹합니다.', v: (L) => `유혹 시간 ${chEuF(3 + 0.5 * L)}초` }],
+      cash: [{ ds: '비트코인을 섞어 뿌립니다. 기계도 유혹당합니다.', v: (L) => L ? `기계 홀리는 시간 ${chEuF(chEuNew0(L, 2, 6))}초` : '기계는 홀리지 않음' }, { ds: '더 강하게 인간을 유혹합니다.', v: (L) => `유혹 시간 ${chEuF(3 + 0.5 * L)}초` }],
       taser: [{ ds: '감전이 더 오래갑니다.', v: (L) => `감전 시간 ${chEuF(1 + 0.5 * L)}초` }, { ds: '감전이 기계를 오작동시킵니다. 기계가 같은 편을 공격합니다.', v: (L) => L ? `오작동 확률 ${chEuF(chEuNew0(L, 5, 25))}%` : '오작동 없음' }],
       bomb: [{ ds: '적에게 묻은 산성이 더 오래 갑니다.', v: (L) => `산성 지속 ${chEuF(4 + 0.3 * L)}초` }, { ds: '산성이 묻은 적의 행동이 느려집니다.', v: (L) => `${L ? chEuF(chEuNew0(L, 10, 80)) : 0}% 느려짐` }],
       awaken: inj('내가'), mutate: inj('동료가'),
@@ -6325,7 +6325,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const legK = () => 1 + 0.07 * up.leg + (CHAPTER && owned.shoes ? 0.05 * (1 + lvE('shoes')) : 0);   /* c224: 운동화 = 나·동료·변이 · c257: 5%씩 */      // 빠른 다리 — 나·동료 이동 속도 레벨당 +5% (v256)
   const meSpeed = () => MY_SPEED * (legK() + (!CHAPTER && owned.shoes ? 0.07 * (1 + lvE('shoes')) : 0)   /* c198: 7%씩 */   /* v568: 운동화 처음 +15%, 강화마다 +10% */) * (me && me.mut === 'armor' ? MUT_SPEED : 1);   /* c313: 히드라는 일반 속도 */   // v558: 각성 중엔 변이 속도   // v275: 운동화 +10% (도구 다루기마다 +3%) — 빠른 다리와 더한다
   const chCashStep = (n) => 1 + 1.4 / 12 * n;   // c429: 현금 사거리 배율 (★0 = 1 · 흰 ★6 = 1.7 · 다이아몬드 빨간 ★6 = 2.4)
-  const chCashR = (n) => SIGHT * 0.5 * 1.2 + (21.63 - SIGHT * 0.5) * Math.max(0, Math.min(10, n)) / 10;   /* c710: 시작 1.2배 · 거기서부터 같은 폭으로 자란다 */   // c691: 현금 알아채는 거리 (칸) — 내 인지거리의 절반 (3.6칸)에서 21.6칸까지
+  const chCashR = (n) => SIGHT * 0.5 * 1.2 * 1.2 /* c713 */ + (21.63 - SIGHT * 0.5) * Math.max(0, Math.min(10, n)) / 10;   /* c710: 시작 1.2배 · 거기서부터 같은 폭으로 자란다 */   // c691: 현금 알아채는 거리 (칸) — 내 인지거리의 절반 (3.6칸)에서 21.6칸까지
   const cashK = () => CHAPTER ? chCashR(lv('cash')) / SIGHT : 1.2 + lv('cash') * 1.56 / 7.2;
   const lureHits = () => CHAPTER ? CH_WV('cashH', lv('cash')) : 1 + lv('cash');   /* c258: 1 · 2 · 4 · 5 · 6 · 8 · 9대 */   /* v339: 2 · 4 · 6 · 8대 */   /* v333: 처음 4 → 3대 */    // v269: 유혹 중 4대째 맞으면 정신 차린다, 두뇌마다 +2 (4, 6, 8 …)
   function gainXp() {
@@ -6538,7 +6538,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       for (const c of bodies.slice(n0)) if (c.kind === 'citizen') { for (const k of fresh) k.who.add(c); enterLured(c); } }
   }
   function chGoldMachines(fresh) {             // c427: 금 — 기계도 홀린다 (날아와 내려앉는 시간까지 유혹 시간)
-    const r = chEuNew('cash_mach', 1, 5); if (!r) return; const TM = r * chLingK();   /* c673: 1초 ~ 5초 */   /* c496: 기계 1초 · 1초씩 (빨★5 = 5초) */   // c469: 기계 1초 · 빨간 별마다 +0.5초 (잔류제)
+    const r = chEuNew('cash_mach', 2, 6) /* c713: 2초 ~ 6초 */; if (!r) return; const TM = r * chLingK();   /* c673: 1초 ~ 5초 */   /* c496: 기계 1초 · 1초씩 (빨★5 = 5초) */   // c469: 기계 1초 · 빨간 별마다 +0.5초 (잔류제)
     for (const d of chDrones) { if (d.dead) continue; const k = chNearFresh(fresh, d.x, d.z, SIGHT * cashK() + 4, null, true);   /* c498 */ if (!k) continue; d.lureT = TM; d.lureK = k; d.tg = null; }
     for (const c of bodies) { if (!c.robot || c.turret || c.state === 'held' || c.state === 'lured') continue; const k = chNearFresh(fresh, c.foot.x, c.foot.z, SIGHT * cashK() + 4, c.space); if (!k) continue; c.robotLure = TM; for (const q of fresh) q.who.add(c); enterLured(c); }   // c436: 로봇도 금에 홀린다 (드론과 같은 비율)
     for (const tk of chTanks) if (!tk.wreck) { const k = chNearFresh(fresh, tk.x, tk.z, SIGHT * cashK() + 4, null);   /* c454 */ if (k) { tk.lureT = TM; tk.lureX = k.x; tk.lureZ = k.z; } }
@@ -7929,7 +7929,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!CHAPTER) return ''; let t = '';
     if (k === 'bomb') t = `산성 지속 ${chEuF(chEuLin('bomb_dur', 4, 7))}초` + (chEu('bomb_stk') ? ` · 느려짐 ${chEuF(chEuNew('bomb_stk', 10, 80))}%` : '');
     else if (k === 'taser') t = `감전 시간 ${chEuF(chEuLin('taser_dur', 1, 6))}초` + (chEu('taser_mal') ? ` · 오작동 확률 ${chEuF(chEuNew('taser_mal', 5, 25))}%` : '');
-    else if (k === 'cash') t = `유혹 ${chEuF(chEuLin('cash_str', 3, 8))}초` + (chEu('cash_mach') ? ` · 기계 유혹 ${chEuF(chEuNew('cash_mach', 1, 5))}초` : '');
+    else if (k === 'cash') t = `유혹 ${chEuF(chEuLin('cash_str', 3, 8))}초` + (chEu('cash_mach') ? ` · 기계 유혹 ${chEuF(chEuNew('cash_mach', 2, 6))}초` : '');
     else if (k === 'mutate' || k === 'awaken') { const a = chEu(k + '_mon'), b = chEu(k + '_mut'); t = [a ? `덩치 좀비 힘 +${chEuF(0.3 * a)} · 히드라 좀비 사거리 ×${(1 + 0.05 * a).toFixed(2)}` : '', b ? `덩치 좀비 스플래시 데미지 ×${b} · 히드라 좀비 회피 ${chEuF(chEuNew(k + '_mut', 5, 30))}%` : ''].filter(Boolean).join(' · '); }
     return t ? `<br><span style="color:#7fdca6">강화제 효과: ${t}</span>` : ''; };
   const chTzNm = (n) => { const v = 1 + 0.5 * n; return v % 1 ? `${Math.floor(v)}명 + 1명(절반 시간)` : `${v}명`; };   // 테이저 명수 표시 — 0.5 = 한 명 더, 감전 시간 절반
