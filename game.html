@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c667</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c668</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -450,6 +450,7 @@
     if (!o.u2) { for (const k of ['hp', 'ahp', 'atk']) o.up[k] = (o.up[k] || 0) * 2; o.u2 = 1; }
     if (!o.u3) { o.up = { hp: 0, ahp: 0, atk: 0 }; o.tr = {}; o.u3 = 1; }   /* c592: 성장 개편 — 성장 기록 새로 시작 (유전자 · 클리어 기록은 그대로) */ o.tr = o.tr || {};   /* c561: 성장 1 = 50 · 0.25% — 이미 찍은 포인트는 2배로 옮겨 효과 그대로 */
     if (!o.v5) { o = { genes: 0, clr: {}, sub: {}, up: { hp: 0, ahp: 0, atk: 0 }, tr: {}, seen: {}, tut: false, mig: 1, v2: 1, v3: 1, v4: 1, v5: 1, u2: 1, u3: 1 }; }   /* c615: 전부 리셋 (성장 · 특성 개편) */
+    if (!o.t668) { o.tr = {}; o.t668 = 1; }   /* c668: 특성 30칸 개편 — 특성만 리셋 (포인트는 전부 돌려받는다) */
     if (!o.t655) { o.tr = {}; o.t655 = 1; }   /* c655: 특성만 리셋 (유전자 · 성장 · 클리어 기록은 그대로) */
     try { localStorage.removeItem('rd_genes'); } catch (e) {} return o; })();
   function chSave() { try { localStorage.setItem('rd_save_v1', JSON.stringify(CH_SV)); } catch (e) {} }
@@ -468,10 +469,11 @@
   const CH_UPK = { hp: 1 + CH_UP_K * chUpLv('hp'), ahp: 1 + CH_UP_K * chUpLv('ahp'), atk: 1 + CH_UP_K * chUpLv('atk') };
   // ── c592: 특성 — 게이지 1개 = 특성 포인트 1 · 단계마다 비용 2배 (1 · 2 · 4 …) · 최대 10단계
   const CH_TR_ON = ['start', 'str', 'amp', 'wpn'];   /* c618: 특성은 이 4개뿐 — 나머지(옛 특성)는 0으로 본다 */
-  const chTrait = (k) => CH_TR_ON.includes(k) ? Math.min(10, (CH_SV.tr || {})[k] || 0) : 0;
+  const chTrait = (k) => CH_TR_ON.includes(k) ? Math.min(30, (CH_SV.tr || {})[k] || 0) : 0;   /* c668: 게이지 칸 수 (0 ~ 30) — 3칸 = 한 단계 */
+  const chTrStep = (k) => Math.floor(chTrait(k) / 3);   // c668: 다 찬 단계 수 (0 ~ 10)
   var chAmpAcc = 0;   /* c618: 유전자 증폭 — 소수 몫을 모아 둔다 */
-  const chWpnMax = () => { const L = chTrait('wpn'); return 2 + Math.min(6, L) + (L >= 8 ? 1 : 0) + (L >= 10 ? 1 : 0); };   /* c649 */   /* c637: 처음 1 · 해금 1~8단계 +1씩 · 9·10단계 둘 다 찍어야 마지막 +1 (최대 10) */   /* c618: 무기 강화 한도 = 3 + 무기 해금 단계 (최대 13) */
-  const CH_TR_MAX = 10;   // c618: 최대 10단계
+  const chWpnMax = () => { const L = chTrStep('wpn');   /* c668 */ return 2 + Math.min(6, L) + (L >= 8 ? 1 : 0) + (L >= 10 ? 1 : 0); };   /* c649 */   /* c637: 처음 1 · 해금 1~8단계 +1씩 · 9·10단계 둘 다 찍어야 마지막 +1 (최대 10) */   /* c618: 무기 강화 한도 = 3 + 무기 해금 단계 (최대 13) */
+  const CH_TR_MAX = 30;   /* c668: 30칸 = 10단계 × 게이지 3칸 */   // c618: 최대 10단계
   const chTrCost = (lv) => 10 + lv;   /* c655: 10 · 11 · 12 … */   /* c615: 5 · 6 · 7 … */   // c594: lv → lv+1 비용 (1 · 2 · 3 …)
   const CH_TP_CLR = 5, CH_TP_SUB = 1;
   const chTpSub = (n, d = CH_DIF) => CH_TP_SUB * ({ e: 1, n: 2, h: 3 }[d] || 1);   /* c660: 난이도별 쉬움 1 · 보통 2 · 어려움 3 */   // c610: 서브 미션 특성 = 챕터 번호만큼 (1 · 2 · 3 · 4)   // c594: 스테이지 첫 클리어 특성 5 · 서브 미션 특성 1
@@ -480,14 +482,14 @@
   const chMutK = () => 1;   /* c595: 옛 돌연변이(괴물 추가분) 없앰 — 새 돌연변이 = 덩치 가시 몸 · 히드라 회피 */
   const chSpkIv = () => 1.5 - (chTrait('mut') - 1) / 19;   // c595: 덩치 가시 몸 간격 1.5초 → 0.5초
   const chDodgeP = () => 0.025 * chTrait('mut');            // c595: 히드라 회피 2.5% → 50%            // 돌연변이 — 괴물 추가분 +2%씩
-  const chStrB = () => 0.15 * chTrait('str');   /* c618: 단계마다 +0.15 (10단계 1.5) */   /* c594 */                // 괴력 — 내 미는 힘 +0.15씩
+  const chStrB = () => 0.05 * chTrait('str');   /* c668: 게이지 한 칸마다 +0.05 (30칸 1.5) */   /* c618: 단계마다 +0.15 (10단계 1.5) */   /* c594 */                // 괴력 — 내 미는 힘 +0.15씩
   const chLureK = (c) => { const r0 = c.military ? 8 : c.police ? 5 : 0, r = Math.max(0, r0 - 0.1 * chTrait('cash'));   /* c594 */ return (10 - r) / 10; };   // 현금 — 유혹 저항력 (군인·저격수 8 · 경찰 5) −0.2씩
   let chTzHit = false;   // 테이저 피해 중 (흡혈 안 함)
-  const CH_TRD = [
-    { k: 'start', ic: '🧟', nm: '시작 동료', fx: (L) => { const n = Math.ceil(L / 2), m = L && L % 2 === 0 ? 1 : 0;   /* c618: 1단계마다 한 칸 (일반 1 → 일반 1 + 새끼 1 → 일반 2 …) · 10단계 = 일반 5 + 새끼 1 */ return L ? '판 시작 시 ' + [n ? '일반 좀비 ' + n : '', m ? '새끼 좀비 1' : ''].filter(Boolean).join(' + ') : '없음'; } },
-    { k: 'str', ic: '🦾', nm: '괴력', fx: (L) => `내 미는 힘 +${+(0.15 * L).toFixed(2)}` },
-    { k: 'amp', ic: '🧬', nm: '유전자 증폭', fx: (L) => `사람 감염 유전자 +${2 * L}%` },
-    { k: 'wpn', ic: '🔓', nm: '무기 해금', fx: (L) => `무기 강화 한도 ${2 + Math.min(6, L) + (L >= 8 ? 1 : 0) + (L >= 10 ? 1 : 0)}단계` + (L === 7 ? ' (다음 단계에서 9단계 해금)' : L === 9 ? ' (다음 단계에서 10단계 해금)' : '') },
+  const CH_TRD = [   // c668: fx(L) — L = 게이지 칸 수 (0 ~ 30). step = 3칸이 다 차야 효과가 나는 특성
+    { k: 'start', ic: '🧟', nm: '시작 동료', step: true, fx: (L) => { const S = Math.floor(L / 3), n = Math.ceil(S / 2), m = S && S % 2 === 0 ? 1 : 0; return S ? '판 시작 시 ' + [n ? '일반 좀비 ' + n : '', m ? '새끼 좀비 1' : ''].filter(Boolean).join(' + ') : '없음'; } },
+    { k: 'str', ic: '🦾', nm: '괴력', fx: (L) => `내 미는 힘 +${+(0.05 * L).toFixed(2)}` },
+    { k: 'amp', ic: '🧬', nm: '유전자 증폭', fx: (L) => `사람 감염 유전자 +${+(2 * L / 3).toFixed(1)}%` },
+    { k: 'wpn', ic: '🔓', nm: '무기 해금', step: true, fx: (L) => { const S = Math.floor(L / 3); return `무기 강화 한도 ${2 + Math.min(6, S) + (S >= 8 ? 1 : 0) + (S >= 10 ? 1 : 0)}단계` + (S === 7 ? ' (다음 단계에서 9단계 해금)' : S === 9 ? ' (다음 단계에서 10단계 해금)' : ''); } },
   ];
   const CH_DIF_NM = { e: '쉬움', n: '보통', h: '어려움' };
   let CH_STG = +window.__stg || 2, CH_DIF = window.__dif || 'h';   // 테스트 맵 기본값 (불도저 · 어려움)
@@ -710,30 +712,33 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
           const full = Math.floor(CH_SV.up[k] / 10) > Math.floor(v0 / 10), opened = full && chUpRound() > r0; upSheet(full ? k : null); if (full) { chTpFly(sheet); const sh0 = sheet; setTimeout(() => { if (sheet === sh0 && sheet && sheet.querySelector('.ug.pop')) upSheet(null, opened); }, 1000); } } });
     };
     const chWpnCap = (L) => 2 + Math.min(6, L) + (L >= 8 ? 1 : 0) + (L >= 10 ? 1 : 0);
-  const chWpnStars = (L, mx) => { const a = chWpnCap(L), b = mx ? a : chWpnCap(L + 1);   // c646: 무기 강화 단계 10칸 — 열린 칸 ★ · 다음 강화로 열리는 칸 테두리 · 나머지 자물쇠
+  const chWpnStars = (L, mx) => { const a = chWpnCap(Math.floor(L / 3)), b = mx ? a : chWpnCap(Math.floor((L + 1) / 3));   /* c668: L = 게이지 칸 수 */   // c646: 무기 강화 단계 10칸 — 열린 칸 ★ · 다음 강화로 열리는 칸 테두리 · 나머지 자물쇠
     return '<div style="margin:10px 0 2px;font:800 12px system-ui;color:#9aa6b8">판 안에서 무기를 강화할 수 있는 단계 <b style="color:#ffd34d">' + a + ' / 10</b></div><div style="display:flex;gap:4px;flex-wrap:nowrap">' +
       Array.from({ length: 10 }, (_, i) => { const on = i < a, nx = !on && i < b; return '<div style="flex:1;min-width:0;aspect-ratio:1;max-width:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font:900 15px system-ui;' + (on ? 'background:#3a2f0a;border:2px solid #ffd34d;color:#ffd34d' : nx ? 'background:#1a1e26;border:2px dashed #ffd34d;color:#7a6a30' : 'background:#141820;border:2px solid #2c3442;color:#4a5568') + '">' + (on ? '★' : nx ? '★' : '🔒') + '</div>'; }).join('') + '</div>'; };
   let trSel = 'start';   // c598: 특성 창 — 고른 탭
     const CH_TR_DESC = {
-      start: '판을 시작할 때 동료 좀비를 데리고 시작합니다. 1단계마다 한 칸씩 늘어납니다. 일반 1 → 일반 1 + 새끼 1 → 일반 2 → 일반 2 + 새끼 1 … 순서입니다. 새끼 좀비는 사람을 덮치거나 감염시키지 못하고 때리기만 합니다. 10단계면 일반 좀비 5마리와 새끼 좀비 1마리와 함께 시작합니다.',
-      amp: '사람을 감염시킬 때 얻는 유전자가 늘어납니다. 단계마다 2%씩, 10단계면 20% 더 받습니다. 클리어 보상 · 서브 미션 보상 · 기계나 차량을 부숴서 얻는 유전자에는 붙지 않습니다.',
-      wpn: '판 안에서 무기(테이저 · 현금 · 자폭 스위치 · 변이 주사 · 각성 주사)를 강화할 수 있는 한도가 늘어납니다. 처음 한도는 2단계이고, 1~6단계는 단계마다 1씩 늘어 8단계까지 강화합니다. 9단계 한도는 7·8단계를 둘 다, 10단계 한도는 9·10단계를 둘 다 찍어야 열립니다. 장비는 이 특성과 상관없이 10단계까지입니다.',
+      start: '판을 시작할 때 동료 좀비를 데리고 시작합니다. 한 단계마다 하나씩 늘어납니다. 일반 1 → 일반 1 + 새끼 1 → 일반 2 → 일반 2 + 새끼 1 … 순서입니다. 새끼 좀비는 사람을 덮치거나 감염시키지 못하고 때리기만 합니다. 10단계면 일반 좀비 5마리와 새끼 좀비 1마리와 함께 시작합니다. 게이지 3칸을 채우면 한 단계가 오릅니다.',
+      amp: '사람을 감염시킬 때 얻는 유전자가 늘어납니다. 게이지 한 칸마다 약 0.67%씩, 한 단계(3칸)에 2%씩 늘어 10단계면 20% 더 받습니다. 클리어 보상 · 서브 미션 보상 · 기계나 차량을 부숴서 얻는 유전자에는 붙지 않습니다.',
+      wpn: '판 안에서 무기(테이저 · 현금 · 자폭 스위치 · 변이 주사 · 각성 주사)를 강화할 수 있는 한도가 늘어납니다. 처음 한도는 2단계이고, 1~6단계는 단계마다 1씩 늘어 8단계까지 강화합니다. 9단계 한도는 7·8단계를 둘 다, 10단계 한도는 9·10단계를 둘 다 찍어야 열립니다. 게이지 3칸을 채우면 한 단계가 오릅니다. 장비는 이 특성과 상관없이 10단계까지입니다.',
       leech: '내가 사람을 때릴 때마다 내 최대 체력의 일부를 회복합니다. 범위 공격으로 여러 명을 한꺼번에 때려도 한 번 때릴 때 한 번만 회복합니다. 덮치거나 감염시킬 때는 회복하지 않으며, 사각 로봇 · 터렛 · 드론 같은 기계를 때릴 때도 회복하지 않습니다.',
       bat: '테이저에 맞는 순간 대상이 피해를 입습니다. 피해는 내가 한 번 때리는 피해를 기준으로 하며, 공격력 성장을 그대로 받습니다. 이 피해로 쓰러진 사람은 감전된 채 무방비 상태가 되고, 기계는 그 자리에서 터집니다.',
       bomb: '산성 자폭 스위치가 터지는 범위가 처음부터 넓어집니다. 판 안에서 별로 강화한 범위에 그대로 더해집니다. 범위가 넓어지면 덮는 넓이는 제곱으로 늘어나서, 처음 얻은 자폭 스위치도 바로 쓸모가 생깁니다.',
       cash: '훈련된 인간의 유혹 저항력을 낮춥니다. 저항력이 낮을수록 뿌린 돈에 오래 정신을 팔립니다. 군인 · 저격수의 저항력은 8, 경찰은 5, 일반 인간은 0입니다. 20단계면 저항력이 2 줄어 군인은 40%, 경찰은 70%까지 유혹 시간을 받습니다.',
       mut: '변이한 좀비가 새 능력을 얻습니다. 나(각성) · 동료(변이) · 맵에서 얻은 변이 좀비 모두에 적용되고, 괴물이 되어도 그대로 이어집니다. 덩치: 몸에 닿은 모든 것(적 · 벽 · 문 · 차량 · 바리케이트 · 사물)에 주기적으로 피해를 줍니다. 히드라: 공격을 일정 확률로 피하고 MISS가 뜨며, 넉백도 받지 않습니다.',
-      str: '내 미는 힘이 세집니다. 다른 몸을 더 멀리 밀어내고, 밀릴 때는 더 잘 버팁니다. 내가 덩치로 각성해도 그 힘에 그대로 더해집니다.',
+      str: '내 미는 힘이 세집니다. 다른 몸을 더 멀리 밀어내고, 밀릴 때는 더 잘 버팁니다. 내가 덩치로 각성해도 그 힘에 그대로 더해집니다. 게이지 한 칸마다 +0.05씩, 10단계면 +1.5입니다.',
     };
     const trSheet = (pop) => {   // c598: 위 = 고른 특성의 자세한 설명 + 강화 버튼 · 아래 = 특성 탭 목록(스크롤, 줄 전체가 탭)
       const tp = chTpLeft(), prev = sheet && sheet.querySelector('.sh'), keep = prev ? prev.scrollTop : 0;
-      const D = CH_TRD.find((d) => d.k === trSel) || CH_TRD[0], L = chTrait(D.k), mx = L >= CH_TR_MAX, c = chTrCost(L);
-      const dots = (n) => `<div class="dt">${Array.from({ length: CH_TR_MAX }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
-      const det = `<div class="trd${pop ? ' pop' : ''}"><div class="dh"><div class="ic">${D.ic}</div><div><div class="n1">${D.nm}</div><div class="lv">${L} / ${CH_TR_MAX}단계</div></div></div>${dots(L)}<div class="dd">${CH_TR_DESC[D.k] || ''}</div>` + (D.k === 'wpn' ? chWpnStars(L, mx) : '') +
-        `<div class="de"><div><span>지금</span>${L ? D.fx(L) : '아직 없음'}</div>${mx ? '' : `<div><span>다음</span>${D.fx(L + 1)}</div>`}</div>` +
+      const D = CH_TRD.find((d) => d.k === trSel) || CH_TRD[0], L = chTrait(D.k), S = Math.floor(L / 3), G = L % 3, mx = L >= CH_TR_MAX, c = chTrCost(L);   /* c668: S = 단계 (0 ~ 10) · G = 게이지에 찬 칸 (0 ~ 2) */
+      const dots = (n) => `<div class="dt">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
+      const gauge = (n, w, h) => `<span style="display:inline-flex;gap:3px;width:${w}px;flex:none;vertical-align:middle">${[0, 1, 2].map((i) => `<i style="flex:1;height:${h}px;border-radius:3px;box-sizing:border-box;${i < n ? 'background:#c79bff;border:1px solid #c79bff;box-shadow:0 0 5px rgba(199,155,255,.7)' : 'background:#11161e;border:1px solid #3a4250'}"></i>`).join('')}</span>`;   // c668: 3칸으로 나눈 게이지 — 다 차면 한 단계
+      const det = `<div class="trd${pop ? ' pop' : ''}"><div class="dh"><div class="ic">${D.ic}</div><div><div class="n1">${D.nm}</div><div class="lv">${S} / 10단계</div></div></div>${dots(S)}` +
+        `<div class="tgw" style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;font:800 12px system-ui;color:#9aa6b8">게이지 ${gauge(mx ? 3 : G, 150, 13)}<b style="color:#c79bff">${mx ? 'MAX' : G + ' / 3'}</b><span style="margin-left:auto;font-weight:700">3칸 = 한 단계</span></div>` +
+        `<div class="dd">${CH_TR_DESC[D.k] || ''}</div>` + (D.k === 'wpn' ? chWpnStars(L, mx) : '') +
+        `<div class="de"><div><span>지금</span>${L ? D.fx(L) : '아직 없음'}</div>${mx ? '' : D.step ? `<div><span>다음</span>${D.fx((S + 1) * 3)} <small style="color:#8fa0b8;font-weight:800">(${3 - G}칸 남음)</small></div>` : `<div><span>다음</span>${D.fx(L + 1)}</div>`}</div>` +
         (mx ? `<div class="mxb">MAX</div>` : `<button class="up" data-tr="${D.k}" ${tp < c ? 'disabled' : ''}>강화 · ${CH_TP_I(18)} ${c}</button>`) + `</div>`;
-      const row = (d) => { const l = chTrait(d.k); return `<button class="trt${d.k === D.k ? ' on' : ''}${pop === d.k ? ' pop' : ''}" data-sel="${d.k}"><span class="ic">${d.ic}</span><span class="tx"><span class="n1">${d.nm}</span>${dots(l)}</span><span class="lv">${l >= CH_TR_MAX ? 'MAX' : l + '/' + CH_TR_MAX}</span></button>`; };
-      openSheet(`<div class="hd"><div><div class="t2">특성</div></div><button class="x">✕</button></div><div class="ds"><span class="tpw">${CH_TP_I(16)} 특성 포인트 <b class="tpn">${tp}</b></span> · 성장 게이지 1개 · 첫 클리어 5 · 서브 미션 챕터 번호만큼</div>` + det + `<div class="trl">${CH_TRD.map(row).join('')}</div>`,
+      const row = (d) => { const l = chTrait(d.k), sl = Math.floor(l / 3); return `<button class="trt${d.k === D.k ? ' on' : ''}${pop === d.k ? ' pop' : ''}" data-sel="${d.k}"><span class="ic">${d.ic}</span><span class="tx"><span class="n1">${d.nm}</span>${dots(sl)}</span>${l >= CH_TR_MAX ? '' : gauge(l % 3, 34, 9)}<span class="lv">${l >= CH_TR_MAX ? 'MAX' : sl + '/10'}</span></button>`; };
+      openSheet(`<div class="hd"><div><div class="t2">특성</div></div><button class="x">✕</button></div><div class="ds"><span class="tpw">${CH_TP_I(16)} 특성 포인트 <b class="tpn">${tp}</b></span> · 성장 게이지 1개 · 첫 클리어 5 · 서브 미션 쉬움 1 · 보통 2 · 어려움 3</div>` + det + `<div class="trl">${CH_TRD.map(row).join('')}</div>`,
         (b) => { if (b.dataset.sel) { trSel = b.dataset.sel; trSheet(); return; }
           const k = b.dataset.tr; if (!k) return; const l = chTrait(k); if (l >= CH_TR_MAX || chTpLeft() < chTrCost(l)) return; CH_SV.tr[k] = l + 1; chSave(); { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } trSheet(k); });
       const t = sheet && sheet.querySelector('.sh'); if (t) t.scrollTop = keep;
@@ -4311,7 +4316,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
     return false;
   }
   function chStartAllies() {   // c592: 시작 동료 — 일반 좀비 (단계 ÷ 2) · 홀수 단계면 새끼 좀비 1
-    const L2 = chTrait('start'); if (!L2) return;   /* c618: 1단계마다 한 칸 */ const n = Math.ceil(L2 / 2), m = L2 % 2 === 0 ? 1 : 0;   /* c603: 일반 좀비부터 — 칸마다 일반 1 · 일반 1 + 새끼 1 · 일반 2 … (2단계마다 한 칸) */   /* c594: 20단계 — 2단계마다 한 칸 (최대 일반 5) */
+    const L2 = chTrStep('start');   /* c668: 다 찬 단계 수 */ if (!L2) return;   /* c618: 1단계마다 한 칸 */ const n = Math.ceil(L2 / 2), m = L2 % 2 === 0 ? 1 : 0;   /* c603: 일반 좀비부터 — 칸마다 일반 1 · 일반 1 + 새끼 1 · 일반 2 … (2단계마다 한 칸) */   /* c594: 20단계 — 2단계마다 한 칸 (최대 일반 5) */
     for (let i = 0; i < n + m; i++) for (let t = 0; t < 40; t++) {
       const a = (i / (n + m)) * Math.PI * 2 + rand(-0.4, 0.4) + t * 0.3, r = 1.3 + t * 0.06, x = me.foot.x + Math.cos(a) * r, z = me.foot.z + Math.sin(a) * r;
       if (spaceOf(x, z) !== me.space || !freeSpot(x, z, null) || blocked(me.foot.x, me.foot.z, x, z)) continue;
@@ -11133,7 +11138,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
   chGeneEl.style.cssText = 'position:absolute;left:max(16px, env(safe-area-inset-left, 0px));top:calc(34px + env(safe-area-inset-top, 0px));z-index:4;pointer-events:none;display:flex;align-items:center;gap:3px;font:800 11px/1 system-ui,sans-serif;color:#d8f6ff;text-shadow:0 1px 3px rgba(0,0,0,0.85)';
   chGeneEl.innerHTML = CH_GENE_SVG + '<span>0</span>';   // c508: 이번 판에서 얻은 유전자
   stage.appendChild(chGeneEl);
-  function chGeneAmp() { chAmpAcc += 1 + 0.02 * chTrait('amp'); const n = Math.floor(chAmpAcc + 1e-9); chAmpAcc -= n; if (n) chGeneAdd(n); }   // c618
+  function chGeneAmp() { chAmpAcc += 1 + 0.02 / 3 * chTrait('amp');   /* c668: 게이지 한 칸마다 +0.67% (30칸 +20%) */ const n = Math.floor(chAmpAcc + 1e-9); chAmpAcc -= n; if (n) chGeneAdd(n); }   // c618
   function chGeneAdd(n) { if (chRunOver) return; chGenes += n; chRunGenes += n; CH_SV.genes += n; chSave(); chGeneEl.lastChild.textContent = chRunGenes; }   // c505
   let chGeneTex = null;
   function chGeneDrop(x, z, space) {           // 1~4개가 사방으로 튀어나온다 — 하나씩 따로 줍는다
