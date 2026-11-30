@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c668</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c669</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -727,21 +727,30 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       mut: '변이한 좀비가 새 능력을 얻습니다. 나(각성) · 동료(변이) · 맵에서 얻은 변이 좀비 모두에 적용되고, 괴물이 되어도 그대로 이어집니다. 덩치: 몸에 닿은 모든 것(적 · 벽 · 문 · 차량 · 바리케이트 · 사물)에 주기적으로 피해를 줍니다. 히드라: 공격을 일정 확률로 피하고 MISS가 뜨며, 넉백도 받지 않습니다.',
       str: '내 미는 힘이 세집니다. 다른 몸을 더 멀리 밀어내고, 밀릴 때는 더 잘 버팁니다. 내가 덩치로 각성해도 그 힘에 그대로 더해집니다. 게이지 한 칸마다 +0.05씩, 10단계면 +1.5입니다.',
     };
-    const trSheet = (pop) => {   // c598: 위 = 고른 특성의 자세한 설명 + 강화 버튼 · 아래 = 특성 탭 목록(스크롤, 줄 전체가 탭)
+    const trSheet = (pop, stepUp) => {   /* c669: stepUp = 방금 한 묶음(3칸)이 다 찼다 */   // c598: 위 = 고른 특성의 자세한 설명 + 강화 버튼 · 아래 = 특성 탭 목록(스크롤, 줄 전체가 탭)
       const tp = chTpLeft(), prev = sheet && sheet.querySelector('.sh'), keep = prev ? prev.scrollTop : 0;
       const D = CH_TRD.find((d) => d.k === trSel) || CH_TRD[0], L = chTrait(D.k), S = Math.floor(L / 3), G = L % 3, mx = L >= CH_TR_MAX, c = chTrCost(L);   /* c668: S = 단계 (0 ~ 10) · G = 게이지에 찬 칸 (0 ~ 2) */
-      const dots = (n) => `<div class="dt">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
-      const gauge = (n, w, h) => `<span style="display:inline-flex;gap:3px;width:${w}px;flex:none;vertical-align:middle">${[0, 1, 2].map((i) => `<i style="flex:1;height:${h}px;border-radius:3px;box-sizing:border-box;${i < n ? 'background:#c79bff;border:1px solid #c79bff;box-shadow:0 0 5px rgba(199,155,255,.7)' : 'background:#11161e;border:1px solid #3a4250'}"></i>`).join('')}</span>`;   // c668: 3칸으로 나눈 게이지 — 다 차면 한 단계
-      const det = `<div class="trd${pop ? ' pop' : ''}"><div class="dh"><div class="ic">${D.ic}</div><div><div class="n1">${D.nm}</div><div class="lv">${S} / 10단계</div></div></div>${dots(S)}` +
-        `<div class="tgw" style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;font:800 12px system-ui;color:#9aa6b8">게이지 ${gauge(mx ? 3 : G, 150, 13)}<b style="color:#c79bff">${mx ? 'MAX' : G + ' / 3'}</b><span style="margin-left:auto;font-weight:700">3칸 = 한 단계</span></div>` +
+      const g30 = (n, h) => `<div class="tg30" data-n="${n}" style="display:flex;gap:${h > 10 ? 5 : 3}px;width:100%;margin:${h > 10 ? '10px 0 4px' : '5px 0 0'}">${Array.from({ length: 10 }, (_, gi) => { const f = Math.max(0, Math.min(3, n - gi * 3)), dn = f === 3;   // c669: 30칸 = 3칸 묶음 10개 (묶음이 다 차면 테두리가 켜진다)
+        return `<span class="tgg${dn ? ' dn' : ''}" style="flex:1;min-width:0;display:flex;gap:1px;padding:1px;border-radius:4px;box-sizing:border-box;${dn ? 'background:rgba(199,155,255,.25);box-shadow:0 0 0 1px #c79bff,0 0 6px rgba(199,155,255,.5)' : 'box-shadow:0 0 0 1px #343d4c'}">${[0, 1, 2].map((i) => `<i style="flex:1;min-width:0;height:${h}px;border-radius:2px;${i < f ? 'background:#c79bff' : 'background:#0d1118'}"></i>`).join('')}</span>`; }).join('')}</div>`;
+      const det = `<div class="trd${pop ? ' pop' : ''}"><div class="dh"><div class="ic">${D.ic}</div><div><div class="n1">${D.nm}</div><div class="lv">${S} / 10단계</div></div></div>${g30(L, 14)}` +
+        `<div class="tgw" style="display:flex;justify-content:space-between;margin:0 0 8px;font:800 12px system-ui;color:#9aa6b8"><span>3칸이 차면 한 단계</span><b style="color:#c79bff">${L} / 30칸</b></div>` +
         `<div class="dd">${CH_TR_DESC[D.k] || ''}</div>` + (D.k === 'wpn' ? chWpnStars(L, mx) : '') +
         `<div class="de"><div><span>지금</span>${L ? D.fx(L) : '아직 없음'}</div>${mx ? '' : D.step ? `<div><span>다음</span>${D.fx((S + 1) * 3)} <small style="color:#8fa0b8;font-weight:800">(${3 - G}칸 남음)</small></div>` : `<div><span>다음</span>${D.fx(L + 1)}</div>`}</div>` +
         (mx ? `<div class="mxb">MAX</div>` : `<button class="up" data-tr="${D.k}" ${tp < c ? 'disabled' : ''}>강화 · ${CH_TP_I(18)} ${c}</button>`) + `</div>`;
-      const row = (d) => { const l = chTrait(d.k), sl = Math.floor(l / 3); return `<button class="trt${d.k === D.k ? ' on' : ''}${pop === d.k ? ' pop' : ''}" data-sel="${d.k}"><span class="ic">${d.ic}</span><span class="tx"><span class="n1">${d.nm}</span>${dots(sl)}</span>${l >= CH_TR_MAX ? '' : gauge(l % 3, 34, 9)}<span class="lv">${l >= CH_TR_MAX ? 'MAX' : sl + '/10'}</span></button>`; };
+      const row = (d) => { const l = chTrait(d.k), sl = Math.floor(l / 3); return `<button class="trt${d.k === D.k ? ' on' : ''}${pop === d.k ? ' pop' : ''}" data-sel="${d.k}"><span class="ic">${d.ic}</span><span class="tx"><span class="n1">${d.nm}</span>${g30(l, 8)}</span><span class="lv">${l >= CH_TR_MAX ? 'MAX' : sl + '/10'}</span></button>`; };
       openSheet(`<div class="hd"><div><div class="t2">특성</div></div><button class="x">✕</button></div><div class="ds"><span class="tpw">${CH_TP_I(16)} 특성 포인트 <b class="tpn">${tp}</b></span> · 성장 게이지 1개 · 첫 클리어 5 · 서브 미션 쉬움 1 · 보통 2 · 어려움 3</div>` + det + `<div class="trl">${CH_TRD.map(row).join('')}</div>`,
         (b) => { if (b.dataset.sel) { trSel = b.dataset.sel; trSheet(); return; }
-          const k = b.dataset.tr; if (!k) return; const l = chTrait(k); if (l >= CH_TR_MAX || chTpLeft() < chTrCost(l)) return; CH_SV.tr[k] = l + 1; chSave(); { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } trSheet(k); });
+          const k = b.dataset.tr; if (!k) return; const l = chTrait(k); if (l >= CH_TR_MAX || chTpLeft() < chTrCost(l)) return; CH_SV.tr[k] = l + 1; chSave(); { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } trSheet(k, (l + 1) % 3 === 0); });
       const t = sheet && sheet.querySelector('.sh'); if (t) t.scrollTop = keep;
+      if (pop && sheet) {   // c669: 강화 연출 — 방금 찬 칸이 톡 · 한 묶음이 다 찼으면 단계 숫자가 팡 하고 '+1'이 떠오른다
+        const cs = sheet.querySelectorAll('.trd .tgg i'), c1 = cs[L - 1]; if (c1 && c1.animate) c1.animate([{ transform: 'scale(2.4)', filter: 'brightness(2)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 260, easing: 'ease-out' });
+        if (stepUp) { const lv = sheet.querySelector('.trd .lv'), g = sheet.querySelectorAll('.trd .tgg')[S - 1], rl = sheet.querySelector('.trt.on .lv');
+          if (g && g.animate) g.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.9)', filter: 'brightness(2.4)', offset: 0.3 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 650, easing: 'ease-out' });
+          if (lv && lv.animate) { lv.style.transformOrigin = 'left center'; lv.animate([{ transform: 'scale(1)', color: '#c79bff' }, { transform: 'scale(2)', color: '#ffd34d', offset: 0.35 }, { transform: 'scale(1)', color: '#c79bff' }], { duration: 700, easing: 'cubic-bezier(.2,1.6,.4,1)' });
+            const fl = document.createElement('span'); fl.className = 'trp1'; fl.textContent = '+1'; fl.style.cssText = 'position:absolute;margin-left:10px;font:900 24px system-ui;color:#ffd34d;text-shadow:0 0 10px rgba(255,211,77,.85);pointer-events:none;white-space:nowrap'; lv.appendChild(fl);
+            if (fl.animate) fl.animate([{ transform: 'translateY(8px) scale(.4)', opacity: 0 }, { transform: 'translateY(-4px) scale(1.3)', opacity: 1, offset: 0.25 }, { transform: 'translateY(-12px) scale(1)', opacity: 1, offset: 0.7 }, { transform: 'translateY(-30px) scale(1)', opacity: 0 }], { duration: 1100, easing: 'ease-out', fill: 'forwards' }); setTimeout(() => fl.remove(), 1150); }
+          if (rl && rl.animate) rl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.7)', color: '#ffd34d', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 600, easing: 'ease-out' }); }
+      }
     };
     const tutSheet = () => {   // c520: 튜토리얼 상세 — 생체 연구소 · 목표 탈출하기
       openSheet(`<div class="hd"><div><div class="t1">튜토리얼</div><div class="t2">생체 연구소</div></div><button class="x">✕</button></div><div class="ds">${CH_STORY.t}</div>` +
