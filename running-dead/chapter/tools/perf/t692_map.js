@@ -1,0 +1,8 @@
+const { chromium } = require('playwright');
+const SAVE = { genes: 345, clr: { '1e': 1, '1n': 1 }, sub: { '1e0': 1, '1n0': 1, '1n1': 1 }, up: { hp: 0, ahp: 0, atk: 0 }, tr: {}, seen: {}, tut: true, mig: 1, v2: 1, v3: 1, v4: 1, v5: 1, u2: 1, u3: 1, t655: 1, t668: 1, t670: 1, last: '1e' };
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader'] }); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  await ctx.addInitScript((sv) => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', 1); localStorage.setItem('rd_save_v1', JSON.stringify(sv)); } }, SAVE);
+  const p = await ctx.newPage(); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file:///home/user/s/running-dead/chapter/' + process.argv[2] + '.html'); await p.waitForSelector('[data-ehs]', { timeout: 90000 }); await p.waitForTimeout(700);
+  console.log(await p.evaluate(() => { const d = document.querySelector('.cw .dd'), r = d.getBoundingClientRect(), cs = getComputedStyle(d); return [r.width, r.height, cs.display, cs.visibility, getComputedStyle(d.parentNode).display, d.innerHTML.slice(0, 80)]; })); console.log(await p.evaluate(() => ({ dd: document.querySelectorAll('.cw .dd').length, gaps: [1, 2].map((n) => Math.round(document.querySelector(`.nd[data-st="${n + 1}"]`).getBoundingClientRect().left - document.querySelector(`.nd[data-st="${n}"]`).getBoundingClientRect().left)).join(','), cb: Math.round(document.querySelector('.cb').getBoundingClientRect().width) })));
+  await p.screenshot({ path: __dirname + '/t692_map.png' }); await b.close(); })();
