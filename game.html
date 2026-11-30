@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c687</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c688</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -755,7 +755,7 @@
 #outg .pn .hd{margin-bottom:8px}#outg .pn .hd .t2{font-size:20px}
 #outg .pn .cd{padding:8px 12px;margin-bottom:6px}#outg .pn .cd .k{margin-bottom:2px}#outg .pn .rw{padding:2px 0}
 #outg .pn .cl{display:flex;align-items:center;gap:12px}#outg .pn .cl .tx{flex:1;min-width:0}#outg .pn .cl .bn{font-size:15px;font-weight:900;color:#ff8a80;margin-top:2px}#outg .pn .cl img{width:124px;height:70px;object-fit:cover;border-radius:10px;border:2px solid #3a2020;flex:none;display:block}
-#outg .pn .go{position:static;margin-top:4px;padding:13px 0;box-shadow:0 4px 0 #8a4205}#outg .pn .go:disabled{box-shadow:0 4px 0 #20262f}#outg .nd .nm{display:none}#outg .pn .hd.one{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}#outg .pn .hd.one .l{font-size:20px;font-weight:900}#outg .pn .hd.one .r{font-size:18px;font-weight:900;text-align:right;white-space:nowrap}#outg .pn .hd.one .ck{color:#ffd34d}#outg .pn .go{height:50px;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+#outg .pn .go{position:static;margin-top:4px;padding:13px 0;box-shadow:0 4px 0 #8a4205}#outg .pn .go:disabled{box-shadow:0 4px 0 #20262f}#outg .mid{background:#0f2236}#outg .pn{flex:1 1 0;max-height:none}#outg.pnB .pn{background:transparent;display:flex;flex-direction:column;justify-content:flex-end}#outg.pnB .pn .sh{background:#161c25;width:100%}#outg .nd .nm{display:none}#outg .pn .hd.one{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}#outg .pn .hd.one .l{font-size:20px;font-weight:900}#outg .pn .hd.one .r{font-size:18px;font-weight:900;text-align:right;white-space:nowrap}#outg .pn .hd.one .ck{color:#ffd34d}#outg .pn .go{height:50px;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 #outg .bd.full .sh{padding-top:calc(64px + env(safe-area-inset-top,0px))}
 #outg .ugb .bd2.dot{min-width:0;width:14px;height:14px;padding:0;top:-4px;right:-3px;border:2px solid #0d1117}
 `;
@@ -826,7 +826,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       return h;
     };
     let mapH = 0;   // c680: 스테이지 칸일 때의 지도 높이
-    const fitMap = () => { const m = ov.querySelector('.map'), I = m && m.querySelector('.in'); if (!I) return; if (!mode) { I.style.height = ''; mapH = m.clientHeight; } else if (mapH && (mode === 'ug' || mode === 'set')) I.style.height = Math.min(mapH, m.clientHeight) + 'px'; };
+    let fixH = 0;
+    const fitMap = () => { const m = ov.querySelector('.map'), mid = ov.querySelector('.mid'), P = ov.querySelector('.pn'), I = m && m.querySelector('.in'); if (!m || !mid || !P) return;
+      if (!fixH) { const keep = P.innerHTML; P.style.flex = 'none'; P.innerHTML = `<div class="sh">${stageHtml(1, 'e')}</div>`; fixH = mid.clientHeight ? P.offsetHeight : 0; P.innerHTML = keep; P.style.flex = ''; }   // 보스 그림이 있는 칸의 높이
+      m.style.flex = 'none'; m.style.height = Math.max(120, mid.clientHeight - fixH) + 'px'; if (I) I.style.height = ''; ov.classList.toggle('pnB', mode === 'ug' || mode === 'set'); };
     const stagePanel = () => { const P = ov.querySelector('.pn'); if (!P) return; P.innerHTML = `<div class="sh">${stageHtml(selN, selD)}</div>`; P.scrollTop = 0; fitMap();
       P.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled || !b.dataset.go) return;
         if (b.dataset.go === 't') { ov.remove(); tut(); return; }
@@ -943,7 +946,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 24, NODES[n][1] * 10]).map(([n, x, y
       const n = +nd.dataset.st; if (!chUnlocked(n, 'e')) { nd.animate([{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-46%,-50%)' }, { transform: 'translate(-54%,-50%)' }, { transform: 'translate(-50%,-50%)' }], { duration: 250 }); return; }
       const cb = e.target.closest('.cb'); pick(n, cb ? cb.dataset.cb.slice(-1) : (n === selN ? selD : null));   // 동그라미 = 그 난이도 · 이름 = 그 스테이지에서 다음에 할 난이도
     });
-    draw(); document.body.appendChild(ov);
+    draw(); document.body.appendChild(ov); fitMap();   /* c688: 화면에 붙은 뒤에 지도 높이를 잰다 */
     if (anim) chOgAnim(ov, anim, pre, () => { anim = null; pre.hide = null; pre.tut = false; pre.lock = null; curN = 1; for (const n of [1, 2, 3, 4]) if (okN(n)) curN = n; selN = curN; selD = defD(curN); mode = null; closeSheet(); draw(); });   /* c678: 연출이 끝나면 다음에 할 곳을 고른 채로 */
   }
   function chOgAnim(ov, anim, pre, done) {      // c532: 클리어 체크가 쾅 박히고 (2.5초) → 처음 깬 거면 다음 스테이지로 카메라 → 자물쇠 박살 · 해금 → 제자리로. 그동안 손 못 댄다
