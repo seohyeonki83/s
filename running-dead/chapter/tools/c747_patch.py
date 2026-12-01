@@ -1,0 +1,1 @@
+C747_R = [("    const reach = c.state === 'panic' ? c.sight : c.sense;   // 패닉 중엔", "    const reach = c.state === 'panic' ? c.sight : c.sense * (CHAPTER && stars < 1 ? 0.5 : 1) /* c747: 수상함 전 반 */;   // 패닉 중엔")]
