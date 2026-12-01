@@ -1,0 +1,13 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 }); await ctx.addInitScript(() => { window.__seed = 145421; });
+  const p = await ctx.newPage(); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file://' + __dirname + '/../var/' + process.argv[2] + '.html');
+  await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 }); await p.waitForTimeout(800);
+  const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
+  await press('#ldx .go'); await p.waitForTimeout(1500); await press('.okBtn'); await p.waitForTimeout(1200); await press('.okBtn'); await p.waitForTimeout(800);
+  const shots = []; const ex = require('fs').readFileSync(__dirname + '/../../tur.txt', 'utf8').trim().replace("return 'turret r'", "window.__T = t; return 'turret r'");
+  console.log(await p.evaluate((ex) => window.__rd.ev(ex), ex));
+  const xy = await p.evaluate(() => window.__rd.ev(`(() => { const t = window.__T; const [sx, sy] = viewCenter(); const o = centerOn(t.foot.x, 0, t.foot.z, sx, sy); camOff.set(o.x, o.z); place(); draw(0); renderer.render(scene, camera); return toStage(t.mesh.position); })()`));
+  const f = process.argv[3] + '0.png'; await p.screenshot({ path: f, clip: { x: xy[0] - 70, y: xy[1] - 70, width: 140, height: 140 } }); shots.push(f);
+  console.log(shots.join(' ')); await b.close(); })();
