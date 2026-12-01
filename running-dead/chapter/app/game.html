@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c722</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c723</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1942,7 +1942,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chGunQ.copy(camera.quaternion).invert(); chGunV.set(dx, 0, dz).applyQuaternion(chGunQ); b.aimGun.rotation.z = Math.atan2(chGunV.y, chGunV.x);
   }
   function chVig(c) {                         // 자경단 = 공격형과 같은 수치 + 근접 넉백 1, 빨강, 몽둥이
-    c.vig = true; c.mesh.material.color.setHex(0xc62828); chSoftOff(c);   /* c84 */ if (CHAPTER) { const k = (c.hp85 ? 1 / 0.85 : 1) * 0.9; c.hp85 = false; c.maxHp *= k; c.hp *= k; }   /* c714: 빨강 체력 10% 깎음 (주황 15% 대신) */
+    c.vig = true; c.mesh.material.color.setHex(0xc62828); chSoftOff(c);   /* c84 */ if (CHAPTER) { const k = (c.hp85 ? 1 / 0.85 : 1) * 0.9 * 1.1 /* c723: 빨강 10% 올림 */; c.hp85 = false; c.maxHp *= k; c.hp *= k; }   /* c714: 빨강 체력 10% 깎음 (주황 15% 대신) */
     const s = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.95), new THREE.MeshBasicMaterial({ color: 0x8a5a30, transparent: true, depthTest: false, depthWrite: false }));
     s.geometry.translate(0, 0.45, 0);         // 손잡이 쪽이 축
     s.position.set(0.42, 0.05, 0.01); s.rotation.z = -0.5; s.renderOrder = 1;
@@ -6108,7 +6108,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (b.lungeT >= 0) {                    // 때리는 모션 시간 — 붙는 순간 데미지
         const before = b.lungeT;
         b.lungeT += dt;
-        if (before < LUNGE_IN && b.lungeT >= LUNGE_IN && b.lungeVictim) { landHit(b, b.lungeVictim, isZombie(b) ? zDamage(b) : (CHAPTER && b.attacker ? (b.vig || b.boss ? CH_DMG_RED : CH_DMG_ORG) : CHAPTER ? CH_DMG_YEL : DAMAGE) * (b.dmgK || 1)   /* c235 */); b.lungeVictim = null; }   // 좀비 공격력 = 강한 팔 반영 (v201)
+        if (before < LUNGE_IN && b.lungeT >= LUNGE_IN && b.lungeVictim) { landHit(b, b.lungeVictim, isZombie(b) ? zDamage(b) : (CHAPTER && b.attacker ? (b.vig || b.boss ? CH_DMG_RED : CH_DMG_ORG * 2 /* c723: 주황 2배 */) : CHAPTER ? CH_DMG_YEL : DAMAGE) * (b.dmgK || 1)   /* c235 */); b.lungeVictim = null; }   // 좀비 공격력 = 강한 팔 반영 (v201)
         if (b.lungeT >= LUNGE_IN + LUNGE_OUT) b.lungeT = -1;
       }
     }

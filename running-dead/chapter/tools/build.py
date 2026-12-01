@@ -1992,6 +1992,8 @@ from c721_patch import C721_R
 R += C721_R
 from c722_patch import C722_R
 R += C722_R
+from c723_patch import C723_R
+R += C723_R
 for e in R:
     a, b, n = (e + (1,))[:3]
     assert s.count(a) == n, (s.count(a), n, a[:70])
