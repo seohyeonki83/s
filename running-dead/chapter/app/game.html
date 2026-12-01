@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c730</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c731</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -11806,7 +11806,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const S = !tutSeen.station && stations.find((S) => !S.down && iSeeStation(S));   // 미니맵 '찾음'(동료 시야 포함)과는 따로 — 내가 봐야 발견 (v224)
     if (S) { tutSeen.station = true; tutQueue.push({ k: 'station', x: (S.x0 + S.x1) / 2, z: (S.z0 + S.z1) / 2, S }); }
   }
-  if (CHAPTER) { const st = document.createElement('style'); st.textContent = '#goal .g4{margin:12px auto 0;width:min(330px,86vw);font:800 14px/1.5 system-ui,sans-serif;color:#e8ecf2;background:rgba(10,14,20,0.75);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:10px 12px;text-align:left;text-shadow:none}#goal .g5{margin-top:8px;font:900 11px system-ui;color:#ffd34d;letter-spacing:1px}#goal .g6{margin:12px auto 0;width:min(320px,84vw);font:600 14px/1.6 system-ui,sans-serif;color:#e9e2f5;text-shadow:0 2px 6px rgba(0,0,0,0.95);word-break:keep-all}#goal .g2{font-size:28px!important}'; document.head.appendChild(st); }   // c517
+  if (CHAPTER) { const st = document.createElement('style'); st.textContent = '#goal .g4{margin:12px auto 0;width:min(330px,86vw);font:800 14px/1.5 system-ui,sans-serif;color:#e8ecf2;background:rgba(10,14,20,0.75);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:10px 12px;text-align:center;text-shadow:none}#goal .g5{margin-top:8px;font:900 11px system-ui;color:#ffd34d;letter-spacing:1px}#goal .g6{margin:12px auto 0;width:min(320px,84vw);font:600 14px/1.6 system-ui,sans-serif;color:#e9e2f5;text-shadow:0 2px 6px rgba(0,0,0,0.95);word-break:keep-all}#goal .g2{font-size:28px!important}'; document.head.appendChild(st); }   // c517
   function chStory() {                          // c540: 맵마다 이야기 한 단락
     if (CH_TUT) return '차가운 수조 속에서 눈을 떴다. 몸이 예전 같지 않다. 나를 이렇게 만든 건 저 흰 가운의 인간들이다. 문을 부수고, 길을 막는 자는 모두 물어뜯어라. 이곳을 빠져나가는 것, 그게 복수의 시작이다.';
     return { 1: '실험실을 빠져나온 감염은 조용한 도시로 번지기 시작했다. 도시를 지키려 특공대가 몰려온다. 그들마저 우리 무리로 만들어라.',
@@ -11816,6 +11816,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function showGoal() {                       // 시작 목표 — 위쪽에 크게, [확인]을 누를 때까지 멈춰 있다 (v218)
     goalShown = true; tutOpen = true; paused = true; stopInput();
+    if (CH_RUN) { stage.classList.add('misHide'); const st = document.createElement('style'); st.textContent = '#stage.misHide #chmis{opacity:0!important}'; document.head.appendChild(st); }   /* c731: 왼쪽 위 서브 미션은 박히는 순간 처음 나타난다 */
     const dim = document.createElement('div');   // 목표 뜰 때 바탕 어둡게 (v216)
     Object.assign(dim.style, { position: 'absolute', inset: '0', zIndex: '21', background: 'rgba(0,0,0,0.5)', opacity: '0', transition: 'opacity 0.35s', pointerEvents: 'none' });   // 느낌표가 날아가는 동안 투명해져 사라진다 (v217)
     stage.appendChild(dim); dim.getBoundingClientRect(); dim.style.opacity = '1';
@@ -11846,12 +11847,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       let misFly = 0;   /* c730: 서브 미션 칸이 왼쪽 위로 날아가 박힌다 */
       { const g4 = CH_RUN && el.querySelector('.g4'); if (g4 && chMisEl) {
         const a = g4.getBoundingClientRect(), t = chMisEl.getBoundingClientRect(), c = g4.cloneNode(true);
-        Object.assign(c.style, { position: 'absolute', zIndex: '24', margin: '0', left: (a.left - sr.left) + 'px', top: (a.top - sr.top) + 'px', width: a.width + 'px', boxSizing: 'border-box', transformOrigin: '0 0', pointerEvents: 'none', font: '800 14px/1.5 system-ui,sans-serif', color: '#e8ecf2', background: 'rgba(10,14,20,0.75)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', padding: '10px 12px', textAlign: 'left' });
-        stage.appendChild(c); g4.style.visibility = 'hidden'; chMisEl.style.opacity = '0';
+        Object.assign(c.style, { position: 'absolute', zIndex: '24', margin: '0', left: (a.left - sr.left) + 'px', top: (a.top - sr.top) + 'px', width: a.width + 'px', boxSizing: 'border-box', transformOrigin: '0 0', pointerEvents: 'none', font: '800 14px/1.5 system-ui,sans-serif', color: '#e8ecf2', background: 'rgba(10,14,20,0.75)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', padding: '10px 12px', textAlign: 'center' });   /* c731: 가운데 정렬 그대로 */
+        stage.appendChild(c); g4.style.visibility = 'hidden';
         const k = Math.min(t.width / a.width, t.height / a.height), dx = t.left - a.left, dy = t.top - a.top;
         const an = c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * 0.15}px, ${dy * 0.15}px) scale(${0.9})`, opacity: 1, offset: 0.25 }, { transform: `translate(${dx}px, ${dy}px) scale(${k})`, opacity: 0.35 }], { duration: 560, easing: 'cubic-bezier(.5,0,.75,1)', fill: 'forwards' });
         misFly = 560;
-        an.onfinish = () => { c.remove(); chMisEl.style.opacity = ''; chMisEl.animate([{ transform: 'scale(1.28)', filter: 'brightness(1.8)' }, { transform: 'scale(0.94)', offset: 0.55 }, { transform: 'none', filter: 'none' }], { duration: 300, easing: 'ease-out' }); };
+        an.onfinish = () => { c.remove(); stage.classList.remove('misHide'); chMisEl.animate([{ opacity: 0, transform: 'scale(1.35)', filter: 'brightness(3) drop-shadow(0 0 10px #fff) drop-shadow(0 0 18px #ffe9a0)' }, { opacity: 1, transform: 'scale(1.12)', filter: 'brightness(2.4) drop-shadow(0 0 8px #fff) drop-shadow(0 0 14px #ffe9a0)', offset: 0.2 }, { transform: 'scale(0.96)', filter: 'brightness(1.5) drop-shadow(0 0 4px #fff)', offset: 0.55 }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 520, easing: 'ease-out' });   /* c731: 박히는 순간 밝게 빛나며 등장 */ };
       } }
       // v257: 느낌표가 스프링처럼 툭 커졌다가(0.4초) → 천천히 출발해 천천히 미니맵에 박힌다(1초, 하나씩 0.1초 차)
       const POP = 400, FLY = 1000, GAP = 100;
@@ -11862,7 +11863,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         f.style.left = x + 'px'; f.style.top = y + 'px'; f.style.fontSize = '8px'; f.style.transform = 'translate(-50%, -50%) scale(1)';
       }), POP);
       setTimeout(() => { for (const { f } of flies) f.remove(); mmBang = true; updateMinimap(1); }, POP + FLY + stations.length * GAP + 20);
-      setTimeout(() => { el.remove(); dim.remove(); okBtn.remove(); tutOpen = false; paused = false; last = 0; }, stations.length ? POP + FLY + stations.length * GAP + 120 : misFly + 320);   /* c730: 경찰서 느낌표가 없으면 서브 미션이 박히고 바로 시작 */
+      setTimeout(() => { el.remove(); dim.remove(); okBtn.remove(); stage.classList.remove('misHide'); tutOpen = false; paused = false; last = 0; }, stations.length ? POP + FLY + stations.length * GAP + 120 : misFly + 320);   /* c730: 경찰서 느낌표가 없으면 서브 미션이 박히고 바로 시작 */
     });
   }
   // 발견 연출 (v216): 멈춤 → 카메라가 발견한 쪽으로 (천천히 출발해서 천천히 섬) → 소개 창 → [닫기] 누르면 바로 닫히고 카메라가 나에게 돌아옴 (그동안도 멈춤) → 다시 움직임

@@ -7,5 +7,5 @@ const { chromium } = require('playwright');
   const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
   await press('#ldx .go'); await p.waitForTimeout(1500); await p.screenshot({ path: process.argv[3] + '_1.png' });
   console.log(await p.evaluate(() => [...document.querySelectorAll('#stage > *')].filter((e) => getComputedStyle(e).display !== 'none' && e.querySelector && e.querySelector('.okBtn, .ok')).map((e) => e.id + '.' + e.className).join(' | ')));
-  await press('.okBtn'); for (const [i, w] of [[2, 120], [3, 220], [4, 220], [5, 250]]) { await p.waitForTimeout(w); await p.screenshot({ path: process.argv[3] + '_' + i + '.png', clip: { x: 0, y: 0, width: 390, height: 420 } }); } console.log('paused', await p.evaluate(() => window.__rd.ev('paused')));
+  await press('.okBtn'); for (const [i, w] of [[2, 200], [3, 330], [4, 90], [5, 450]]) { await p.waitForTimeout(w); await p.screenshot({ path: process.argv[3] + '_' + i + '.png', clip: { x: 0, y: 0, width: 390, height: 420 } }); } console.log('paused', await p.evaluate(() => window.__rd.ev('paused')));
   await b.close(); })();
