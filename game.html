@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c777</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c778</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1637,6 +1637,17 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     drawChest(c.getContext('2d'), 96, 128, 168);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
+  function drawWpnBox(g, x, y, w) {           // c778: 무기 상자 — 군용 녹색 상자 · 나무 띠 · 가운데 흰 총 그림
+    const h = w * 0.72, lid = h * 0.3, o = Math.max(2, w * 0.06);
+    g.lineJoin = 'round'; g.lineWidth = o * 2; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.strokeRect(x - w / 2, y - h / 2, w, h);
+    g.fillStyle = '#4f6a2c'; g.fillRect(x - w / 2, y - h / 2 + lid, w, h - lid);   // 몸통
+    g.fillStyle = '#62823a'; g.fillRect(x - w / 2, y - h / 2, w, lid);              // 뚜껑
+    g.fillStyle = '#2f4119'; for (const fx of [-0.36, 0.36]) g.fillRect(x + w * fx - w * 0.05, y - h / 2, w * 0.1, h);   // 양쪽 띠
+    g.fillRect(x - w / 2, y - h / 2 + lid - o * 0.5, w, o);                           // 뚜껑 이음
+    g.fillStyle = '#e9edd8'; const u = w / 100, cx = x - w * 0.02, cy = y + h * 0.13;   // 총 (흰색 실루엣)
+    g.fillRect(cx - 22 * u, cy - 5 * u, 44 * u, 8 * u); g.fillRect(cx + 18 * u, cy - 3 * u, 10 * u, 4 * u); g.fillRect(cx - 14 * u, cy + 2 * u, 8 * u, 13 * u); g.fillRect(cx - 30 * u, cy - 4 * u, 9 * u, 11 * u);
+  }
+  const chWpnBoxTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; drawWpnBox(c.getContext('2d'), 128, 128, 232); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();   /* c778 */
   const chestTex = (() => {                  // v557: 금고 그림 — 정사각 판에 보물상자
     const c = document.createElement('canvas'); c.width = c.height = 256;
     drawChest(c.getContext('2d'), 128, 128, 232);
@@ -6599,7 +6610,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const k = 0.5 + 0.5 * Math.sin(clock * 5.5);   // 약 0.9초에 한 번
     for (const b of bodies) {
       if (b.box && !b.dead && b.mesh) { if (!b.glow) { const P = CH_PROP[b.prop]; b.glow = new THREE.Mesh(P.geo, new THREE.MeshBasicMaterial({ map: chWhiteOf(P.tex), transparent: true, opacity: 0, depthTest: false, depthWrite: false })); b.glow.renderOrder = (b.mesh.renderOrder || 0) + 0.01; b.glow.position.z = 0.001; b.mesh.add(b.glow); } b.glow.material.opacity = 0.8 * chGlint(clock + b.foot.x * 0.37); continue; }   /* c691: 강화제 박스 — 짧게 하얗게 깜빡 */
-      if (b.kind !== 'safe' || b.dead || !b.mesh || b.mesh.material.map !== chestTex) continue;   // 보물상자 그림인 것만
+      if (b.kind !== 'safe' || b.dead || !b.mesh || (b.mesh.material.map !== chestTex && b.mesh.material.map !== chWpnBoxTex)) continue;   /* c778: 무기 상자도 */   // 보물상자 그림인 것만
       if (!b.glow) {
         if (!chGlowTex) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 6, 64, 64, 64); gr.addColorStop(0, 'rgba(255,236,120,1)'); gr.addColorStop(0.5, 'rgba(255,190,30,0.75)'); gr.addColorStop(1, 'rgba(255,150,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); chGlowTex = new THREE.CanvasTexture(c); }
         b.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: chGlowTex, transparent: true, depthTest: false, depthWrite: false}));
@@ -7851,7 +7862,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   for (const k of Object.keys(CH_DROP)) CH_DROP[k] = { spec: [], p: 0, rest: 100, flat: true };   /* c671: 모든 보물상자 완전 랜덤 */
   const CH_HOUSE_SAFE = 0.5;   /* c157: 50% (집 둘 중 하나) */   /* c141: 3배 (집 다섯 중 셋) */   /* c108: 집 다섯 중 하나에 금고 */
   const CH_LM_SAFE = new Set(['bank', 'police', 'fire', 'mart', 'hospital', 'army', 'library', 'conv', 'gym']), CH_WPN5 = ['bomb', 'mutate', 'taser', 'awaken', 'cash'];   /* c777 */
-  const chLmPick = (pool) => { const W = pool.filter((k) => CH_WPN5.includes(k)), E = pool.filter((k) => !CH_WPN5.includes(k)), G = !E.length ? W : !W.length ? E : Math.random() < 0.6 ? W : E; return G.length ? G[Math.floor(Math.random() * G.length)] : null; };   /* c777: 랜드마크 = 무기 60% · 장비 40% */
+  const chLmPick = (pool) => { const W = pool.filter((k) => CH_WPN5.includes(k)), E = pool.filter((k) => !CH_WPN5.includes(k)); return W.length ? W[Math.floor(Math.random() * W.length)] : null; };   /* c778: 랜드마크 무기 상자 = 무기만 (c777 60 · 40 취소) */
   function chLoot(type) {                     // 그 건물 금고에서 나올 것 — 아이템 이름, 꽝이면 null
     if (CH_LM_SAFE.has(type)) return chLmPick(CH_ITEMS);   /* c777 */
     const T = CH_DROP[type]; let r = Math.random() * (T.spec.length * T.p + T.rest);   /* c142: 어느 금고든 꽝 없음 */   // c55: 랜드마크는 꽝 없음 — 꽝 몫을 나머지가 비율대로 나눠 갖는다 (창고는 꽝 10% 그대로)
@@ -7867,7 +7878,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       B.safe = null;
       if (B.type === 'hill' || B.parent || CH_TUTT.has(B.type) || B.type === 'mbase' || B.type === 'bks' || B.type === 'chk' || (B.type === 'house' && Math.random() >= CH_HOUSE_SAFE)) continue;   /* c539: 군사기지 건물은 따로 */   /* c289 */
       addSafe(B);
-      const s = B.safe; s.B = B; s.loot = chLoot(B.type); s.dud = !s.loot;
+      const s = B.safe; s.B = B; s.loot = chLoot(B.type); s.dud = !s.loot; if (CH_LM_SAFE.has(B.type) && s.mesh) { s.mesh.material.map = chWpnBoxTex; s.wpnBox = true; }   /* c778: 랜드마크 = 무기 상자 */
       s.room = null;
       if (B.rooms) { const rs = B.rooms.filter((R) => R.type === 'room'); if (rs.length && Math.random() < 0.5) chSafeInRoom(s, rs[Math.floor(Math.random() * rs.length)]); else chSafeSpot(B, s); }   // c53: 금고는 방과 방문 앞을 피해서 · c54: 방이 있는 건물은 반반 확률로 방 안
       for (const c of chSwNear(s.foot.x, s.foot.z, 4, chSwB)) {               // 금고 자리에 겹친 사람은 옆으로 (자는 사람은 부딪힘 계산을 안 해서 겹친 채 남는다)
@@ -7939,7 +7950,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!chFull(b.loot)) return b.loot;
     const un = CH_ITEMS.filter((k) => !chCopies(k) && !chFull(k)), upg = CH_ITEMS.filter((k) => !chFull(k));   /* c618: 끝까지 올린 것은 다시 안 나온다 — 아직 없는 것 먼저, 그다음 강화할 수 있는 것, 다 찼으면 하트나 유전자 */
     if (!upg.length) { if (Math.random() < 0.5) chHeartDrop(b.foot.x, b.foot.z, b.space); else chGeneDrop(b.foot.x, b.foot.z, b.space); return null; }
-    if (b.B && CH_LM_SAFE.has(b.B.type)) return chLmPick(un.length ? un : upg);   /* c777: 다 찬 것 바꿀 때도 60 · 40 */
+    if (b.B && CH_LM_SAFE.has(b.B.type)) { const k = chLmPick(un.some((q) => CH_WPN5.includes(q)) ? un : upg); if (k) return k; if (Math.random() < 0.5) chHeartDrop(b.foot.x, b.foot.z, b.space); else chGeneDrop(b.foot.x, b.foot.z, b.space); return null; }   /* c778: 무기가 다 찼으면 하트나 유전자 */
     const T = CH_DROP[b.B && b.B.type] || CH_DROP.house, pool = un.length ? un : upg, w = pool.map((k) => T.flat || T.spec.includes(k) || !CH_RARE.includes(k) ? 1 : 0.1);
     let q = Math.random() * w.reduce((a, c) => a + c, 0);
     for (let i = 0; i < pool.length; i++) if ((q -= w[i]) < 0) return pool[i];
