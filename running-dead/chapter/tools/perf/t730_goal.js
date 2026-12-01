@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.addInitScript(() => { window.__seed = 145421; });
+  const p = await ctx.newPage(); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file://' + __dirname + '/../var/' + process.argv[2] + '.html');
+  await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 }); await p.waitForTimeout(800);
+  const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
+  await press('#ldx .go'); await p.waitForTimeout(1500); await p.screenshot({ path: process.argv[3] + '_1.png' });
+  console.log(await p.evaluate(() => [...document.querySelectorAll('#stage > *')].filter((e) => getComputedStyle(e).display !== 'none' && e.querySelector && e.querySelector('.okBtn, .ok')).map((e) => e.id + '.' + e.className).join(' | ')));
+  await press('.okBtn'); for (const [i, w] of [[2, 120], [3, 220], [4, 220], [5, 250]]) { await p.waitForTimeout(w); await p.screenshot({ path: process.argv[3] + '_' + i + '.png', clip: { x: 0, y: 0, width: 390, height: 420 } }); } console.log('paused', await p.evaluate(() => window.__rd.ev('paused')));
+  await b.close(); })();

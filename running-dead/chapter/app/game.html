@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c729</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c730</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -11843,6 +11843,16 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         return { f, x: mr.left - sr.left + ((S.x0 + S.x1) / 2 - MM.x0) * sw, y: mr.top - sr.top + Math.max(((S.z0 + S.z1) / 2 - MM.z0) * sh, 5) };
       });
       el.classList.remove('on'); dim.style.transition = 'opacity 0.6s ease-in'; dim.style.opacity = '0';
+      let misFly = 0;   /* c730: 서브 미션 칸이 왼쪽 위로 날아가 박힌다 */
+      { const g4 = CH_RUN && el.querySelector('.g4'); if (g4 && chMisEl) {
+        const a = g4.getBoundingClientRect(), t = chMisEl.getBoundingClientRect(), c = g4.cloneNode(true);
+        Object.assign(c.style, { position: 'absolute', zIndex: '24', margin: '0', left: (a.left - sr.left) + 'px', top: (a.top - sr.top) + 'px', width: a.width + 'px', boxSizing: 'border-box', transformOrigin: '0 0', pointerEvents: 'none', font: '800 14px/1.5 system-ui,sans-serif', color: '#e8ecf2', background: 'rgba(10,14,20,0.75)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', padding: '10px 12px', textAlign: 'left' });
+        stage.appendChild(c); g4.style.visibility = 'hidden'; chMisEl.style.opacity = '0';
+        const k = Math.min(t.width / a.width, t.height / a.height), dx = t.left - a.left, dy = t.top - a.top;
+        const an = c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * 0.15}px, ${dy * 0.15}px) scale(${0.9})`, opacity: 1, offset: 0.25 }, { transform: `translate(${dx}px, ${dy}px) scale(${k})`, opacity: 0.35 }], { duration: 560, easing: 'cubic-bezier(.5,0,.75,1)', fill: 'forwards' });
+        misFly = 560;
+        an.onfinish = () => { c.remove(); chMisEl.style.opacity = ''; chMisEl.animate([{ transform: 'scale(1.28)', filter: 'brightness(1.8)' }, { transform: 'scale(0.94)', offset: 0.55 }, { transform: 'none', filter: 'none' }], { duration: 300, easing: 'ease-out' }); };
+      } }
       // v257: 느낌표가 스프링처럼 툭 커졌다가(0.4초) → 천천히 출발해 천천히 미니맵에 박힌다(1초, 하나씩 0.1초 차)
       const POP = 400, FLY = 1000, GAP = 100;
       requestAnimationFrame(() => flies.forEach(({ f }) => { f.style.transition = 'transform 0.4s cubic-bezier(.3,1.9,.5,1)'; f.style.transform = 'translate(-50%, -50%) scale(1.6)'; }));
@@ -11852,7 +11862,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         f.style.left = x + 'px'; f.style.top = y + 'px'; f.style.fontSize = '8px'; f.style.transform = 'translate(-50%, -50%) scale(1)';
       }), POP);
       setTimeout(() => { for (const { f } of flies) f.remove(); mmBang = true; updateMinimap(1); }, POP + FLY + stations.length * GAP + 20);
-      setTimeout(() => { el.remove(); dim.remove(); okBtn.remove(); tutOpen = false; paused = false; last = 0; }, POP + FLY + stations.length * GAP + 120);
+      setTimeout(() => { el.remove(); dim.remove(); okBtn.remove(); tutOpen = false; paused = false; last = 0; }, stations.length ? POP + FLY + stations.length * GAP + 120 : misFly + 320);   /* c730: 경찰서 느낌표가 없으면 서브 미션이 박히고 바로 시작 */
     });
   }
   // 발견 연출 (v216): 멈춤 → 카메라가 발견한 쪽으로 (천천히 출발해서 천천히 섬) → 소개 창 → [닫기] 누르면 바로 닫히고 카메라가 나에게 돌아옴 (그동안도 멈춤) → 다시 움직임
