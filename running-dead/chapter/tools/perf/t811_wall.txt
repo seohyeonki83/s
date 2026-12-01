@@ -1,0 +1,14 @@
+(() => { paused = true; const R = [];
+  const run = (kind, withCop) => { let ob = null;
+    let nx = 0, nz = 0;
+    const side = (o) => { if (o.type === 'wall') { const q = o.seg, R = o.B; return q[1] === q[3] ? (Math.abs(q[1] - R.z0) < 1e-6 ? 'n' : 's') : (Math.abs(q[0] - R.x0) < 1e-6 ? 'w' : 'e'); } return o.L.side; };
+    const pos = (o) => o.type === 'wall' ? [(o.seg[0] + o.seg[2]) / 2, (o.seg[1] + o.seg[3]) / 2] : [o.L.cx, o.L.cz];
+    for (const o of (kind === 'wall' ? chWallObjs : objs)) { if (o.type !== kind || o.dead || o.off) continue; if (o.type === 'door' && (!o.L || o.L.out)) continue; if (!o.B || o.B.parent) continue; const sd = side(o); nx = sd === 'e' ? 1 : sd === 'w' ? -1 : 0; nz = sd === 's' ? 1 : sd === 'n' ? -1 : 0; const [cx, cz] = pos(o); me.foot.x = cx + nx * 0.35; me.foot.z = cz + nz * 0.35; me.space = null; me.vel.set(0, 0); if (objGap(o, me) < 0.5 && nearObj(me) === o) { ob = o; break; } }
+    if (!ob) return kind + ': none'; me.hp = me.maxHp = 1e9; me.meLock = ob;
+    const A = { x0: -1, z0: -1, x1: 1, z1: 1 }; chNoMix = true; let c = null; const px = me.foot.x, pz = me.foot.z;
+    if (withCop) { c = addCitizen(px + nz * 0.9 + nx * 0.4, pz + nx * 0.9 + nz * 0.4, A, 'police'); c.space = null; c.hp = c.maxHp = 1e6; c.met = true; }
+    const oh = () => ob.hp; const h0 = oh(), c0 = c ? c.hp : 0;
+    for (let i = 0; i < 60; i++) { stepWorld(1 / 30); me.foot.x = px; me.foot.z = pz; if (c) { c.foot.x = px + nz * 0.9 + nx * 0.4; c.foot.z = pz + nx * 0.9 + nz * 0.4; } }
+    const r = kind + (withCop ? '+cop' : '') + ' objDmg ' + (h0 - oh()).toFixed(1) + ' copDmg ' + (c ? (c0 - c.hp).toFixed(1) : '-');
+    if (c) { bodies.splice(bodies.indexOf(c), 1); scene.remove(c.mesh); } return r; };
+  R.push(run('wall', true), run('wall', false), run('door', true)); return R.join(' | '); })()
