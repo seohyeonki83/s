@@ -1,0 +1,12 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.addInitScript(() => { window.__seed = 145421; });
+  const p = await ctx.newPage(); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file://' + __dirname + '/../var/' + process.argv[2] + '.html');
+  await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 }); await p.waitForTimeout(800);
+  const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
+  await press('#ldx .go'); await p.waitForTimeout(1500); await press('.okBtn'); await p.waitForTimeout(1200); await press('.okBtn'); await p.waitForTimeout(800);
+  await p.evaluate(() => window.__rd.ev(`(() => { window.__sgT = []; const o = chShotgun; chShotgun = (c, z) => { o(c, z); queueMicrotask(() => window.__sgT.push(c.atkT)); }; const A = { x0: -1, z0: -1, x1: 1, z1: 1 }; chNoMix = true; const c = addCitizen(me.foot.x - 2.5, me.foot.z, A, 'police'); chMakeSg(c); c.met = true; c.space = me.space; me.hp = me.maxHp = 1e7; })()`));
+  await p.waitForTimeout(4000);
+  const t = await p.evaluate(() => window.__sgT); const d = t.slice(1).map((x, i) => (x - t[i]).toFixed(2));
+  console.log('atkT after shot', t.map((x) => x.toFixed(3)).join(',')); await b.close(); })();
