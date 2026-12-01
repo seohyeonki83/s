@@ -2018,6 +2018,8 @@ from c734_patch import C734_R
 R += C734_R
 from c735_patch import C735_R
 R += C735_R
+from c736_patch import C736_R
+R += C736_R
 for e in R:
     a, b, n = (e + (1,))[:3]
     assert s.count(a) == n, (s.count(a), n, a[:70])
