@@ -1,0 +1,1 @@
+C793_R = [('ITEM[kind].passive ? 2 : 1;', 'ITEM[kind].passive ? 1.5 : 1;   /* c793: 2배 → 1.5배 */'), ('p.s.renderOrder = UI_ME + 10; p.s.scale.set(2.5, 2.5, 1);', 'p.s.renderOrder = UI_ME + 10; p.s.scale.set(1.875, 1.875, 1);   /* c793: 1.5배 */')]
