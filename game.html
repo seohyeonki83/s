@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c778</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c779</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1637,15 +1637,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     drawChest(c.getContext('2d'), 96, 128, 168);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
-  function drawWpnBox(g, x, y, w) {           // c778: 무기 상자 — 군용 녹색 상자 · 나무 띠 · 가운데 흰 총 그림
+  function drawWpnBox(g, x, y, w) {           // c778: 무기 상자 — 군용 녹색 상자 · 나무 띠 (c779: 총 그림 없음)
     const h = w * 0.72, lid = h * 0.3, o = Math.max(2, w * 0.06);
     g.lineJoin = 'round'; g.lineWidth = o * 2; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.strokeRect(x - w / 2, y - h / 2, w, h);
     g.fillStyle = '#4f6a2c'; g.fillRect(x - w / 2, y - h / 2 + lid, w, h - lid);   // 몸통
     g.fillStyle = '#62823a'; g.fillRect(x - w / 2, y - h / 2, w, lid);              // 뚜껑
     g.fillStyle = '#2f4119'; for (const fx of [-0.36, 0.36]) g.fillRect(x + w * fx - w * 0.05, y - h / 2, w * 0.1, h);   // 양쪽 띠
     g.fillRect(x - w / 2, y - h / 2 + lid - o * 0.5, w, o);                           // 뚜껑 이음
-    g.fillStyle = '#e9edd8'; const u = w / 100, cx = x - w * 0.02, cy = y + h * 0.13;   // 총 (흰색 실루엣)
-    g.fillRect(cx - 22 * u, cy - 5 * u, 44 * u, 8 * u); g.fillRect(cx + 18 * u, cy - 3 * u, 10 * u, 4 * u); g.fillRect(cx - 14 * u, cy + 2 * u, 8 * u, 13 * u); g.fillRect(cx - 30 * u, cy - 4 * u, 9 * u, 11 * u);
   }
   const chWpnBoxTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; drawWpnBox(c.getContext('2d'), 128, 128, 232); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();   /* c778 */
   const chestTex = (() => {                  // v557: 금고 그림 — 정사각 판에 보물상자
