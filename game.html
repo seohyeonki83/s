@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c793</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c794</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7672,7 +7672,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function dropPickup(kind, x, z, space) {
     const p = { kind, x, z, space, t: 0 };
     p.s = new THREE.Sprite(new THREE.SpriteMaterial({ map: itemTex(kind, p), transparent: true, depthTest: false, depthWrite: false }));
-    const eqK = CHAPTER && ITEM[kind] && ITEM[kind].passive ? 1.5 : 1;   /* c793: 2배 → 1.5배 */ p.s.renderOrder = eqK > 1 ? UI_ME + 10 : UI - 1; p.s.scale.set(1.65 * eqK, 1.65 * eqK, 1);   /* c790: 장비는 2배 · 맨 위 */   // v422: 절반 (3.3 → 1.65) — v417: 3배
+    const eqK = 1;   /* c794: 상자 장비는 원래 크기 */ p.s.renderOrder = eqK > 1 ? UI_ME + 10 : UI - 1; p.s.scale.set(1.65 * eqK, 1.65 * eqK, 1);   /* c790: 장비는 2배 · 맨 위 */   // v422: 절반 (3.3 → 1.65) — v417: 3배
     scene.add(p.s);
     pickups.push(p);
     for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; puff(x, 0.5, z, 0xffd25a, 0.4, 1.2, 0.5, Math.cos(a) * 2.5, 0.6, Math.sin(a) * 2.5, 0.85); }
