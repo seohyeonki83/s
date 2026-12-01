@@ -1,0 +1,1 @@
+C760_R = [('c.sense * (CHAPTER && stars < 1 ? 0.5 : 1) /* c747: 수상함 전 반 */', 'c.sense /* c760: c747(수상함 전 반) 취소 */'), ('CHAPTER && c.military && !c.robot ? 2.4 /* c756: 저격수 · 군인 2.4 */', 'CHAPTER && c.military && !c.robot ? 2.6 /* c760: 저격수 · 군인 2.6 (c756 2.4) */')]
