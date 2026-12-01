@@ -1,0 +1,1 @@
+C799_R = [('const chCashR = (n) => SIGHT * 0.5 * 1.2 * 1.2 + (20 - SIGHT * 0.5 * 1.2 * 1.2) * Math.max(0, Math.min(10, n)) / 10;', 'const chCashR = (n) => SIGHT * 0.5 * 1.2 * 1.2 * 1.2 + (20 - SIGHT * 0.5 * 1.2 * 1.2 * 1.2) * Math.max(0, Math.min(10, n)) / 10;   /* c799: 시작 1.2배 */')]
