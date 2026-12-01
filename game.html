@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c804</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c806</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1928,9 +1928,19 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chMakeSg(c) {                       // c436: 샷건 경찰 — 경찰 + 늘 앞을 향한 샷건 · 체력 150% · 경찰 사거리 0.4배까지 다가가 쏜다
     c.sg = true; c.hp = c.maxHp = c.maxHp * CH_SG_HPK / 1.1 / (c.hp105 ? 1.05 : 1) / (c.hp110 ? 1.1 * 1.1 : 1) /* c718 · c716: 경찰 체력 올림은 샷건엔 안 붙는다 */; chGunShape(c, 'shotgun'); c.mesh.geometry = chOctGeo;   /* c583: 샷건 모양 · 팔각형 */ c.baseCol = 0x5c1470;   /* c582: 더 어두운 보라 */ c.mesh.material.color.setHex(c.baseCol);   /* c573: 체력 450(스테이지 1) · 살짝 진한 보라 */
   }
+  const chRRect = (hx, hy, r) => { const S = new THREE.Shape(); S.moveTo(-hx + r, -hy); S.lineTo(hx - r, -hy); S.quadraticCurveTo(hx, -hy, hx, -hy + r); S.lineTo(hx, hy - r); S.quadraticCurveTo(hx, hy, hx - r, hy); S.lineTo(-hx + r, hy); S.quadraticCurveTo(-hx, hy, -hx, hy - r); S.lineTo(-hx, -hy + r); S.quadraticCurveTo(-hx, -hy, -hx + r, -hy); return new THREE.ShapeGeometry(S, 6); };
+  const CH_RB_H = RADIUS * 0.9, chRBodyOut = chRRect(CH_RB_H * 1.12, CH_RB_H, 0.13).scale(0.9, 0.9, 1), chRBodyIn = chRRect(CH_RB_H * 1.12 - 0.07, CH_RB_H - 0.07, 0.09).scale(0.9, 0.9, 1);   /* c806: 몸통 10% 작게 */   /* c805: 총 쪽(앞뒤)으로 12% 긴 몸 · 안쪽 판 */
+  const chRRimMat = new THREE.MeshBasicMaterial({ color: 0x1b3310, transparent: true, depthTest: false, depthWrite: false });   /* c805: 어두운 테두리 */
+  const chRPivO = new THREE.CircleGeometry(0.17, 24), chRPivI = new THREE.CircleGeometry(0.11, 24), chRPivMatO = new THREE.MeshBasicMaterial({ color: 0x1f2328, transparent: true, depthTest: false, depthWrite: false }), chRPivMatI = new THREE.MeshBasicMaterial({ color: 0x4f5862, transparent: true, depthTest: false, depthWrite: false });
+  const chREmpty = new THREE.BufferGeometry();
+  function chRoboBody(c) {                     // c805: 몸을 총 무리 안으로 옮겨 같이 돈다 — 테두리 · 몸(원래 재질 그대로라 맞으면 깜빡임도 그대로) · 회전축
+    const g = c.aimGun, add = (geo, mat, ro) => { const m = new THREE.Mesh(geo, mat); m.renderOrder = ro; g.add(m); return m; };
+    add(chRBodyOut, chRRimMat, 0.997); add(chRBodyIn, c.mesh.material, 0.998); add(chRPivO, chRPivMatO, 1.01); add(chRPivI, chRPivMatI, 1.011);
+    c.mesh.geometry = chREmpty;   // 원래 몸(돌지 않음)은 그리지 않는다
+  }
   function chMakeRobot(c) { if (c.robot) return;   // c505: 두 번 안 바뀐다                    // c436: 사각 로봇 — 군인 바탕 · 체력 2배 · 몸 1.5배 · 감염 안 됨(체력 0이면 터짐) · 현금 · 다이아몬드에 반응 안 함
     chRobotAny = true; c.robot = true; c.noLure = true; c.hp = c.maxHp = c.maxHp / (c.hp105 ? 1.05 : 1) / (c.hp110 ? 1.1 * 1.1 : 1) * 1.6 * 0.95 * 1.05 * 1.1 /* c772 · c766 */ /* c751: 사각 로봇 체력 5% */;   /* c718: 군인 올림은 안 붙는다 */   /* c554: 사각 로봇 체력 20% 줄임 (2 → 1.6배) */ c.r = BODY * 1.35; c.halfH = RADIUS * 1.35; c.mesh.scale.setScalar(1.35);   /* c584: 크기 10% 줄임 (1.5 → 1.35) */
-    c.mesh.geometry = chRSqGeo; c.mesh.material.color.setHex(0x2f5a1a); c.baseCol = 0x2f5a1a;   /* c584: 모서리 살짝 뭉툭 */   /* c562: 회색 → 진한 녹색 (군인 0x556b2f보다 진하게) */ chGunShape(c, 'gatling');   /* c584: 기관포 */
+    c.mesh.geometry = chRSqGeo; c.mesh.material.color.setHex(0x2f5a1a); c.baseCol = 0x2f5a1a;   /* c584: 모서리 살짝 뭉툭 */   /* c562: 회색 → 진한 녹색 (군인 0x556b2f보다 진하게) */ chGunShape(c, 'gatling');   /* c584: 기관포 */ chRoboBody(c);   /* c805 */
   }
   function chRobotDie(c) {                     // c436: 로봇 — 차처럼 터지고 사라진다 (경험치 1)
     boom(c.foot.x, c.foot.z); dust(c.foot.x, c.foot.z, 12, 1.6); debris(c.foot.x, c.foot.z, 12, [0x2f5a1a, 0x2a2f35, 0x151515], 0.35, 6);
