@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c716</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c717</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8211,7 +8211,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const g = groups.reduce((n, L) => n + L.filter((t) => t === 'soldier').length, 0), add = Math.round(g * CH_MORE) - g;
     for (let i = 0; i < add; i++) groups[i % groups.length].push('soldier');
   }
-  const CH_DISP_N = [[2, 2], [2, 3], [3, 4], [4, 4], [5, 6]], CH_DISP_T = [35, 30, 25, 23.5, 22];   /* c715: 수상함 35 · 경계 30초 */   // c248: 경보 단계별 출동 인원 (최소, 최대) · 간격(초)   // 경보 단계별 출동 인원 (최소, 최대)
+  const CH_DISP_N = [[2, 2], [2, 3], [3, 4], [4, 4], [5, 6]], CH_DISP_T = [40, 25, 23, 22, 22];   /* c717 */   /* c715: 수상함 35 · 경계 30초 */   // c248: 경보 단계별 출동 인원 (최소, 최대) · 간격(초)   // 경보 단계별 출동 인원 (최소, 최대)
   let chDispT = -1, chDispStage = 0;
   const CH_TWICE = new Set(['mart', 'hospital', 'bank', 'library']);   // c48: 두 번 출동 — c54: 문이 부서졌을 때 · 그 뒤 안에 있던 사람이 한 명이라도 감염됐을 때
   function chDispReset() { chDispT = -1; chDispStage = 0; for (const B of buildings) { B.called = 0; B.firstSpot = null; B.lost = false; B.gate = null; } }
@@ -8240,6 +8240,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const S = z.space; if (!S) continue;
       const B = S.parent || S;
       if (B.called || !CH_LM.has(B.type)) continue;
+      if (chALv() <= 1) continue;   /* c717: 수상함(과 그 전)에는 랜드마크 사수 출동 없음 — 경계부터 (그때 안에 있으면 그때 출동) */
       let g = null, gd = Infinity;               // 차가 갈 자리 = 그 좀비와 가장 가까운 출입구 (뚫린 벽·열린 문·잠긴 문)
       for (const D of B.doors.concat(B.locks)) { const d = Math.hypot(D.cx - z.foot.x, D.cz - z.foot.z); if (d < gd) { gd = d; g = D; } }
       B.called = 1; B.gate = g || B.front; if (B.gate) chGuardCar(B);
