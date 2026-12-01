@@ -1,0 +1,12 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.addInitScript(() => { window.__seed = 145421; });
+  const p = await ctx.newPage(); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file://' + __dirname + '/../var/' + process.argv[2] + '.html');
+  await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 }); await p.waitForTimeout(800);
+  console.log(await p.evaluate(() => window.__rd.ev(`(() => { const A = { x0: -1, z0: -1, x1: 1, z1: 1 }; const out = [];
+    const run = (z, lab) => { const t = addCitizen(z.foot.x + 0.5, z.foot.z, A, ''); t.infect = 0; z.hp = z.maxHp * 0.5; const h0 = z.hp; startBite(z, t); const L = z.biteLen; let n = 0; while (z.mode === 'bite' && n < 2000) { z.hp = Math.min(z.maxHp, z.hp + z.maxHp * 0.1 * (owned.teeth ? 1 + 0.05 * (1 + lvE('teeth')) : 1) / Math.max(0.05, z.biteLen || 1) * 0.01); if ((z.biteT -= 0.01) <= 0) break; n++; } out.push(lab + ' len ' + L.toFixed(2) + 's heal ' + ((z.hp - h0) / z.maxHp * 100).toFixed(1) + '%'); };
+    const a = addCitizen(me.foot.x + 2, me.foot.z, A, ''); makeZombie(a); const m = addCitizen(me.foot.x - 2, me.foot.z, A, ''); makeZombie(m); mutate(m, 'armor');
+    run(me, 'me'); run(a, 'ally'); run(m, 'armor');
+    return out.join(' | '); })()`)));
+  await b.close(); })();

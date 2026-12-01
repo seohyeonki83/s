@@ -1,0 +1,1 @@
+C773_R = [('      else z.hp = Math.min(z.maxHp, z.hp + z.maxHp * zHeal(z) / Math.max(0.05, biteK()) * dt);', "      else z.hp = Math.min(z.maxHp, z.hp + z.maxHp * (CHAPTER ? 0.1 * (owned.teeth ? 1 + 0.05 * (1 + lvE('teeth')) : 1) / Math.max(0.05, z.biteLen || 1) /* c773: 한 번 다 물면 10% */ : zHeal(z) / Math.max(0.05, biteK())) * dt);")]
