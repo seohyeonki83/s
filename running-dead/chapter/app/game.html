@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c745</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c746</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2756,7 +2756,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (type) {
       c.mesh.material.color.setHex(COLOR[type]);
       c.hp = c.maxHp = c.sniper ? POLICE_HP * 2 * 1.1 / 2 :   /* v540: 저격수 체력 = 군인의 절반 (184.8) */ c.police ? POLICE_HP * (c.soldier ? 2 * 1.1 : 0.95 * (CHAPTER ? 1.1 : 1) /* c716: 경찰 체력 10% */) :   /* v517: 군인 체력 10% 상승 (336 → 369.6) */   /* v497: 경찰 체력 5%만 줄임 (168 → 159.6) */ GUARD_HP * (c.guard ? 0.95 : 1) * (CHAPTER ? 0.9 : 1);   /* c97: 노랑·주황·빨강 체력 10% 줄임 */   /* v497: 주황(수비형) 체력 5%만 줄임 (200 → 190) */   /* v494: 경찰만 체력 10% 줄임 (168 → 151.2) */   /* v459: 군인 체력 1/3 줄임 (504 → 336) */   /* v441: 군인 체력 2배 (252 → 504), 저격수는 17.6 그대로 */   // v439: 저격수 체력 = 군인의 7% (약 17.6) — v397~v438은 0 (바로 덮치기)
-      if (CHAPTER) c.hp = c.maxHp = c.maxHp * 0.95 * 0.9 * 1.1 * 0.95;   /* c718: 경찰 · 군인 5% */ if (CHAPTER && c.police && !c.sniper) { c.hp = c.maxHp = c.maxHp * 1.05; c.hp105 = true; }   /* c736: c734 취소 */   /* c714: 노랑 · 주황 15% 깎음 */ if (CHAPTER && (c.guard || c.attacker)) { c.hp = c.maxHp = c.maxHp * 0.85 * (c.attacker ? 1.05 : 1) * 0.95 /* c739: 노랑 · 주황 · 빨강 5% 낮춤 */ /* c736: 주황 · 빨강 5% (c735 10% 취소) */; c.hp85 = true; }   // c153: 적 체력 5% 줄임 · c230: 10% 더 · c232: 10% 올림 · c245: 5% 줄임
+      if (CHAPTER) c.hp = c.maxHp = c.maxHp * 0.95 * 0.9 * 1.1 * 0.95;   /* c718: 경찰 · 군인 5% */ if (CHAPTER && c.police && !c.sniper) { c.hp = c.maxHp = c.maxHp * 1.05; c.hp105 = true; }   /* c736: c734 취소 */   /* c714: 노랑 · 주황 15% 깎음 */ if (CHAPTER && (c.guard || c.attacker)) { c.hp = c.maxHp = c.maxHp * 0.85 * (c.attacker ? 1.05 : 1) * 0.95 * 0.95 /* c746 · c739: 노랑 · 주황 · 빨강 5% 낮춤 */ /* c736: 주황 · 빨강 5% (c735 10% 취소) */; c.hp85 = true; }   // c153: 적 체력 5% 줄임 · c230: 10% 더 · c232: 10% 올림 · c245: 5% 줄임
       addHpBar(c, hpFoeMat);
     }
     if (c.police) {                      // 쏠 때 번쩍이는 노란 선 (원 밑에 깔린다)
@@ -4813,8 +4813,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (CHAPTER && chPounceBlocked(z.foot.x, z.foot.z, t.foot.x, t.foot.z)) stopPounce(z);   // c304: 덮치는 도중 큰 물건이 끼면 그만
       else if (touching) stopPounce(z);              // 손가락을 대면 그만
       else if ((z.pounceT -= dt) <= 0) { z.skip = t; z.skipT = 1; stopPounce(z); }   // 1초 안에 못 닿았다(막혔다) → 이 시민은 1초 동안 다시 안 덮친다
-      else if (d - BITE_GAP <= z.speed * POUNCE * dt + 0.02) startBite(z, t);   // 이번 걸음에 닿으면 바로 문다 (도망치는 상대도 놓치지 않게)
-      else z.vel.set(dx / d * z.speed * POUNCE, dz / d * z.speed * POUNCE);   // 덮치기는 가감속 없이 확 튀어 나간다
+      else if (d - BITE_GAP <= z.speed * POUNCE * (CHAPTER && z !== me ? 1.05 : 1) /* c746: 동료 덮치기 5% */ * dt + 0.02) startBite(z, t);   // 이번 걸음에 닿으면 바로 문다 (도망치는 상대도 놓치지 않게)
+      else z.vel.set(dx / d * z.speed * POUNCE * (CHAPTER && z !== me ? 1.05 : 1) /* c746: 동료 덮치기 5% */, dz / d * z.speed * POUNCE * (CHAPTER && z !== me ? 1.05 : 1) /* c746: 동료 덮치기 5% */);   // 덮치기는 가감속 없이 확 튀어 나간다
     }
     if (z.mode === 'free') {
       if (touching) {
@@ -7140,7 +7140,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         if (B.t > 6) { chBombBoom(z); return; }
         const dx = D.x - z.foot.x, dz = D.z - z.foot.z, d = Math.hypot(dx, dz) || 1e-6;
         if (!B.pounce && d <= ATTACK) B.pounce = true;
-        const v = B.pounce ? z.speed * POUNCE : z.speed;
+        const v = B.pounce ? z.speed * POUNCE * (CHAPTER && z !== me ? 1.05 : 1) /* c746: 동료 덮치기 5% */ : z.speed;
         if (d <= 0.3 + v * dt || (D.tk && D.tk.obj && objGap(D.tk.obj, z) - (z.r || BODY) <= 0.25 + v * dt)) { chBombBoom(z); return; }   /* c659: 보스 차량은 겉면에 닿으면 */
         if (B.pounce) z.vel.set(dx / d * v, dz / d * v); else steer(z.vel, wantV.set(dx / d * v, dz / d * v), ACCEL * dt);
         return;
@@ -7155,7 +7155,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!t || B.t > 6) { chBombBoom(z); return; }
     const dx = t.foot.x - z.foot.x, dz = t.foot.z - z.foot.z, d = Math.hypot(dx, dz) || 1e-6;   // c353: 평소처럼 달려가다가 덮치는 거리(ATTACK) 안에 들면 덮친다 — 덮쳐서 닿으면 감염 대신 터진다
     if (!B.pounce && d <= ATTACK && !chPounceBlocked(z.foot.x, z.foot.z, t.foot.x, t.foot.z)) B.pounce = true;
-    const v = B.pounce ? z.speed * POUNCE : z.speed;
+    const v = B.pounce ? z.speed * POUNCE * (CHAPTER && z !== me ? 1.05 : 1) /* c746: 동료 덮치기 5% */ : z.speed;
     if (d - (z.r || BODY) - (t.r || BODY) <= 0.15 + v * dt) { chBombBoom(z); return; }
     if (B.pounce) z.vel.set(dx / d * v, dz / d * v); else steer(z.vel, wantV.set(dx / d * v, dz / d * v), ACCEL * dt);
   }
@@ -8988,7 +8988,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (c.aimGun) { c.mesh.remove(c.aimGun); c.aimGun = null; } if (c.sg) { c.sg = false; c.baseCol = undefined; c.mesh.geometry = circleGeo; }   /* c583: 하양 · 노랑으로 바뀌면 총도 내려놓는다 */
     c.mesh.material.color.setHex(COLOR[to === 'guard' ? 'guard' : 'citizen']);
     if (!c.soft) { c.soft = true; c.sight *= CH_SOFT_SIGHT; }
-    if (to === 'guard') { c.hp = c.maxHp = CH_SK * CH_E7H * GUARD_HP * 0.95 * 0.9 * 0.95 * 0.9 * 1.1 * 0.95 * 0.85 * 0.95;   /* c739 · c714 */   /* c555 */   /* c505 */   /* c230 · c232 · c245 */ if (!c.hpBar) addHpBar(c, hpFoeMat); }
+    if (to === 'guard') { c.hp = c.maxHp = CH_SK * CH_E7H * GUARD_HP * 0.95 * 0.9 * 0.95 * 0.9 * 1.1 * 0.95 * 0.85 * 0.95 * 0.95;   /* c746 · c739 · c714 */   /* c555 */   /* c505 */   /* c230 · c232 · c245 */ if (!c.hpBar) addHpBar(c, hpFoeMat); }
     else { c.hp = c.maxHp = 0; if (c.hpBar) { scene.remove(c.hpBar); c.hpBar = null; } }
     c.hpDisp = c.hp; enterNormal(c);
   }
