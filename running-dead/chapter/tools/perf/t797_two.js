@@ -1,0 +1,10 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }); await ctx.addInitScript(() => { window.__seed = 145421; });
+  const p = await ctx.newPage(); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file://' + __dirname + '/../var/' + process.argv[2] + '.html');
+  await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 }); await p.waitForTimeout(800);
+  const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
+  await press('#ldx .go'); await p.waitForTimeout(1500); await press('.okBtn'); await p.waitForTimeout(1200); await press('.okBtn'); await p.waitForTimeout(600);
+  console.log(await p.evaluate(() => window.__rd.ev(`(() => { const w = Object.keys(ITEM).filter((k) => !ITEM[k].passive && k !== 'bag'); const k0 = w.find((k) => !chWeapons().includes(k)); if (!chWeapons().length) { showAward('taser'); document.querySelector('#acq .okBtn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); } return 'x'; })()`)));  await p.waitForTimeout(2500); console.log(await p.evaluate(() => window.__rd.ev(`(() => { const w = Object.keys(ITEM).filter((k) => !ITEM[k].passive && k !== 'bag'); showAward(w.find((k) => k !== chWeapons()[0])); const r = [...document.querySelectorAll('#acq .okBtn')].map((x) => { const q = x.getBoundingClientRect(); return [x.textContent, q.left, q.top, q.width, q.height].map((v) => typeof v === 'number' ? v.toFixed(0) : v).join(','); }); return r.join(' | ') + ' weapons ' + chWeapons(); })()`)));
+  await p.waitForTimeout(700); await p.screenshot({ path: process.argv[3] }); await b.close(); })();
