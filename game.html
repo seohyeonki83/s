@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c718</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c719</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -349,7 +349,7 @@
   const STAR_MAX = 5;
   const STAR_BASE = 10, STAR_GROW = 2.1;   /* v395: 10명 시작 · 2.1배 → 누적 [10, 31, 75, 168, 362] */   // 별 사이에 더 필요한 감염 수가 2.5배씩 늘어난다: +5, +12.5, +31, +78, +195 (v135)
   const STAR_AT = (() => { let t = 0, d = STAR_BASE; return Array.from({ length: 5 }, () => { t += d; d *= STAR_GROW; return Math.round(t); }); })();   // [5, 18, 49, 127, 322]
-  for (let i = 1; i < STAR_AT.length; i++) STAR_AT[i] = Math.round(STAR_AT[i] * 2 * 1.3 * 1.05 * 0.8); STAR_AT[0] = 5; STAR_AT[1] = 30; STAR_AT[2] = 160; STAR_AT[3] = 330; STAR_AT[4] = 540;   /* c505 */   /* c122: 수상함 5 · 난리남 30 → [5, 30, 164, 367, 791] */   /* c114: 20% 앞당김 → [10, 68, 164, 367, 791] */   /* c100: 5% 더 → [10, 85, 205, 459, 988] */   /* c99: 1.3배 더 → [10, 81, 195, 437, 941] */   // c86: [10, 62, 150, 336, 724]
+  for (let i = 1; i < STAR_AT.length; i++) STAR_AT[i] = Math.round(STAR_AT[i] * 2 * 1.3 * 1.05 * 0.8); STAR_AT[0] = 5; STAR_AT[1] = 35 /* c719 */; STAR_AT[2] = 160; STAR_AT[3] = 330; STAR_AT[4] = 540;   /* c505 */   /* c122: 수상함 5 · 난리남 30 → [5, 30, 164, 367, 791] */   /* c114: 20% 앞당김 → [10, 68, 164, 367, 791] */   /* c100: 5% 더 → [10, 85, 205, 459, 988] */   /* c99: 1.3배 더 → [10, 81, 195, 437, 941] */   // c86: [10, 62, 150, 336, 724]
   const TEAM_COMP = { 2: ['sniper', 'soldier', 'soldier', 'soldier', 'sniper', 'soldier', 'soldier', 'soldier'], 1: ['sniper', 'soldier', 'soldier', 'sniper', 'soldier', 'soldier', 'sniper', 'soldier', 'soldier'] };   /* v474: 1팀 = 분대 셋 (저격수 1 + 군인 2씩, 10초 간격), 군인차 한 대 = 저격수 2 + 군인 3씩 */   /* v458: 분대마다 군인 한 명씩 줄임 — 1단계 저격수 1 + 군인 2 (×2), 2단계 군인차 한 대에 저격수 1 + 군인 3 */   /* v426: 1팀 = 저격수 2 + 군인 6 (저격수 하나에 군인 셋씩) */   /* v418: 1팀 = 저격수 2 + 군인 4 (저격수 하나에 군인 둘씩) */   // v410: 군인팀 구성 — 1팀 = 군인 2 + 저격수 1 (2~4팀은 아직 미정 → 그 차례엔 안 나온다)
   const TEAM_EVENTS = (() => {               // v410: 군인팀 출동 시점 = 경보 3단계(개판)부터 단계마다 도달할 때 + 다음 단계와의 중간 (데프콘 뒤로도 2.1배씩 계속)
     const th = []; let t = 0, d = STAR_BASE;
@@ -4098,7 +4098,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
 
   function updateStars() {}                   // v190: 별은 연출이 끝난 만큼만 채운다 (drawStars)
-  const CH_AL_AT = [5, 30, 160, 330, 540, 790, 1080, 1410, 1780, 2190];   // c505: 경계 뒤로 130 · 170 · 210 … (40씩)   // c436: 경보 10단계 — 누적 감염 수 (팬데믹 = 앞 간격 2배, 그 뒤는 268 × (1 + 0.039 n²), 종말 3000)
+  const CH_AL_AT = [5, 35 /* c719: 경계 30 → 35 */, 160, 330, 540, 790, 1080, 1410, 1780, 2190];   // c505: 경계 뒤로 130 · 170 · 210 … (40씩)   // c436: 경보 10단계 — 누적 감염 수 (팬데믹 = 앞 간격 2배, 그 뒤는 268 × (1 + 0.039 n²), 종말 3000)
   if (CHAPTER) { STAR_AT[3] = CH_AL_AT[3]; STAR_AT[4] = CH_AL_AT[4]; }   // c436: 1~5단계는 지금 5단계와 같은 내용 (기준 수만 새 표)
   const chALv = () => CHAPTER ? Math.max(stars, chAL) : stars;   // 보이는 경보 단계
   let chPolN = 0, chSolN = 0, chNoMix = false, chRobotAny = false;   // c437: chNoMix = 건널목 터렛 · 샷건을 직접 만들 때                  // c436: 계엄부터 새로 나오는 경찰 · 군인 수 (5명마다 1명 = 샷건 경찰 · 사각 로봇)
