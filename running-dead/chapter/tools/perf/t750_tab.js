@@ -1,0 +1,12 @@
+const { chromium } = require('playwright');
+const SAVE = { genes: 5, clr: { '1e': 1 }, sub: {}, up: { hp: 10, ahp: 10, atk: 10 }, tr: {}, seen: {}, tut: true, mig: 1, v2: 1, v3: 1, v4: 1, v5: 1, u2: 1, u3: 1, t655: 1, t668: 1, t670: 1, enh: { taser: 4 }, eq: { pistol: 3, book: 1, glove: 2 } };
+const V = process.argv[2];
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await ctx.addInitScript((sv) => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', 1); localStorage.setItem('rd_save_v1', JSON.stringify(sv)); } }, SAVE);
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file:///home/user/s/running-dead/chapter/' + V + '.html'); await p.waitForSelector('[data-eqs]', { timeout: 90000 }); await p.waitForTimeout(700);
+  console.log(await p.evaluate(() => [...document.querySelectorAll('.bt .ugb')].map((x) => x.textContent.trim() + ':' + Math.round(x.getBoundingClientRect().width)).join(' | ')));
+  await p.screenshot({ path: process.argv[3] + '_0.png' });
+  await p.click('[data-eqs]'); await p.waitForTimeout(400); await p.screenshot({ path: process.argv[3] + '_1.png' });
+  console.log(await p.evaluate(() => [...document.querySelectorAll('.eqr')].map((r) => r.textContent).join(' | ')), errs.join(';'));
+  await p.click('[data-eqs]'); await p.waitForTimeout(300); console.log('closed:', await p.evaluate(() => !document.querySelector('.eqr'))); await b.close(); })();

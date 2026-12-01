@@ -1,0 +1,12 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await ctx.addInitScript(() => { window.__seed = 145421; });
+  const p = await ctx.newPage(); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file://' + __dirname + '/../var/' + process.argv[2] + '.html');
+  await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 }); await p.waitForTimeout(800);
+  const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
+  await press('#ldx .go'); await p.waitForTimeout(1500); await press('.okBtn'); await p.waitForTimeout(1200); await press('.okBtn'); await p.waitForTimeout(800);
+  console.log(await p.evaluate(() => window.__rd.ev(`(() => { const sv0 = JSON.stringify(CH_SV.eq || {}); chEnhDrop('cash', 2, me.foot.x + 0.3, me.foot.z, me.space, 0.2, 0.4); chEqDrop('glove', me.foot.x + 0.3, me.foot.z, me.space); chEqDrop('pistol', me.foot.x - 0.3, me.foot.z, me.space); chEqDrop('glove', me.foot.x, me.foot.z + 0.3, me.space); return 'eq before ' + sv0; })()`)));
+  await p.waitForTimeout(2500);
+  console.log(await p.evaluate(() => window.__rd.ev(`'after ' + JSON.stringify(CH_SV.eq) + ' run ' + JSON.stringify(chRunEq) + ' hud ' + (chEqEl ? chEqEl.textContent : 'none')`)));
+  await p.screenshot({ path: process.argv[3], clip: { x: 0, y: 0, width: 220, height: 170 } }); await b.close(); })();
