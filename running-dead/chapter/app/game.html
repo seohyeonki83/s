@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c741</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c742</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3708,6 +3708,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         if (car.x <= B.x0 - m || car.x >= B.x1 + m || car.z <= B.z0 - m || car.z >= B.z1 + m) continue;
         const l = car.x - (B.x0 - m), r = B.x1 + m - car.x, u = car.z - (B.z0 - m), w = B.z1 + m - car.z, k = Math.min(l, r, u, w);
         if (k === l) car.x = B.x0 - m; else if (k === r) car.x = B.x1 + m; else if (k === u) car.z = B.z0 - m; else car.z = B.z1 + m;
+        if (car.gt && B.type === 'hill') { car.gtHillAt = clock; car.gtHN = k === l ? [-1, 0] : k === r ? [1, 0] : k === u ? [0, -1] : [0, 1]; }   /* c742: 건트럭이 산(맵 끝)에 밀려났다 — 바깥쪽 방향 */
       }
       if (!car.rev && Math.hypot(car.vx, car.vz) > 0.3) { const hw = Math.atan2(car.vz, car.vx); if (car.tank && !car.tkPh) { let d = hw - car.h; d = Math.atan2(Math.sin(d), Math.cos(d)); const st = 2.2 * dt; car.h += Math.abs(d) <= st ? d : Math.sign(d) * st; } else car.h = hw; }   /* c177: 장갑차는 천천히 돈다 */   /* c80: 후진 중엔 머리를 안 돌린다 */   // 앞 = 가는 쪽
     }
@@ -9234,6 +9235,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       car.gtSt = mv < spd * 0.5 * 0.3 ? car.gtSt + 1 : 0;
     }
     const go = (wx, wz, fast) => { const l = Math.hypot(wx, wz); if (l > 1e-6) { car.gtWX = wx / l; car.gtWZ = wz / l; } const sp = Math.hypot(car.vx, car.vz); car.tkV = spd; carSteer(car, wx, wz, (fast && sp > spd * 1.5 ? 40 : CAR_ACCEL) * dt); chGtHead(car, dt); };
+    if (car.gtPh !== 'back' && car.gtHillAt !== undefined && clock - car.gtHillAt < 0.15) car.gtHillS = (car.gtHillS || 0) + dt; else if (car.gtPh !== 'back') car.gtHillS = 0;   /* c742: 맵 끝에 붙어 미끄러지는 시간 */
+    if (car.gtHillS >= 2 && car.gtWX !== undefined) {   /* c742: 2초 넘게 미끄러졌다 → 들어가던 각도를 벽에 반사한 쪽으로 튕겨 나간다 */
+      const [nx, nz] = car.gtHN, dot = car.gtWX * nx + car.gtWZ * nz; let bx = car.gtWX - 2 * Math.min(0, dot) * nx + nx * 0.6, bz = car.gtWZ - 2 * Math.min(0, dot) * nz + nz * 0.6; const bl = Math.hypot(bx, bz) || 1;
+      car.gtPh = 'back'; car.gtT = 1.5; car.gtBX = bx / bl; car.gtBZ = bz / bl; car.gtB0X = car.x; car.gtB0Z = car.z; car.gtSt = 0; car.gtHillS = 0; car.tkPh = null; car.vx = car.gtBX * spd * 0.7; car.vz = car.gtBZ * spd * 0.7;   // 튕기듯 바로 그쪽으로
+    }
     if (car.gtSt >= 2 && car.gtWX !== undefined) {   // c631: 가려던 쪽으로 1초 못 움직였다 → 무조건 반대쪽으로 (앞뒤가 바뀐다) · 맴도는 방향도 바꾼다
       car.gtPh = 'back'; car.gtT = 1.8; car.gtBX = -car.gtWX; car.gtBZ = -car.gtWZ; car.gtB0X = car.x; car.gtB0Z = car.z; car.gtSt = 0; car.gtDir *= -1; car.tkPh = null;
       car.gtRevN = car.gtRvX !== undefined && Math.hypot(car.x - car.gtRvX, car.z - car.gtRvZ) < 4 ? (car.gtRevN || 0) + 1 : 1; car.gtRvX = car.x; car.gtRvZ = car.z;   // 같은 자리에서 몇 번째 막혔나
