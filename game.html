@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c806</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c808</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1306,7 +1306,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
 
   const BODY = 0.4 * 2 / 3 * 1.5;   // 부딪힘 반지름 (원보다 작게 — 붙어 서면 겹쳐 보인다). v51에 1/3 줄임, v88에 1.5배 (0.4). 나도 같다 (미는 힘 MY_FORCE는 그대로)
   const WEIGHT = 3;       // 무게 — 밀고 들어간 쪽은 막히고, 밀린 쪽은 1일 때(예전)의 1/WEIGHT만큼만 밀려난다
-  const MY_BODY = BODY;       // 내 부딪힘 반지름 (v52에 절반 → v61에 다른 몸과 같게 되돌림)
+  const CH_UK = CHAPTER ? 1.25 : 1;   /* c808: 유닛 콜라이더 배율 */
+  const MY_BODY = BODY * CH_UK;       // 내 부딪힘 반지름 (v52에 절반 → v61에 다른 몸과 같게 되돌림)
   const CH_MY_FORCE = 6;   /* c486: 5 → 6 */   /* c447: 4 → 5 (덩치가 되면 7) */   /* c446: 5 → 4 (덩치가 되면 5) */   /* c445: 7 → 5 */   // c376: 챕터 — 평소 내 미는 힘 (히드라 동료·유혹당한 사람은 MY_FORCE 기준 그대로)
   const MY_FORCE = 8;         // 내 미는 힘 = 다른 몸의 8배 (v52 2배 → v61 2배 더 → v90 2배 더) — 내가 밀면 상대가 그만큼 더 비켜나고, 남이 밀면 나는 그만큼 덜 밀린다
   const BITE_GAP = RADIUS;   // 물 때 두 원 중심 거리 = 반지름 → 반쯤 겹친다
@@ -1905,7 +1906,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   const chGunMat = new THREE.MeshBasicMaterial({ color: 0x1d2024, transparent: true, depthTest: false, depthWrite: false }), chSqGeo = new THREE.PlaneGeometry(RADIUS * 1.8, RADIUS * 1.8);
   function chAddGun(c, L, W, col) { if (col === 0x1a1d21 && c.turret) { c.mesh.geometry = chTurGeo; if (!c.turDome) { const d = new THREE.Mesh(chTurDome, chTurDomeMat); d.position.z = 0.006; d.renderOrder = 0.5; c.mesh.add(d); c.turDome = d;
-      for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2, L = new THREE.Mesh(chTurLeg, chTurLegMat); L.rotation.z = a; L.position.z = -0.002; L.renderOrder = c.mesh.renderOrder - 0.01; c.mesh.add(L); } }   /* c588: 땅에 박힌 고정대 4개 */ chGunShape(c, 'tgat'); return; }   /* c587: 터렛 = 동그란 몸 (사각과 같은 폭) + 가운데 포탑 + 기관포 */   /* c585: 터렛 = 기관포 */ if (c.aimGun) c.mesh.remove(c.aimGun);   /* c583: 있던 총은 바꿔 낀다 */ const g = new THREE.Mesh(new THREE.PlaneGeometry(L, W).translate(L / 2 + 0.05, 0, 0), col ? new THREE.MeshBasicMaterial({ color: col, transparent: true, depthTest: false, depthWrite: false }) : chGunMat); g.position.z = 0.012; g.renderOrder = 1; c.mesh.add(g); c.aimGun = g; }
+      for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2, L = new THREE.Mesh(chTurLeg, chTurLegMat); L.rotation.z = a; L.position.z = -0.002; L.renderOrder = c.mesh.renderOrder - 0.01; c.mesh.add(L); } }   /* c588: 땅에 박힌 고정대 4개 */ c.r = Math.max(c.r || 0, CH_TUR_EDGE * c.mesh.scale.x);   /* c807: 테두리에 맞는 콜라이더 */ chGunShape(c, 'tgat'); return; }   /* c587: 터렛 = 동그란 몸 (사각과 같은 폭) + 가운데 포탑 + 기관포 */   /* c585: 터렛 = 기관포 */ if (c.aimGun) c.mesh.remove(c.aimGun);   /* c583: 있던 총은 바꿔 낀다 */ const g = new THREE.Mesh(new THREE.PlaneGeometry(L, W).translate(L / 2 + 0.05, 0, 0), col ? new THREE.MeshBasicMaterial({ color: col, transparent: true, depthTest: false, depthWrite: false }) : chGunMat); g.position.z = 0.012; g.renderOrder = 1; c.mesh.add(g); c.aimGun = g; }
   const CH_GUN_SHAPE = {   // c583: 위에서 본 총 — [앞쪽 시작, 앞쪽 끝, 폭] 조각들 (몸 가운데 = 0, 몸 반지름 0.5)
     pistol: [[0.34, 0.62, 0.1], [0.6, 0.66, 0.06]],   /* c585: 몸 밖으로 살짝 */                                                     // 권총 — 아주 짧게
     rifle: [[0.0, 0.18, 0.17], [0.18, 0.47, 0.15], [0.47, 0.62, 0.13], [0.62, 0.71, 0.085], [0.69, 0.75, 0.12]],   // c605: 소총 — 짧고 굵고 뭉툭 (개머리 · 몸통 · 손잡이 · 짧은 총열 · 뭉툭한 끝)
@@ -1922,6 +1923,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     g.position.z = 0.012; c.mesh.add(g); c.aimGun = g;
   }
   const chRSqGeo = (() => { const h = RADIUS * 0.9, r = 0.13, S = new THREE.Shape(); S.moveTo(-h + r, -h); S.lineTo(h - r, -h); S.quadraticCurveTo(h, -h, h, -h + r); S.lineTo(h, h - r); S.quadraticCurveTo(h, h, h - r, h); S.lineTo(-h + r, h); S.quadraticCurveTo(-h, h, -h, h - r); S.lineTo(-h, -h + r); S.quadraticCurveTo(-h, -h, -h + r, -h); return new THREE.ShapeGeometry(S, 6); })();   // c584: 둥근 모서리 사각
+  const CH_TUR_EDGE = 0.66 + 0.064;   /* c807: 고정대 끝 (터렛 그림 반지름) */
   const chTurLeg = (() => { const g = new THREE.PlaneGeometry(0.34, 0.09).translate(0.3 + 0.17, 0, 0), p = new THREE.PlaneGeometry(0.128, 0.128).translate(0.66, 0, 0);   /* c590: 자리는 c588대로 밖 · 받침판만 20% 작게 */ const pos = [...g.attributes.position.array, ...p.attributes.position.array], idx = [...g.index.array, ...p.index.array.map((v) => v + 4)]; const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setIndex(idx); return G; })(), chTurLegMat = new THREE.MeshBasicMaterial({ color: 0x2b3037, transparent: true, depthTest: false, depthWrite: false });   // c588: 다리 + 끝의 받침판
   const chTurGeo = new THREE.CircleGeometry(RADIUS * 0.9, 40), chTurDome = new THREE.CircleGeometry(RADIUS * 0.52, 32), chTurDomeMat = new THREE.MeshBasicMaterial({ color: 0x5f6875, transparent: true, depthTest: false, depthWrite: false });   // c587
   const chOctGeo = new THREE.CircleGeometry(RADIUS * 1.04, 8, Math.PI / 8);   // c583: 샷건 경찰 — 팔각형 몸
@@ -1939,7 +1941,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     c.mesh.geometry = chREmpty;   // 원래 몸(돌지 않음)은 그리지 않는다
   }
   function chMakeRobot(c) { if (c.robot) return;   // c505: 두 번 안 바뀐다                    // c436: 사각 로봇 — 군인 바탕 · 체력 2배 · 몸 1.5배 · 감염 안 됨(체력 0이면 터짐) · 현금 · 다이아몬드에 반응 안 함
-    chRobotAny = true; c.robot = true; c.noLure = true; c.hp = c.maxHp = c.maxHp / (c.hp105 ? 1.05 : 1) / (c.hp110 ? 1.1 * 1.1 : 1) * 1.6 * 0.95 * 1.05 * 1.1 /* c772 · c766 */ /* c751: 사각 로봇 체력 5% */;   /* c718: 군인 올림은 안 붙는다 */   /* c554: 사각 로봇 체력 20% 줄임 (2 → 1.6배) */ c.r = BODY * 1.35; c.halfH = RADIUS * 1.35; c.mesh.scale.setScalar(1.35);   /* c584: 크기 10% 줄임 (1.5 → 1.35) */
+    chRobotAny = true; c.robot = true; c.noLure = true; c.hp = c.maxHp = c.maxHp / (c.hp105 ? 1.05 : 1) / (c.hp110 ? 1.1 * 1.1 : 1) * 1.6 * 0.95 * 1.05 * 1.1 /* c772 · c766 */ /* c751: 사각 로봇 체력 5% */;   /* c718: 군인 올림은 안 붙는다 */   /* c554: 사각 로봇 체력 20% 줄임 (2 → 1.6배) */ c.r = BODY * 1.35 * CH_UK /* c808 */; c.halfH = RADIUS * 1.35; c.mesh.scale.setScalar(1.35);   /* c584: 크기 10% 줄임 (1.5 → 1.35) */
     c.mesh.geometry = chRSqGeo; c.mesh.material.color.setHex(0x2f5a1a); c.baseCol = 0x2f5a1a;   /* c584: 모서리 살짝 뭉툭 */   /* c562: 회색 → 진한 녹색 (군인 0x556b2f보다 진하게) */ chGunShape(c, 'gatling');   /* c584: 기관포 */ chRoboBody(c);   /* c805 */
   }
   function chRobotDie(c) {                     // c436: 로봇 — 차처럼 터지고 사라진다 (경험치 1)
@@ -2775,7 +2777,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     scene.add(mesh);
     const b = { kind, mesh, foot: new THREE.Vector3(x, 0, z), vel: new THREE.Vector2(), fixed: false, split: null, splitT: 0, hp: 0, maxHp: 0, atkT: 0, lungeT: -1 };
     b.px = x; b.pz = z;                       // 걸음 전 자리 (벽을 넘었는지 볼 때)
-    b.r = BODY;                               // 부딪힘 반지름 (나만 MY_BODY)
+    b.r = BODY * (kind === 'safe' ? 1 : CH_UK);   /* c808 */   // 부딪힘 반지름 (나만 MY_BODY)
     b.force = 1;                              // 미는 힘 (나만 MY_FORCE)
     b.space = spaceOf(x, z);                  // 들어 있는 건물 (밖이면 null) — 같은 공간끼리만 서로 본다
     bodies.push(b); if (chSwG) chSwAdd(b);
@@ -4566,7 +4568,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (let i = 0; i < 10; i++) { const g = i / 10 * Math.PI * 2; puff(x, 0.3, zz, 0x7ed321, 0.3, 0.8, 0.45, Math.cos(g) * 2, 0.3, Math.sin(g) * 2, 0.85); }
     gainXp(); callPolice(t.foot);
   }
-  function chMini(c) { c.mini = true; c.mesh.scale.setScalar(0.5); if (!c.mut) { c.mesh.material.color.setHex(0x8cff4a);   /* c472: 밝은 녹색 · c427: 연분홍 */ c.force = 1 / 3;   /* c411: 미는 힘 = 보통 좀비의 3분의 1 */ } }   /* c384 · c386: 작은 좀비 색 — 동료(0x8aa4f5)보다 40% 밝게 */   // c370: 작은 좀비 그림 (변이가 풀려도 다시 이 크기) · c371: 그림만 반 — 몸(부딪힘 크기)·미는 힘은 보통 좀비와 같다
+  function chMini(c) { c.mini = true; c.mesh.scale.setScalar(0.5); c.r = 0.3;   /* c808: 작은 좀비 콜라이더 0.3 */ if (!c.mut) { c.mesh.material.color.setHex(0x8cff4a);   /* c472: 밝은 녹색 · c427: 연분홍 */ c.force = 1 / 3;   /* c411: 미는 힘 = 보통 좀비의 3분의 1 */ } }   /* c384 · c386: 작은 좀비 색 — 동료(0x8aa4f5)보다 40% 밝게 */   // c370: 작은 좀비 그림 (변이가 풀려도 다시 이 크기) · c371: 그림만 반 — 몸(부딪힘 크기)·미는 힘은 보통 좀비와 같다
   function makeZombie(b) {
     if (false && CHAPTER && b.sniper && b.kind === 'citizen') { const pool = CH_ITEMS.filter((k) => ITEM[k] && ITEM[k].passive && !chFull(k)); if (pool.length) { const sp = spaceOf(b.foot.x, b.foot.z) || b.space || null; let x = b.foot.x, z = b.foot.z; if (sp) { x = Math.max(sp.x0 + 0.7, Math.min(sp.x1 - 0.7, x)); z = Math.max(sp.z0 + 0.7, Math.min(sp.z1 - 0.7, z)); } dropPickup(pool[Math.floor(Math.random() * pool.length)], x, z, sp); pickups[pickups.length - 1].snip = true; } }   /* c612: 저격수 장비는 거리·벽 상관없이 나한테 날아온다 */   // c505: 저격수 → 장비 하나 · c514: 실제 서 있는 공간 안쪽에 떨군다
     if (CHAPTER && b.home && b.home.x0 !== undefined) { const P = b.home.parent || b.home; if (P.called === 1) P.lost = true; }   // c54: 문이 부서진 건물 안 사람이 감염됐다 → 두 번째 출동
@@ -6996,7 +6998,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     z.hp = z.maxHp;                           // 체력 가득
     z.mesh.material.color.setHex(MUT_COL[type]);
     z.speed = SPEED * legK() * (type === 'armor' ? MUT_SPEED : 1);      // v304: 변이 좀비 이동 속도 +25% — c313: 덩치만 (히드라는 일반 좀비와 같다)
-    if (type === 'armor') { z.r = BODY * 1.5; z.halfH = RADIUS * 1.5; z.mesh.scale.setScalar(1.5); z.force = CHAPTER ? chArmF(z) : MY_FORCE * 1.3;   /* c430 */   /* c420: 덩치 미는 힘 10 */   /* c106: 덩치 무게 11 */   /* c105: +2 (10.4 → 12.4) */   /* v464: 덩치 미는 힘 30% 증가 (8 → 10.4) */ z.baseMaxHp = z.maxHp; z.maxHp *= 3; z.hp = z.maxHp; }   /* v302: 덩치 최대 체력 3배 (변이 동안) */   // v295: 덩치 2.5 → 1.5배 (3/2, 부딪힘도)   // 덩치 2.5배 (부딪힘도), 미는 힘 = 나
+    if (type === 'armor') { z.r = BODY * 1.5 * CH_UK; z.halfH = RADIUS * 1.5; z.mesh.scale.setScalar(1.5); z.force = CHAPTER ? chArmF(z) : MY_FORCE * 1.3;   /* c430 */   /* c420: 덩치 미는 힘 10 */   /* c106: 덩치 무게 11 */   /* c105: +2 (10.4 → 12.4) */   /* v464: 덩치 미는 힘 30% 증가 (8 → 10.4) */ z.baseMaxHp = z.maxHp; z.maxHp *= 3; z.hp = z.maxHp; }   /* v302: 덩치 최대 체력 3배 (변이 동안) */   // v295: 덩치 2.5 → 1.5배 (3/2, 부딪힘도)   // 덩치 2.5배 (부딪힘도), 미는 힘 = 나
     else { z.force = MY_FORCE * 0.5; if (CHAPTER) { z.baseMaxHp = z.maxHp; z.maxHp *= 2; z.hp = z.maxHp; } }   /* c489: 히드라 최대 체력 2배 (변이 동안) */            // 히드라: 미는 힘 = 나의 50%
     if (CHAPTER && chCatB()) { z.catK = 1 + chCatB(); z.maxHp *= z.catK; z.hp = z.maxHp; }   // c420: 촉매제 — 변이 동안 최대 체력 +5%씩 (풀리면 원래대로)
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; puff(z.foot.x, 0.4, z.foot.z, MUT_COL[type], 0.5, 1.4, 0.5, Math.cos(a) * 3, 0.4, Math.sin(a) * 3, 0.85); }
@@ -7009,7 +7011,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     // c21: 체력 회복 없음
     // c373: 촉매제 최대 체력 효과 없앰 (c282)
     me.mesh.material.color.setHex(MUT_COL[type]);
-    if (type === 'armor') { me.r = BODY * 1.5; me.halfH = RADIUS * 1.5; me.mesh.scale.setScalar(1.5); me.force = CHAPTER ? chArmF(me) : MY_FORCE * 1.3; }   /* c430 */   /* c420: 10 */   /* c105 */
+    if (type === 'armor') { me.r = BODY * 1.5 * CH_UK; me.halfH = RADIUS * 1.5; me.mesh.scale.setScalar(1.5); me.force = CHAPTER ? chArmF(me) : MY_FORCE * 1.3; }   /* c430 */   /* c420: 10 */   /* c105 */
     if (CHAPTER && chCatB()) { me.catK = 1 + chCatB(); me.maxHp *= me.catK; me.hp = Math.min(me.maxHp, me.hp * me.catK); }   // c420: 촉매제 — 변이한 나도
     me.speed = meSpeed();
     for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; puff(me.foot.x, 0.4, me.foot.z, MUT_COL[type], 0.6, 1.6, 0.55, Math.cos(a) * 3.5, 0.4, Math.sin(a) * 3.5, 0.9); }
@@ -7019,7 +7021,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     z.mut = null;
     if (z.catK) { z.maxHp /= z.catK; z.hp = Math.min(z.hp, z.maxHp); z.catK = 0; }   // c282: 변이가 풀리면 원래 최대 체력
     z.mesh.material.color.setHex(COLOR.ally);   // v371: 흰색 없앰 (불꽃으로 표시)   // v369: 스팀팩 맞은 동료는 흰색으로
-    z.r = BODY; delete z.halfH; z.mesh.scale.setScalar(1); z.force = 1; if (z.mini) chMini(z);   /* c370 */
+    z.r = BODY * CH_UK; delete z.halfH; z.mesh.scale.setScalar(1); z.force = 1; if (z.mini) chMini(z);   /* c370 */
     if (z.baseMaxHp) { z.maxHp = z.baseMaxHp; delete z.baseMaxHp; }   // v302: 덩치 3배 체력 원래대로
     z.speed = SPEED * legK();                 // v304: 속도도 원래대로
     z.hp = Math.min(z.hp, z.maxHp);
@@ -8566,7 +8568,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chBoss(B, type, x, z) {             // 변이 좀비가 되는 사람 — 덩치 좀비만 한 몸, 무기 없이 주황처럼 때린다 (넉백 없음). 덩치형: 체력 4배·공격력 2배 / 히드라형: 체력 2배·공격력 4배 (자경단 기준). 머리 위 변이 주사 색 다이아몬드
     const c = chPut(x, z, B, 'attacker', B);
     c.boss = type; c.mesh.material.color.setHex(CH_PINK); chSoftOff(c);   /* c84 */   // c55: 변이 좀비가 될 사람은 분홍
-    if (type === 'armor') { c.r = BODY * 1.5; c.halfH = RADIUS * 1.5; c.mesh.scale.setScalar(1.5); }   // c55: 덩치가 될 사람만 크다 — 히드라가 될 사람은 보통 크기 (다이아몬드로 알아본다)
+    if (type === 'armor') { c.r = BODY * 1.5 * CH_UK; c.halfH = RADIUS * 1.5; c.mesh.scale.setScalar(1.5); }   // c55: 덩치가 될 사람만 크다 — 히드라가 될 사람은 보통 크기 (다이아몬드로 알아본다)
     c.hp = c.maxHp = GUARD_HP * (type === 'armor' ? 4 : 2) * 0.95 * 0.9 * 1.1 * 0.95 * CH_E7H; c.hpDisp = c.hp;   /* c555 */   /* c230 · c232 · c245 */   /* c153 */ c.dmgK = type === 'armor' ? 2 : 4;
     const g = new THREE.Group();
     const mk = (sz, col, zz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), new THREE.MeshBasicMaterial({ color: col, transparent: true, depthTest: false, depthWrite: false })); m.rotation.z = Math.PI / 4; m.position.z = zz; m.renderOrder = 1; return m; };
@@ -8578,7 +8580,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chBossTurn(b) {                     // 감염됐다 → 영구 변이 (덩치는 덩치 크기, 히드라는 보통 크기) + 검은 테두리
     const t = b.boss; b.boss = null; b.dmgK = 0;
     // c104: 다이아몬드 표시는 떼지 않는다 (얻은 변이 좀비 표시)
-    b.r = BODY; delete b.halfH; b.mesh.scale.setScalar(1);
+    b.r = BODY * CH_UK; delete b.halfH; b.mesh.scale.setScalar(1);
     mutate(b, t); pendingAward.push('mut:' + t); chMutFoc.push(b);   /* c449 */   /* c316: 동료 획득창 */   // c56: 검은 테두리는 뺐다 (테두리는 변이한 나만)
     if (t === 'armor') { b.maxHp = 380 * HPK * 0.9 * CH_UPK.ahp; b.hp = Math.min(b.hp, b.maxHp); }   /* c591: 분홍에서 얻은 덩치도 동료 체력 성장 */   /* c478 */ else b.maxHp *= 1.0;   /* c164: 얻은 덩치 342로 되돌림 */   /* c163: 얻은 덩치 365.9 */   /* c136: 얻은 덩치 342 (히드라는 동료 체력에서 따라 내려간다) */   /* c115: 3분의 2로 (570 → 380 · 히드라 142 → 95) */   /* c106: 얻은 덩치 체력 570 */ b.hp = b.maxHp;   // c100 · c104: 얻은 덩치는 체력 2.4배 · 얻은 히드라는 1.5배
   }
@@ -9241,7 +9243,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chSfTag = sv; chNoMix = false;
     t.robot = t.turret = true; t.noLure = true; t.fixed = true; t.met = true; t.sleep = false; t.tick = 0;
     t.r = BODY * 1.35; t.halfH = RADIUS * 1.35; t.mesh.scale.setScalar(1.35); t.mesh.geometry = chSqGeo; t.mesh.material.color.setHex(0x4d5560); chAddGun(t, 0.6, 0.2, 0x1a1d21);
-    for (const L of t.mesh.children.slice()) if (L.geometry === chTurLeg) t.mesh.remove(L);   // 땅에 박는 고정대는 뺀다
+    for (const L of t.mesh.children.slice()) if (L.geometry === chTurLeg) t.mesh.remove(L); t.r = BODY * 1.35;   /* c807: 건트럭 포탑은 원래 크기 */   // 땅에 박는 고정대는 뺀다
     const i = bodies.indexOf(t); if (i >= 0) bodies.splice(i, 1);
     for (const o of [t.hpBar, t.icon, t.gauge]) if (o) { o.visible = false; scene.remove(o); }
     t.atkT = 0.5; t.burstN = 0; t.space = null; t.gtCar = car; if (t.so95) { t.so95 = false; t.maxHp /= 0.95; t.hp = t.maxHp; } if (t.hp110) { t.hp110 = false; t.maxHp /= 1.1 * 1.1; t.hp = t.maxHp; }   /* c754: 건트럭 포탑 사수는 그대로 */ car.gtP = t; car.gtPh = 'orbit'; car.gtDir = Math.random() < 0.5 ? 1 : -1; car.gtSt = 0;
