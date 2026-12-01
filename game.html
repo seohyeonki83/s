@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c738</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c739</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2756,7 +2756,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (type) {
       c.mesh.material.color.setHex(COLOR[type]);
       c.hp = c.maxHp = c.sniper ? POLICE_HP * 2 * 1.1 / 2 :   /* v540: 저격수 체력 = 군인의 절반 (184.8) */ c.police ? POLICE_HP * (c.soldier ? 2 * 1.1 : 0.95 * (CHAPTER ? 1.1 : 1) /* c716: 경찰 체력 10% */) :   /* v517: 군인 체력 10% 상승 (336 → 369.6) */   /* v497: 경찰 체력 5%만 줄임 (168 → 159.6) */ GUARD_HP * (c.guard ? 0.95 : 1) * (CHAPTER ? 0.9 : 1);   /* c97: 노랑·주황·빨강 체력 10% 줄임 */   /* v497: 주황(수비형) 체력 5%만 줄임 (200 → 190) */   /* v494: 경찰만 체력 10% 줄임 (168 → 151.2) */   /* v459: 군인 체력 1/3 줄임 (504 → 336) */   /* v441: 군인 체력 2배 (252 → 504), 저격수는 17.6 그대로 */   // v439: 저격수 체력 = 군인의 7% (약 17.6) — v397~v438은 0 (바로 덮치기)
-      if (CHAPTER) c.hp = c.maxHp = c.maxHp * 0.95 * 0.9 * 1.1 * 0.95;   /* c718: 경찰 · 군인 5% */ if (CHAPTER && c.police && !c.sniper) { c.hp = c.maxHp = c.maxHp * 1.05; c.hp105 = true; }   /* c736: c734 취소 */   /* c714: 노랑 · 주황 15% 깎음 */ if (CHAPTER && (c.guard || c.attacker)) { c.hp = c.maxHp = c.maxHp * 0.85 * (c.attacker ? 1.05 : 1) /* c736: 주황 · 빨강 5% (c735 10% 취소) */; c.hp85 = true; }   // c153: 적 체력 5% 줄임 · c230: 10% 더 · c232: 10% 올림 · c245: 5% 줄임
+      if (CHAPTER) c.hp = c.maxHp = c.maxHp * 0.95 * 0.9 * 1.1 * 0.95;   /* c718: 경찰 · 군인 5% */ if (CHAPTER && c.police && !c.sniper) { c.hp = c.maxHp = c.maxHp * 1.05; c.hp105 = true; }   /* c736: c734 취소 */   /* c714: 노랑 · 주황 15% 깎음 */ if (CHAPTER && (c.guard || c.attacker)) { c.hp = c.maxHp = c.maxHp * 0.85 * (c.attacker ? 1.05 : 1) * 0.95 /* c739: 노랑 · 주황 · 빨강 5% 낮춤 */ /* c736: 주황 · 빨강 5% (c735 10% 취소) */; c.hp85 = true; }   // c153: 적 체력 5% 줄임 · c230: 10% 더 · c232: 10% 올림 · c245: 5% 줄임
       addHpBar(c, hpFoeMat);
     }
     if (c.police) {                      // 쏠 때 번쩍이는 노란 선 (원 밑에 깔린다)
@@ -3090,7 +3090,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (d && (!zz || Math.hypot(zz.foot.x - c.foot.x, zz.foot.z - c.foot.z) > bd)) {
         const ux = d.x - c.foot.x, uz = d.z - c.foot.z, ul = Math.hypot(ux, uz) || 1;
         c.shotT = 0; c.shotAt = d; c.recoilT = 0; c.recoilX = -ux / ul; c.recoilZ = -uz / ul; c.vel.set(0, 0);
-        landHit(c, d, c.sniper ? CH_DMG_SN : c.soldier ? CH_DMG_SO * (c.turret ? 8 : 4) : 37 / (CH_EMUL * CH_E7) /* c736: c734 취소 — 경찰 37 */);
+        landHit(c, d, c.sniper ? CH_DMG_SN : c.soldier ? CH_DMG_SO * (c.robot ? 1 : 0.95) * (c.turret ? 8 : 4) : 37 * 0.95 / (CH_EMUL * CH_E7) /* c739: 경찰 · 군인 5% 낮춤 */);
         c.atkT = HIT_EVERY * (c.sniper ? 4 : 1);
       }
     }
@@ -3461,7 +3461,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true;
       }
     }
-    const base = CHAPTER ? (c.sniper ? CH_DMG_SN : c.soldier ? CH_DMG_SO : 37 / (CH_EMUL * CH_E7) /* c736: c734 취소 — 경찰 37 */) : POLICE_DAMAGE * (c.sniper ? 3 * 0.8 * 0.9 * 2.4 * 0.9 * 0.9 /* v578: 10% 하강 (62.8) */ /* v552: 10% 하강 (69.8) */ /* v547: 시험 맵 값 적용 — 공격력 2.4배 (77.5) */ :   /* v462: 10% 더 줄임 (v460: 20%) */ c.soldier ? 1.2 / 4 * 0.9 * 0.9 /* v578: 10% 하강 */ :   /* v462: 군인 데미지 10% 줄임 */ 0.95);   /* v494: 경찰 공격력 5% 줄임 */   // v396: 저격수 3배 · v410: 군인은 경찰의 120%를 4발에 나눠서
+    const base = CHAPTER ? (c.sniper ? CH_DMG_SN : c.soldier ? CH_DMG_SO * (c.robot ? 1 : 0.95) : 37 * 0.95 / (CH_EMUL * CH_E7) /* c739: 경찰 · 군인 5% 낮춤 */) : POLICE_DAMAGE * (c.sniper ? 3 * 0.8 * 0.9 * 2.4 * 0.9 * 0.9 /* v578: 10% 하강 (62.8) */ /* v552: 10% 하강 (69.8) */ /* v547: 시험 맵 값 적용 — 공격력 2.4배 (77.5) */ :   /* v462: 10% 더 줄임 (v460: 20%) */ c.soldier ? 1.2 / 4 * 0.9 * 0.9 /* v578: 10% 하강 */ :   /* v462: 군인 데미지 10% 줄임 */ 0.95);   /* v494: 경찰 공격력 5% 줄임 */   // v396: 저격수 3배 · v410: 군인은 경찰의 120%를 4발에 나눠서
     landHit(c, z, z === me && hasVest ? base * vestK(lvE('vest')) : base);   // 방탄복 — 내 총알 피해 감소 (v201)
     if (c.sniper && isZombie(z)) sniperHit(c, z);
     else if (c.soldier && isZombie(z)) soldierHit(c, z);   // v478
@@ -6108,7 +6108,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (b.lungeT >= 0) {                    // 때리는 모션 시간 — 붙는 순간 데미지
         const before = b.lungeT;
         b.lungeT += dt;
-        if (before < LUNGE_IN && b.lungeT >= LUNGE_IN && b.lungeVictim) { landHit(b, b.lungeVictim, isZombie(b) ? zDamage(b) : (CHAPTER && b.attacker ? (b.boss ? CH_DMG_RED : b.vig ? 35 / (CH_EMUL * CH_E7) : 30 / (CH_EMUL * CH_E7)   /* c724: 실제 한 방 빨강 35 · 주황 30 (landHit 배율을 미리 나눔 · 스테이지 강화는 그대로 곱해진다) */) : CHAPTER ? 15 / (CH_EMUL * CH_E7) /* c727: 노랑 실제 한 방 15 */ : DAMAGE) * (b.dmgK || 1)   /* c235 */); b.lungeVictim = null; }   // 좀비 공격력 = 강한 팔 반영 (v201)
+        if (before < LUNGE_IN && b.lungeT >= LUNGE_IN && b.lungeVictim) { landHit(b, b.lungeVictim, isZombie(b) ? zDamage(b) : (CHAPTER && b.attacker ? (b.boss ? CH_DMG_RED : b.vig ? 35 * 0.95 / (CH_EMUL * CH_E7) : 30 * 0.95 / (CH_EMUL * CH_E7) /* c739: 5% 낮춤 */   /* c724: 실제 한 방 빨강 35 · 주황 30 (landHit 배율을 미리 나눔 · 스테이지 강화는 그대로 곱해진다) */) : CHAPTER ? 15 * 0.95 / (CH_EMUL * CH_E7) /* c727: 노랑 실제 한 방 15 */ : DAMAGE) * (b.dmgK || 1)   /* c235 */); b.lungeVictim = null; }   // 좀비 공격력 = 강한 팔 반영 (v201)
         if (b.lungeT >= LUNGE_IN + LUNGE_OUT) b.lungeT = -1;
       }
     }
@@ -8987,7 +8987,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (c.aimGun) { c.mesh.remove(c.aimGun); c.aimGun = null; } if (c.sg) { c.sg = false; c.baseCol = undefined; c.mesh.geometry = circleGeo; }   /* c583: 하양 · 노랑으로 바뀌면 총도 내려놓는다 */
     c.mesh.material.color.setHex(COLOR[to === 'guard' ? 'guard' : 'citizen']);
     if (!c.soft) { c.soft = true; c.sight *= CH_SOFT_SIGHT; }
-    if (to === 'guard') { c.hp = c.maxHp = CH_SK * CH_E7H * GUARD_HP * 0.95 * 0.9 * 0.95 * 0.9 * 1.1 * 0.95 * 0.85;   /* c714: 노랑 15% 깎음 */   /* c555 */   /* c505 */   /* c230 · c232 · c245 */ if (!c.hpBar) addHpBar(c, hpFoeMat); }
+    if (to === 'guard') { c.hp = c.maxHp = CH_SK * CH_E7H * GUARD_HP * 0.95 * 0.9 * 0.95 * 0.9 * 1.1 * 0.95 * 0.85 * 0.95;   /* c739 · c714 */   /* c555 */   /* c505 */   /* c230 · c232 · c245 */ if (!c.hpBar) addHpBar(c, hpFoeMat); }
     else { c.hp = c.maxHp = 0; if (c.hpBar) { scene.remove(c.hpBar); c.hpBar = null; } }
     c.hpDisp = c.hp; enterNormal(c);
   }
