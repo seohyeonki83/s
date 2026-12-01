@@ -1,0 +1,1 @@
+C806_R = [('chRBodyOut = chRRect(CH_RB_H * 1.12, CH_RB_H, 0.13), chRBodyIn = chRRect(CH_RB_H * 1.12 - 0.07, CH_RB_H - 0.07, 0.09);', 'chRBodyOut = chRRect(CH_RB_H * 1.12, CH_RB_H, 0.13).scale(0.9, 0.9, 1), chRBodyIn = chRRect(CH_RB_H * 1.12 - 0.07, CH_RB_H - 0.07, 0.09).scale(0.9, 0.9, 1);   /* c806: 몸통 10% 작게 */')]
