@@ -1,0 +1,12 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.addInitScript(() => { window.__seed = 145421; });
+  const p = await ctx.newPage(); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file://' + __dirname + '/../var/' + process.argv[2] + '.html');
+  await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 }); await p.waitForTimeout(800);
+  const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
+  await press('#ldx .go'); await p.waitForTimeout(1500); await press('.okBtn'); await p.waitForTimeout(1200); await press('.okBtn'); await p.waitForTimeout(800);
+  await p.evaluate(() => window.__rd.ev(`(() => { window.__mk = {}; const o = strike; strike = (a, v) => { o(a, v); if (a.kind === 'citizen') queueMicrotask(() => { const k = a.vig ? 'red' : a.attacker ? 'orange' : a.guard ? 'yellow' : 'other'; (window.__mk[k] = window.__mk[k] || []).push(+a.atkT.toFixed(3)); }); }; me.hp = me.maxHp = 1e7; const A = { x0: -1, z0: -1, x1: 1, z1: 1 }; chNoMix = true;
+    const g = addCitizen(me.foot.x + 0.9, me.foot.z, A, 'guard'); g.met = true; landHit(me, g, 1); const o2 = addCitizen(me.foot.x - 0.9, me.foot.z, A, 'attacker'); o2.met = true; const r = addCitizen(me.foot.x, me.foot.z + 0.9, A, 'attacker'); chVig(r); r.met = true; })()`));
+  await p.waitForTimeout(9000);
+  console.log(JSON.stringify(await p.evaluate(() => Object.fromEntries(Object.entries(window.__mk).map(([k, v]) => [k, v.slice(0, 3)]))))); await b.close(); })();
