@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c731</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c732</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3175,7 +3175,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       c.tick = 0;                             // 곧바로 주변을 보고 도망 방향을 정한다
       return;
     }
-    if (gap(c.foe) <= MELEE && c.atkT <= 0) { strike(c, c.foe); c.atkT = HIT_EVERY; }
+    if (gap(c.foe) <= MELEE && c.atkT <= 0) { strike(c, c.foe); c.atkT = HIT_EVERY / (CHAPTER && !c.police ? 1.15 : 1) /* c732: 노랑 · 주황 · 빨강 15% 빠르게 */; }
   }
 
   // 공격형 (좀비를 보면 패닉 대신 싸움 시작, 먼저 맞아도 싸움 시작):
@@ -3200,7 +3200,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (d > MELEE || !chSameSp(z.space, c.space)) { steer(c.vel, toward(c, z.foot.x, z.foot.z, PANIC_SPEED * (c.soft ? CH_SOFT_MOVE : 1)), ACCEL * dt); return; }   /* c84 */   // v296: 다른 공간이면 문으로 들어가서 때린다
     c.locked = true;                            // 근접 거리에 붙었다 = 때리기 시작 → 이 상대로 고정
     steer(c.vel, wantV.set(0, 0), ACCEL * dt);
-    if (c.atkT <= 0) { strike(c, z); c.atkT = HIT_EVERY; }
+    if (c.atkT <= 0) { strike(c, z); c.atkT = HIT_EVERY / (CHAPTER && !c.police ? 1.15 : 1) /* c732: 노랑 · 주황 · 빨강 15% 빠르게 */; }
   }
 
   // 경찰 (공격형과 같다 — 좀비를 보면 경계 뒤 패닉 대신 싸움, 먼저 맞아도 싸움. 싸우는 동안 인지거리 = 시야):
@@ -6552,7 +6552,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!t) return false;
     if (rng) { if (c.atkT <= 0) { shoot(c, t); c.atkT = HIT_EVERY * (c.sniper ? 4 : 1); if (c.sniper) c.shotStop = 0.3; } return false; }   // 쏘고 다이아몬드 쪽으로 (저격수는 쏠 때 잠깐 선다)
     if (bd > MELEE) { const sp = PANIC_SPEED * (c.police ? POLICE_PACE : 1) * (c.guard ? GUARD_PACE : 1) * (c.soft ? CH_SOFT_MOVE : 1); steer(c.vel, toward(c, t.foot.x, t.foot.z, sp), ACCEL * dt); return true; }
-    c.vel.set(0, 0); if (c.atkT <= 0) { strike(c, t); c.atkT = HIT_EVERY; }
+    c.vel.set(0, 0); if (c.atkT <= 0) { strike(c, t); c.atkT = HIT_EVERY / (CHAPTER && !c.police ? 1.15 : 1) /* c732: 노랑 · 주황 · 빨강 15% 빠르게 */; }
     return true;
   }
   function enterLured(c) { c.diaF = CHAPTER && chBr.cash === 'dia' && c.maxHp > 0 && Math.random() < chBrR('cash', 'dia') / 6;   /* c429: 다이아몬드 — 싸우는 쪽으로 바뀔 확률 */ c.state = 'lured'; c.lureAlert = false; c.foe = null; c.locked = false; c.lureHit = 0; c.pickT = 0; c.lureT = 0; }
