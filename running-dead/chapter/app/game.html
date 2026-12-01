@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c791</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c792</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1702,6 +1702,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const CH_WALL_T = { house: 3 * 0.7, labm: 3 * 0.7, labw: 3 * 0.7,   /* c332: 방 구간 사이 벽 = 집 벽 */ store: 3 * 0.7 * 1.5, bank: 4.2, fire: 4.2, mart: 4.2, hospital: 4.2, library: 4.2, conv: 4.2, gym: 4.2, police: 4.2, army: 4.2, mbase: 3 * 0.7 * 1.5 * 4, bks: 4.2, chk: 4.2 };   /* c539: 메인 기지 벽 = 창고의 4배 */   /* c213: 집 70% · 창고 집의 1.5배 · 랜드마크 집의 2배 */   // c200: 벽 체력 = 집 문의 몇 배
   const chWallBs = [], chWallObjs = [];
   { const hs = buildings.filter((B) => B.type === 'house' && !B.parent), sl = (w) => Math.hypot(w[2] - w[0], w[3] - w[1]);
+    for (const B of buildings) { if (B.parent || !B.side || !(B.rooms || []).some((J) => J.type === 'jail')) continue;   /* c792: 철창에 걸친 바깥 문은 철창 밖 몫만 남긴다 (너무 좁으면 닫는다 · 정문은 안 닫는다) */
+      for (const J of B.rooms.filter((Q) => Q.type === 'jail')) for (const L of B.locks) { const w = L.w || DOOR, hz = L.side === 'n' || L.side === 's', c = hz ? L.cx : L.cz, k = hz ? L.cz : L.cx;
+        if (!(hz ? Math.abs(k - J.z0) < 0.05 || Math.abs(k - J.z1) < 0.05 : Math.abs(k - J.x0) < 0.05 || Math.abs(k - J.x1) < 0.05)) continue;
+        const jl = (hz ? J.x0 : J.z0) - 0.15, jh = (hz ? J.x1 : J.z1) + 0.15, a = c - w / 2, b = c + w / 2; if (b <= jl || a >= jh) continue;
+        const P = b - Math.max(a, jh) > Math.min(b, jl) - a ? [Math.max(a, jh), b] : [a, Math.min(b, jl)], nw = P[1] - P[0];
+        if (nw < 1.2 && !L.front) { L.merged = true; L.jailCut = true; continue; } L.w = Math.max(1.2, nw); const nc = (P[0] + P[1]) / 2; if (hz) L.cx = nc; else L.cz = nc; L.jailCut = true; } }
     const jailS = chRooms.filter((R) => R.type === 'jail').flatMap((J) => J.walls);   // c275: 철창 네 변
     const chOnJail = (q, tol = 1e-6) => jailS.some((s) => { const hz = q[1] === q[3]; if ((s[1] === s[3]) !== hz) return false; const A = hz ? 0 : 1; if (Math.abs(s[1 - A] - q[1 - A]) > tol) return false;
       return Math.min(Math.max(s[A], s[2 + A]), Math.max(q[A], q[2 + A])) - Math.max(Math.min(s[A], s[2 + A]), Math.min(q[A], q[2 + A])) > 0.05; });

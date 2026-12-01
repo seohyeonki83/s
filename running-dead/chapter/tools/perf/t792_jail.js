@@ -1,0 +1,10 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await ctx.addInitScript(() => { window.__seed = 145421; });
+  const p = await ctx.newPage(); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file://' + __dirname + '/../var/' + process.argv[2] + '.html');
+  await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 }); await p.waitForTimeout(800);
+  const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
+  await press('#ldx .go'); await p.waitForTimeout(1500); await press('.okBtn'); await p.waitForTimeout(1200); await press('.okBtn'); await p.waitForTimeout(600);
+  console.log(await p.evaluate(() => window.__rd.ev(`(() => { const B = buildings.find((b) => !b.parent && b.type === 'army' && b.safe && bodies.includes(b.safe)); if (!B) return 'none'; B.everOpen = true; paused = true; const cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2; me.foot.x = cx; me.foot.z = B.z1 + 3; const [sx, sy] = viewCenter(); const o = centerOn(cx, 0, cz, sx, sy); camOff.set(o.x, o.z); place(); draw(0); renderer.render(scene, camera); const J = B.rooms.find((Q) => Q.type === 'jail'); return 'B ' + [B.x0, B.z0, B.x1, B.z1].map((v) => v.toFixed(1)) + ' J ' + [J.x0, J.z0, J.x1, J.z1].map((v) => v.toFixed(1)) + ' locks ' + B.locks.map((L) => L.side + (L.merged ? 'M' : '') + (L.jailCut ? 'C' : '') + '@' + (L.side === 'n' || L.side === 's' ? L.cx : L.cz).toFixed(1) + '/w' + (L.w || 0).toFixed(1)).join(' '); })()`)));
+  await p.waitForTimeout(300); await p.screenshot({ path: process.argv[3], clip: { x: 0, y: 150, width: 390, height: 420 } }); await b.close(); })();
