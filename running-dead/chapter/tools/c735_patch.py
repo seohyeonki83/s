@@ -1,0 +1,1 @@
+C735_R = [('if (CHAPTER && (c.guard || c.attacker)) { c.hp = c.maxHp = c.maxHp * 0.85; c.hp85 = true; }', 'if (CHAPTER && (c.guard || c.attacker)) { c.hp = c.maxHp = c.maxHp * 0.85 * (c.attacker ? 1.1 : 1) /* c735: 주황 · 빨강 10% */; c.hp85 = true; }')]
