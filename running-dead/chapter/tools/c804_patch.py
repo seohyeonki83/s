@@ -1,0 +1,1 @@
+C804_R = [("      P[0][1].push('robot');   /* c763", "      P[0][1].push('robot'); if (i === 1 || i === 2) for (let k = 0; k < i; k++) P[0][1].push('robot');   /* c804: 2번째 +1 · 3번째 +2 */   /* c763")]
