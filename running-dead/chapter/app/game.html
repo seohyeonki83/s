@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c809</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c810</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -4903,6 +4903,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         if (CHAPTER && z === me && !t && !hydShot && go && go.kind === 'citizen' && !go.sniper) { if (!ob) { const d = nearObj(z); if (d && (d.type === 'door' || d.type === 'wall')) ob = d;   /* c209: 벽도 */ } if (!sf) sf = nearSafe(z); }   // c186: 나 — 문·금고 = 사람과 같은 순위 (저격수만 먼저)   // c145: 나 — 문은 하양과 같은 순위 (노릴 사람이 하양이면 더 가까운 쪽을 친다)
         if (CHAPTER && z !== me && z.phase === 'track') { if (ob && objGap(ob, z) <= chReach(z)) ob = null; if (sf && Math.hypot(sf.foot.x - z.foot.x, sf.foot.z - z.foot.z) - sf.r <= MELEE) sf = null; }   // c86: 자리로 가는 중인 동료는 서서 치지 않는다 (가면서 친다)       // v240: 문·경찰차도 다른 타겟과 같은 우선순위 — 더 가까우면 그걸 (대신 아주 가까이 있어야 알아챈다)
         if (!CHAPTER && !noObj && !t && !ob && !go && !sf) ob = nearObj.any;   // v245: 주변에 다음 타겟이 없으면 3명이 찬 문·경찰차에도 제한 없이 붙는다
+        if (CHAPTER && z === me) { const af = hydShot ? null : chMeAdj(z); z.adjNow = !!af;   /* c810: 공격 거리 안에 사람이 있으면 벽 · 문 · 사물 · 금고는 안 친다 */
+          if (af) { ob = null; sf = null; z.meLock = null; if (af.hp > 0 && !t && (!go || chDown(go) || (!go.sniper && Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) > Math.hypot(af.foot.x - z.foot.x, af.foot.z - z.foot.z) + 0.01))) go = af; } }
         const meLk = CHAPTER && z === me && !(go && go.sniper) ? z.meLock : null;   // c187: 나 — 치던 금고·문은 붙잡는다 (저격수만 예외)
         if (ob && (forced || meLk === ob || !go || objGap(ob, z) < Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) - RADIUS) && (meLk === ob || !sf || objGap(ob, z) < Math.hypot(sf.foot.x - z.foot.x, sf.foot.z - z.foot.z) - sf.r)) { fightObj(z, ob, dt); if (CHAPTER && z === me) z.meLock = ob.type === 'door' || ob.type === 'wall' ? ob : null   /* c209 */; }
         else if (sf && (meLk === sf || !go || Math.hypot(sf.foot.x - z.foot.x, sf.foot.z - z.foot.z) - (CHAPTER && z === me ? sf.r : 0) < Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) - (CHAPTER && z === me ? RADIUS : 0))) { fight(z, sf, dt); if (CHAPTER && z === me) z.meLock = sf; }   /* c187: 겉면까지 거리로 견준다 · 붙잡는다 */
@@ -4915,7 +4917,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         else allyIdle(z, dt);
       }
     }
-    if (CHAPTER && z.mode === 'free' && !(z === me && touching)) chMoveHit(z, dt);   /* c147: 나는 조이스틱을 잡고 있는 동안 사물을 안 친다 */   // c86: 가는 길에 몸에 닿은 사물·차·문은 가면서 친다
+    if (CHAPTER && z.mode === 'free' && !(z === me && (touching || z.adjNow))) chMoveHit(z, dt);   /* c810: 곁에 사람이 있으면 지나가며 치기도 안 함 */   /* c147: 나는 조이스틱을 잡고 있는 동안 사물을 안 친다 */   // c86: 가는 길에 몸에 닿은 사물·차·문은 가면서 친다
     if (!z.engaging) z.attacking = false;     // 이번 걸음에 싸우지 않았다 (습격·감염·복귀·추적·배회) = 공격 중 아님
   }
 
@@ -9912,6 +9914,16 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return false;
   }
   const chAdjBuf = [];
+  function chMeAdj(z) {                        // c810: 내 공격 거리 안의 사람 — 체력이 남은 사람 먼저, 없으면 쓰러진 사람 (물리는 중인 사람 · 바리케이트 너머 · 다른 공간은 빼고)
+    let best = null, bd = Infinity, dn = null, dd = Infinity;
+    for (const c of nearIn(cCells, z.foot.x, z.foot.z, MELEE + 1.2, chAdjBuf)) {
+      if (c.kind !== 'citizen' || c.dead || c.marked || !chSameSp(c.space, z.space) || (!(c.hp > 0) && !chDown(c))) continue;
+      const d = Math.hypot(c.foot.x - z.foot.x, c.foot.z - z.foot.z);
+      if (d > MELEE + Math.max(0, (z.r || BODY) - BODY) + Math.max(0, (c.r || BODY) - BODY) || chWallCut(z.foot.x, z.foot.z, c.foot.x, c.foot.z)) continue;
+      if (c.hp > 0) { if (d < bd) { bd = d; best = c; } } else if (d < dd) { dd = d; dn = c; }
+    }
+    return best || dn;
+  }
   function chAdjFoe(z) {                        // 근접 거리 안에서 가장 가까운, 아직 체력이 남은 사람 (같은 공간). 3명 제한과 상관없이
     let best = null, bd = Infinity;
     for (const c of nearIn(cCells, z.foot.x, z.foot.z, MELEE + 1.2, chAdjBuf)) {

@@ -1,0 +1,8 @@
+(() => { paused = true; let ob = null, B0 = null;
+  for (const B of buildings) { if (B.parent) continue; for (const L of (B.locks || [])) { if (L.merged) continue; const nx = L.side === 'e' ? 1 : L.side === 'w' ? -1 : 0, nz = L.side === 's' ? 1 : L.side === 'n' ? -1 : 0; me.foot.x = L.cx + nx * 0.75; me.foot.z = L.cz + nz * 0.75; me.space = null; const o = nearObj(me); if (o && (o.type === 'door' || o.type === 'wall')) { ob = o; B0 = [L, nx, nz]; break; } } if (ob) break; }
+  if (!ob) return 'no door';
+  const [L, nx, nz] = B0; me.hp = me.maxHp = 1e9; me.meLock = ob; const A = { x0: -1, z0: -1, x1: 1, z1: 1 }; chNoMix = true;
+  const c = addCitizen(me.foot.x + nz * 0.9 + nx * 0.4, me.foot.z + nx * 0.9 + nz * 0.4, A, 'police'); c.space = null; c.hp = c.maxHp = 1e6; c.met = true;
+  const oh = () => ob.hp ?? (ob.door && ob.door.hp) ?? (ob.b && ob.b.hp) ?? (ob.L && ob.L.hp); const h0 = oh(), c0 = c.hp;
+  for (let i = 0; i < 60; i++) { stepWorld(1 / 30); c.foot.x = me.foot.x + nz * 0.9 + nx * 0.4; c.foot.z = me.foot.z + nx * 0.9 + nz * 0.4; }
+  return 'obj ' + ob.type + ' objHp ' + (h0 - oh()).toFixed(1) + ' policeDmg ' + (c0 - c.hp).toFixed(1) + ' dist ' + Math.hypot(c.foot.x - me.foot.x, c.foot.z - me.foot.z).toFixed(2) + ' lock ' + (me.meLock === ob); })()
