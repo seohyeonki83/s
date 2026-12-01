@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c737</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c738</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -10463,7 +10463,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CH_TUT) return;
     const Bs = buildings.filter((B) => !B.parent && CH_EB_LM[B.type] !== undefined), nA = Bs.filter((B) => B.type === 'army').length, nP = Bs.filter((B) => B.type === 'police').length, pBat = nA + nP ? nA / (nA + nP) : 0.5;
     const sup = chEbStat.sup, free = [];
-    for (const B of Bs) { B.bxPlan = []; const f = CH_EB_LM[B.type], n = B.type === 'store' ? Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 2);
+    for (const B of Bs) { B.bxPlan = []; const f = CH_EB_LM[B.type], n0 = B.type === 'store' ? Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 2), n = Math.floor(n0 * 4 / 3) + (Math.random() < (n0 * 4 / 3) % 1 ? 1 : 0);   /* c738: 3분의 1 더 */
       for (let i = 0; i < n; i++) { const q = { k: f ? f(pBat) : null, big: Math.random() < CH_EB_BIG }; B.bxPlan.push(q); chEbStat.n++; if (q.k) sup[q.k] += CH_EB_AVG[q.big ? 1 : 0]; else free.push(q); } }
     for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; }
     for (const q of free) { let m = Infinity; for (const k of CH_ENH_K) m = Math.min(m, sup[k]); const pool = CH_ENH_K.filter((k) => sup[k] <= m + 1e-9); q.k = pool[Math.floor(Math.random() * pool.length)]; sup[q.k] += CH_EB_AVG[q.big ? 1 : 0]; }
