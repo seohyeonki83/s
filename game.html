@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c855</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c856</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -999,9 +999,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         { ds: '더 빠르게 달려옵니다.', v: (L) => `달려오는 속도 +${20 * L}%` },
         { ds: '보스도 뿌린 돈에 홀립니다.', v: (L) => L ? `보스 홀릴 확률 ${chP(L, 30, 100)}%` : '보스는 홀리지 않음' }],
       bomb: [{ ds: '산성이 더 오래갑니다.', v: (L) => `산성 +${chEuF(0.6 * L)}초` },
-        { ds: '산성이 묻은 적이 느려집니다.', v: (L) => L ? `${chP(L, 10, 90)}% 느려짐` : '느려지지 않음' },
-        { ds: '산성이 묻은 적이 쓰러지면 확률로 새끼 좀비가 생깁니다.', v: (L) => L ? `확률 ${5 * L}%` : '생기지 않음' },
-        { ds: '산성이 묻은 적을 덮치면 더 많이 회복합니다.', v: (L) => L ? `회복 +${10 * L}%` : '추가 회복 없음' }],
+        { ds: '산성이 묻은 적이 느려집니다.', v: (L) => L ? `${chP(L, 20, 90)}% 느려짐` : '느려지지 않음' },
+        { ds: '산성이 묻은 적이 쓰러지면 확률로 새끼 좀비가 생깁니다.', v: (L) => L ? `확률 ${chP(L, 20, 50)}%` : '생기지 않음' },
+        { ds: '산성이 묻은 적을 덮치면 더 많이 회복합니다.', v: (L) => L ? `회복 +${chP(L, 20, 100)}%` : '추가 회복 없음' }],
       awaken: inj4('내가'), mutate: inj4('동료가'),
     };
     const CH_WP_BASE = { taser: '판 안: 감전 2초 · 강화하면 감전 인원 증가', cash: '판 안: 유혹 3초 → 6초 · 사거리 증가', bomb: '판 안: 산성 3초 · 강화하면 범위 증가', mutate: '판 안: 강화하면 변이 시간 증가', awaken: '판 안: 강화하면 최대 각성 시간 증가' };
@@ -4950,7 +4950,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (z.mode === 'bite') {
       if (input.x || input.y) endBite(z, false);   // 움직이면 감염 포기
       else if ((z.biteT -= dt) <= 0) endBite(z, true);
-      else z.hp = Math.min(z.maxHp, z.hp + z.maxHp * (CHAPTER ? 0.1 * (owned.teeth ? 1 + (1 + lvE('teeth')) / 3 : 1) /* c775: 틀니 10단계 30% */ / Math.max(0.05, z.biteLen || 1) /* c773: 한 번 다 물면 10% */ * (z.target && z.target.goo ? 1 + 0.1 * chEu('bomb_heal') : 1) /* c844: 포식 */ : zHeal(z) / Math.max(0.05, biteK())) * dt);   // 무는 중 체력 회복 — 고기 흡수율 반영, 물어뜯기로 짧아진 만큼 빨리 (회복 총량 그대로, v201)   // 무는 중 체력 회복 (나는 1.3배)
+      else z.hp = Math.min(z.maxHp, z.hp + z.maxHp * (CHAPTER ? 0.1 * (owned.teeth ? 1 + (1 + lvE('teeth')) / 3 : 1) /* c775: 틀니 10단계 30% */ / Math.max(0.05, z.biteLen || 1) /* c773: 한 번 다 물면 10% */ * (z.target && z.target.goo ? 1 + chEuNew('bomb_heal', 0.2, 1.0) : 1) /* c844: 포식 */ : zHeal(z) / Math.max(0.05, biteK())) * dt);   // 무는 중 체력 회복 — 고기 흡수율 반영, 물어뜯기로 짧아진 만큼 빨리 (회복 총량 그대로, v201)   // 무는 중 체력 회복 (나는 1.3배)
       if (z.mode === 'bite' && z.target && (z.bloodT = (z.bloodT || 0) - dt) <= 0) { z.bloodT = rand(0.08, 0.16); bloodBurst(z.target.foot.x, z.target.foot.z, 2, 1, 2.5); }   // v317: 무는 동안 바바바박
     }
     if (z.mode === 'pounce') {
@@ -7752,7 +7752,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const c of bodies) {
       if (!c.goo || c.kind !== 'citizen') continue;
       if (CHAPTER && c.maxHp > 0 && c.hp <= 0 && !c.robot && !c.brSplitT && c.state !== 'held') { c.brSplitT = 1; const p = 0.15 * chBrR('bomb', 'split'); if (p && Math.random() < p) { chSplitAcid(c); continue; } }   // c422: 분열 산성 (쓰러진 순간 한 번만 굴린다)
-      if (CHAPTER && c.maxHp > 0 && c.hp <= 0 && !c.robot && !c.babyT && c.state !== 'held') { c.babyT = 1; if (Math.random() * 100 < 5 * chEu('bomb_baby')) chParasite(c); }   /* c844: 새끼 번식 5~50% */
+      if (CHAPTER && c.maxHp > 0 && c.hp <= 0 && !c.robot && !c.babyT && c.state !== 'held') { c.babyT = 1; if (Math.random() * 100 < chEuNew('bomb_baby', 20, 50)) chParasite(c);   /* c856: 20~50% */ }   /* c844: 새끼 번식 5~50% */
       if ((c.gooLeft -= dt) <= 0) { if (c.gooS) { c.mesh.remove(c.gooS); c.gooS = null; } c.goo = false; continue; }   // c123: 시간이 다 되면 사라진다
       if ((c.smokeT -= dt) <= 0 && c.mesh.visible) {   // 묻은 데서 작은 연기
         c.smokeT = rand(0.25, 0.45);
@@ -8147,7 +8147,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chBrR = (k, id) => CHAPTER && chBr[k] === id ? Math.max(0, lv(k) - 6) : 0;   // 그 길의 빨간 별 수 (안 골랐으면 0)
   const chLvB = (k) => Math.min(5, lv(k));   /* c468: 원래 수치는 흰 ★5에서 멈춘다 */
   const chRedR = (k) => CHAPTER ? Math.max(0, Math.min(10, lv(k)) - 5) : 0;   /* c618: 11~13단계는 10단계 효과 그대로 */   // c468: 빨간 별 수 (갈림길 없이 한 길)     // c422: 원래 수치는 흰 ★6에서 멈춘다
-  const chStickyK = () => 1 - (CHAPTER ? chEuNew('bomb_stk', 0.10, 0.90) /* c844: 10~90% */ : 0);   /* c673: 끈적임 강화 — 10% ~ 80% 느리게 */   // c479: 빨간 별마다 15%씩 느리게 (빨★5 = 75%)
+  const chStickyK = () => 1 - (CHAPTER ? chEuNew('bomb_stk', 0.20, 0.90) /* c844: 10~90% */ : 0);   /* c673: 끈적임 강화 — 10% ~ 80% 느리게 */   // c479: 빨간 별마다 15%씩 느리게 (빨★5 = 75%)
   const chSlowK = (b) => Math.min(b.statT > 0 ? CH_STAT_SLOW : 1, CHAPTER && b.goo ? chStickyK() : 1);   // c479: 정전기 · 보라 산성 — 둘 중 더 느린 쪽, 모든 동작   // 끈적 산성 — 15%씩 느리게 (90%까지)
   const chLvMax = (k) => k === 'bag' ? 3 : /* c198: 빠루도 5번 (+120%) */ ITEM[k] && !ITEM[k].passive ? (k === 'taser' || k === 'cash' || k === 'bomb' || k === 'mutate' || k === 'awaken' ? (CHAPTER ? chWpnMax() : 10) : 5)   /* c618: 무기 한도 3 + 무기 해금 */   /* c485: 변이 · 각성도 10단계 */   /* c479: 자폭 스위치도 10단계 */   /* c469: 현금도 10단계 */   /* c468: 갈림길 없앰 — 테이저건 10단계 (흰 5 · 빨강 5), 나머지 무기는 정해질 때까지 ★5 */   /* c422: 갈림길이 있는 무기는 빨간 ★6까지 */ : (CHAPTER ? 6 : 10);   /* c776: 장비 6단계 (노랑 ★3 · 빨강 ★3) */   /* c504: 장비도 10단계 (가방은 3) */   /* c139: 무기는 6번까지 강화 */   // c21: 가방은 4개가 끝 (도구 칸 5개가 다 열린다)
   const chHas = (k) => ITEM[k].passive ? !!owned[k] : items.some((x) => x.kind === k);
@@ -8174,7 +8174,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   const chEuTail = (k) => {                    // c698: 강화제 효과 — 아웃게임 강화로 정해진 지금 값만 (판 안에서는 안 변한다)
     if (!CHAPTER) return ''; let t = '';
-    if (k === 'bomb') t = `산성 ${chEuF(3 + 0.6 * chEu('bomb_dur'))}초` + (chEu('bomb_stk') ? ` · 느려짐 ${chEuF(chEuNew('bomb_stk', 10, 90))}%` : '') + (chEu('bomb_baby') ? ` · 새끼 ${5 * chEu('bomb_baby')}%` : '') + (chEu('bomb_heal') ? ` · 포식 +${10 * chEu('bomb_heal')}%` : '');   /* c844 */
+    if (k === 'bomb') t = `산성 ${chEuF(3 + 0.6 * chEu('bomb_dur'))}초` + (chEu('bomb_stk') ? ` · 느려짐 ${chEuF(chEuNew('bomb_stk', 20, 90))}%` : '') + (chEu('bomb_baby') ? ` · 새끼 ${Math.round(chEuNew('bomb_baby', 20, 50))}%` : '') + (chEu('bomb_heal') ? ` · 포식 +${Math.round(100 * chEuNew('bomb_heal', 0.2, 1.0))}%` : '');   /* c844 */
     else if (k === 'taser') t = `감전 ${chEuF(2 + 0.3 * chEu('taser_dur'))}초` + (chEu('taser_aoe') ? ' · 방전' : '') + (chEu('taser_mal') ? ` · 오작동 ${Math.round(10 + 20 * (chEu('taser_mal') - 1) / 9)}%` : '') + (chEu('taser_fol') ? ` · ${Math.round(30 + 90 * (chEu('taser_fol') - 1) / 9)}초 따라옴` : '');   /* c844 */
     else if (k === 'cash') t = `추가 유혹 ${chEuF(0.6 * chEu('cash_str'))}초` + (chEu('cash_mach') ? ' · 기계 유혹' : '') + (chEu('cash_spd') ? ` · 집착 ×${(1 + 0.2 * chEu('cash_spd')).toFixed(1)}` : '') + (chEu('cash_boss') ? ' · 보스 유혹' : '');   /* c844 */
     else if (k === 'mutate' || k === 'awaken') { const S = chEu(k + '_spl'), Rg = chEu(k + '_rng'), P = chEu(k + '_pow'), E = chEu(k + '_eva'); t = [S ? `덩치 범위 ×${(0.2 * S).toFixed(1)}` : '', Rg ? `히드라 사거리 ×${(1 + 0.05 * Rg).toFixed(2)}` : '', P ? `덩치 힘 +${chEuF(0.3 * P)}` : '', E ? `히드라 회피 ${chEuF(chEuNew(k + '_eva', 5, 30))}%` : ''].filter(Boolean).join(' · '); }   /* c844 */
