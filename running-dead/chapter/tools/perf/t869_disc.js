@@ -9,5 +9,5 @@ const { chromium } = require('playwright');
   // 모든 사람을 '보이는 것'으로 만들어 보정을 끝까지 돌린다
   await ev(`(() => { iSee = () => true; return 1; })()`);
   await p.waitForTimeout(3000);
-  console.log(await ev(`JSON.stringify({ 빨강: chDiscR, 경찰: chDiscP, 주황: chDiscO, 최대: [CH_DISC_N, CH_DISC_P, CH_DISC_O] })`), errs.slice(0, 2));
+  console.log(await ev(`JSON.stringify({ 빨강: chDiscR, 경찰: chDiscP, 주황: chDiscO, 최대: [CH_DISC_N, CH_DISC_P, CH_DISC_O], 확률: CH_DISC_PR, 바뀐노랑체력: [...new Set(bodies.filter((b) => b.kind === "citizen" && b.guard && b.demoted).map((b) => +b.maxHp.toFixed(1)))], 보통노랑: chYHPof(), 본사람: bodies.filter((b) => b.disc).length })`), errs.slice(0, 2));
   await b.close(); })();
