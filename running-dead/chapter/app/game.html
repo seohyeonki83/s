@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c821</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c822</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1945,7 +1945,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     c.mesh.geometry = chRSqGeo; c.mesh.material.color.setHex(0x2f5a1a); c.baseCol = 0x2f5a1a;   /* c584: 모서리 살짝 뭉툭 */   /* c562: 회색 → 진한 녹색 (군인 0x556b2f보다 진하게) */ chGunShape(c, 'gatling');   /* c584: 기관포 */ chRoboBody(c);   /* c805 */
   }
   function chRobotDie(c) {                     // c436: 로봇 — 차처럼 터지고 사라진다 (경험치 1)
-    boom(c.foot.x, c.foot.z); dust(c.foot.x, c.foot.z, 12, 1.6); debris(c.foot.x, c.foot.z, 12, [0x2f5a1a, 0x2a2f35, 0x151515], 0.35, 6);
+    boom(c.foot.x, c.foot.z); dust(c.foot.x, c.foot.z, 12, 1.6); debris(c.foot.x, c.foot.z, 12, [0x2f5a1a, 0x2a2f35, 0x151515], 0.35, 6); if (CHAPTER) { chSparks(c.foot.x, c.foot.z, 14, 0.7, c.turret ? 1.3 : 1); chShake('s', c.foot.x, c.foot.z); }   /* c822: 기계 — 전기 스파크 · 작게 흔들림 */
     for (const z of bodies) { if (z.target === c) { z.target = null; if (z.mode === 'pounce' || z.mode === 'bite') z.mode = 'free'; } if (z.foe === c) z.foe = null; if (z.engaging === c) z.engaging = null; }
     chBTgone(c); if (isZombie(me)) gainXp(); if (CHAPTER && !c.mad) chGeneAdd(1);   /* c505 */
   }
@@ -4221,6 +4221,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
 
   const ARMOR_KB = 2.3, ARMOR_KT = 0.4;       // v295: 덩치에 맞으면 처음 이 속도(칸/초)로 밀려나 이 시간 동안 점점 느려진다 — v300: 거리 2배, v301: 0.32 → 0.46칸 (1.5배, 2 → 2.3칸/초 · 0.25 → 0.4초)
   function landHit(a, v, dmg = DAMAGE) {
+    if (CHAPTER && v === me && a && a.sniper) chShake('n');   /* c822: 저격총에 맞으면 */
     if (CHAPTER && v && v.mut === 'hydra' && isZombie(v) && a && !isZombie(a) && Math.random() < chEuNew((v === me ? 'awaken' : 'mutate') + '_mut', 0.05, 0.30)   /* c673: 돌연변이화 — 히드라 회피 5% ~ 30% */) { v.missAt = clock; chMissPop(v); return; }   /* c595: 돌연변이 — 히드라 회피 */
     if (a && a.bBoss) dmg *= 2;   // c539: 기지 수호 로봇 공격 2배
     if (CHAPTER && v && v.kind === 'citizen' && a && isZombie(a)) v.flT = clock;   // c526: 우리한테 맞으면 움찔 — 제 발로 가는 이동만 0에서 0.15초 동안 회복
@@ -5311,6 +5312,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     fightRing.scale.setScalar(armyK);
     camera.position.x += camOff.x;            // 명령 컨트롤키를 누르는 동안 화살표 방향으로 살짝 옮겨 간다
     camera.position.z += camOff.y;
+    if (chShA > 0.004) { const now = performance.now(), d = Math.min(0.05, Math.max(0, (now - (chShT || now)) / 1000)); chShT = now; chShA *= Math.exp(-d * 9); camera.position.x += (Math.random() * 2 - 1) * chShA; camera.position.z += (Math.random() * 2 - 1) * chShA * 0.7; } else { chShA = 0; chShT = 0; }   /* c822 */
     ground.position.set(Math.round(me.foot.x), 0, Math.round(me.foot.z));  // 1칸 단위로만 옮겨서 격자는 제자리
     nearRing.position.set(areaX(), 0.012, areaZ());   // 영역 원은 영역 중심에 (숨겨져 있다)
     domainRing.position.set(areaX(), 0.012, areaZ());
@@ -6206,7 +6208,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     draw(dt);
     if (CHAPTER) chShadow();                  // c13: 산 그림자
     checkTut();                               // 처음 만난 적 소개 (v202)
-    stepFx(dt); stepChips(dt); drawObjBars(dt); if (CHAPTER) chFanTick(dt);   /* c581 */              // 사물 이펙트·체력바 (v239)
+    stepFx(dt); stepChips(dt); if (CHAPTER) chEmitTick(dt);   /* c822 */ drawObjBars(dt); if (CHAPTER) chFanTick(dt);   /* c581 */              // 사물 이펙트·체력바 (v239)
     itemsTick(dt);                            // v275: 변이 시간 · 히드라 토사물 · 산성 덩어리 (v286: 권총 삭제)
     scrTick(dt);                              // 첫 마을 성장 구역 스폰 (v230)
     spawnFrames++;
@@ -6521,7 +6523,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       awakenMe(it.acc); it.drain = true; refreshItems(); return;   // c21: 모인 시간을 한 번에 다 쓴다 (다 안 찼어도 된다) · c29: 쓰는 동안 게이지가 줄어든다
     }
     if (kind === 'mutate' || kind === 'bomb') {   // v275: 근처에 동료가 없으면 탄을 안 쓰고 글만 잠깐
-      if (!(kind === 'mutate' ? useMutate() : useBomb())) { toast('주변에 동료가 없습니다'); return; }
+      if (!(kind === 'mutate' ? useMutate() : useBomb())) { toast('주변에 동료가 없습니다'); return; } if (kind === 'bomb') chShake('n');   /* c822: 자폭 스위치 */
       it.ammo--; refreshItems(); return;
     }
     it.ammo--;
@@ -6769,7 +6771,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (!B.doors.includes(o.L)) B.doors.push(o.L);
       rebuildSight(B);   // v357
       o.mesh.visible = false; o.gap.visible = true;
-      dust(o.L.cx, o.L.cz, 18, 1.4); debris(o.L.cx, o.L.cz, 18, DOOR_BITS, 0.4, 6.5);   // c24: 문짝 조각
+      dust(o.L.cx, o.L.cz, 18, 1.4); debris(o.L.cx, o.L.cz, 18, DOOR_BITS, 0.4, 6.5); if (CHAPTER) debris(o.L.cx, o.L.cz, 7, DOOR_BITS, 0.85, 5);   /* c822: 큰 덩어리 */   // c24: 문짝 조각
     } else if (o.type === 'table') {          // c70: 네모 사물 — 먼지와 조각을 남기고 사라진다
       const t = o.t, k = chSlabs.indexOf(t), j = t.B.fs.indexOf(t), q = objs.indexOf(o);
       if (k >= 0) chSlabs.splice(k, 1); if (j >= 0) t.B.fs.splice(j, 1); if (q >= 0) objs.splice(q, 1);
@@ -6783,7 +6785,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       c.g.children[0].material.color.setHex(0x26221f); c.g.children[1].material.color.setHex(0x151515);
       c.red.color.setHex(0x1c1c1c); c.blue.color.setHex(0x1c1c1c);
       c.g.scale.set(0.8 * ckl(c), 1, 0.8 * ck(c));
-      if (c.barr) { dust(c.x, c.z, 18, 1.8); c.wreckT = 9; } else { boom(c.x, c.z); dust(c.x, c.z, 14, 2); debris(c.x, c.z, 16, [c.col !== undefined ? c.col : c.mil ? 0x4a5a32 : 0x24305a, 0x151515, 0xa9bde8, 0x6c7386], 0.4, 7); }   /* c70: 차 조각 */   // c59
+      if (c.barr) { dust(c.x, c.z, 18, 1.8); c.wreckT = 9; if (CHAPTER) debris(c.x, c.z, 12, [0xd94a2b, 0xf2f2f2, 0x3a3a3a, 0x8a8f96], 0.7, 5.5);   /* c822: 바리케이트 덩어리 */ } else { boom(c.x, c.z); if (CHAPTER) { const fl = puff(c.x, 0.7, c.z, 0xffffff, 2, 13, 0.18, 0, 0, 0, 1); fl.s.material.map = flashTex; fl.peak = true; chFire(c.x, c.z, 5, c.tank ? 1.5 : 1); chShake(c.tank ? 'b' : 's', c.x, c.z); }   /* c822: 섬광 · 불길 5초 · 흔들림 (보스는 강하게) */ dust(c.x, c.z, 14, 2); debris(c.x, c.z, 16, [c.col !== undefined ? c.col : c.mil ? 0x4a5a32 : 0x24305a, 0x151515, 0xa9bde8, 0x6c7386], 0.4, 7); }   /* c70: 차 조각 */   // c59
       updateCarObs();
     }
   }
@@ -6812,7 +6814,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
     if (CHAPTER) chWallObjReset();   // c200
     for (const f of fx) scene.remove(f.s);
-    fx.length = 0;
+    fx.length = 0; if (CHAPTER) chEmit.length = 0;   /* c822 */
   }
   function drawObjBars(dt) {
     if (CHAPTER) chWallFlashTick();   // c212                  // 깎인 사물만 체력바
@@ -7535,7 +7537,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const n = lvE('acid'); if (Math.random() >= 0.3 + 0.1 * n) return;
     chAcidMiniF = !!z.mini;   // c475   /* c400: 처음 30% · 강화마다 +10% */   /* c399: 20% */   // c280: 50 · 60 · 70 · 80 · 90 · 100%
     const R = chReach(z) * 1.2   /* c280: 범위 고정 */, T = 3 * chLingK()   /* c420: 잔류제 */   /* c402: 강화와 상관없이 3초 고정 */   /* c369: 2 · 2.5 · 3 · 3.5 · 4 · 4.5초 */   /* c285: 3 · 3.4 · 3.8 · 4.2 · 4.6 · 5초 */, x = z.foot.x, zz = z.foot.z;
-    const f = puff(x, 0.5, zz, 0xd8ff9a, R * 0.8, R * 2.4, 0.22, 0, 0, 0, 0.9); f.s.renderOrder = UI - 0.6; f.peak = true;
+    const f = puff(x, 0.5, zz, 0xd8ff9a, R * 0.8, R * 2.4, 0.22, 0, 0, 0, 0.9); chShake('s', x, zz);   /* c822 */ f.s.renderOrder = UI - 0.6; f.peak = true;
     for (const [col, s0, s1, life] of [[0xffffff, 2.2 * 2 / 3, 4.0 * 2 / 3, 0.1], [0xf4ff6a, 1.4 * 2 / 3, 6.0 * 2 / 3, 0.17]]   /* c389: 2배 · c392: 3분의 1 줄임 */) { const g = puff(x, 0.8, zz, col, s0, s1, life, 0, 0, 0, 1); g.s.material.map = flashTex; g.s.renderOrder = UI - 0.55; g.peak = true; g.s.material.opacity = 1; }   // c386: 작지만 강한 섬광 — 터진 그 몸 자리에 또렷한 흰 원이 팍 (0.1초) + 노란 연두 원 (화면 번쩍 없음)
     for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + rand(-0.2, 0.2), sp = rand(5, 8); const g = puff(x, 0.8, zz, i % 2 ? 0xffffff : 0xd8ff6a, 0.44 * 2 / 3, 0.16 * 2 / 3, 0.14, Math.cos(a) * sp * 2 * 2 / 3, rand(0.5, 1.5), Math.sin(a) * sp * 2 * 2 / 3, 1); g.s.material.map = flashTex; g.s.renderOrder = UI - 0.55; g.peak = true; }   // 사방으로 빠르게 튀는 불꽃 8개
     for (let i = 0; i < 12; i++) { const a = Math.random() * Math.PI * 2, sp = rand(1.5, 3.5) * R; const g = puff(x, 0.3, zz, i % 2 ? 0x3f8f2a : 0x7ed321, rand(0.25, 0.4), rand(0.3, 0.5), rand(0.35, 0.6), Math.cos(a) * sp, 0, Math.sin(a) * sp, 0.95); g.s.material.map = flashTex; }
@@ -7721,11 +7723,37 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
   }
   let chFirstChest = false, chChestN = 0;   // c630: 이번 판에 보물상자를 깬 적이 있나
+
+  // ── c822: 연출 — 흔들림 · 불길 · 전기 스파크 ──
+  let chShA = 0, chShT = 0;
+  function chShake(k, x, z) { if (!CHAPTER || !me) return; if (x !== undefined && Math.hypot(x - me.foot.x, z - me.foot.z) > 14) return; const a = k === 's' ? 0.09 : k === 'b' ? 0.5 : 0.22; if (a > chShA) chShA = a; }   // 작게 s · 보통 n · 강하게 b
+  const chEmit = [], CH_ELEC = new Set(['pc', 'tv', 'atm', 'radio', 'vending', 'scope', 'server', 'monitor']);
+  function chFlame(x, z, k) { const a = Math.random() * Math.PI * 2, r = rand(0, 0.45) * k; puff(x + Math.cos(a) * r, 0.3, z + Math.sin(a) * r, Math.random() < 0.5 ? 0xff7a1a : 0xffc23a, rand(0.5, 0.8) * k, rand(1.2, 1.8) * k, rand(0.4, 0.65), rand(-0.3, 0.3), rand(1.6, 2.6), rand(-0.3, 0.3), 0.9); }
+  function chSmoke(x, z, k) { puff(x + rand(-0.3, 0.3) * k, 0.9, z + rand(-0.3, 0.3) * k, 0x2e2e2e, rand(0.6, 0.9) * k, rand(2.2, 3.2) * k, rand(1.6, 2.4), rand(-0.3, 0.3), rand(0.8, 1.4), rand(-0.3, 0.3), 0.55); }
+  function chFire(x, z, dur, k = 1) { chEmit.push({ x, z, t: 0, dur, k, acc: 0, sm: 0 }); }   // 불길 — dur초 동안 (끝 40%에서 사그라짐) · Infinity면 계속
+  function chSparks(x, z, n, y = 0.6, k = 1) {   // 전기 스파크 — 하얀 파란 섬광 + 사방으로 튀는 불티
+    const f = puff(x, y, z, 0xcff6ff, 0.6 * k, 3.2 * k, 0.14, 0, 0, 0, 1); f.s.material.map = flashTex; f.peak = true;
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, sp = rand(4, 9) * k; const g = puff(x, y, z, Math.random() < 0.5 ? 0xffffff : 0x8fe3ff, 0.22 * k, 0.04, rand(0.16, 0.3), Math.cos(a) * sp, rand(1, 4), Math.sin(a) * sp, 1); g.s.material.map = flashTex; g.peak = true; }
+  }
+  function chCrackle(x, z) { if (chEmit.filter((e) => e.cr).length < 40) chEmit.push({ x, z, cr: true, nx: rand(0.3, 0.9) }); }   // 부서진 전자기기 — 계속 지지직
+  function chElecBreak(x, z) { chSparks(x, z, 14, 0.7); chCrackle(x, z); }
+  function chPumpBoom(b) { const x = b.foot.x, z = b.foot.z; boom(x, z); const f = puff(x, 0.7, z, 0xffffff, 2.4, 16, 0.2, 0, 0, 0, 1); f.s.material.map = flashTex; f.peak = true;
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + rand(-0.2, 0.2), sp = rand(3, 6); puff(x, 0.5, z, i % 2 ? 0xff5a10 : 0xffb020, 1.4, rand(3.5, 5.5), rand(0.45, 0.7), Math.cos(a) * sp, rand(1.5, 3), Math.sin(a) * sp, 0.95, rand(0, 0.08)); }   // 불길 폭파
+    chFire(x, z, Infinity, 1.3); chShake('n', x, z); }
+  function chEmitTick(dt) {
+    for (let i = chEmit.length - 1; i >= 0; i--) { const e = chEmit[i]; const near = me && Math.hypot(e.x - me.foot.x, e.z - me.foot.z) < 26;
+      if (e.cr) { if ((e.nx -= dt) <= 0) { e.nx = rand(0.35, 1.3); if (near) chSparks(e.x, e.z, 4, rand(0.4, 0.9), 0.6); } continue; }
+      e.t += dt; if (e.t >= e.dur) { chEmit.splice(i, 1); continue; }
+      const q = e.dur === Infinity ? 1 : Math.min(1, (1 - e.t / e.dur) / 0.4); if (!near) continue;
+      e.acc += dt * 14 * q; while (e.acc >= 1) { e.acc -= 1; chFlame(e.x, e.z, e.k * (0.6 + 0.4 * q)); }
+      e.sm += dt * 3 * q; while (e.sm >= 1) { e.sm -= 1; chSmoke(e.x, e.z, e.k); }
+    }
+  }
   function breakSafe(b) {
     b.dead = true;
     scene.remove(b.mesh); if (b.hpBar) scene.remove(b.hpBar);
     const i = bodies.indexOf(b); if (i >= 0) bodies.splice(i, 1);
-    if (b.prop) { const P = CH_PROP[b.prop]; if (b.box) chEbBreak(b);   /* c672 */ if (b.prop === 'pump') boom(b.foot.x, b.foot.z);   /* c85: 주유기는 터진다 (보기만) */ chFurnBreak(b.foot.x, b.foot.z, P, b.space, P.r > 0.45 ? 14 : 9, P.r > 0.45 ? 0.36 : 0.28); if (b.prop === 'zvat' || b.prop === 'hvat' || b.prop === 'avat') chTutFree(b);   /* c294: 좀비 수조를 깨면 갇힌 좀비가 동료로 */ if (b.space) b.space.navDirty = true; return; }   // c70
+    if (b.prop) { const P = CH_PROP[b.prop]; if (b.box) chEbBreak(b);   /* c672 */ if (b.prop === 'pump') chPumpBoom(b); if (CH_ELEC.has(b.prop)) chElecBreak(b.foot.x, b.foot.z);   /* c822 */   /* c85: 주유기는 터진다 (보기만) */ chFurnBreak(b.foot.x, b.foot.z, P, b.space, P.r > 0.45 ? 14 : 9, P.r > 0.45 ? 0.36 : 0.28); if (b.prop === 'zvat' || b.prop === 'hvat' || b.prop === 'avat') chTutFree(b);   /* c294: 좀비 수조를 깨면 갇힌 좀비가 동료로 */ if (b.space) b.space.navDirty = true; return; }   // c70
     if (CHAPTER) for (const Q of chFurnSpaces) if (Q === b.B || Q.parent === b.B) Q.navDirty = true;   // c70: 금고가 사라졌다 → 길 찾기 격자 다시
     if (CHAPTER && b.B) b.B.done = true;
     chChestN++;   // c635: 이번 판에 부순 보물상자 (꽝 포함)       // c19: 금고를 깬 건물 = 잠식 (지붕·미니맵 아이콘이 X로)
@@ -8857,7 +8885,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return false;
   }
   function chDroneDie(d) {                     // 공중에서 펑 — 차가 터지듯
-    if (d.dead) return; d.dead = true; if (CHAPTER && !d.mad) chGeneAdd(1);   /* c505 */
+    if (d.dead) return; d.dead = true; if (CHAPTER) { chSparks(d.x, d.z, 10, d.s.position.y); chShake('s', d.x, d.z); }   /* c822 */ if (CHAPTER && !d.mad) chGeneAdd(1);   /* c505 */
     if (CHAPTER && isZombie(me)) gainXp();   // c422: 기계도 부수면 경험치 1
     const y = d.s.position.y;   // c391: 차와 같은 폭발 (그림이 있던 높이에서) · 먼지 · 새까만 잔해가 그 높이에서 바닥으로 떨어진다
     boom(d.x, d.z, Math.max(0, y - 0.6)); dust(d.x, d.z, 14, 2);
@@ -9371,6 +9399,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chTankKnock(car, v) {               // 넉백 = 군인의 2배 (6)
     if (v.hp <= 0 || v.mode === 'bite') return;
+    if (v === me) chShake('n');   /* c822: 보스 돌진 */
     const T = ARMOR_KT * 6 / 12, D = SNIPER_KD * 6 / 12, V = D * 4 / (1 - Math.exp(-4 * T));
     if (chKbAbs(v) >= D - 0.001) return;   /* c436 */
     if (v.mode === 'pounce') stopPounce(v);
@@ -10253,6 +10282,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     sandbag: { r: 0.34, w: 0.65, h: 1.8, hits: 4, f: 1 / 2, bits: 'cloth', px: [84, 230], draw: (g, w, h) => { chFl(g, 39, 0, 6, 42, '#8e949c'); chBx(g, 14, 40, w - 28, h - 60, '#7a4a36'); chFl(g, 14, 70, w - 28, 8, '#4a2f18'); chFl(g, 14, h - 60, w - 28, 8, '#4a2f18'); } },
     rack:   { r: 0.55, w: 1.3, h: 0.95, hits: 4, f: 2, bits: 'steel', px: [166, 122], draw: (g, w, h) => { chFl(g, 16, 18, 10, h - 24, '#353944'); chFl(g, w - 26, 18, 10, h - 24, '#353944'); chBx(g, 10, 30, w - 20, 12, '#4a4f5c'); chBx(g, 10, 78, w - 20, 12, '#4a4f5c'); for (let x = 30; x < w - 40; x += 26) { chBx(g, x, 14, 18, 14, '#1d2026'); chBx(g, x, 62, 18, 14, '#1d2026'); } } },
     radio:  { r: 0.48, w: 1.0, h: 1.25, hits: 3, f: 2 / 3, bits: 'olive', px: [128, 160], draw: (g, w, h) => { chFl(g, 96, 4, 5, 50, '#22251a'); chBx(g, 8, 50, w - 16, h - 58, '#5d6b3a'); chFl(g, 22, 64, 44, 26, '#9fe08a'); chDot(g, 90, 78, 11, '#22251a'); chDot(g, 40, 122, 9, '#22251a'); chDot(g, 72, 122, 9, '#22251a'); chFl(g, 92, 112, 18, 20, '#3d4726'); } },
+    server: { r: 0.45, w: 0.9, h: 1.8, hits: 4, f: 1, bits: 'steel', px: [116, 230], draw: (g, w, h) => { chBx(g, 8, 8, w - 16, h - 16, '#262a31'); for (let i = 0; i < 6; i++) { const y = 20 + i * 33; chFl(g, 16, y, w - 32, 24, '#3a404a'); chFl(g, 22, y + 8, 6, 6, i % 2 ? '#4cff7a' : '#ffb020'); chFl(g, 32, y + 8, 6, 6, '#4cc3ff'); chFl(g, 48, y + 10, w - 70, 3, '#1b1e23'); } } },   /* c822: 서버 랙 (전자기기) */
+    monitor: { r: 0.4, w: 0.85, h: 1.5, hits: 2, f: 1 / 2, bits: 'steel', px: [108, 192], draw: (g, w, h) => { chFl(g, 50, 96, 8, 70, '#4a4f5c'); chBx(g, 22, 164, 64, 14, '#3a3f47'); chBx(g, 8, 12, w - 16, 86, '#1b1e23'); chFl(g, 16, 20, w - 32, 70, '#0f2a1c'); g.strokeStyle = '#4cff7a'; g.lineWidth = 4; g.beginPath(); g.moveTo(18, 56); g.lineTo(38, 56); g.lineTo(46, 34); g.lineTo(54, 74); g.lineTo(62, 56); g.lineTo(90, 56); g.stroke(); } },   /* c822: 모니터 (전자기기) */
   };
   // ── c85: 길거리 사물 — 건물 안 사물(CH_PROP)과 같은 물건이다 (둥근 몸 · 서 있는 그림). fix = 땅에 박혀 있다 (안 밀린다) · inv = 부술 수 없다 ──
   //   마트 앞 쇼핑카트 · 은행 앞 현금인출기처럼 건물마다 어울리는 것을 맵(map_deco.py)이 정해 놓았다. 판마다 같은 자리에 다시 선다
@@ -10725,7 +10756,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         const ok = []; for (const t of ['police', 'police', 'attacker', 'attacker', 'guard', 'guard']) { let x = 0, z = 0; for (let k = 0; k < 200; k++) { x = C11.x0 + 0.8 + Math.random() * (C11.x1 - C11.x0 - 1.6); z = C11.z0 + 6.6 + 1.0 + Math.random() * (C11.z1 - C11.z0 - 6.6 - 2.0); if (ok.every(([a, b]) => Math.hypot(a - x, b - z) > 1.2)) break; } ok.push([x, z]); const c = man(C11, t, x, z, 0.8); if (t === 'police') { c.post = c.area; enterNormal(c); } } } }   // c318: 아래로 꺾인 복도 — 경찰 2 · 주황 2 · 노랑 2 아무 데나   /* c317: 문에서 4칸 더 안쪽 · 군인 4 · 저격수 2 */   // c314: 문 너머 — 군인 2 · 그 살짝 뒤 저격수 1
       { const Ms = buildings.filter((B) => B.type === 'labm'), M = { x0: Math.min(...Ms.map((B) => B.x0)), x1: Math.max(...Ms.map((B) => B.x1)), z0: Ms[0].z0, z1: Ms[0].z1 }, RS = buildings.filter((B) => Ms.includes(B.parent)),   /* c328: 방 구간이 문으로 셋 */ ar = (Q) => (Q.x1 - Q.x0) * (Q.z1 - Q.z0), sfR = RS.slice().sort((a, b) => Math.min(b.x1 - b.x0, b.z1 - b.z0) * 9 + ar(b) - (Math.min(a.x1 - a.x0, a.z1 - a.z0) * 9 + ar(a))).slice(0, 2);   // c322: 방 구간 — 가장 큰 방 둘에 금고 · 보물상자(금고) · 2.4칸 넘는 방마다 사물 하나 · 사람 20 (방마다 0~3)
         for (const Q of sfR) { const sf = addSafe(Q) || Q.safe; sf.foot.set((Q.x0 + Q.x1) / 2, 0, (Q.z0 + Q.z1) / 2); sf.px = sf.foot.x; sf.pz = sf.foot.z; sf.space = Q; sf.B = Q; sf.room = null; sf.loot = chLoot('house'); sf.dud = !sf.loot; }
-        const PR = ['wcab', 'tubes', 'biodrum', 'chair', 'scope', 'jarEye', 'iv', 'jarBrain'];
+        const PR = ['wcab', 'tubes', 'biodrum', 'chair', 'scope', 'jarEye', 'iv', 'jarBrain', 'monitor', 'server'];   /* c822: 튜토리얼 전자기기 */
         for (const Q of RS) if (!sfR.includes(Q) && Q.x1 - Q.x0 > 2.3 && Q.z1 - Q.z0 > 2.3) for (let k = 0, nP = ar(Q) > 12 ? 2 : 1; k < nP; k++) { const p = chAddProp(PR[Math.floor(Math.random() * PR.length)], Q.x0 + 0.7 + (k + Math.random()) / nP * (Q.x1 - Q.x0 - 1.4), Q.z0 + 0.6); p.space = Q; }   /* c326: 큰 방은 사물 둘 */
         const ppl = ['police', 'police', 'police', 'police', '', '', '', '', 'guard', 'guard', 'guard', 'guard', 'attacker', 'attacker', 'attacker', 'attacker', 'vig', 'vig', 'vig', 'vig', ...Array(12).fill(''), ...Array(7).fill('guard')]   /* c348: 철문 길목에 넣었던 하양 2 · 노랑 2를 여기로 */, spots = [];   /* c345: 하양 10 · 노랑 5 더 (랜덤) */   // c327: 방 안만이 아니라 복도 바닥에도 — 구간 안 아무 자리 (넓이대로 나뉜다)
         const roomAt = (x, z, m) => RS.find((Q) => x > Q.x0 - m && x < Q.x1 + m && z > Q.z0 - m && z < Q.z1 + m);
@@ -10816,14 +10847,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       case 'house': if (S.gas) { wall('slab', 'counter', 1, 0.8); wall('slab', 'cooler', 1, 0.8); wall('prop', 'vending', 1); if (P(0.6)) scatter('box', 1); break; }   /* c85: 주유소 사무실 */ wall('slab', P(0.75) ? 'bed' : 'sofa', 1, 0.7); wall('prop', 'wardrobe', 1); if (P(0.6)) deskSet(); if (P(0.4)) wall('slab', 'sofa', 1, 0.7); if (P(0.45)) wall('prop', 'tv', 1); if (P(0.4)) wall('prop', 'plant', 1); if (P(0.3)) scatter('box', 1); if (P(0.3)) wall('prop', 'fridge', 1); break;
       case 'store': wall('slab', 'pallet', N(1, 2), 0.6); cluster(['box', 'box', 'crate'], N(3, 4)); cluster(['box', 'crate'], N(2, 4)); scatter('drum', N(2, 3)); scatter('crate', N(1, 2)); scatter('box', N(1, 3)); break;
       case 'bank': { const got = rows('counter', 2, 1.75, 2.4); if (got < 2) wall('slab', 'counter', 2 - got, 0.75); } wall('prop', 'atm', 2); wall('prop', 'cabinet', 2); deskSet('pc'); scatter('chair', N(3, 4)); wall('prop', 'plant', 2); break;
-      case 'hospital': { const want = N(4, 6), got = rows('hbed', want, 1.75, 1.75); if (got < want) wall('slab', 'hbed', want - got, 0.75); } wall('slab', 'counter', 1, 0.8); scatter('iv', N(2, 4), 0.1); scatter('cart', 2); wall('prop', 'cabinet', 2); scatter('chair', N(2, 3)); break;
+      case 'hospital': { const want = N(4, 6), got = rows('hbed', want, 1.75, 1.75); if (got < want) wall('slab', 'hbed', want - got, 0.75); } wall('prop', 'monitor', N(2, 3));   /* c822 */ wall('slab', 'counter', 1, 0.8); scatter('iv', N(2, 4), 0.1); scatter('cart', 2); wall('prop', 'cabinet', 2); scatter('chair', N(2, 3)); break;
       case 'library': { const want = N(5, 7), got = rows('bookshelf', want, 1.75, 1.75); if (got < want) wall('slab', 'bookshelf', want - got, 0.75); } tableSet(4); wall('prop', 'pc', 2); wall('slab', 'counter', 1, 0.8); wall('prop', 'plant', 1); break;
       case 'conv': { const want = N(2, 3), got = rows('shelf', want, 1.75, 1.75); if (got < want) wall('slab', 'shelf', want - got, 0.75); } wall('slab', 'counter', 1, 0.8); wall('slab', 'cooler', N(1, 2), 0.8); wall('prop', 'vending', 1); break;
       case 'mart': { const want = N(6, 8), got = rows('shelf', want, 1.75, 1.75); if (got < want) wall('slab', 'shelf', want - got, 0.75); } wall('slab', 'counter', 2, 0.8); wall('slab', 'cooler', 2, 0.8); scatter('cart', N(3, 4)); cluster(['box'], N(2, 3)); wall('prop', 'vending', 1); break;
       case 'gym': { const w1 = N(3, 4), g1 = rows('treadmill', w1, 1.75, 1.75); if (g1 < w1) wall('slab', 'treadmill', w1 - g1, 0.75); const w2 = N(2, 3), g2 = rows('bench', w2, 1.75, 1.75); if (g2 < w2) wall('slab', 'bench', w2 - g2, 0.75); } wall('prop', 'rack', 2); scatter('sandbag', N(2, 3)); wall('prop', 'locker', 3, 0.02); break;
       case 'fire': wall('prop', 'locker', 4, 0.02); wall('prop', 'hose', 2); tableSet(4); scatter('exting', N(3, 4)); cluster(['crate', 'box'], 2); break;
-      case 'army': wall('prop', 'locker', 4, 0.02); cluster(['ammo'], N(3, 4)); cluster(['ammo', 'crate'], N(2, 3)); scatter('drum', N(2, 3)); wall('prop', 'radio', 1); tableSet(4); break;
-      case 'police': deskSet('pc'); deskSet(); deskSet(); wall('prop', 'cabinet', 3); wall('prop', 'locker', 2, 0.02); tableSet(6); wall('prop', 'vending', 1); break;
+      case 'army': wall('prop', 'server', 2);   /* c822 */ wall('prop', 'locker', 4, 0.02); cluster(['ammo'], N(3, 4)); cluster(['ammo', 'crate'], N(2, 3)); scatter('drum', N(2, 3)); wall('prop', 'radio', 1); tableSet(4); break;
+      case 'police': wall('prop', 'server', 1);   /* c822 */ deskSet('pc'); deskSet(); deskSet(); wall('prop', 'cabinet', 3); wall('prop', 'locker', 2, 0.02); tableSet(6); wall('prop', 'vending', 1); break;
     }
   }
   function chFurnGarage(S, I, keep, occ) {      // 차고 — 박스 몇 개와 드럼통
@@ -11310,6 +11341,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const same = b.carC === car && clock < b.carCT;                // 이 차와 닿은 지 3초가 안 지났다 = 같은 충돌
     b.carC = car; b.carCT = clock + 3;
     if (same || sp < CH_VN_MIN || b.hitT || b.knockT > 0) return;
+    if (b === me) chShake('n');   /* c822: 차 · 보스에 치이면 */
     if (car.tr && !car.tr.rage && !isZombie(b) && !chBlind(b)) return;             // 평소 상태의 사람은 민간 차가 안 친다 (미리 보고 선다 — 닿아도 밀어내기만) · c80: 밟는 차는 친다
     const a = hu - b.r, c = hv - b.r, qu = Math.max(-a, Math.min(a, u)), qv = Math.max(-c, Math.min(c, v));   // 차의 실제 네모에서 그 몸에 가장 가까운 점
     let lu = u - qu, lv = v - qv; const ll = Math.hypot(lu, lv);

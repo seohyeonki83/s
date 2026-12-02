@@ -1,0 +1,9 @@
+(() => { paused = true; const r = [];
+  const cnt = {}; for (const b of bodies) if (b.prop === 'server' || b.prop === 'monitor') { const k = b.prop + '@' + (b.space ? (b.space.parent || b.space).type : '-'); cnt[k] = (cnt[k] || 0) + 1; } r.push(JSON.stringify(cnt));
+  const sv = bodies.find((b) => b.prop === 'server'); if (sv) { breakSafe(sv); r.push('elec crackles ' + chEmit.filter((e) => e.cr).length); }
+  const pump = bodies.find((b) => b.prop === 'pump'); me.foot.x = pump.foot.x + 3; me.foot.z = pump.foot.z; breakSafe(pump); r.push('pump fires ' + chEmit.filter((e) => e.dur === Infinity).length + ' shake ' + chShA.toFixed(2));
+  const o = objs.find((q) => q.type === 'car' && q.car && !q.car.barr && !q.car.wall) || objs.find((q) => q.type === 'car'); if (o) { me.foot.x = o.car.x + 2; me.foot.z = o.car.z; chShA = 0; breakObj(o); r.push('car ' + (o.car.barr ? 'barr' : 'car') + ' fires5 ' + chEmit.filter((e) => e.dur === 5).length + ' shake ' + chShA.toFixed(2)); }
+  const n0 = fx.length; for (let i = 0; i < 60; i++) stepWorld(1 / 30); r.push('fx after 2s ' + fx.length + ' emit ' + chEmit.length);
+  for (let i = 0; i < 150; i++) stepWorld(1 / 30); r.push('after 7s emit ' + chEmit.length + ' (5s fire gone?)');
+  const A = { x0: -1, z0: -1, x1: 1, z1: 1 }; const rb = addCitizen(me.foot.x + 1, me.foot.z, A, 'robot'); chShA = 0; chRobotDie(rb); r.push('robot shake ' + chShA.toFixed(2));
+  return r.join(' | '); })()
