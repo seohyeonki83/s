@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c854</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c855</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -992,7 +992,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const CH_EU2 = {   /* c843 · c852: 무기 강화 설명 · 지금/다음 (L = 0 ~ 10) */
       taser: [{ ds: '감전이 더 오래갑니다.', v: (L) => `감전 +${chEuF(0.3 * L)}초` },
         { ds: '감전된 적이 주변 사람에게 피해를 줍니다.', v: (L) => L ? `범위 ${chEuF(1 + 2 * (L - 1) / 9)}칸` : '방전 없음' },
-        { ds: '감전된 기계가 오작동해 인간을 공격합니다.', v: (L) => L ? `오작동 확률 ${chP(L, 5, 25)}%` : '오작동 없음' },
+        { ds: '감전된 기계가 오작동해 인간을 공격합니다.', v: (L) => L ? `오작동 확률 ${chP(L, 10, 30)}%` : '오작동 없음' },
         { ds: '오작동한 기계가 나를 따릅니다.', v: (L) => L ? `${chP(L, 30, 120)}초 동안 따라옴` : '따라오지 않음' }],
       cash: [{ ds: '유혹 시간이 늘어납니다.', v: (L) => `유혹 +${chEuF(0.6 * L)}초` },
         { ds: '기계도 뿌린 돈에 홀립니다.', v: (L) => L ? `기계 홀릴 확률 ${chP(L, 30, 100)}%` : '기계는 홀리지 않음' },
@@ -7467,7 +7467,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chMadRoll(c) { const ok = chMadRoll0(c); if (ok) chGeneAdd(1); return ok; }   // c505: 오작동 = 적에서 사라짐 · c528: c517에서 결과 창을 바꾸다 같이 지워졌던 것 되살림
   function chMadRoll0(c) {
-    const mL = chEu('taser_mal'), r = mL ? (5 + 20 * (mL - 1) / 9) / 100 : 0; if (!r || c.tank || c.boss || c.bBoss || c.mad || c.turret || c.gtCar || !(c.drone || c.robot)) return false;   /* c844: 2~20% · 터렛 제외 */
+    const mL = chEu('taser_mal'), r = mL ? (10 + 20 * (mL - 1) / 9) / 100 : 0;   /* c855: 10~30% */ if (!r || c.tank || c.boss || c.bBoss || c.mad || c.turret || c.gtCar || !(c.drone || c.robot)) return false;   /* c844: 2~20% · 터렛 제외 */
     const fl = chEu('taser_fol'), FT = fl ? 30 + 90 * (fl - 1) / 9 : CH_MAD_T;   /* c844: 오작동 유지 30~120초 */
     if (Math.random() >= r) return false;   /* c673: 5% ~ 25% (보스 제외) */
     if (c.drone) { const i = chDrones.indexOf(c); if (i >= 0) chDrones.splice(i, 1); Object.assign(c, { mad: true, madIn: 2, madLeft: CH_MAD_T /* 드론은 그대로 */, stunT: 0, goo: 0, acid: 0, statT: 0, lureT: 0, tg: null, burst: 0, atkT: 0.3, madT: 0, hp: c.maxHp }); c.madS = chMadIcon(); chMadDr.push(c); return true; }
@@ -8175,7 +8175,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chEuTail = (k) => {                    // c698: 강화제 효과 — 아웃게임 강화로 정해진 지금 값만 (판 안에서는 안 변한다)
     if (!CHAPTER) return ''; let t = '';
     if (k === 'bomb') t = `산성 ${chEuF(3 + 0.6 * chEu('bomb_dur'))}초` + (chEu('bomb_stk') ? ` · 느려짐 ${chEuF(chEuNew('bomb_stk', 10, 90))}%` : '') + (chEu('bomb_baby') ? ` · 새끼 ${5 * chEu('bomb_baby')}%` : '') + (chEu('bomb_heal') ? ` · 포식 +${10 * chEu('bomb_heal')}%` : '');   /* c844 */
-    else if (k === 'taser') t = `감전 ${chEuF(2 + 0.3 * chEu('taser_dur'))}초` + (chEu('taser_aoe') ? ' · 방전' : '') + (chEu('taser_mal') ? ` · 오작동 ${Math.round(5 + 20 * (chEu('taser_mal') - 1) / 9)}%` : '') + (chEu('taser_fol') ? ` · ${Math.round(30 + 90 * (chEu('taser_fol') - 1) / 9)}초 따라옴` : '');   /* c844 */
+    else if (k === 'taser') t = `감전 ${chEuF(2 + 0.3 * chEu('taser_dur'))}초` + (chEu('taser_aoe') ? ' · 방전' : '') + (chEu('taser_mal') ? ` · 오작동 ${Math.round(10 + 20 * (chEu('taser_mal') - 1) / 9)}%` : '') + (chEu('taser_fol') ? ` · ${Math.round(30 + 90 * (chEu('taser_fol') - 1) / 9)}초 따라옴` : '');   /* c844 */
     else if (k === 'cash') t = `추가 유혹 ${chEuF(0.6 * chEu('cash_str'))}초` + (chEu('cash_mach') ? ' · 기계 유혹' : '') + (chEu('cash_spd') ? ` · 집착 ×${(1 + 0.2 * chEu('cash_spd')).toFixed(1)}` : '') + (chEu('cash_boss') ? ' · 보스 유혹' : '');   /* c844 */
     else if (k === 'mutate' || k === 'awaken') { const S = chEu(k + '_spl'), Rg = chEu(k + '_rng'), P = chEu(k + '_pow'), E = chEu(k + '_eva'); t = [S ? `덩치 범위 ×${(0.2 * S).toFixed(1)}` : '', Rg ? `히드라 사거리 ×${(1 + 0.05 * Rg).toFixed(2)}` : '', P ? `덩치 힘 +${chEuF(0.3 * P)}` : '', E ? `히드라 회피 ${chEuF(chEuNew(k + '_eva', 5, 30))}%` : ''].filter(Boolean).join(' · '); }   /* c844 */
     return t ? `<br><span style="color:#7fdca6">강화제 효과: ${t}</span>` : ''; };
