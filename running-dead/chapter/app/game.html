@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c844</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c845</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3157,7 +3157,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
 
   const wantV = new THREE.Vector2();
-  const CH_FLINCH_T = 0.2, CH_FLINCH_STOP = 0.05;   /* c671: 0.05초 정지 + 0.2초 회복 */   // c526: 맞은 순간 이동 0 → 0.15초 동안 원래대로 (밀림 · 넉백은 그대로, 공격도 그대로)
+  const CH_FLINCH_T = 0.35, CH_FLINCH_STOP = 0.15;   /* c845: 멈칫 2배 */   /* c671: 0.05초 정지 + 0.2초 회복 */   // c526: 맞은 순간 이동 0 → 0.15초 동안 원래대로 (밀림 · 넉백은 그대로, 공격도 그대로)
   const CH_FLINCH = (b) => b.flT === undefined || b.kind !== 'citizen' || b.boss || b.bBoss || b.knockT > 0 || b.pushT > 0 ? 1 : Math.min(1, Math.max(0, (clock - b.flT - CH_FLINCH_STOP) / CH_FLINCH_T));   /* c671: 보스 제외 */
   function knockStep(b, dt) {                 // 차에 치여 날아가는 중 — 그 방향으로 튕겨 가다가 점점 느려져 멈춘다 (v137)
     b.vel.set(b.knockVX, b.knockVZ);
@@ -3328,7 +3328,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   //   사거리 안이면 그 자리에 서서 쏜다 — 사거리 = 자기 원래(1배) 시야, 1초마다, 공격력 2배. 붙어 있어도 쏜다. 늘어난 시야로 본 좀비는 사거리까지 달려간다 (v159).
   //   틱마다 시야 안 가장 가까운 좀비를 새로 뽑아서 쏜다 — 고정 없이 계속 바뀐다.
   //   HP가 0이 돼도 도망가지 않고 계속 쏜다 (덮칠 수는 있다). 시야 안에 좀비가 없으면 싸움 끝 → 다음 사건 자리로, 없으면 배회.
-  const SNIPER_TRAIL = 2, SNIPER_THICK = 2.2;   // v408: 저격수 총알 선 — 맞은 자리 너머로 2칸 더, 굵기 2.2배
+  const SNIPER_TRAIL = 2, SNIPER_THICK = 2.2 * 2 /* c845: 2배 */;   // v408: 저격수 총알 선 — 맞은 자리 너머로 2칸 더, 굵기 2.2배
   const SNIPER_SPEED = PANIC_SPEED * POLICE_PACE;   // v435: 저격수 속도는 군인과 완전히 같음 (3.06) — v437부터 회피할 때도 같음
   const SNIPER_EVADE = PANIC_SPEED * POLICE_PACE;   // v437: 회피할 때도 군인과 같은 속도 (3.06) — 저격수 속도는 하나로 통일 (v432: 4.2였음)
   const copSpeed = (c) => CHAPTER && c.military && !c.robot ? 2.7 * 0.93 /* c817: 7% 낮춤 · c782: 저격수 · 군인 2.7 (c760 2.6) */ : c.military ? PANIC_SPEED * POLICE_PACE * 0.95 :   /* v508: 저격수·군인 5% 느리게 (3.06 → 2.91) */   /* v476 */ PANIC_SPEED * POLICE_PACE * 0.95;   /* v511: 경찰도 군인과 같은 2.91 */
@@ -4296,7 +4296,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && v === me && a && a.sniper) { chShake('n'); const dx = me.foot.x - a.foot.x, dz = me.foot.z - a.foot.z, l = Math.hypot(dx, dz) || 1; if (chShA >= 0.6) { chShX = dx / l; chShZ = dz / l; chShP = 0; } }   /* c831: 저격 — 맞은 방향으로 일자 흔들림 · c822 */
     if (CHAPTER && v && v.mut === 'hydra' && isZombie(v) && a && !isZombie(a) && Math.random() < chEuNew((v === me ? 'awaken' : 'mutate') + '_eva', 0.05, 0.30) /* c844 */   /* c673: 돌연변이화 — 히드라 회피 5% ~ 30% */) { v.missAt = clock; chMissPop(v); return; }   /* c595: 돌연변이 — 히드라 회피 */
     if (a && a.bBoss) dmg *= 2;   // c539: 기지 수호 로봇 공격 2배
-    if (CHAPTER && v && v.kind === 'citizen' && a && isZombie(a)) v.flT = clock;   // c526: 우리한테 맞으면 움찔 — 제 발로 가는 이동만 0에서 0.15초 동안 회복
+    if (CHAPTER && v && v.kind === 'citizen' && a && isZombie(a)) { v.flT = clock; if (!v.boss && !v.bBoss && !(v.knockT > 0) && v.vel) v.vel.set(0, 0); }   /* c845: 맞는 순간 가던 속도도 끊음 */   // c526: 우리한테 맞으면 움찔 — 제 발로 가는 이동만 0에서 0.15초 동안 회복
     if (CHAPTER && a && a.kind === 'citizen' && (v.kind === 'ally' || v === me) && !v.dead) v.objOff = clock + 2;   /* c64: 나도 */   // c58: 맞은 동료는 2초 동안 사물을 안 노린다
     if (CHAPTER && a && (a === me || a.kind === 'ally') && (!a.splashing || a === me)) dmg *= a === me ? 1.15 * 0.9 * 0.8 * 1.1 * 1.03 : 1.15 * 1.1 * 1.07 * 1.03 * 1.03 /* c820: 동료 3% */ * (a.mut ? 1 : 1.05 * 1.05 * 0.9 * 1.04 * 1.07 /* c789: 7% (c788 5%) */)   /* c641: 4% · c639: 10% 줄임 · c633: 5% 더 · c629: 일반 동료 5% */;   /* c243 → c244: 나·동료 3% 올림 */   /* c231: 나 10% 줄임 · c233: 20% 더 · c240: 나 10% 올림 (c242: 동료는 되돌림) */   /* c162: 동료 7% 더 */   /* c160: 동료만 10% 더 */   // c135: 나와 동료 공격력 15% 올림 (덩치의 범위 공격은 본 공격에서 이미 올랐다)
     if (CHAPTER && a && a.mini) dmg /= 3;

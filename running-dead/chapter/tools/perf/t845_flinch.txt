@@ -1,0 +1,5 @@
+(() => { paused = true; const A = { x0: -1, z0: -1, x1: 1, z1: 1 }; chNoMix = true; me.hp = me.maxHp = 1e9; let tot = 0, tot0 = 0, n = 0;
+  for (let k = 0; k < 8; k++) { const a = addCitizen(me.foot.x + 9, me.foot.z + (k - 4) * 0.3, A, 'attacker'); a.space = me.space; a.met = true; a.sleep = false; a.hp = a.maxHp = 1e6; enterFight(a, me);
+    for (let i = 0; i < 8; i++) stepWorld(1 / 30); const x0 = a.foot.x, z0 = a.foot.z; for (let i = 0; i < 9; i++) stepWorld(1 / 30); const free = Math.hypot(a.foot.x - x0, a.foot.z - z0);
+    const x1 = a.foot.x, z1 = a.foot.z; landHit(me, a, 1); for (let i = 0; i < 9; i++) stepWorld(1 / 30); tot += Math.hypot(a.foot.x - x1, a.foot.z - z1); tot0 += free; n++; bodies.splice(bodies.indexOf(a), 1); scene.remove(a.mesh); }
+  return '0.3s move: free ' + (tot0 / n).toFixed(2) + ' after hit ' + (tot / n).toFixed(2); })()
