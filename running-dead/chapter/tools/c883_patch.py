@@ -1,0 +1,1 @@
+C883_R = [('cand.push({ c, k: CHAPTER && c.boss ? 99 : DANGER(c), d });', "cand.push({ c, k: CHAPTER && (c.marked || c.state === 'held' || (c.maxHp > 0 && c.hp <= 0)) ? -1 /* c883: 맨 뒤 */ : CHAPTER && c.boss ? 99 : DANGER(c), d });")]
