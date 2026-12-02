@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c838</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c839</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -4153,7 +4153,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function updateStars() {}                   // v190: 별은 연출이 끝난 만큼만 채운다 (drawStars)
   const CH_AL_AT = [5, 30 /* c722: 다시 30 (c719 35) */, 160, 330, 540, 790, 1080, 1410, 1780, 2190];   // c505: 경계 뒤로 130 · 170 · 210 … (40씩)   // c436: 경보 10단계 — 누적 감염 수 (팬데믹 = 앞 간격 2배, 그 뒤는 268 × (1 + 0.039 n²), 종말 3000)
   if (CHAPTER) { STAR_AT[3] = CH_AL_AT[3]; STAR_AT[4] = CH_AL_AT[4]; }   // c436: 1~5단계는 지금 5단계와 같은 내용 (기준 수만 새 표)
-  const chMixAt = () => ((CH_MIXL >= 2 ? CH_AL_AT[CH_MIXL - 2] : 0) + CH_AL_AT[CH_MIXL - 1]) / 2;   /* c802: 반 단계 앞 */
+  const chMixAt = () => CH_RUN && CH_DIF === 'e' ? CH_AL_AT[2] /* c839: 쉬움 = 비상 */ : ((CH_MIXL >= 2 ? CH_AL_AT[CH_MIXL - 2] : 0) + CH_AL_AT[CH_MIXL - 1]) / 2;   /* c802: 반 단계 앞 */
   const chMixOn = () => CHAPTER && deaths >= chMixAt();
   const chALv = () => CHAPTER ? Math.max(stars, chAL) : stars;   // 보이는 경보 단계
   let chPolN = 0, chSolN = 0, chNoMix = false, chRobotAny = false;   // c437: chNoMix = 건널목 터렛 · 샷건을 직접 만들 때                  // c436: 계엄부터 새로 나오는 경찰 · 군인 수 (5명마다 1명 = 샷건 경찰 · 사각 로봇)

@@ -1,0 +1,1 @@
+C839_R = [('const chMixAt = () => ((CH_MIXL >= 2 ? CH_AL_AT[CH_MIXL - 2] : 0) + CH_AL_AT[CH_MIXL - 1]) / 2;', "const chMixAt = () => CH_RUN && CH_DIF === 'e' ? CH_AL_AT[2] /* c839: 쉬움 = 비상 */ : ((CH_MIXL >= 2 ? CH_AL_AT[CH_MIXL - 2] : 0) + CH_AL_AT[CH_MIXL - 1]) / 2;")]
