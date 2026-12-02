@@ -1,0 +1,1 @@
+C881_R = [("c.hp = c.maxHp = GUARD_HP * (type === 'armor' ? 4 : 2) * 0.95 * 0.9 * 1.1 * 0.95 * CH_E7H;", "c.hp = c.maxHp = GUARD_HP * (type === 'armor' ? 4 * 0.9 /* c881: 덩치 10% */ : 2) * 0.95 * 0.9 * 1.1 * 0.95 * CH_E7H;")]
