@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c817</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c818</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3815,6 +3815,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         if (b.hitT > 0 && b.hitT < clock) b.hitT = 0;
         let u = dx * fx + dz * fz, v = dx * rx + dz * rz;
         if (Math.abs(u) >= hu || Math.abs(v) >= hv) continue;
+        if (CHAPTER && b.space && b.space.type !== 'lot' && blocked(car.x, car.z, b.foot.x, b.foot.z)) continue;   /* c818: 벽 너머 건물 안은 못 친다 */
         const sp = Math.hypot(car.vx, car.vz);
         if (CHAPTER && b.kind === 'citizen' && b.gar && sp > 0.8) { const sd = v >= 0 ? 1 : -1, T = 0.25; giveKnock(b, rx * sd, rz * sd, (hv - Math.abs(v) + 0.1) * 4 / (1 - Math.exp(-4 * T)), T); continue; }   // c61
         const mov = CHAPTER && car.state !== 'parked' && !car.barr && !car.wall;   // c79: 달리는 차 (민간 차 · 경찰차 · 군인차)
@@ -9635,6 +9636,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (b.dead || car.wreck) return;
     const dx = b.foot.x - car.x, dz = b.foot.z - car.z, hl = CAR_L * car.kl / 2 + b.r, hw = CAR_W * car.kw / 2 + b.r, u = dx * fx + dz * fz, v = dx * rx + dz * rz;
     if (Math.abs(u) >= hl || Math.abs(v) >= hw) return;
+    if (CHAPTER && b.space && b.space.type !== 'lot' && blocked(car.x, car.z, b.foot.x, b.foot.z)) return;   /* c818: 장갑차도 벽 너머는 못 깬다 */
     if (!(b.hp > 0) || !isFinite(b.hp) || b.inv) { b.tkHp = (b.tkHp === undefined ? 600 : b.tkHp) - 400 * chDt; if (b.tkHp <= 0) breakSafe(b); return; }   // 못 부수던 것(분수·동상 …)도 1.5초면 부서진다
     b.hp -= Math.max(300 * HPK, (b.maxHp || 100 * HPK) / 1.2) * chDt;   /* c478 */
     if (b.hp <= 0) { breakSafe(b); return; }

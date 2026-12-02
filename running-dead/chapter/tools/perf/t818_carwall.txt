@@ -1,0 +1,8 @@
+(() => { paused = true; const car = cars.find((c) => !c.wreck && !c.wall && !c.barr && !c.tank) ; if (car) car.parkedDeco = false; if (!car) return 'no car';
+  const out = []; let n = 0;
+  for (const b of bodies.slice()) { if (n >= 6) break; const B = b.space; if (!B || B.parent || B.type === 'lot' || b.dead || !(b.hp > 0) || b === me) continue; if (!(b.kind === 'safe' && b.prop)) continue;
+    const dl = [[b.foot.x - B.x0, -1, 0], [B.x1 - b.foot.x, 1, 0], [b.foot.z - B.z0, 0, -1], [B.z1 - b.foot.z, 0, 1]].sort((p, q) => p[0] - q[0])[0]; if (dl[0] > 0.9) continue;
+    const [d, nx, nz] = dl, wx = b.foot.x + nx * d, wz = b.foot.z + nz * d; car.x = wx + nx * 1.1; car.z = wz + nz * 1.1; car.h = Math.atan2(-nz, -nx); car.vx = -nx * 6; car.vz = -nz * 6; car.state = 'drive'; const tr0 = car.tr; car.tr = null;
+    const h0 = b.hp, x0 = b.foot.x, z0 = b.foot.z; b.sleep = false; b.hitT = 0; for (let k = 0; k < 10; k++) { car.x = wx + nx * 1.1; car.z = wz + nz * 1.1; car.vx = -nx * 6; car.vz = -nz * 6; carCollide(); } car.tr = tr0;
+    out.push((b.prop || b.kind) + ' blk ' + blocked(car.x, car.z, b.foot.x, b.foot.z) + ' dHp ' + (h0 - b.hp).toFixed(1) + ' moved ' + Math.hypot(b.foot.x - x0, b.foot.z - z0).toFixed(2) + ' knock ' + ((b.knockT || 0) > 0)); b.foot.x = x0; b.foot.z = z0; b.hp = h0; b.knockT = 0; n++; }
+  return out.join(' | '); })()
