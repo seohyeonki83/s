@@ -1,0 +1,20 @@
+(() => { paused = true; const r = []; const A = { x0: -1, z0: -1, x1: 1, z1: 1 }; chNoMix = true; const EU = CH_SV.eu; const set = (o) => { for (const k in EU) delete EU[k]; Object.assign(EU, o); };
+  const mk = (t, dx = 5, dz = 0) => { const c = addCitizen(me.foot.x + dx, me.foot.z + dz, A, t); c.space = me.space; c.met = true; c.sleep = false; return c; };
+  set({}); const p0 = mk('police'); r.push('taser T L0 ' + chTaserT(p0).toFixed(2)); set({ taser_dur: 10 }); r.push('L10 ' + chTaserT(p0).toFixed(2));
+  // 방전
+  set({ taser_aoe: 10 }); const a = mk('police', 5, 0), b = mk('police', 6.5, 0), far = mk('police', 12, 0); a.stunT = 3; a.tzAoe = true; const hb = b.hp, hf = far.hp; for (let i = 0; i < 64; i++) stepWorld(1 / 30); r.push('aoe near dmg ' + (hb - b.hp).toFixed(1) + ' far ' + (hf - far.hp).toFixed(1));
+  // 오작동 확률 · 유지
+  set({ taser_mal: 10, taser_fol: 10 }); let n = 0, rb = null; for (let i = 0; i < 400; i++) { const c = mk('robot', 30 + (i % 20), 30 + Math.floor(i / 20)); if (chMadRoll0(c)) { n++; if (!rb) rb = c; } } r.push('mal rate ' + (n / 4).toFixed(1) + '% madLeft ' + (rb ? rb.madLeft.toFixed(0) + ' fol ' + rb.madFol : '-'));
+  set({ taser_mal: 10 }); const c2 = mk('robot', 50, 50); let m2 = null; for (let i = 0; i < 200 && !m2; i++) { const c = mk('robot', 50 + i % 10, 52 + Math.floor(i / 10)); if (chMadRoll0(c)) m2 = c; } r.push('no-fol madLeft ' + (m2 ? m2.madLeft + ' fol ' + m2.madFol : '-'));
+  const tur = mk('robot', 40, 40); tur.turret = true; let tm = 0; for (let i = 0; i < 100; i++) { tur.mad = false; if (chMadRoll0(tur)) tm++; } r.push('turret mad ' + tm);
+  r.push('allyN excl mad: ' + bodies.filter((q) => q.kind === 'ally' && q.mad).length + ' mad allies');
+  if (rb) { rb.madIn = 0; rb.madLeft = 0.05; const inB = bodies.includes(rb); stepWorld(1 / 30); stepWorld(1 / 30); r.push('fol end: was ' + inB + ' now ' + bodies.includes(rb)); }
+  // 자폭
+  set({}); r.push('goo L0 ' + chGooT().toFixed(1)); set({ bomb_dur: 10, bomb_stk: 10 }); r.push('goo L10 ' + chGooT().toFixed(1) + ' sticky ' + chStickyK().toFixed(2));
+  set({ bomb_baby: 10 }); let babies = 0; for (let i = 0; i < 100; i++) { const c = mk('', 60 + i % 10, 60 + Math.floor(i / 10)); c.goo = true; c.gooLeft = 5; c.gooT = 0; c.hp = 0; const nb = bodies.length; gooTick(0.01); if (bodies.length > nb) babies++; } r.push('baby ' + babies + '%');
+  // 현금
+  set({}); r.push('lure L0 ' + chLureT().toFixed(1)); set({ cash_str: 10 }); r.push('str10 ' + chLureT().toFixed(1)); r.push('K police ' + chLureK(mk('police')) + ' soldier ' + chLureK(mk('soldier')) + ' sniper ' + chLureK(mk('sniper')) + ' robot ' + chLureK(mk('robot')) + ' civ ' + chLureK(mk('')));
+  set({ cash_spd: 10 }); r.push('cashF ' + chCashF());
+  // 변이
+  set({ mutate_pow: 10, mutate_rng: 5, mutate_spl: 10 }); const z = mk(''); makeZombie(z); r.push('armF ' + chArmF(z).toFixed(1) + ' hydK ' + chHydK(z).toFixed(2) + ' splK ' + chSplK(z).toFixed(1));
+  return r.join(' | '); })()
