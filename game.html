@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c847</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c848</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -885,8 +885,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         return `<div class="wr" data-wr="${k}"><div class="wi">${chWpImg(k, gr, 54)}</div><div class="wt"><div class="wn">${CH_ENH[k].wp}<b style="color:${CH_GR[gr].col}">${CH_GR[gr].nm}</b></div>` +
           `<div class="wc">${CH_GR.map((G, i) => `<span class="${a[i] ? 'h' : ''}${nw && nw.some(([q, g]) => q === k && g === i) ? ' nw' : ''}" style="--c:${G.col}"><i>${G.nm}</i><b>${a[i]}${i < 4 ? '<em>/10</em>' : ''}</b></span>`).join('')}</div></div>` +
           `<button class="mg" data-mg="${k}" ${mg < 0 ? 'disabled' : ''}>합성${mg >= 0 ? `<small style="color:${CH_GR[mg + 1].col}">→ ${CH_GR[mg + 1].nm}</small>` : ''}</button></div>`; };
-      openSheet(`<div class="gc2"><div class="gcs"><div class="ban"><div class="bg"></div><div class="t">무기 뽑기</div><div class="s">한 번에 무기 ${CH_GC_N}개 · 가진 것 중 가장 높은 등급이 자동으로 쓰입니다</div></div>` +
-        `<div class="bh">보관함<span>같은 무기 · 같은 등급 10개 → 다음 등급 1개</span></div>${CH_WP_K.map(row).join('')}</div>` +
+      openSheet(`<div class="gc2"><div class="gcs">${CH_WP_K.map(row).join('')}</div>` +
         `<div class="gcb"><button class="pull" data-pull="1"><span>뽑기 · ${CH_GC_N}개</span><span class="cost">${CH_GEM_I(18)}${CH_GC_FREE ? `<s>${CH_GC_COST}</s><b>무료</b>` : `<b>${CH_GC_COST}</b>`}</span></button></div></div>`,
         (b) => { if (b.dataset.pull) { gcPull(); return; }
           if (b.dataset.mg) { const k = b.dataset.mg, i = chMergeAt(k); if (i < 0) return; const a = chWpA(k); a[i] -= 10; a[i + 1]++; chSave(); { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } eqSheet(k, i + 1); gcMergeFx(k, i + 1); } });
