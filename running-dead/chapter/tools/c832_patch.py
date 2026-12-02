@@ -1,0 +1,1 @@
+C832_R = [('if (a > chShA) { chShX = chShZ = 0; chShA = a; chShD = ', 'if (a > chShA) { chShX = chShZ = 0; if (x !== undefined) { const dx = me.foot.x - x, dz = me.foot.z - z, l = Math.hypot(dx, dz); if (l > 0.05) { chShX = dx / l; chShZ = dz / l; chShP = 0; } }   /* c832: 터진 곳이 있으면 그 방향 일자 */ chShA = a; chShD = ')]
