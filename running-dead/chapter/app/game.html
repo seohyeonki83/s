@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c869</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c870</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2167,6 +2167,30 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
     let w = 0; for (const b of bodies) if (!cut.has(b)) bodies[w++] = b; bodies.length = w;
   }
+  function chStreetMix() {                     /* c870: 바깥 하양 · 노랑의 21% → 경찰 · 빨강 · 주황 각 7% (같은 자리에 새로 세우고 원래 사람은 뺀다) */
+    const R = 12, K = 0.21;
+    const L = bodies.filter((b) => b.kind === 'citizen' && !b.police && !b.attacker && !b.robot && !b.boss && !b.fixed && b !== me && !b.space && !spaceOf(b.foot.x, b.foot.z));
+    const cell = (b) => Math.floor(b.foot.x / R) * 8192 + Math.floor(b.foot.z / R), C = new Map();
+    for (const b of L) { const k = cell(b); let a = C.get(k); if (!a) C.set(k, a = []); a.push(b); }
+    const pick = []; let q = Math.random();
+    for (const k of [...C.keys()].sort((a, b) => a - b)) { const a = C.get(k).sort(() => Math.random() - 0.5); for (const b of a) { q += K; if (q >= 1) { q -= 1; pick.push(b); } } }   // 칸마다 21%씩 — 몰린 곳에도 그만큼 섞인다
+    const T = []; for (let i = 0; i < pick.length; i++) T.push(['police', 'vig', 'attacker'][i % 3]); T.sort(() => Math.random() - 0.5);
+    const gone = new Set(); chExact = true;
+    pick.forEach((s, i) => {
+      const x = s.foot.x, z = s.foot.z, t = T[i];
+      const c = t === 'police' ? chPut(x, z, chRoamArea(x, z), 'police') : chPut(x, z, s.area, t); if (t === 'police') c.street = true;   /* 배회 경찰 (chCop의 노랑 섞기는 빼고) */
+      if (s.spotK) c.spotK = s.spotK;
+      for (const o of [s.mesh, s.hpBar, s.icon, s.gauge, s.mark, s.tracer, s.tracer2]) if (o && o.parent) o.parent.remove(o);
+      s.kind = 'gone'; gone.add(s);
+      if (chPop) { for (const Z of chPop.one) for (const k of ['', 'guard']) { const P = Z[k], j = P.list.indexOf(s); if (j >= 0) { P.list.splice(j, 1); P.want = Math.max(0, P.want - 1); } }
+        for (const G of [...chPop.gangs, ...chPop.wg]) { const j = G.members ? G.members.indexOf(s) : -1; if (j >= 0) { G.members.splice(j, 1); if (G.types && G.types.length > G.members.length) G.types.splice(Math.min(j, G.types.length - 1), 1); } } }
+    });
+    chExact = false;
+    if (chPop) { chPop.gangs = chPop.gangs.filter((G) => !G.members || G.members.length); chPop.wg = chPop.wg.filter((G) => !G.members || G.members.length); }
+    let w = 0; for (const b of bodies) if (!gone.has(b)) bodies[w++] = b; bodies.length = w;
+    chStreetMixN = [L.length, pick.length];
+  }
+  let chStreetMixN = [0, 0];
   function chMixOut() {                        /* c868: 바깥(건물 밖) 하양 · 노랑이 반경 12칸에 10명 넘게 모였는데 주황 · 빨강이 8명당 1명이 안 되면 —
                                                  주황 · 빨강이 가장 많이 모인 다른 길거리 사람과 '색'을 맞바꾼다 (자리 · 무리는 그대로, 색 · 체력 · 시야 · 몽둥이만). 연장 든 일꾼은 주황까지만 */
     const R = 12, NEED = 8, MIN = 10;
@@ -5950,7 +5974,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   //   경찰서·경찰은 START_COP_CLEAR(15칸) 안에 없어야 하고, 밖에 있는 시민(일반·수비형·공격형)은 내 인지거리 밖이면 된다
   function testPopulate() {                   // v396: 시험 맵 — 저격수 2명을 세로 가운데, 가로로 고르게 / 나는 아래 가운데
     const W = MM.x1 - MM.x0, cz = (MM.z0 + MM.z1) / 2;
-    if (CHAPTER) { chRoomDoors(); { const st = chStart(); me.foot.set(st[0], 0, st[1]); } if (CH_MAP.world) chSwG = new Map();   /* c406 */ me.space = null; if (CH_TUT) { const X = buildings.find((B) => B.type === 'box'); me.foot.set((X.x0 + X.x1) / 2, 0, (X.z0 + X.z1) / 2); me.px = me.foot.x; me.pz = me.foot.z; me.space = X; }   /* c289: 박스 한가운데서 시작 */   /* c53: 방문 반은 열어 두고, 시작 자리는 아무 구역 바깥 라인 */ chOutPlace(); if (CH_NOHUM) chPopReset(); else { chPopulate(); chSpotPeople(); } chSafes();   /* c357: 사람 없는 맵 (거점 맵 — 지금은 사물·차만) */ chFurnPlace(); chDispReset(); chBarReset(); chDecoPlace(); if (!CH_TUT) { chCull15(); chOrange10(); chMixOut(); }   /* c556 */ if (CH_TYPEB) chTypeBSetup(); chStartW = { x: me.foot.x, z: me.foot.z, n: 1 + Math.floor(Math.random() * 2), tries: 0 }; if (CH_RUN) chStartAllies();   /* c592: 시작 동료 */ chTrReset(); chSwG = null; return; }   // c1: 남서쪽 큰 구역 아래 대로에서 시작 · c11: 인간 200명
+    if (CHAPTER) { chRoomDoors(); { const st = chStart(); me.foot.set(st[0], 0, st[1]); } if (CH_MAP.world) chSwG = new Map();   /* c406 */ me.space = null; if (CH_TUT) { const X = buildings.find((B) => B.type === 'box'); me.foot.set((X.x0 + X.x1) / 2, 0, (X.z0 + X.z1) / 2); me.px = me.foot.x; me.pz = me.foot.z; me.space = X; }   /* c289: 박스 한가운데서 시작 */   /* c53: 방문 반은 열어 두고, 시작 자리는 아무 구역 바깥 라인 */ chOutPlace(); if (CH_NOHUM) chPopReset(); else { chPopulate(); chSpotPeople(); } chSafes();   /* c357: 사람 없는 맵 (거점 맵 — 지금은 사물·차만) */ chFurnPlace(); chDispReset(); chBarReset(); chDecoPlace(); if (!CH_TUT) { chCull15(); chOrange10(); chStreetMix(); chMixOut(); }   /* c556 */ if (CH_TYPEB) chTypeBSetup(); chStartW = { x: me.foot.x, z: me.foot.z, n: 1 + Math.floor(Math.random() * 2), tries: 0 }; if (CH_RUN) chStartAllies();   /* c592: 시작 동료 */ chTrReset(); chSwG = null; return; }   // c1: 남서쪽 큰 구역 아래 대로에서 시작 · c11: 인간 200명
     me.foot.set((MM.x0 + MM.x1) / 2, 0, MM.z1 - 6); me.space = null;
     if (CAR_TEST) { carTestSetup(); return; }
     teamQueue.push(1);                        // v410: 시험 맵 — 시작하자마자 맵 가장자리에서 1팀 (군인 2 + 저격수 1)
