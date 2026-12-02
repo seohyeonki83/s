@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c861</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c862</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -6262,7 +6262,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (b.lungeT >= 0) {                    // 때리는 모션 시간 — 붙는 순간 데미지
         const before = b.lungeT;
         b.lungeT += dt;
-        if (before < LUNGE_IN && b.lungeT >= LUNGE_IN && b.lungeVictim) { landHit(b, b.lungeVictim, isZombie(b) ? zDamage(b) : (CHAPTER && b.attacker ? (b.boss ? CH_DMG_RED : b.vig ? 35 * 0.95 * 1.1 * 1.05 * 1.05 /* c842 · c837 */ / (CH_EMUL * CH_E7) : 30 * 0.95 * 1.1 * 1.05 /* c842 */ / (CH_EMUL * CH_E7) /* c768 */ /* c739: 5% 낮춤 */   /* c724: 실제 한 방 빨강 35 · 주황 30 (landHit 배율을 미리 나눔 · 스테이지 강화는 그대로 곱해진다) */) : CHAPTER ? 15 * 0.95 * 1.05 /* c842 */ / (CH_EMUL * CH_E7) /* c727: 노랑 실제 한 방 15 */ : DAMAGE) * (b.dmgK || 1)   /* c235 */); b.lungeVictim = null; }   // 좀비 공격력 = 강한 팔 반영 (v201)
+        if (before < LUNGE_IN && b.lungeT >= LUNGE_IN && b.lungeVictim) { landHit(b, b.lungeVictim, isZombie(b) ? zDamage(b) : (CHAPTER && b.attacker ? (b.boss ? CH_DMG_RED : b.vig ? 35 * 0.95 * 1.1 * 1.05 * 1.05 /* c842 · c837 */ / (CH_EMUL * CH_E7) : 30 * 0.95 * 1.1 * 1.05 /* c842 */ / (CH_EMUL * CH_E7) /* c768 */ /* c739: 5% 낮춤 */   /* c724: 실제 한 방 빨강 35 · 주황 30 (landHit 배율을 미리 나눔 · 스테이지 강화는 그대로 곱해진다) */) : CHAPTER ? (b.guard ? 0.6 * 30 * 0.95 * 1.1 * 1.05 /* c862: 노랑 = 주황의 60% */ : 15 * 0.95 * 1.05 /* c842 */) / (CH_EMUL * CH_E7) /* c727: 노랑 실제 한 방 15 */ : DAMAGE) * (b.dmgK || 1)   /* c235 */); b.lungeVictim = null; }   // 좀비 공격력 = 강한 팔 반영 (v201)
         if (b.lungeT >= LUNGE_IN + LUNGE_OUT) b.lungeT = -1;
       }
     }
