@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c892</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c893</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3300,7 +3300,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (d && (!zz || Math.hypot(zz.foot.x - c.foot.x, zz.foot.z - c.foot.z) > bd)) {
         const ux = d.x - c.foot.x, uz = d.z - c.foot.z, ul = Math.hypot(ux, uz) || 1;
         c.shotT = 0; c.shotAt = d; c.recoilT = 0; c.recoilX = -ux / ul; c.recoilZ = -uz / ul; c.vel.set(0, 0);
-        landHit(c, d, c.sniper ? CH_DMG_SN : c.soldier ? CH_DMG_SO * (c.robot ? (c.gtCar ? 1 : c.turret ? 1.1 * 0.5608785607732548 * 30 / 50 /* c882: 초당 30 · c880: 89 → 50 · c768: 터렛 10% */ : 0.95 * 0.95 * 1.05 * 1.1 * 0.95 * 1.05 * 0.95 /* c879: 사각 로봇 = 군인과 같은 한 발 (초당 40) · c863 · c837 · c814: 5% · c772 · c768 · c767 · c751 */) : 0.95 * 0.95 * 1.05 * 1.1 * 0.95 * 1.05 * 0.95 /* c863 · c837 · c814: 5% · c768 · c767 · c748 */) * (c.gtCar ? 0.8 : 1) /* c740: 건트럭 20% */ * (c.turret ? 8 : 4) : 37 * 0.95 * 0.95 * 0.95 * 0.95 * 1.05 * 1.1 * 0.93 * 1.05 * 0.95 * 0.95 /* c888 · c863 · c837: 5% · c814: 7% · c768 · c767 · c758 · c754 · c748 */ / (CH_EMUL * CH_E7) /* c739: 경찰 · 군인 5% 낮춤 */);
+        landHit(c, d, c.sniper ? CH_DMG_SN : c.soldier ? CH_DMG_SO * (c.robot ? (c.gtCar ? 1 : c.turret ? 1.1 * 0.5608785607732548 * 30 / 50 /* c882: 초당 30 · c880: 89 → 50 · c768: 터렛 10% */ : 0.95 * 0.95 * 1.05 * 1.1 * 0.95 * 1.05 * 0.95 /* c879: 사각 로봇 = 군인과 같은 한 발 (초당 40) · c863 · c837 · c814: 5% · c772 · c768 · c767 · c751 */) : 0.95 * 0.95 * 1.05 * 1.1 * 0.95 * 1.05 * 0.95 /* c863 · c837 · c814: 5% · c768 · c767 · c748 */) * (c.gtCar ? 0.8 : 1) /* c740: 건트럭 20% */ * (c.turret ? 8 : 4) : 37 * 0.95 * 0.95 * 0.95 * 0.95 * 1.05 * 1.1 * 0.93 * 1.05 * 0.95 * 0.95 * (c.dc893 ? 18 / 30.67591941356659 : 1) /* c893: 사건 경찰 한 방 18 · c888 · c863 · c837: 5% · c814: 7% · c768 · c767 · c758 · c754 · c748 */ / (CH_EMUL * CH_E7) /* c739: 경찰 · 군인 5% 낮춤 */);
         c.atkT = HIT_EVERY * (c.sniper ? 4 : 1);
       }
     }
@@ -3604,7 +3604,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (c.notice > 0) c.notice -= dt;
     const tick = (c.tick -= dt) <= 0;
     if (tick) c.tick += TICK;
-    const range = (c.boostT > 0 ? c.boostSight : c.fb ? c.sight0 : c.sight) * (c.sg ? 0.5 * 0.85 : 1);   /* c640: 15% 줄임 */   /* c573: 0.5배까지 다가가 쏜다 */   /* c436: 0.4배 */   // 사거리 = 원래(1배) 시야 (v159 · c54: 늘어난 시야는 사거리가 아니다)
+    const range = (c.boostT > 0 ? c.boostSight : c.fb ? c.sight0 : c.sight) * (c.sg ? 0.5 * 0.85 : 1) * (c.dc893 ? 0.85 : 1);   /* c893: 사건 경찰 공격 거리 15% ↓ */   /* c640: 15% 줄임 */   /* c573: 0.5배까지 다가가 쏜다 */   /* c436: 0.4배 */   // 사거리 = 원래(1배) 시야 (v159 · c54: 늘어난 시야는 사거리가 아니다)
     if ((c.soldier || c.tkE) && soldierLeash(c, dt)) { moveShoot(c, dt); return; }
     if (CHAPTER && c.gar && !(c.soldier && c.master) && chHoldLeash(c, dt)) { moveShoot(c, dt); return; }   // c59: 사수지역 — 자리에서 지배 거리 밖이면 돌아온다   // v442: 복귀하면서도 쏜다   // v410: 주인 저격수에게서 지배 거리 밖에 1~2초 → 복귀
     if (c.sniper && !c.isolated) {   // v510: 건물 안에서도 회피 (벽은 그냥 막히는 것 — 막히면 고립 규칙)   // v396: 저격수 — 좀비가 회피거리 안이면 바로 도망 (건물 안 · 고립 중엔 안 함)
@@ -3671,7 +3671,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true;
       }
     }
-    const base = CHAPTER ? (c.sniper ? CH_DMG_SN : c.soldier ? CH_DMG_SO * (c.robot ? (c.gtCar ? 1 : c.turret ? 1.1 * 0.5608785607732548 * 30 / 50 /* c882: 초당 30 · c880: 89 → 50 · c768: 터렛 10% */ : 0.95 * 0.95 * 1.05 * 1.1 * 0.95 * 1.05 * 0.95 /* c879: 사각 로봇 = 군인과 같은 한 발 (초당 40) · c863 · c837 · c814: 5% · c772 · c768 · c767 · c751 */) : 0.95 * 0.95 * 1.05 * 1.1 * 0.95 * 1.05 * 0.95 /* c863 · c837 · c814: 5% · c768 · c767 · c748 */) * (c.gtCar ? 0.8 : 1) /* c740: 건트럭 포탑 20% 낮춤 */ : 37 * 0.95 * 0.95 * 0.95 * 0.95 * 1.05 * 1.1 * 0.93 * 1.05 * 0.95 * 0.95 /* c888 · c863 · c837: 5% · c814: 7% · c768 · c767 · c758 · c754 · c748 */ / (CH_EMUL * CH_E7) /* c739: 경찰 · 군인 5% 낮춤 */) : POLICE_DAMAGE * (c.sniper ? 3 * 0.8 * 0.9 * 2.4 * 0.9 * 0.9 /* v578: 10% 하강 (62.8) */ /* v552: 10% 하강 (69.8) */ /* v547: 시험 맵 값 적용 — 공격력 2.4배 (77.5) */ :   /* v462: 10% 더 줄임 (v460: 20%) */ c.soldier ? 1.2 / 4 * 0.9 * 0.9 /* v578: 10% 하강 */ :   /* v462: 군인 데미지 10% 줄임 */ 0.95);   /* v494: 경찰 공격력 5% 줄임 */   // v396: 저격수 3배 · v410: 군인은 경찰의 120%를 4발에 나눠서
+    const base = CHAPTER ? (c.sniper ? CH_DMG_SN : c.soldier ? CH_DMG_SO * (c.robot ? (c.gtCar ? 1 : c.turret ? 1.1 * 0.5608785607732548 * 30 / 50 /* c882: 초당 30 · c880: 89 → 50 · c768: 터렛 10% */ : 0.95 * 0.95 * 1.05 * 1.1 * 0.95 * 1.05 * 0.95 /* c879: 사각 로봇 = 군인과 같은 한 발 (초당 40) · c863 · c837 · c814: 5% · c772 · c768 · c767 · c751 */) : 0.95 * 0.95 * 1.05 * 1.1 * 0.95 * 1.05 * 0.95 /* c863 · c837 · c814: 5% · c768 · c767 · c748 */) * (c.gtCar ? 0.8 : 1) /* c740: 건트럭 포탑 20% 낮춤 */ : 37 * 0.95 * 0.95 * 0.95 * 0.95 * 1.05 * 1.1 * 0.93 * 1.05 * 0.95 * 0.95 * (c.dc893 ? 18 / 30.67591941356659 : 1) /* c893: 사건 경찰 한 방 18 · c888 · c863 · c837: 5% · c814: 7% · c768 · c767 · c758 · c754 · c748 */ / (CH_EMUL * CH_E7) /* c739: 경찰 · 군인 5% 낮춤 */) : POLICE_DAMAGE * (c.sniper ? 3 * 0.8 * 0.9 * 2.4 * 0.9 * 0.9 /* v578: 10% 하강 (62.8) */ /* v552: 10% 하강 (69.8) */ /* v547: 시험 맵 값 적용 — 공격력 2.4배 (77.5) */ :   /* v462: 10% 더 줄임 (v460: 20%) */ c.soldier ? 1.2 / 4 * 0.9 * 0.9 /* v578: 10% 하강 */ :   /* v462: 군인 데미지 10% 줄임 */ 0.95);   /* v494: 경찰 공격력 5% 줄임 */   // v396: 저격수 3배 · v410: 군인은 경찰의 120%를 4발에 나눠서
     landHit(c, z, z === me && hasVest ? base * vestK(lvE('vest')) : base);   // 방탄복 — 내 총알 피해 감소 (v201)
     if (c.sniper && isZombie(z)) sniperHit(c, z);
     else if (c.soldier && isZombie(z)) soldierHit(c, z);   // v478
@@ -3841,7 +3841,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (let i = 0; i < car.n; i++) {            // 양옆 문으로 번갈아 내린다 — 셋째부터는 그 뒤에 (v170)
       const sd = i % 2 ? -s0 : s0, back = Math.floor(i / 2) * (BODY * 2 + 0.3);
       const c = addCitizen(car.x + rx * off * sd - fx * back, car.z + rz * off * sd - fz * back, null, 'police');
-      if (CHAPTER) { (car.crew = car.crew || []).push(c); c.met = true; if (car.disp) c.disp = true; }   // c650 · c47 · c52: 내린 사람은 깨어 있다
+      if (CHAPTER) { (car.crew = car.crew || []).push(c); c.met = true; if (car.disp) { c.disp = true; chDispCop(c); } }   // c650 · c47 · c52: 내린 사람은 깨어 있다
       if (car.guard) { const G = car.guard, ring = { x0: G.x0 - 4, z0: G.z0 - 4, x1: G.x1 + 4, z1: G.z1 + 4, guardB: G };   /* c54: 문이 뚫려 있으면 안에도 들어가 돈다 (pickGoal) */ c.area = ring; c.post = ring; c.guardOf = G; }   // c46: 그 건물 둘레를 지킨다
       else for (const s of car.calls) c.calls.push(s.clone());   // 차가 아직 못 들른 사건 자리 (없으면 내린 뒤 주인공을 쫓는다)
       c.baseSense = c.sense;                  // 내리는 순간 인지거리 2배 → 3초에 걸쳐 원래대로
@@ -8528,6 +8528,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const CH_DISP_N = [[2, 2], [2, 3], [3, 4], [4, 4], [5, 6]], CH_DISP_T = [40, 32, 31, 30, 30];   /* c892: 수상함 40 · 경계 32 · 비상 31 · 팬데믹 30 · 그 뒤 30 · c891: 40 · 30 · 30 · 27 */   /* c717 */   /* c715: 수상함 35 · 경계 30초 */   // c248: 경보 단계별 출동 인원 (최소, 최대) · 간격(초)   // 경보 단계별 출동 인원 (최소, 최대)
   let chDispT = -1, chDispStage = 0;
   const CH_TWICE = new Set(['mart', 'hospital', 'bank', 'library']);   // c48: 두 번 출동 — c54: 문이 부서졌을 때 · 그 뒤 안에 있던 사람이 한 명이라도 감염됐을 때
+  function chDispCop(c) { if (c.sg || c.military || c.dc893) return; c.dc893 = true; c.hp = c.maxHp = c.maxHp * 420 / 301.9186994897014; }   /* c893: 사건 경찰 체력 420 (스테이지 1) */
   function chDispReset() { chDispT = -1; chDispStage = 0; for (const B of buildings) { B.called = 0; B.firstSpot = null; B.lost = false; B.gate = null; } }
   function chGuardCar(B) {                     // 사수 경찰차 1대 (경찰 2~3명) — 그 구역 바깥 라인 중 안 보이는 곳에서 나와 부서진 문 앞으로
     const L = B.gate, tx = L.cx + L.nx * 2.6, tz = L.cz + L.nz * 2.6, zi = B.zone >= 0 ? B.zone : chZoneAt(tx, tz);
@@ -8572,7 +8573,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const k = Math.min(left, 1 + (Math.random() < 0.5 ? 1 : 0)), q = chEdgeSpot(zi);
       for (let i = 0; i < k; i++) {
         let x = q.x + (i - (k - 1) / 2) * 0.9, z = q.z; if (!freeSpot(x, z, null) || spaceOf(x, z)) { x = q.x; z = q.z; }
-        const c = addCitizen(x, z, null, 'police'); c.calls.push(site.clone()); c.met = true; c.disp = true;   /* c650: 출동 경찰 */   // c52: 출동한 경찰은 처음부터 깨어 있다
+        const c = addCitizen(x, z, null, 'police'); c.calls.push(site.clone()); c.met = true; c.disp = true; chDispCop(c);   /* c650: 출동 경찰 */   // c52: 출동한 경찰은 처음부터 깨어 있다
       }
       left -= k;
     }
