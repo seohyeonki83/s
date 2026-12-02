@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c886</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c887</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -4387,7 +4387,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (a && a.bBoss) dmg *= 2;   // c539: 기지 수호 로봇 공격 2배
     if (CHAPTER && v && v.kind === 'citizen' && a && isZombie(a)) { v.flT = clock; if (!v.boss && !v.bBoss && !(v.knockT > 0) && v.vel) v.vel.set(0, 0); }   /* c845: 맞는 순간 가던 속도도 끊음 */   // c526: 우리한테 맞으면 움찔 — 제 발로 가는 이동만 0에서 0.15초 동안 회복
     if (CHAPTER && a && a.kind === 'citizen' && (v.kind === 'ally' || v === me) && !v.dead) v.objOff = clock + 2;   /* c64: 나도 */   // c58: 맞은 동료는 2초 동안 사물을 안 노린다
-    if (CHAPTER && a && (a === me || a.kind === 'ally') && (!a.splashing || a === me)) dmg *= a === me ? 1.15 * 0.9 * 0.8 * 1.1 * 1.03 : 1.15 * 1.1 * 1.07 * 1.03 * 1.03 /* c820: 동료 3% */ * (a.mut ? 1 : 1.05 * 1.05 * 0.9 * 1.04 * 1.07 /* c789: 7% (c788 5%) */)   /* c641: 4% · c639: 10% 줄임 · c633: 5% 더 · c629: 일반 동료 5% */;   /* c243 → c244: 나·동료 3% 올림 */   /* c231: 나 10% 줄임 · c233: 20% 더 · c240: 나 10% 올림 (c242: 동료는 되돌림) */   /* c162: 동료 7% 더 */   /* c160: 동료만 10% 더 */   // c135: 나와 동료 공격력 15% 올림 (덩치의 범위 공격은 본 공격에서 이미 올랐다)
+    if (CHAPTER && a && (a === me || a.kind === 'ally') && (!a.splashing || a === me)) dmg *= a === me ? 1.15 * 0.9 * 0.8 * 1.1 * 1.03 : 1.15 * 1.1 * 1.07 * 1.03 * 1.03 * 1.05 /* c887: 동료 5% · c820: 동료 3% */ * (a.mut ? 1 : 1.05 * 1.05 * 0.9 * 1.04 * 1.07 /* c789: 7% (c788 5%) */)   /* c641: 4% · c639: 10% 줄임 · c633: 5% 더 · c629: 일반 동료 5% */;   /* c243 → c244: 나·동료 3% 올림 */   /* c231: 나 10% 줄임 · c233: 20% 더 · c240: 나 10% 올림 (c242: 동료는 되돌림) */   /* c162: 동료 7% 더 */   /* c160: 동료만 10% 더 */   // c135: 나와 동료 공격력 15% 올림 (덩치의 범위 공격은 본 공격에서 이미 올랐다)
     if (CHAPTER && a && a.mini) dmg /= 3;
     if (CHAPTER && a === me && !a.splashing && !chTzHit && v && v.kind === 'citizen' && !v.robot && v.hp > 0 && chTrait('leech') && me.hp > 0) me.hp = Math.min(me.maxHp, me.hp + me.maxHp * 0.0005 * chTrait('leech'));   /* c594: 20단계 */   /* c592: 흡혈 — 사람을 때릴 때마다 (한 번에 한 번) */   // c370: 작은 좀비 공격력 1/3
     if (CHAPTER && a && (a.kind === 'citizen' || a.kind === 'tank')) dmg *= 1.15 * 1.2 * 0.95 * 0.93 * 0.93;
