@@ -1,0 +1,1 @@
+C896_R = [('n0 = (lo + Math.floor(Math.random() * (hi - lo + 1))) * (chMixOn() /* c802 */ ? CH_MORE : 1)', 'n0 = (lo + Math.floor(Math.random() * (hi - lo + 1)))   /* c896: 섞임 뒤 1.25배 없앰 */'), ('const CH_DISP_N = [[2, 2], [2, 3], [2, 3], [3, 4], [4, 5]] /* c894:', 'const CH_DISP_N = [[2, 2], [2, 3], [3, 3], [3, 4], [4, 5]] /* c896: 비상 3 고정 · c894:')]
