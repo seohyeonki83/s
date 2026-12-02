@@ -1,0 +1,16 @@
+const { chromium } = require('playwright');
+const SAVE = { genes: 50, clr: { '1e': 1 }, sub: {}, up: { hp: 0, ahp: 0, atk: 0 }, tr: {}, seen: {}, tut: true, mig: 1, v2: 1, v3: 1, v4: 1, v5: 1, u2: 1, u3: 1, t655: 1, t668: 1, t670: 1, v6: 1, gem: 30, wp: { taser: [12, 2, 1, 0, 0], cash: [3, 0, 0, 0, 0], bomb: [0, 10, 0, 0, 0], mutate: [0, 0, 0, 1, 0], awaken: [0, 0, 0, 0, 1] }, enh: { taser: 40, cash: 5, bomb: 0, mutate: 0, awaken: 0 } };
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await ctx.addInitScript((sv) => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', 1); localStorage.setItem('rd_save_v1', JSON.stringify(sv)); } }, SAVE);
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file:///home/user/s/running-dead/chapter/' + process.argv[2] + '.html'); await p.waitForSelector('[data-eqs]', { timeout: 90000 }); await p.waitForTimeout(600);
+  const out = process.argv[3];
+  await p.screenshot({ path: out + '_map.png' });
+  await p.click('[data-eqs]'); await p.waitForTimeout(400); await p.screenshot({ path: out + '_gacha.png' });
+  await p.click('[data-pull]'); await p.waitForTimeout(700); await p.screenshot({ path: out + '_pull1.png' }); await p.waitForTimeout(900); await p.screenshot({ path: out + '_pull2.png' });
+  await p.mouse.click(195, 400); await p.waitForTimeout(400);
+  await p.click('[data-mg="taser"]'); await p.waitForTimeout(250); await p.screenshot({ path: out + '_merge.png' });
+  await p.click('[data-ehs]'); await p.waitForTimeout(400); await p.click('[data-ehw="taser"]'); await p.waitForTimeout(300); await p.screenshot({ path: out + '_wpn.png' }); await p.evaluate(() => { const c = document.querySelector('#outg .eh2 .cs'); if (c) c.scrollTop = 9999; }); await p.waitForTimeout(200); await p.screenshot({ path: out + '_wpn2.png' });
+  console.log('errs', JSON.stringify(errs), JSON.stringify(await p.evaluate(() => JSON.parse(localStorage.getItem('rd_save_v1')).wp)));
+  await b.close(); })();
