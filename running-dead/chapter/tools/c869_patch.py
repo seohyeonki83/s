@@ -1,0 +1,1 @@
+C869_R = [('    /* c867: 처음 발견 보정 없앰 */ // chDiscTick(dt);   // c220', '    chDiscTick(dt);   /* c869: 다시 켬 (c867에서 껐던 것) */   // c220'), ('const CH_DISC_N = 6, CH_DISC_P = 6, CH_DISC_O = 6;   /* c813: 셋 다 6 */', 'const CH_DISC_N = 2, CH_DISC_P = 2, CH_DISC_O = 2;   /* c869: 셋 다 2 · c813: 셋 다 6 */')]
