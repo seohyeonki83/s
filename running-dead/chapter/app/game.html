@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c867</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c868</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2167,6 +2167,33 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
     let w = 0; for (const b of bodies) if (!cut.has(b)) bodies[w++] = b; bodies.length = w;
   }
+  function chMixOut() {                        /* c868: 바깥(건물 밖) 하양 · 노랑이 반경 12칸에 10명 넘게 모였는데 주황 · 빨강이 8명당 1명이 안 되면 —
+                                                 주황 · 빨강이 가장 많이 모인 다른 길거리 사람과 '색'을 맞바꾼다 (자리 · 무리는 그대로, 색 · 체력 · 시야 · 몽둥이만). 연장 든 일꾼은 주황까지만 */
+    const R = 12, NEED = 8, MIN = 10;
+    const out = bodies.filter((b) => b.kind === 'citizen' && !b.police && !b.boss && !b.robot && !b.fixed && b !== me && !b.space && !spaceOf(b.foot.x, b.foot.z));
+    const G = new Map(), key = (x, z) => Math.floor(x / R) * 8192 + Math.floor(z / R);
+    for (const b of out) { const k = key(b.foot.x, b.foot.z); let L = G.get(k); if (!L) G.set(k, L = []); L.push(b); }
+    const near = (x, z) => { const r = []; const cx = Math.floor(x / R), cz = Math.floor(z / R); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const L = G.get((cx + i) * 8192 + cz + j); if (L) for (const q of L) if ((q.foot.x - x) ** 2 + (q.foot.z - z) ** 2 <= R * R) r.push(q); } return r; };
+    const isOR = (b) => b.attacker, isWY = (b) => !b.attacker;
+    const dens = new Map(); for (const b of out) if (isOR(b)) dens.set(b, near(b.foot.x, b.foot.z).filter(isOR).length);
+    const swap = (s, p) => {   // s = 하양 · 노랑, p = 주황 · 빨강 — 색만 맞바꾼다
+      for (const k of ['guard', 'attacker', 'vig', 'hp', 'maxHp', 'hpDisp', 'hp85', 'hp105y', 'hpO', 'soft', 'sight', 'demoted', 'baseCol']) { const t = s[k]; s[k] = p[k]; p[k] = t; }
+      { const a = s.mesh.material.color.getHex(); s.mesh.material.color.setHex(p.mesh.material.color.getHex()); p.mesh.material.color.setHex(a); }
+      if (p.stick) { p.mesh.remove(p.stick); s.mesh.add(p.stick); s.stick = p.stick; p.stick = null; }
+      for (const b of [s, p]) { if (b.maxHp > 0 && !b.hpBar) addHpBar(b, hpFoeMat); if (!(b.maxHp > 0) && b.hpBar) { scene.remove(b.hpBar); b.hpBar = null; } }
+    };
+    const L = out.filter(isWY).sort(() => Math.random() - 0.5); let n = 0;
+    for (const b of L) {
+      const N = near(b.foot.x, b.foot.z), wy = N.filter(isWY), or = N.filter(isOR).length; if (wy.length < MIN || or >= Math.floor(wy.length / NEED)) continue;
+      for (let need = Math.floor(wy.length / NEED) - or; need > 0; need--) {
+        const cand = wy.filter((q) => !q.attacker); if (!cand.length) break; const s = cand[Math.floor(Math.random() * cand.length)];
+        let best = null, bd = -1; for (const [p, d] of dens) { if (!p.attacker || (s.tool && p.vig) || (p.foot.x - b.foot.x) ** 2 + (p.foot.z - b.foot.z) ** 2 < (3 * R) ** 2) continue; const v = d + Math.random(); if (v > bd) { bd = v; best = p; } }
+        if (!best) break; swap(s, best); dens.delete(best); dens.set(s, -1e9); for (const q of near(best.foot.x, best.foot.z)) if (dens.has(q)) dens.set(q, dens.get(q) - 1); n++;
+      }
+    }
+    chMixOutN = n;
+  }
+  let chMixOutN = 0;
   function chOrange10() {                      // c556: 맵 전체 주황(건물 안 포함) 10%를 하양으로
     const L = bodies.filter((b) => b.kind === 'citizen' && b.attacker && !b.vig && !b.police && !b.boss && !b.robot && !b.fixed && b !== me);
     for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
@@ -5923,7 +5950,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   //   경찰서·경찰은 START_COP_CLEAR(15칸) 안에 없어야 하고, 밖에 있는 시민(일반·수비형·공격형)은 내 인지거리 밖이면 된다
   function testPopulate() {                   // v396: 시험 맵 — 저격수 2명을 세로 가운데, 가로로 고르게 / 나는 아래 가운데
     const W = MM.x1 - MM.x0, cz = (MM.z0 + MM.z1) / 2;
-    if (CHAPTER) { chRoomDoors(); { const st = chStart(); me.foot.set(st[0], 0, st[1]); } if (CH_MAP.world) chSwG = new Map();   /* c406 */ me.space = null; if (CH_TUT) { const X = buildings.find((B) => B.type === 'box'); me.foot.set((X.x0 + X.x1) / 2, 0, (X.z0 + X.z1) / 2); me.px = me.foot.x; me.pz = me.foot.z; me.space = X; }   /* c289: 박스 한가운데서 시작 */   /* c53: 방문 반은 열어 두고, 시작 자리는 아무 구역 바깥 라인 */ chOutPlace(); if (CH_NOHUM) chPopReset(); else { chPopulate(); chSpotPeople(); } chSafes();   /* c357: 사람 없는 맵 (거점 맵 — 지금은 사물·차만) */ chFurnPlace(); chDispReset(); chBarReset(); chDecoPlace(); if (!CH_TUT) { chCull15(); chOrange10(); }   /* c556 */ if (CH_TYPEB) chTypeBSetup(); chStartW = { x: me.foot.x, z: me.foot.z, n: 1 + Math.floor(Math.random() * 2), tries: 0 }; if (CH_RUN) chStartAllies();   /* c592: 시작 동료 */ chTrReset(); chSwG = null; return; }   // c1: 남서쪽 큰 구역 아래 대로에서 시작 · c11: 인간 200명
+    if (CHAPTER) { chRoomDoors(); { const st = chStart(); me.foot.set(st[0], 0, st[1]); } if (CH_MAP.world) chSwG = new Map();   /* c406 */ me.space = null; if (CH_TUT) { const X = buildings.find((B) => B.type === 'box'); me.foot.set((X.x0 + X.x1) / 2, 0, (X.z0 + X.z1) / 2); me.px = me.foot.x; me.pz = me.foot.z; me.space = X; }   /* c289: 박스 한가운데서 시작 */   /* c53: 방문 반은 열어 두고, 시작 자리는 아무 구역 바깥 라인 */ chOutPlace(); if (CH_NOHUM) chPopReset(); else { chPopulate(); chSpotPeople(); } chSafes();   /* c357: 사람 없는 맵 (거점 맵 — 지금은 사물·차만) */ chFurnPlace(); chDispReset(); chBarReset(); chDecoPlace(); if (!CH_TUT) { chCull15(); chOrange10(); chMixOut(); }   /* c556 */ if (CH_TYPEB) chTypeBSetup(); chStartW = { x: me.foot.x, z: me.foot.z, n: 1 + Math.floor(Math.random() * 2), tries: 0 }; if (CH_RUN) chStartAllies();   /* c592: 시작 동료 */ chTrReset(); chSwG = null; return; }   // c1: 남서쪽 큰 구역 아래 대로에서 시작 · c11: 인간 200명
     me.foot.set((MM.x0 + MM.x1) / 2, 0, MM.z1 - 6); me.space = null;
     if (CAR_TEST) { carTestSetup(); return; }
     teamQueue.push(1);                        // v410: 시험 맵 — 시작하자마자 맵 가장자리에서 1팀 (군인 2 + 저격수 1)
