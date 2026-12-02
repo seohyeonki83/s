@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c828</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c829</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1945,7 +1945,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     c.mesh.geometry = chRSqGeo; c.mesh.material.color.setHex(0x2f5a1a); c.baseCol = 0x2f5a1a;   /* c584: 모서리 살짝 뭉툭 */   /* c562: 회색 → 진한 녹색 (군인 0x556b2f보다 진하게) */ chGunShape(c, 'gatling');   /* c584: 기관포 */ chRoboBody(c);   /* c805 */
   }
   function chRobotDie(c) {                     // c436: 로봇 — 차처럼 터지고 사라진다 (경험치 1)
-    boom(c.foot.x, c.foot.z); dust(c.foot.x, c.foot.z, 12, 1.6); debris(c.foot.x, c.foot.z, 12, [0x2f5a1a, 0x2a2f35, 0x151515], 0.35, 6); if (CHAPTER) { chSparks(c.foot.x, c.foot.z, 14, 0.7, c.turret ? 1.3 : 1); chShake('s', c.foot.x, c.foot.z); }   /* c822: 기계 — 전기 스파크 · 작게 흔들림 */
+    boom(c.foot.x, c.foot.z); dust(c.foot.x, c.foot.z, 12, 1.6); debris(c.foot.x, c.foot.z, 12, [0x2f5a1a, 0x2a2f35, 0x151515], 0.35, 6); if (CHAPTER) { chSparks(c.foot.x, c.foot.z, 14, 0.7, c.turret ? 1.3 : 1); chShake('s', c.foot.x, c.foot.z); if (c.turret && !c.gtCar) { chWreck(c.foot.x, c.foot.z, (c.r || 0.6) * 0.8); chCrackle(c.foot.x, c.foot.z, 0.7); }   /* c829: 고정 터렛만 잔해 + 정전기 (사각 로봇은 스파크만) */ }   /* c822: 기계 — 전기 스파크 · 작게 흔들림 */
     for (const z of bodies) { if (z.target === c) { z.target = null; if (z.mode === 'pounce' || z.mode === 'bite') z.mode = 'free'; } if (z.foe === c) z.foe = null; if (z.engaging === c) z.engaging = null; }
     chBTgone(c); if (isZombie(me)) gainXp(); if (CHAPTER && !c.mad) chGeneAdd(1);   /* c505 */
   }
@@ -6786,7 +6786,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       c.g.children[0].material.color.setHex(0x26221f); c.g.children[1].material.color.setHex(0x151515);
       c.red.color.setHex(0x1c1c1c); c.blue.color.setHex(0x1c1c1c);
       c.g.scale.set(0.8 * ckl(c), 1, 0.8 * ck(c));
-      if (c.barr) { dust(c.x, c.z, 18, 1.8); c.wreckT = 9; if (CHAPTER) debris(c.x, c.z, 12, [0xd94a2b, 0xf2f2f2, 0x3a3a3a, 0x8a8f96], 0.7, 5.5);   /* c822: 바리케이트 덩어리 */ } else { boom(c.x, c.z); if (CHAPTER) { const fl = puff(c.x, 0.7, c.z, 0xffffff, 2, 13, 0.18, 0, 0, 0, 1); fl.s.material.map = flashTex; fl.peak = true; chFire(c.x, c.z, 5, c.tank ? 1.5 : 1); chShake(c.tank ? 'b' : 's', c.x, c.z); }   /* c822: 섬광 · 불길 5초 · 흔들림 (보스는 강하게) */ dust(c.x, c.z, 14, 2); debris(c.x, c.z, 16, [c.col !== undefined ? c.col : c.mil ? 0x4a5a32 : 0x24305a, 0x151515, 0xa9bde8, 0x6c7386], 0.4, 7); }   /* c70: 차 조각 */   // c59
+      if (c.barr) { dust(c.x, c.z, 18, 1.8); c.wreckT = 9; if (CHAPTER) debris(c.x, c.z, 12, [0xd94a2b, 0xf2f2f2, 0x3a3a3a, 0x8a8f96], 0.7, 5.5);   /* c822: 바리케이트 덩어리 */ } else { boom(c.x, c.z); if (CHAPTER) { const fl = puff(c.x, 0.7, c.z, 0xffffff, 2, 13, 0.18, 0, 0, 0, 1); fl.s.material.map = flashTex; fl.peak = true; chFire(c.x, c.z, 5, c.tank ? 1.5 : 1); chShake(c.tank ? 'b' : 0.3 /* c829 */, c.x, c.z); }   /* c822: 섬광 · 불길 5초 · 흔들림 (보스는 강하게) */ dust(c.x, c.z, 14, 2); debris(c.x, c.z, 16, [c.col !== undefined ? c.col : c.mil ? 0x4a5a32 : 0x24305a, 0x151515, 0xa9bde8, 0x6c7386], 0.4, 7); }   /* c70: 차 조각 */   // c59
       updateCarObs();
     }
   }
@@ -6815,7 +6815,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
     if (CHAPTER) chWallObjReset();   // c200
     for (const f of fx) scene.remove(f.s);
-    fx.length = 0; if (CHAPTER) { chEmit.length = 0; chAcidObjL.length = 0; }   /* c822 · c823 */
+    fx.length = 0; if (CHAPTER) { for (const e of chEmit) if (e.m) { scene.remove(e.m); scene.remove(e.m2); e.m.geometry.dispose(); } for (const m of chWrecks) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); } chWrecks.length = 0; chEmit.length = 0; chAcidObjL.length = 0; }   /* c829 */   /* c822 · c823 */
   }
   function drawObjBars(dt) {
     if (CHAPTER) chWallFlashTick();   // c212                  // 깎인 사물만 체력바
@@ -7755,7 +7755,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
 
   // ── c822: 연출 — 흔들림 · 불길 · 전기 스파크 ──
   let chShA = 0, chShT = 0, chShD = 9;
-  function chShake(k, x, z) { if (!CHAPTER || !me) return; if (x !== undefined && Math.hypot(x - me.foot.x, z - me.foot.z) > 14) return; const a = (k === 's' ? 0.09 : k === 'b' ? 0.5 : 0.22) * 3 /* c828: c827 되돌림 · c825 */; if (a > chShA) { chShA = a; chShD = k === 's' ? 7 : k === 'b' ? 3.2 : 5; } }   // 작게 s · 보통 n · 강하게 b
+  function chShake(k, x, z) { if (!CHAPTER || !me) return; if (x !== undefined && Math.hypot(x - me.foot.x, z - me.foot.z) > 14) return; const a = typeof k === 'number' ? k /* c829: 숫자면 그 크기 */ : (k === 's' ? 0.09 : k === 'b' ? 0.5 : 0.22) * 3 /* c828: c827 되돌림 · c825 */; if (a > chShA) { chShA = a; chShD = typeof k === 'number' ? (k <= 0.35 ? 7 : k <= 0.8 ? 5 : 3.2) : k === 's' ? 7 : k === 'b' ? 3.2 : 5; } }   // 작게 s · 보통 n · 강하게 b
   const chEmit = [], CH_ELEC = new Set(['pc', 'tv', 'atm', 'radio', 'vending', 'scope', 'server', 'monitor']);
   function chFlame(x, z, k) { const a = Math.random() * Math.PI * 2, r = rand(0, 0.45) * k; puff(x + Math.cos(a) * r, 0.3, z + Math.sin(a) * r, Math.random() < 0.5 ? 0xff7a1a : 0xffc23a, rand(0.5, 0.8) * k, rand(1.2, 1.8) * k, rand(0.4, 0.65), rand(-0.3, 0.3), rand(1.6, 2.6), rand(-0.3, 0.3), 0.9); }
   function chSmoke(x, z, k) { puff(x + rand(-0.3, 0.3) * k, 0.9, z + rand(-0.3, 0.3) * k, 0x2e2e2e, rand(0.6, 0.9) * k, rand(2.2, 3.2) * k, rand(1.6, 2.4), rand(-0.3, 0.3), rand(0.8, 1.4), rand(-0.3, 0.3), 0.55); }
@@ -7764,14 +7764,30 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const f = puff(x, y, z, 0xcff6ff, 0.6 * k, 3.2 * k, 0.14, 0, 0, 0, 1); f.s.material.map = flashTex; f.peak = true;
     for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, sp = rand(4, 9) * k; const g = puff(x, y, z, Math.random() < 0.5 ? 0xffffff : 0x8fe3ff, 0.22 * k, 0.04, rand(0.16, 0.3), Math.cos(a) * sp, rand(1, 4), Math.sin(a) * sp, 1); g.s.material.map = flashTex; g.peak = true; }
   }
-  function chCrackle(x, z) { if (chEmit.filter((e) => e.cr).length < 40) chEmit.push({ x, z, cr: true, nx: rand(0.3, 0.9) }); }   // 부서진 전자기기 — 계속 지지직
-  function chElecBreak(x, z) { chSparks(x, z, 14, 0.7); chCrackle(x, z); }
+
+  const chWreckTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');   /* c829: 부서진 기계 잔해 (바닥) */
+    g.fillStyle = 'rgba(20, 20, 22, 0.55)'; g.beginPath(); for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, r = 40 + Math.random() * 18; g.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.closePath(); g.fill();
+    for (let i = 0; i < 16; i++) { const x = 30 + Math.random() * 68, y = 30 + Math.random() * 68, w = 6 + Math.random() * 16, h = 4 + Math.random() * 9; g.save(); g.translate(x, y); g.rotate(Math.random() * 3); g.fillStyle = ['#2a2f35', '#4a4f5c', '#151515', '#6c7386'][i % 4]; g.fillRect(-w / 2, -h / 2, w, h); g.restore(); }
+    for (let i = 0; i < 3; i++) { g.fillStyle = '#4cc3ff'; g.fillRect(40 + Math.random() * 48, 40 + Math.random() * 48, 4, 4); } return new THREE.CanvasTexture(cv); })();
+  const chWrecks = [], chArcMat = new THREE.MeshBasicMaterial({ color: 0xcff4ff, transparent: true, depthTest: false, depthWrite: false }), chArcMat2 = new THREE.MeshBasicMaterial({ color: 0x3fb8ff, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false });
+  function chWreck(x, z, r) { const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2.4, r * 2.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: chWreckTex, transparent: true, depthWrite: false })); m.position.set(x, 0.03, z); m.rotation.y = Math.random() * 6.28; m.renderOrder = -0.46; scene.add(m); chWrecks.push(m); }   // 콜라이더 없음 — 그림만
+  function chArcGeo(r) {   // 정전기 줄 — 지그재그 (화면을 보는 평면) · 굵은 띠 = 사각형 조각들
+    const pos = [], add = (ax, ay, bx, by, w) => { const dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1, nx = -dy / l * w, ny = dx / l * w; pos.push(ax - nx, ay - ny, 0, bx - nx, by - ny, 0, bx + nx, by + ny, 0, ax - nx, ay - ny, 0, bx + nx, by + ny, 0, ax + nx, ay + ny, 0); };
+    const zig = (ax, ay, bx, by, n, w) => { let px = ax, py = ay; for (let i = 1; i <= n; i++) { const t = i / n, j = i < n ? rand(-0.14, 0.14) * r : 0, qx = ax + (bx - ax) * t + j * (by - ay) / (Math.hypot(bx - ax, by - ay) || 1), qy = ay + (by - ay) * t - j * (bx - ax) / (Math.hypot(bx - ax, by - ay) || 1); add(px, py, qx, qy, w); px = qx; py = qy; } return [px, py]; };
+    const a0 = Math.random() * 6.28, a1 = a0 + rand(2, 4.2); zig(Math.cos(a0) * r * 0.6, Math.sin(a0) * r * 0.45, Math.cos(a1) * r * 0.6, Math.sin(a1) * r * 0.45, 6, 0.022);
+    if (Math.random() < 0.7) { const a2 = Math.random() * 6.28; zig(0, 0, Math.cos(a2) * r * 0.5, Math.sin(a2) * r * 0.4, 4, 0.016); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); return g; }
+  function chArcFire(e) { if (e.m) { e.m.geometry.dispose(); e.m.geometry = chArcGeo(e.r); e.m2.geometry = e.m.geometry; } else { const g = chArcGeo(e.r); e.m = new THREE.Mesh(g, chArcMat); e.m2 = new THREE.Mesh(g, chArcMat2); e.m2.scale.setScalar(1.0); e.m.renderOrder = 6; e.m2.renderOrder = 5.9; scene.add(e.m); scene.add(e.m2); }
+    for (const q of [e.m, e.m2]) { q.position.set(e.x, rand(0.35, 0.6), e.z); q.quaternion.copy(camera.quaternion); q.visible = true; } }
+  function chCrackle(x, z, r = 0.6) { if (chEmit.filter((e) => e.cr).length < 40) chEmit.push({ x, z, r, cr: true, nx: rand(0.3, 0.9), fl: 0, on: 0, m: null, m2: null }); }   // 부서진 전자기기 — 계속 지지직
+  function chElecBreak(x, z, r = 0.5) { chSparks(x, z, 14, 0.7); chWreck(x, z, r); chCrackle(x, z, Math.max(0.5, r)); }   /* c829: 잔해 + 정전기 줄 */
   function chPumpBoom(b) { const x = b.foot.x, z = b.foot.z; boom(x, z); const f = puff(x, 0.7, z, 0xffffff, 2.4, 16, 0.2, 0, 0, 0, 1); f.s.material.map = flashTex; f.peak = true;
     for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + rand(-0.2, 0.2), sp = rand(3, 6); puff(x, 0.5, z, i % 2 ? 0xff5a10 : 0xffb020, 1.4, rand(3.5, 5.5), rand(0.45, 0.7), Math.cos(a) * sp, rand(1.5, 3), Math.sin(a) * sp, 0.95, rand(0, 0.08)); }   // 불길 폭파
     chFire(x, z, Infinity, 1.3); chShake('n', x, z); }
   function chEmitTick(dt) {
     for (let i = chEmit.length - 1; i >= 0; i--) { const e = chEmit[i]; const near = me && Math.hypot(e.x - me.foot.x, e.z - me.foot.z) < 26;
-      if (e.cr) { if ((e.nx -= dt) <= 0) { e.nx = rand(0.35, 1.3); if (near) chSparks(e.x, e.z, 4, rand(0.4, 0.9), 0.6); } continue; }
+      if (e.cr) { if (e.on > 0 && (e.on -= dt) <= 0 && e.m) { e.m.visible = e.m2.visible = false; }   /* c829: 지지직 — 짧게 몇 번 번갈아 번쩍이는 정전기 줄 */
+        if ((e.nx -= dt) <= 0) { if (e.fl > 0) { e.fl--; e.nx = rand(0.05, 0.11); } else { e.fl = 1 + Math.floor(Math.random() * 3); e.nx = rand(0.35, 1.2); } if (near && chLitXZ(e.x, e.z)) { chArcFire(e); e.on = rand(0.04, 0.08); } } continue; }
       e.t += dt; if (e.t >= e.dur) { chEmit.splice(i, 1); continue; }
       const q = e.dur === Infinity ? 1 : Math.min(1, (1 - e.t / e.dur) / 0.4); if (!near) continue;
       e.acc += dt * 14 * q; while (e.acc >= 1) { e.acc -= 1; chFlame(e.x, e.z, e.k * (0.6 + 0.4 * q)); }
@@ -7782,7 +7798,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     b.dead = true;
     scene.remove(b.mesh); if (b.hpBar) scene.remove(b.hpBar);
     const i = bodies.indexOf(b); if (i >= 0) bodies.splice(i, 1);
-    if (b.prop) { const P = CH_PROP[b.prop]; if (b.box) chEbBreak(b);   /* c672 */ if (b.prop === 'pump') chPumpBoom(b); if (CH_ELEC.has(b.prop)) chElecBreak(b.foot.x, b.foot.z);   /* c822 */   /* c85: 주유기는 터진다 (보기만) */ chFurnBreak(b.foot.x, b.foot.z, P, b.space, P.r > 0.45 ? 14 : 9, P.r > 0.45 ? 0.36 : 0.28); if (b.prop === 'zvat' || b.prop === 'hvat' || b.prop === 'avat') chTutFree(b);   /* c294: 좀비 수조를 깨면 갇힌 좀비가 동료로 */ if (b.space) b.space.navDirty = true; return; }   // c70
+    if (b.prop) { const P = CH_PROP[b.prop]; if (b.box) chEbBreak(b);   /* c672 */ if (b.prop === 'pump') chPumpBoom(b); if (CH_ELEC.has(b.prop)) chElecBreak(b.foot.x, b.foot.z, b.r || 0.5);   /* c822 */   /* c85: 주유기는 터진다 (보기만) */ chFurnBreak(b.foot.x, b.foot.z, P, b.space, P.r > 0.45 ? 14 : 9, P.r > 0.45 ? 0.36 : 0.28); if (b.prop === 'zvat' || b.prop === 'hvat' || b.prop === 'avat') chTutFree(b);   /* c294: 좀비 수조를 깨면 갇힌 좀비가 동료로 */ if (b.space) b.space.navDirty = true; return; }   // c70
     if (CHAPTER) for (const Q of chFurnSpaces) if (Q === b.B || Q.parent === b.B) Q.navDirty = true;   // c70: 금고가 사라졌다 → 길 찾기 격자 다시
     if (CHAPTER && b.B) b.B.done = true;
     chChestN++;   // c635: 이번 판에 부순 보물상자 (꽝 포함)       // c19: 금고를 깬 건물 = 잠식 (지붕·미니맵 아이콘이 X로)
@@ -11370,7 +11386,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const same = b.carC === car && clock < b.carCT;                // 이 차와 닿은 지 3초가 안 지났다 = 같은 충돌
     b.carC = car; b.carCT = clock + 3;
     if (same || sp < CH_VN_MIN || b.hitT || b.knockT > 0) return;
-    if (b === me) chShake('n');   /* c822: 차 · 보스에 치이면 */
+    if (b === me) chShake(car.tank ? 'n' : 0.3);   /* c829: 차에 치이면 0.3 (보스 차는 보통) · c822 */
     if (car.tr && !car.tr.rage && !isZombie(b) && !chBlind(b)) return;             // 평소 상태의 사람은 민간 차가 안 친다 (미리 보고 선다 — 닿아도 밀어내기만) · c80: 밟는 차는 친다
     const a = hu - b.r, c = hv - b.r, qu = Math.max(-a, Math.min(a, u)), qv = Math.max(-c, Math.min(c, v));   // 차의 실제 네모에서 그 몸에 가장 가까운 점
     let lu = u - qu, lv = v - qv; const ll = Math.hypot(lu, lv);

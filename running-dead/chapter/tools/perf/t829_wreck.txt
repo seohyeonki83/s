@@ -1,0 +1,8 @@
+(() => { paused = true; const r = [];
+  const B = buildings.find((q) => !q.parent && q.type === 'hospital'); me.foot.x = (B.x0 + B.x1) / 2; me.foot.z = B.z1 + 2; me.space = null; for (let i = 0; i < 40; i++) stepWorld(1 / 30);
+  const m = bodies.find((b) => b.prop === 'monitor'); if (m) { me.foot.x = m.foot.x + 1.5; me.foot.z = m.foot.z; me.space = m.space; breakSafe(m); r.push('monitor gone ' + !bodies.includes(m) + ' wrecks ' + chWrecks.length); }
+  let shown = 0; for (let i = 0; i < 180; i++) { stepWorld(1 / 30); const e = chEmit.find((q) => q.cr); if (e && e.m && e.m.visible) shown++; } r.push('arc visible frames/6s ' + shown);
+  const n0 = bodies.length; chBarTurret(chBar.X[0]); const t = bodies.slice(n0).find((b) => b.turret); me.foot.x = t.foot.x + 2; me.foot.z = t.foot.z; chShA = 0; chRobotDie(t); bodies.splice(bodies.indexOf(t), 1); r.push('turret wrecks ' + chWrecks.length + ' crackles ' + chEmit.filter((e) => e.cr).length);
+  const A = { x0: -1, z0: -1, x1: 1, z1: 1 }; const rb = addCitizen(me.foot.x + 1, me.foot.z, A, 'robot'); chRobotDie(rb); r.push('robot wrecks ' + chWrecks.length);
+  const o = objs.find((q) => q.type === 'car' && q.car && !q.car.barr && !q.car.wall); me.foot.x = o.car.x + 2; me.foot.z = o.car.z; chShA = 0; breakObj(o); r.push('car shake ' + chShA.toFixed(2));
+  return r.join(' | '); })()

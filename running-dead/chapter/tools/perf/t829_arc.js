@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await ctx.addInitScript(() => { window.__seed = 145421; });
+  const p = await ctx.newPage(); await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file://' + __dirname + '/../var/' + process.argv[2] + '.html');
+  await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 }); await p.waitForTimeout(800);
+  const press = (sel) => p.evaluate((s) => document.querySelectorAll(s).forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))), sel);
+  await press('#ldx .go'); await p.waitForTimeout(1500); await press('.okBtn'); await p.waitForTimeout(1200); await press('.okBtn'); await p.waitForTimeout(800);
+  const xy = await p.evaluate(() => window.__rd.ev(`(() => { paused = true; const n0 = bodies.length; chBarTurret(chBar.X[0]); const t = bodies.slice(n0).find((b) => b.turret); t.foot.x = me.foot.x + 2.5; t.foot.z = me.foot.z; chRobotDie(t); bodies.splice(bodies.indexOf(t), 1); scene.remove(t.mesh);
+    for (let i = 0; i < 60; i++) stepWorld(1 / 30); const e = chEmit.find((q) => q.cr); chArcFire(e); e.on = 1; chShA = 0; place(); draw(0); renderer.render(scene, camera); return toStage(new THREE.Vector3(e.x, 0.4, e.z)); })()`));
+  await p.screenshot({ path: process.argv[3], clip: { x: xy[0] - 60, y: xy[1] - 60, width: 120, height: 120 } }); await b.close(); console.log('ok'); })();
