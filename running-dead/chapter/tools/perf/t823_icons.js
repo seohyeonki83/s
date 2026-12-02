@@ -1,0 +1,10 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } }); await p.addInitScript(() => { window.__seed = 145421; });
+  await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file://' + __dirname + '/../var/' + process.argv[2] + '.html');
+  await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 });
+  const d = await p.evaluate(() => window.__rd.ev(`({ bomb: chBombTex.image.toDataURL(), acid: ITEM.acid.icon })`));
+  const q = await b.newPage({ viewport: { width: 260, height: 130 } });
+  await q.setContent(`<body style="margin:0;background:#3a3f47;display:flex;gap:20px;padding:15px"><img src="${d.bomb}" width="96" height="96"><div style="width:96px;height:96px;background:#222;border-radius:12px;display:flex;align-items:center;justify-content:center"><div style="width:72px;height:72px">${d.acid.replace('<svg', '<svg width="72" height="72"')}</div></div></body>`);
+  await q.screenshot({ path: process.argv[3] }); await b.close(); })();

@@ -1,0 +1,7 @@
+(() => { paused = true; const r = []; const pops = []; const oP = chDotPop; chDotPop = (x, z, n) => { pops.push(n); };
+  // 바리케이트 · 문 · 벽 옆에서 산성피
+  chBarGrowX(chBar.X[0], 1); const bar = objs.find((o) => o.type === 'car' && o.car && o.car.barr && !o.dead);
+  const tryAt = (x, z, sp, lab) => { chAcidObjL.length = 0; pops.length = 0; chAcidSpread(x, z, 1.8, 3, sp); const got = chAcidObjL.map((e) => e.kind + (e.num ? '#' : '')); const hp0 = chAcidObjL.map((e) => e.o.hp); let mx = 0; for (let i = 0; i < 75; i++) { stepWorld(1 / 30); mx = Math.max(mx, fx.length); } r.push(lab + ': ' + got.join(',') + ' dHp ' + chAcidObjL.map((e, k) => (hp0[k] - e.o.hp).toFixed(1)).join('/') + ' pops ' + pops.length + ' maxFx ' + mx); };
+  if (bar) { me.foot.x = bar.car.x + 3; me.foot.z = bar.car.z; tryAt(bar.car.x + 1.2, bar.car.z, null, 'barricade'); }
+  const dr = objs.find((o) => o.type === 'door' && !o.off && !o.dead && !o.B.parent); if (dr) { const L = dr.L; const nx = L.side === 'e' ? 1 : L.side === 'w' ? -1 : 0, nz = L.side === 's' ? 1 : L.side === 'n' ? -1 : 0; me.foot.x = L.cx + nx * 2; me.foot.z = L.cz + nz * 2; me.space = null; tryAt(L.cx + nx * 0.8, L.cz + nz * 0.8, null, 'door'); }
+  return r.join(' | '); })()
