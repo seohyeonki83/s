@@ -1,0 +1,1 @@
+C819_R = [("        if (CHAPTER && b.space && b.space.type !== 'lot' && blocked(car.x, car.z, b.foot.x, b.foot.z)) continue;   /* c818: 벽 너머 건물 안은 못 친다 */\n", ''), ("    if (CHAPTER && b.space && b.space.type !== 'lot' && blocked(car.x, car.z, b.foot.x, b.foot.z)) return;   /* c818: 장갑차도 벽 너머는 못 깬다 */\n", '')]
