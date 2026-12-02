@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c834</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c835</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -470,17 +470,18 @@
   const chUpLv = (k) => Math.floor((CH_SV.up[k] || 0) / 10);   // c592: 채운 게이지 수 (표시 = 100 + 이것)
   const CH_UPK = { hp: 1 + CH_UP_K * chUpLv('hp'), ahp: 1 + CH_UP_K * chUpLv('ahp'), atk: 1 + CH_UP_K * chUpLv('atk') };
   // ── c592: 특성 — 게이지 1개 = 특성 포인트 1 · 단계마다 비용 2배 (1 · 2 · 4 …) · 최대 10단계
-  const CH_TR_ON = ['start', 'str', 'amp', 'wpn'];   /* c618: 특성은 이 4개뿐 — 나머지(옛 특성)는 0으로 본다 */
+  const CH_TR_ON = ['start', 'str', 'amp', 'wpn', 'luck'];   /* c835: 행운 */   /* c618: 특성은 이 4개뿐 — 나머지(옛 특성)는 0으로 본다 */
   const chTrait = (k) => CH_TR_ON.includes(k) ? Math.min(30, (CH_SV.tr || {})[k] || 0) : 0;   /* c668: 게이지 칸 수 (0 ~ 30) — 3칸 = 한 단계 */
   const chTrStep = (k) => Math.floor(chTrait(k) / 3);   // c668: 다 찬 단계 수 (0 ~ 10)
   var chAmpAcc = 0;   /* c618: 유전자 증폭 — 소수 몫을 모아 둔다 */
   const chWpnMax = () => { const L = chTrStep('wpn');   /* c668 */ return 2 + Math.min(6, L) + (L >= 8 ? 1 : 0) + (L >= 10 ? 1 : 0); };   /* c649 */   /* c637: 처음 1 · 해금 1~8단계 +1씩 · 9·10단계 둘 다 찍어야 마지막 +1 (최대 10) */   /* c618: 무기 강화 한도 = 3 + 무기 해금 단계 (최대 13) */
+  const chLuckP = (L = chTrait('luck')) => { const S = Math.floor(L / 3); return S > 0 ? 5 + 10 * (S - 1) / 9 : 0; };   /* c835: 행운 — 1단계 5% → 10단계 15% (게이지 3칸 = 한 단계) */
   const CH_TR_MAX = 30;   /* c668: 30칸 = 10단계 × 게이지 3칸 */   // c618: 최대 10단계
   const chTrCost = (lv) => 10 + lv;   /* c655: 10 · 11 · 12 … */   /* c615: 5 · 6 · 7 … */   // c594: lv → lv+1 비용 (1 · 2 · 3 …)
   const CH_TP_CLR = 5, CH_TP_SUB = 1;
   const chTpSub = (n, d = CH_DIF) => CH_TP_SUB * ({ e: 1, n: 2, h: 3 }[d] || 1);   /* c660: 난이도별 쉬움 1 · 보통 2 · 어려움 3 */   // c610: 서브 미션 특성 = 챕터 번호만큼 (1 · 2 · 3 · 4)   // c594: 스테이지 첫 클리어 특성 5 · 서브 미션 특성 1
   const chTpAll = () => chUpLv('hp') + chUpLv('ahp') + chUpLv('atk') + CH_TP_CLR * Object.keys(CH_SV.clr || {}).length + Object.keys(CH_SV.sub || {}).reduce((t, k) => t + chTpSub(parseInt(k, 10), (k.match(/[enh]/) || ['e'])[0]), 0);   /* c660 */   /* c610 */
-  const chTpLeft = () => chTpAll() - CH_TR_ON.reduce((n, k) => { const lv = chTrait(k); return n + 10 * lv + lv * (lv - 1) / 2; }, 0);   /* c655 */   /* c618: 지금 있는 4개만 (옛 특성에 쓴 포인트는 돌려받는다) */   /* c615 */
+  const chTpLeft = () => Math.max(0, chTpAll() - CH_TR_ON.reduce((n, k) => { const lv = chTrait(k); return n + 10 * lv + lv * (lv - 1) / 2; }, 0));   /* c655 */   /* c618: 지금 있는 4개만 (옛 특성에 쓴 포인트는 돌려받는다) */   /* c615 */
   const chMutK = () => 1;   /* c595: 옛 돌연변이(괴물 추가분) 없앰 — 새 돌연변이 = 덩치 가시 몸 · 히드라 회피 */
   const chSpkIv = () => 1.5 - (chTrait('mut') - 1) / 19;   // c595: 덩치 가시 몸 간격 1.5초 → 0.5초
   const chDodgeP = () => 0.025 * chTrait('mut');            // c595: 히드라 회피 2.5% → 50%            // 돌연변이 — 괴물 추가분 +2%씩
@@ -590,6 +591,7 @@
     { k: 'start', ic: '🧟', nm: '시작 동료', step: true, fx: (L) => { const S = Math.floor(L / 3), n = Math.ceil(S / 2), m = S && S % 2 === 0 ? 1 : 0; return S ? '판 시작 시 ' + [n ? '일반 좀비 ' + n : '', m ? '새끼 좀비 1' : ''].filter(Boolean).join(' + ') : '없음'; } },
     { k: 'str', ic: '🦾', nm: '괴력', fx: (L) => `내 미는 힘 +${+(0.05 * L).toFixed(2)}` },
     { k: 'amp', ic: '🧬', nm: '유전자 증폭', fx: (L) => `사람 감염 유전자 +${+(2 * L / 3).toFixed(1)}%` },
+    { k: 'luck', ic: '🍀', nm: '행운', step: true, fx: (L) => `추가 보상 확률 ${chLuckP(L).toFixed(1)}%` },   /* c835 */
     { k: 'wpn', ic: '🔓', nm: '무기 해금', step: true, fx: (L) => { const S = Math.floor(L / 3); return `무기 강화 한도 ${2 + Math.min(6, S) + (S >= 8 ? 1 : 0) + (S >= 10 ? 1 : 0)}단계` + (S === 7 ? ' (다음 단계에서 9단계 해금)' : S === 9 ? ' (다음 단계에서 10단계 해금)' : ''); } },
   ];
   const CH_DIF_NM = { e: '쉬움', n: '보통', h: '어려움' };
@@ -892,12 +894,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       bomb: '산성 자폭 스위치가 터지는 범위가 처음부터 넓어집니다. 판 안에서 별로 강화한 범위에 그대로 더해집니다. 범위가 넓어지면 덮는 넓이는 제곱으로 늘어나서, 처음 얻은 자폭 스위치도 바로 쓸모가 생깁니다.',
       cash: '훈련된 인간의 유혹 저항력을 낮춥니다. 저항력이 낮을수록 뿌린 돈에 오래 정신을 팔립니다. 군인 · 저격수의 저항력은 8, 경찰은 5, 일반 인간은 0입니다. 20단계면 저항력이 2 줄어 군인은 40%, 경찰은 70%까지 유혹 시간을 받습니다.',
       mut: '변이한 좀비가 새 능력을 얻습니다. 나(각성) · 동료(변이) · 맵에서 얻은 변이 좀비 모두에 적용되고, 괴물이 되어도 그대로 이어집니다. 덩치: 몸에 닿은 모든 것(적 · 벽 · 문 · 차량 · 바리케이트 · 사물)에 주기적으로 피해를 줍니다. 히드라: 공격을 일정 확률로 피하고 MISS가 뜨며, 넉백도 받지 않습니다.',
+      luck: '강화제 박스 · 보물상자 · 수송차를 부술 때 확률로 추가 보상을 얻습니다. 랜덤 강화제 3~7개 또는 유전자 5~10개가 그 자리에 뿌려집니다. 1단계 5%에서 단계마다 약 1.1%씩 올라 10단계면 15%입니다. 게이지 3칸을 채우면 한 단계가 오릅니다.',   /* c835 */
       str: '내 미는 힘이 세집니다. 다른 몸을 더 멀리 밀어내고, 밀릴 때는 더 잘 버팁니다. 내가 덩치로 각성해도 그 힘에 그대로 더해집니다. 게이지 한 칸마다 +0.05씩, 10단계면 +1.5입니다.',
     };
     const CH_TR2 = {   // c692: 특성 설명 · 지금/다음 · 단계별 (S = 단계 0 ~ 10 · L = 칸 0 ~ 30)
       start: { ds: '동료를 데리고 시작할 수 있습니다.', v: (S) => { const n = Math.ceil(S / 2), m = S && S % 2 === 0 ? 1 : 0; return `일반 좀비 ${n}마리 · 새끼 좀비 ${m}마리`; } },
       str: { ds: '충격에 더 잘 버티고 강한 힘으로 밀어붙입니다.', v: (S) => `미는 힘 ${S} · 버티는 힘 ${S}` },
       amp: { ds: '유전자를 얻을 때 보너스 유전자를 얻습니다.', v: (S) => `+${2 * S}%` },
+      luck: { ds: '보물을 열 때 추가 보상을 얻을 확률이 생깁니다.', v: (S) => `추가 보상 확률 ${chLuckP(S * 3).toFixed(1)}%` },   /* c835 */
       wpn: { ds: '5종류의 무기를 한 단계 더 강화시킬 수 있습니다.', v: (S) => `무기 강화 한도 ${chWpnCap(S)}단계` },
     };
     const trSheet = (pop, stepUp, lvOpen) => {   /* c692 */
@@ -908,9 +912,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const lv = lvOpen ? `<div class="lvp"><div class="lst">${Array.from({ length: 10 }, (_, i) => `<div class="${i + 1 === S ? 'cur' : ''}"><span>${i + 1}단계</span>${T.v(i + 1)}</div>`).join('')}</div><button class="cl" data-lvx="1">닫기</button></div>` : '';
       const row = (d) => { const l = chTrait(d.k), sl = Math.floor(l / 3); return `<button class="tt${d.k === D.k ? ' on' : ''}" data-sel="${d.k}"><span class="ic">${d.ic}</span><span class="tx"><span class="hd2"><span>${d.nm}</span><b>${l >= CH_TR_MAX ? 'MAX' : sl + '/10단계'}</b></span>${g30(l)}</span></button>`; };
       openSheet(`<div class="tr2"><div class="ds2"><div class="tx">${T.ds}</div>${de}<button class="mg" data-lv="1">${CH_MIS_MAG0}</button></div><div class="tl">${CH_TRD.map(row).join('')}</div>` +
-        (mx ? `<button class="up" disabled>MAX</button>` : `<button class="up" data-tr="${D.k}" ${tp < c ? 'disabled' : ''}>강화 · ${CH_TP_I(18)} ${c}</button>`) + lv + `</div>`,
+        (mx ? `<button class="up" disabled>MAX</button>` : `<button class="up" data-tr="${D.k}">강화 · ${CH_TP_I(18)} ${c}</button>`) + lv + `</div>`,
         (b) => { if (b.dataset.lv) { trSheet(null, false, true); return; } if (b.dataset.lvx) { trSheet(); return; } if (b.dataset.sel) { trSel = b.dataset.sel; trSheet(); return; }
-          const k = b.dataset.tr; if (!k) return; const l = chTrait(k); if (l >= CH_TR_MAX || chTpLeft() < chTrCost(l)) return; CH_SV.tr[k] = l + 1; chSave(); { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } trSheet(k, (l + 1) % 3 === 0); });
+          const k = b.dataset.tr; if (!k) return; const l = chTrait(k); if (l >= CH_TR_MAX) return;   /* c835: 포인트 제약 없음 */ CH_SV.tr[k] = l + 1; chSave(); { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } trSheet(k, (l + 1) % 3 === 0); });
       if (pop && sheet) {   // 강화 연출 — 방금 찬 칸이 톡 · 한 묶음이 다 차면 단계 글자가 팡
         const tt = sheet.querySelector('.tt.on'), cs = tt && tt.querySelectorAll('.tgg i'), c1 = cs && cs[L - 1]; if (c1 && c1.animate) c1.animate([{ transform: 'scale(2.4)', filter: 'brightness(2)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 260, easing: 'ease-out' });
         const lb = tt && tt.querySelector('.hd2 b'); if (stepUp && lb && lb.animate) lb.animate([{ transform: 'scale(1)', color: '#c79bff' }, { transform: 'scale(1.8)', color: '#ffd34d', offset: 0.35 }, { transform: 'scale(1)', color: '#c79bff' }], { duration: 650, easing: 'cubic-bezier(.2,1.6,.4,1)' });
@@ -7801,7 +7805,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (b.prop) { const P = CH_PROP[b.prop]; if (b.box) chEbBreak(b);   /* c672 */ if (b.prop === 'pump') chPumpBoom(b); if (CH_ELEC.has(b.prop)) chElecBreak(b.foot.x, b.foot.z, b.r || 0.5);   /* c822 */   /* c85: 주유기는 터진다 (보기만) */ chFurnBreak(b.foot.x, b.foot.z, P, b.space, P.r > 0.45 ? 14 : 9, P.r > 0.45 ? 0.36 : 0.28); if (b.prop === 'zvat' || b.prop === 'hvat' || b.prop === 'avat') chTutFree(b);   /* c294: 좀비 수조를 깨면 갇힌 좀비가 동료로 */ if (b.space) b.space.navDirty = true; return; }   // c70
     if (CHAPTER) for (const Q of chFurnSpaces) if (Q === b.B || Q.parent === b.B) Q.navDirty = true;   // c70: 금고가 사라졌다 → 길 찾기 격자 다시
     if (CHAPTER && b.B) b.B.done = true;
-    chChestN++;   // c635: 이번 판에 부순 보물상자 (꽝 포함)       // c19: 금고를 깬 건물 = 잠식 (지붕·미니맵 아이콘이 X로)
+    chChestN++; if (CHAPTER) chLuck(b.foot.x, b.foot.z, b.space);   /* c835: 행운 */   // c635: 이번 판에 부순 보물상자 (꽝 포함)       // c19: 금고를 깬 건물 = 잠식 (지붕·미니맵 아이콘이 X로)
     debris(b.foot.x, b.foot.z, 20, CHEST_BITS, 0.42, 6.5); if (!b.dud) dust(b.foot.x, b.foot.z, 16, 1.4);   // c24: 금고 — 먼지 + 상자 조각 (꽝 금고 포함. 꽝은 바로 아래에서 먼지를 낸다)
     if (CH_RUN && !chFirstChest) { chFirstChest = true; const W = CH_ITEMS.filter((k) => ITEM[k] && !ITEM[k].passive && !chFull(k)), un = W.filter((k) => !chCopies(k)), P = un.length ? un : W;   /* c630: 첫 보물상자 = 무기 */
       if (P.length) { if (b.dud) dust(b.foot.x, b.foot.z, 16, 1.4); dropPickup(P[Math.floor(Math.random() * P.length)], b.foot.x, b.foot.z, b.space); return; } }
@@ -10643,10 +10647,24 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       chFurnPlan.push({ S: B, slab: false, type: ty, x: best[0], z: best[1], dep: null, box: q }); B.bxPlan.shift(); chEbStat.forced = (chEbStat.forced || 0) + 1; }
   }
   function chEbInit(p, e) { const T = e.S.parent || e.S; p.box = e.box; p.bxB = T; (T.bxs = T.bxs || []).push(p); chEbStat.put++; }
+  const chCloverTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.translate(64, 60);   /* c835: 네잎클로버 */
+    g.strokeStyle = '#1d5a1a'; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6); g.quadraticCurveTo(10, 34, 4, 56); g.stroke();
+    for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * Math.PI / 2 + Math.PI / 4); for (const s of [-1, 1]) { g.beginPath(); g.arc(s * 11, -22, 15, 0, Math.PI * 2); g.fillStyle = '#123d10'; g.fill(); } g.beginPath(); g.moveTo(-24, -22); g.lineTo(0, 4); g.lineTo(24, -22); g.fill(); for (const s of [-1, 1]) { g.beginPath(); g.arc(s * 11, -22, 11, 0, Math.PI * 2); g.fillStyle = '#4fd34a'; g.fill(); } g.beginPath(); g.moveTo(-20, -20); g.lineTo(0, 0); g.lineTo(20, -20); g.fill(); g.restore(); }
+    g.beginPath(); g.arc(0, 0, 6, 0, Math.PI * 2); g.fillStyle = '#9dff8a'; g.fill(); return new THREE.CanvasTexture(cv); })();
+  function chLuck(x, z, space) {   /* c835: 행운 — 확률로 추가 보상 + 네잎클로버 */
+    const p = chLuckP(); if (!(p > 0) || Math.random() * 100 >= p) return false;
+    const f = puff(x, 1.1, z, 0xffffff, 0.5, 2.1, 1.2, 0, 1.3, 0, 1); f.s.material.map = chCloverTex; f.late = true; f.s.renderOrder = UI_ME + 60;   // 클로버가 톡 솟았다 사라진다
+    const fl = puff(x, 0.9, z, 0xc8ffb0, 0.8, 4.2, 0.25, 0, 0, 0, 1); fl.s.material.map = flashTex; fl.peak = true;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, sp = rand(2.5, 4); const s = puff(x, 0.9, z, i % 2 ? 0x7dff6a : 0xffef7a, 0.22, 0.05, rand(0.5, 0.8), Math.cos(a) * sp, rand(1, 2.5), Math.sin(a) * sp, 1); s.s.material.map = flashTex; s.peak = true; }
+    if (Math.random() < 0.5) { const n = 3 + Math.floor(Math.random() * 5); for (let i = 0; i < n; i++) chEnhDrop(CH_ENH_K[Math.floor(Math.random() * CH_ENH_K.length)], 1, x, z, space, 0.9, 2.0); }   // 랜덤 강화제 3~7
+    else chGeneDrop(x, z, space, 5 + Math.floor(Math.random() * 6));   // 유전자 5~10
+    return true;
+  }
   function chEbBreak(b) {                      // 박스가 부서졌다 → 든 만큼 흩어진다 (수송차보다 좁게)
     const q = b.box, n = q.big ? 3 + Math.floor(Math.random() * 3) : 1 + Math.floor(Math.random() * 2), L = b.bxB && b.bxB.bxs, i = L ? L.indexOf(b) : -1; if (i >= 0) L.splice(i, 1);
     chEbStat.broke++; chEnhDrop(q.k, n, b.foot.x, b.foot.z, b.space, 0.7, 1.5);
     if (q.eq) chEqDrop(q.eq, b.foot.x, b.foot.z, b.space);   /* c750: 장비도 같이 튀어나온다 */
+    if (CHAPTER) chLuck(b.foot.x, b.foot.z, b.space);   /* c835: 행운 */
   }
   function chFurnPlace() {
     for (const t of chSlabs) { scene.remove(t.m); t.m.geometry.dispose(); t.m.material.dispose(); if (t.obj.hpBar) scene.remove(t.obj.hpBar); }
@@ -11466,7 +11484,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chTrPanic(T, sec) { if (T.drv !== 'calm') T.panicT = Math.max(T.panicT, sec); }
   function chLootDrop(car) {                   // 수송차가 부서졌다 → 실은 것 하나가 그 자리에 떨어지고 (금고와 같다) 경찰이 출동한다
-    if (car.looted) return; car.looted = true; if (car.qm) car.qm.visible = false;
+    if (car.looted) return; car.looted = true; if (car.qm) car.qm.visible = false; if (CHAPTER) chLuck(car.x, car.z, null);   /* c835: 행운 */
     const k = car.loot;                       // c672: 반은 그 종류 무기, 반은 그 종류 강화제 5~8개가 사방으로 넓게 (무기를 끝까지 올렸으면 강화제)
     if (Math.random() < 0.5 && !chFull(k)) { car.lootGot = k; dropPickup(k, car.x, car.z, null); }
     else { car.lootGot = 'enh'; car.lootN = 5 + Math.floor(Math.random() * 4); chEnhDrop(k, car.lootN, car.x, car.z, null, 1.6, 3.4); }
@@ -11713,16 +11731,16 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chGeneAmp() { chAmpAcc += 1 + 0.02 / 3 * chTrait('amp');   /* c668: 게이지 한 칸마다 +0.67% (30칸 +20%) */ const n = Math.floor(chAmpAcc + 1e-9); chAmpAcc -= n; if (n) chGeneAdd(n); }   // c618
   function chGeneAdd(n) { if (chRunOver) return; chGenes += n; chRunGenes += n; CH_SV.genes += n; chSave(); chGeneEl.lastChild.textContent = chRunGenes; }   // c505
   let chGeneTex = null;
-  function chGeneDrop(x, z, space) {           // 1~4개가 사방으로 튀어나온다 — 하나씩 따로 줍는다
+  function chGeneDrop(x, z, space, nn) {   /* c835: nn = 정한 개수 */           // 1~4개가 사방으로 튀어나온다 — 하나씩 따로 줍는다
     if (!chGeneTex) chGeneTex = chTexOf(96, 96, (g) => {
       g.lineCap = 'round';
       const strand = (sg, col) => { g.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40, y = 10 + t * 76, xx = 48 + sg * Math.sin(t * Math.PI * 2) * 20; if (i) g.lineTo(xx, y); else g.moveTo(xx, y); } g.lineWidth = 15; g.strokeStyle = '#10202c'; g.stroke(); g.lineWidth = 9; g.strokeStyle = col; g.stroke(); };
       g.strokeStyle = '#ffffff'; g.lineWidth = 5; for (const t of [0.12, 0.25, 0.38, 0.62, 0.75, 0.88]) { const y = 10 + t * 76, w = Math.abs(Math.sin(t * Math.PI * 2)) * 20; g.beginPath(); g.moveTo(48 - w, y); g.lineTo(48 + w, y); g.stroke(); }
       strand(1, '#7fe3ff'); strand(-1, '#c78bff');
     });
-    const n = 1 + Math.floor(Math.random() * 4), a0 = Math.random() * 6.283;
+    const n = nn || 1 + Math.floor(Math.random() * 4), a0 = Math.random() * 6.283;
     for (let i = 0; i < n; i++) {
-      const a = a0 + i / n * 6.283 + rand(-0.4, 0.4), r = rand(0.7, 1.3); let tx = x + Math.cos(a) * r, tz = z + Math.sin(a) * r;
+      const a = a0 + i / n * 6.283 + rand(-0.4, 0.4), r = nn ? rand(0.8, 1.9) : rand(0.7, 1.3); let tx = x + Math.cos(a) * r, tz = z + Math.sin(a) * r;
       if (spaceOf(tx, tz) !== (space || null) || blocked(x, z, tx, tz)) { tx = x + Math.cos(a) * 0.25; tz = z + Math.sin(a) * 0.25; }   // 벽 너머로는 안 튄다
       const p = { kind: 'gene', x: tx, z: tz, x0: x, z0: z, space, t: -i * 0.06 };
       p.s = new THREE.Sprite(new THREE.SpriteMaterial({ map: chGeneTex, transparent: true, depthTest: false, depthWrite: false })); p.s.renderOrder = UI - 1; p.s.scale.set(0.8, 0.8, 1); p.s.position.set(x, 0.7, z); scene.add(p.s);
