@@ -1,0 +1,1 @@
+C840_R = [("pinkA: { col: '#ff5fa8', name: '변이 인간',", "pinkA: { col: '#ff5fa8', name: '괴력 인간' /* c840 */,"), ("pinkH: { col: '#ff5fa8', name: '변이 인간',", "pinkH: { col: '#ff5fa8', name: '흉악한 인간' /* c840 */,")]
