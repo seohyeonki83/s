@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c824</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c825</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5312,7 +5312,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     fightRing.scale.setScalar(armyK);
     camera.position.x += camOff.x;            // 명령 컨트롤키를 누르는 동안 화살표 방향으로 살짝 옮겨 간다
     camera.position.z += camOff.y;
-    if (chShA > 0.004) { const now = performance.now(), d = Math.min(0.05, Math.max(0, (now - (chShT || now)) / 1000)); chShT = now; chShA *= Math.exp(-d * 9); camera.position.x += (Math.random() * 2 - 1) * chShA; camera.position.z += (Math.random() * 2 - 1) * chShA * 0.7; } else { chShA = 0; chShT = 0; }   /* c822 */
+    if (chShA > 0.004) { const now = performance.now(), d = Math.min(0.05, Math.max(0, (now - (chShT || now)) / 1000)); chShT = now; chShA *= Math.exp(-d * chShD);   /* c825 */ camera.position.x += (Math.random() * 2 - 1) * chShA; camera.position.z += (Math.random() * 2 - 1) * chShA * 0.7; } else { chShA = 0; chShT = 0; }   /* c822 */
     ground.position.set(Math.round(me.foot.x), 0, Math.round(me.foot.z));  // 1칸 단위로만 옮겨서 격자는 제자리
     nearRing.position.set(areaX(), 0.012, areaZ());   // 영역 원은 영역 중심에 (숨겨져 있다)
     domainRing.position.set(areaX(), 0.012, areaZ());
@@ -7754,8 +7754,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   let chFirstChest = false, chChestN = 0;   // c630: 이번 판에 보물상자를 깬 적이 있나
 
   // ── c822: 연출 — 흔들림 · 불길 · 전기 스파크 ──
-  let chShA = 0, chShT = 0;
-  function chShake(k, x, z) { if (!CHAPTER || !me) return; if (x !== undefined && Math.hypot(x - me.foot.x, z - me.foot.z) > 14) return; const a = k === 's' ? 0.09 : k === 'b' ? 0.5 : 0.22; if (a > chShA) chShA = a; }   // 작게 s · 보통 n · 강하게 b
+  let chShA = 0, chShT = 0, chShD = 9;
+  function chShake(k, x, z) { if (!CHAPTER || !me) return; if (x !== undefined && Math.hypot(x - me.foot.x, z - me.foot.z) > 14) return; const a = (k === 's' ? 0.09 : k === 'b' ? 0.5 : 0.22) * 3 /* c825 */; if (a > chShA) { chShA = a; chShD = k === 's' ? 7 : k === 'b' ? 3.2 : 5; } }   // 작게 s · 보통 n · 강하게 b
   const chEmit = [], CH_ELEC = new Set(['pc', 'tv', 'atm', 'radio', 'vending', 'scope', 'server', 'monitor']);
   function chFlame(x, z, k) { const a = Math.random() * Math.PI * 2, r = rand(0, 0.45) * k; puff(x + Math.cos(a) * r, 0.3, z + Math.sin(a) * r, Math.random() < 0.5 ? 0xff7a1a : 0xffc23a, rand(0.5, 0.8) * k, rand(1.2, 1.8) * k, rand(0.4, 0.65), rand(-0.3, 0.3), rand(1.6, 2.6), rand(-0.3, 0.3), 0.9); }
   function chSmoke(x, z, k) { puff(x + rand(-0.3, 0.3) * k, 0.9, z + rand(-0.3, 0.3) * k, 0x2e2e2e, rand(0.6, 0.9) * k, rand(2.2, 3.2) * k, rand(1.6, 2.4), rand(-0.3, 0.3), rand(0.8, 1.4), rand(-0.3, 0.3), 0.55); }
