@@ -1,0 +1,8 @@
+(() => { paused = true; const A = { x0: -1, z0: -1, x1: 1, z1: 1 }; chNoMix = true; me.hp = me.maxHp = 1e9; const out = [];
+  const mk = (t) => { const c = addCitizen(me.foot.x + 5, me.foot.z, A, t === 'red' ? 'attacker' : t); if (t === 'red') chVig(c); return c; };
+  const hit = (c, d) => { const h = me.hp; landHit(c, me, d); return h - me.hp; };
+  for (const t of ['guard', 'attacker', 'red', 'police']) { const c = mk(t);
+    const dmg = t === 'police' ? hit(c, 37 * 0.95 * 0.95 * 0.95 * 0.95 * 1.05 * 1.1 * 0.93 * 1.05 / (CH_EMUL * CH_E7)) : hit(c, (t === 'red' ? 35 * 0.95 * 1.1 * 1.05 : t === 'attacker' ? 30 * 0.95 * 1.1 : 15 * 0.95) / (CH_EMUL * CH_E7) * (c.dmgK || 1));
+    const iv = t === 'police' ? HIT_EVERY : HIT_EVERY / 1.15; const sp = c.police ? copSpeed(c) : (c.speed || 0);
+    out.push(t + ': hp ' + c.maxHp.toFixed(1) + ' hit ' + dmg.toFixed(2) + ' every ' + iv.toFixed(3) + 's dps ' + (dmg / iv).toFixed(1) + ' speed ' + sp.toFixed(2) + ' sight ' + (c.sight || 0).toFixed(2) + ' sense ' + (c.sense || 0).toFixed(2)); }
+  return out.join(' | '); })()
