@@ -1,0 +1,1 @@
+C873_R = [('const CH_DISC_N = 5, CH_DISC_P = 5, CH_DISC_O = 5;   /* c871: 셋 다 5', 'const CH_DISC_N = 4, CH_DISC_P = 4, CH_DISC_O = 4;   /* c873: 셋 다 4 · c871: 셋 다 5'), ('const CH_DISC_PR = [0.8, 0.7, 0.6, 0.5, 0.4];   /* c872: 80%부터', 'const CH_DISC_PR = [0.8, 0.6, 0.4, 0.2];   /* c873: 80 · 60 · 40 · 20 · c872: 80%부터')]
