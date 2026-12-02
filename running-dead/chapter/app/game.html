@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c871</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c872</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9279,7 +9279,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chSfHud();
   }
   let chDiscR = 0, chDiscP = 0, chDiscT = 0, chDiscO = 0, chDiscY = 0;
-  const CH_DISC_N = 5, CH_DISC_P = 5, CH_DISC_O = 5;   /* c871: 셋 다 5 · c869: 2 · c813: 6 */ const CH_DISC_PR = [0.9, 0.8, 0.7, 0.6, 0.5];   /* c871: 한 번 바뀔 때마다 10%씩 낮아진다 */   /* c770: 셋 다 3 */   /* c745: 셋 다 5 */   /* c744: 주황 6 */   /* c743: 6 · 6 */   /* c721: 3 · 3 */   /* c720: 8 · 8 → 다시 4 · 4 */   /* c709: 4 · 4 → 8 · 8 */   /* c642: 경찰 3 → 4 */   /* c549: 바뀐 빨강 4 · 바뀐 경찰 3 */   /* c547: 바뀐 빨강 2 · 바뀐 경찰 2 (각각) */   /* c541: 빨강·경찰 4 · 주황 2 · 노랑 2 */   /* c456: 14 → 10 */   /* c252: 2배 */   // c246: 그대로 남은 빨강·경찰 합이 7명이 될 때까지
+  const CH_DISC_N = 5, CH_DISC_P = 5, CH_DISC_O = 5;   /* c871: 셋 다 5 · c869: 2 · c813: 6 */ const CH_DISC_PR = [0.8, 0.7, 0.6, 0.5, 0.4];   /* c872: 80%부터 · c871: 90%부터 — 한 번 바뀔 때마다 10%씩 낮아진다 */   /* c770: 셋 다 3 */   /* c745: 셋 다 5 */   /* c744: 주황 6 */   /* c743: 6 · 6 */   /* c721: 3 · 3 */   /* c720: 8 · 8 → 다시 4 · 4 */   /* c709: 4 · 4 → 8 · 8 */   /* c642: 경찰 3 → 4 */   /* c549: 바뀐 빨강 4 · 바뀐 경찰 3 */   /* c547: 바뀐 빨강 2 · 바뀐 경찰 2 (각각) */   /* c541: 빨강·경찰 4 · 주황 2 · 노랑 2 */   /* c456: 14 → 10 */   /* c252: 2배 */   // c246: 그대로 남은 빨강·경찰 합이 7명이 될 때까지
   let chYHP = 0;   /* c871: 보통 노랑 체력 = 지금 맵 노랑 중 가장 흔한 값 (처음 한 번 잰다) */
   const chYHPof = () => { if (chYHP) return chYHP; const M = new Map(); for (const b of bodies.concat(chDormB)) if (b.kind === 'citizen' && b.guard && !b.demoted && !b.boss && b.maxHp > 0) { const k = Math.round(b.maxHp * 10); M.set(k, (M.get(k) || 0) + 1); } let bk = 0, bn = 0; for (const [k, n] of M) if (n > bn) { bn = n; bk = k; } return (chYHP = bk / 10); };
   function chDemote(c, to) {                   // c220: 그 자리에서 노랑('guard') 또는 하양('')으로
