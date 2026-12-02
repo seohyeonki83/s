@@ -1,0 +1,1 @@
+C890_R = [('CH_DMG_SN = 70 * HPK * CH_EK / CH_EMUL,', 'CH_DMG_SN = 70 * HPK * CH_EK / CH_EMUL * 0.9 /* c890: 저격 10% */,'), ('chDispT = CH_DISP_T[Math.min(CH_DISP_T.length, stars) - 1] * 1.1 /* c876: 10% 길게 */;', 'chDispT = CH_DISP_T[Math.min(CH_DISP_T.length, stars) - 1] * 1.1 * 1.05 /* c890: 5% 더 · c876: 10% 길게 */;')]
