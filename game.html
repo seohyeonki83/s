@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c896</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c897</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3990,7 +3990,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           b.knockVX = kx / kl * se * KNOCK;
           b.knockVZ = kz / kl * se * KNOCK;
           b.knockT = KNOCK_T;
-          const dmg = CAR_HIT_DMG * se / CAR_SPEED * (CHAPTER && isZombie(b) ? CH_SK : 1);   /* c505 */   // 모두 데미지 (v138 — 시민·경찰도)
+          const dmg = CAR_HIT_DMG * se / CAR_SPEED * (CHAPTER && isZombie(b) ? CH_SK * (car.tr ? 1 : 0.95 /* c897 */) : 1);   /* c505 */   // 모두 데미지 (v138 — 시민·경찰도)
           if (isZombie(b)) { b.hp = Math.max(0, b.hp - dmg); if (b.hp <= 0) b.knockDie = true; }   // 좀비는 죽으면 날아가서 멈춘 뒤에 사라진다
           else if (b.hp > 0) b.hp = Math.max(0, b.hp - dmg);   // 시민·경찰은 체력이 깎인다 (0이 되면 덮칠 수 있게 된다)
           const ns = Math.max(0, sp - CAR_SPEED / CAR_MASS);   // 차는 몸 하나 무게만큼 느려진다
@@ -4382,6 +4382,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
 
   const ARMOR_KB = 2.3, ARMOR_KT = 0.4;       // v295: 덩치에 맞으면 처음 이 속도(칸/초)로 밀려나 이 시간 동안 점점 느려진다 — v300: 거리 2배, v301: 0.32 → 0.46칸 (1.5배, 2 → 2.3칸/초 · 0.25 → 0.4초)
   function landHit(a, v, dmg = DAMAGE) {
+    if (CHAPTER && a && v && (v === me || isZombie(v)) && !isZombie(a) && !a.mad && !(a.kind === 'citizen' && !a.police && !a.boss && !a.vig && (a.guard || a.attacker)) && !(a.police && !a.sg && !a.military && !a.robot && !a.turret)) dmg *= 0.95;   /* c897: 노랑 · 주황 · 일반 경찰 빼고 적 공격 5% ↓ */
     if (CHAPTER && v === me && a && a.sniper) { chShake('n'); const dx = me.foot.x - a.foot.x, dz = me.foot.z - a.foot.z, l = Math.hypot(dx, dz) || 1; if (chShA >= 0.6) { chShX = dx / l; chShZ = dz / l; chShP = 0; } }   /* c831: 저격 — 맞은 방향으로 일자 흔들림 · c822 */
     if (CHAPTER && v && v.mut === 'hydra' && isZombie(v) && a && !isZombie(a) && Math.random() < chEuNew((v === me ? 'awaken' : 'mutate') + '_eva', 0.05, 0.30) /* c844 */   /* c673: 돌연변이화 — 히드라 회피 5% ~ 30% */) { v.missAt = clock; chMissPop(v); return; }   /* c595: 돌연변이 — 히드라 회피 */
     if (a && a.bBoss) dmg *= 2;   // c539: 기지 수호 로봇 공격 2배
@@ -7699,14 +7700,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     let v = false; for (const q of nearIn(zCells, x, z, eyeMaxR + RADIUS, viBuf)) { if (!isZombie(q) || Math.hypot(x - q.foot.x, z - q.foot.z) > q.sense) continue; if (!blocked(q.foot.x, q.foot.z, x, z)) { v = true; break; } }
     if (chLitC.size > 4000) chLitC.clear(); chLitC.set(k, { t: clock, v }); return v; }
   const chAcidObjL = [];   /* c823: 산성이 묻은 벽 · 문 · 차 · 바리케이트 · 사물 */
-  function chAcidBub(x, z, k = 1) { if (!chLitXZ(x, z)) return; const a = Math.random() * Math.PI * 2, r = rand(0, 0.35) * k;   /* c823: 부글부글 — 연두 거품이 부풀다 터지고 작은 하얀 김 */
+  function chAcidBub(x, z, k = 1, two = true) { if (!chLitXZ(x, z)) return; if (two && Math.random() < 0.5) chAcidBub(x, z, k, false); k *= 1.5;   /* c897: 1.5배 · 반은 두 개 */ const a = Math.random() * Math.PI * 2, r = rand(0, 0.35) * k;   /* c823: 부글부글 — 연두 거품이 부풀다 터지고 작은 하얀 김 */
     const b = puff(x + Math.cos(a) * r, rand(0.2, 0.6), z + Math.sin(a) * r, Math.random() < 0.5 ? 0x9cff3a : 0x5fcf3a, 0.08 * k, rand(0.2, 0.3) * k, rand(0.25, 0.4), 0, rand(0.3, 0.7), 0, 0.95); b.s.material.map = flashTex; b.peak = true;
-    if (Math.random() < 0.45) puff(x + Math.cos(a) * r, 0.5, z + Math.sin(a) * r, 0xeef8e8, 0.12 * k, rand(0.45, 0.7) * k, rand(0.6, 0.9), rand(-0.1, 0.1), rand(0.6, 1.0), rand(-0.1, 0.1), 0.45); }
+    if (Math.random() < 0.65 /* c897 */) puff(x + Math.cos(a) * r, 0.5, z + Math.sin(a) * r, 0xeef8e8, 0.12 * k, rand(0.45, 0.7) * k, rand(0.6, 0.9), rand(-0.1, 0.1), rand(0.6, 1.0), rand(-0.1, 0.1), 0.45); }
   function chAcidObj(o, kind, T, x, z) { const e = chAcidObjL.find((q) => q.o === o); if (e) { e.T = Math.max(e.T, T); return; } chAcidObjL.push({ o, kind, T, t: 0, x, z, bt: 0, num: kind === 'obj' && !!(o.car && o.car.barr) }); }
   function chAcidObjTick(dt) { const d = (CH_ACID_DOT + chAcidB()) * CH_UPK.atk;
     for (let i = chAcidObjL.length - 1; i >= 0; i--) { const e = chAcidObjL[i], o = e.o;
       if (o.dead || o.off || (e.T -= dt) <= 0) { chAcidObjL.splice(i, 1); continue; }
-      if (me && Math.hypot(e.x - me.foot.x, e.z - me.foot.z) < 26 && (e.bt -= dt) <= 0) { e.bt = rand(0.12, 0.3); chAcidBub(e.x, e.z, e.kind === 'obj' && o.car ? 1.4 : 1); }
+      if (me && Math.hypot(e.x - me.foot.x, e.z - me.foot.z) < 26 && (e.bt -= dt) <= 0) { e.bt = rand(0.07, 0.18) /* c897 */; chAcidBub(e.x, e.z, e.kind === 'obj' && o.car ? 1.4 : 1); }
       if ((e.t += dt) < CH_DOT_T) continue; e.t -= CH_DOT_T;
       if (e.kind === 'safe') { if (o.inv || !(o.hp > 0)) continue; o.hp -= d; if (o.hp <= 0) breakSafe(o); continue; }
       if (!(o.hp > 0)) continue; o.hp -= d; if (e.num) chDotPop(e.x + 0.6, e.z, CH_ACID_DOT + chAcidB());   // 숫자는 바리케이트만 (벽 · 차 · 문 · 사물은 중립)
@@ -7757,7 +7758,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const e = chAcidL[i], car = e.tank;
       const gone = car ? e.wreck : (e.kind !== 'citizen' || !bodies.includes(e));
       for (let k = e.acid.length - 1; k >= 0; k--) if ((e.acid[k] -= dt) <= 0) e.acid.splice(k, 1);
-      if (!gone && e.acid.length && me && (e.bubT = (e.bubT || 0) - dt) <= 0) { e.bubT = rand(0.15, 0.32); const ex = car ? e.x : e.foot.x, ez = car ? e.z : e.foot.z; if (Math.hypot(ex - me.foot.x, ez - me.foot.z) < 26) chAcidBub(ex, ez, car ? 1.6 : 0.9); }   /* c823: 부글부글 */
+      if (!gone && e.acid.length && me && (e.bubT = (e.bubT || 0) - dt) <= 0) { e.bubT = rand(0.09, 0.19) /* c897 */; const ex = car ? e.x : e.foot.x, ez = car ? e.z : e.foot.z; if (Math.hypot(ex - me.foot.x, ez - me.foot.z) < 26) chAcidBub(ex, ez, car ? 1.6 : 0.9); }   /* c823: 부글부글 */
       if (gone || !e.acid.length) { if (e.acidS) { (e.mesh || e.g).remove(e.acidS); e.acidS = null; } e.acid.length = 0; e.acidT = 0; chAcidL.splice(i, 1); continue; }
       if ((e.acidT += dt) < CH_DOT_T) continue;
       e.acidT -= CH_DOT_T; const d = (CH_ACID_DOT + chAcidB()) * CH_UPK.atk;   /* c607 */   /* c478 */   // c259 · c261: 한 겹만 — 1 + 산성 강도
@@ -11594,7 +11595,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const kx = nX * vn * KNOCK * k2 + tX * 0.6 * k2, kz = nZ * vn * KNOCK * k2 + tZ * 0.6 * k2;   // 법선 쪽으로 튕기고, 스친 쪽으로는 조금 쓸려 간다
     b.hitT = clock + 1; if (car.tr) { b.trHit = car; b.trHitT = clock + 3; }
     const tkD = car.tank && car.tkPh === 'dash';
-    const dmg = CAR_HIT_DMG * ve / CAR_SPEED * (tkD ? (0.5 + Math.max(0, car.tkM)) * 0.9 * 0.85 * 0.98 : 1) * (CHAPTER && car.tank ? (car.dozer ? 0.85 * 1.05   /* c638: 불도저 5% */ : car.gt ? 0.85 : 0.85 * 1.5) : 1)   /* c617: 건트럭 깔아뭉개기 = 불도저와 같게 */ * (CHAPTER && isZombie(b) ? CH_SK : 1)   /* c505: 장갑차 밀기 = 불도저 1.5배 · 스테이지 강화 */;   /* c491: 불도저 밀어붙이는 피해 15% 줄임 */   /* c253 */   /* c221: 돌진 10% 줄임 · c222: 15% 더 */   // c172: 장갑차 돌진 = 기세만큼
+    const dmg = (CHAPTER && isZombie(b) && !car.tr ? 0.95 /* c897: 적 차량 5% */ : 1) * CAR_HIT_DMG * ve / CAR_SPEED * (tkD ? (0.5 + Math.max(0, car.tkM)) * 0.9 * 0.85 * 0.98 : 1) * (CHAPTER && car.tank ? (car.dozer ? 0.85 * 1.05   /* c638: 불도저 5% */ : car.gt ? 0.85 : 0.85 * 1.5) : 1)   /* c617: 건트럭 깔아뭉개기 = 불도저와 같게 */ * (CHAPTER && isZombie(b) ? CH_SK : 1)   /* c505: 장갑차 밀기 = 불도저 1.5배 · 스테이지 강화 */;   /* c491: 불도저 밀어붙이는 피해 15% 줄임 */   /* c253 */   /* c221: 돌진 10% 줄임 · c222: 15% 더 */   // c172: 장갑차 돌진 = 기세만큼
     if (tkD) car.tkM -= m / (CAR_MASS * chCarM(car)) * 0.25;
     if (isZombie(b)) { b.hp = Math.max(0, b.hp - dmg); if (b.hp <= 0) b.knockDie = true; }   // 좀비는 죽으면 밀려가서 멈춘 뒤에 사라진다
     else if (b.hp > 0) b.hp = Math.max(0, b.hp - dmg);             // 시민·경찰은 체력이 깎인다 (0이 되면 덮칠 수 있게 된다)
