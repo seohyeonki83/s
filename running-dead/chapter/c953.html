@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c952</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c953</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1396,7 +1396,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const BITE_GAP = RADIUS;   // 물 때 두 원 중심 거리 = 반지름 → 반쯤 겹친다
   const SPLIT = 1.5;      // 물기가 끝나고 둘이 떨어지는 속도 (유닛/초)
   const ICON_H = 0.55;    // 머리 위 ? ! !!! 높이 (유닛)
-  const COLOR = { me: 0x2d653e /* c952: 채도 12% ↑ */ /* c948: 채도 10% ↑ */ /* c946: 채도 · 밝기 10% ↑ */ /* c944: 밝기 10% ↑ */ /* c943: 좀비 녹색 (살짝 청록 · 채도 낮게) */ /* c932: 채도 10% 낮춤 */ /* c930: 진한 썩은 녹색 */, citizen: CHAPTER ? 0xf2f2f2 : 0xffcf33, guard: CHAPTER ? 0xffcf33 : 0xff8c1a, attacker: CHAPTER ? 0xff8c1a : 0xc62828, police: 0x8e24aa, sniper: 0x8e6633 /* c949: 빨강 살짝 · 채도 ↑ */ /* c947: 더 밝은 갈색 */ /* c935: 군사 = 갈색 */, soldier: 0xa97c3e /* c949: 빨강 살짝 · 채도 ↑ */ /* c948: 채도 10% ↑ */ /* c947: 더 밝은 갈색 */ /* c931: 좀비 녹색과 구분 — 노란기 도는 갈색 */, ally: 0x3b714e /* c946: 채도 · 밝기 10% ↑ */ /* c944: 밝기 10% ↑ */ /* c943: 좀비 녹색 (살짝 청록 · 채도 낮게) */ /* c934: 12% 더 어둡게 */ /* c933: 나와 c932 동료의 중간 */ /* c932: 12% 어둡게 · 채도 10% 낮춤 */ /* c930: 썩은 녹색 */, dead: 0x555555 };   // 나 = 유니티 큐브 파랑, 시민 = 노랑, 수비형 = 주황, 공격형 = 진한 빨강, 경찰 = 보라, 동료 좀비 = 연한 파랑
+  const COLOR = { me: 0x266038 /* c953: 채도 12% ↑ · 밝기 8% ↓ */ /* c952: 채도 12% ↑ */ /* c948: 채도 10% ↑ */ /* c946: 채도 · 밝기 10% ↑ */ /* c944: 밝기 10% ↑ */ /* c943: 좀비 녹색 (살짝 청록 · 채도 낮게) */ /* c932: 채도 10% 낮춤 */ /* c930: 진한 썩은 녹색 */, citizen: CHAPTER ? 0xf2f2f2 : 0xffcf33, guard: CHAPTER ? 0xffcf33 : 0xff8c1a, attacker: CHAPTER ? 0xff8c1a : 0xc62828, police: 0x8e24aa, sniper: 0x885e2a /* c953: 채도 12% ↑ · 밝기 8% ↓ */ /* c949: 빨강 살짝 · 채도 ↑ */ /* c947: 더 밝은 갈색 */ /* c935: 군사 = 갈색 */, soldier: 0xa17333 /* c953: 채도 12% ↑ · 밝기 8% ↓ */ /* c949: 빨강 살짝 · 채도 ↑ */ /* c948: 채도 10% ↑ */ /* c947: 더 밝은 갈색 */ /* c931: 좀비 녹색과 구분 — 노란기 도는 갈색 */, ally: 0x3b714e /* c946: 채도 · 밝기 10% ↑ */ /* c944: 밝기 10% ↑ */ /* c943: 좀비 녹색 (살짝 청록 · 채도 낮게) */ /* c934: 12% 더 어둡게 */ /* c933: 나와 c932 동료의 중간 */ /* c932: 12% 어둡게 · 채도 10% 낮춤 */ /* c930: 썩은 녹색 */, dead: 0x555555 };   // 나 = 유니티 큐브 파랑, 시민 = 노랑, 수비형 = 주황, 공격형 = 진한 빨강, 경찰 = 보라, 동료 좀비 = 연한 파랑
 
   // 그리는 층 (v132) — 바닥·벽·어둠·경찰차·캐릭터 < 모든 UI(체력바·머리 위 표시) < 내 UI(내 체력바·감염 시계·조준 테두리·명령 화살표)
   const UI = 10, UI_ME = 20;
@@ -2064,7 +2064,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (e > R + (t.r || BODY) || e < 1e-3 || (ex * ux + ez * uz) / e < cs || fireBlocked(c.foot.x, c.foot.z, t.foot.x, t.foot.z)) continue;
       landHit(c, t, t === me && hasVest ? dmg * vestK(lvE('vest')) : dmg);
       if (CHAPTER) chBloodHit(t.foot.x - (ex / e) * RADIUS * 0.5, t.foot.z - (ez / e) * RADIUS * 0.5, Math.atan2(ez, ex), 0.5);   /* c928 · c927: 진압 = 절반 */
-      const D = e > R / 1.2 * 2 / 3 /* c925 · c926: 넉백 거리는 그대로 */ ? 0 : SNIPER_KD * 0.8 /* c898: 넉백 80% */ * (1 - 0.5 * Math.min(1, e / (R / 1.2 / 1.5)));   /* c898: 거리별 넉백은 예전 범위 기준 그대로 */   /* c581: 저격수 넉백 — 붙으면 100% · 끝에서 50% */
+      const D = e > R / 1.2 * 2 / 3 /* c925 · c926: 넉백 거리는 그대로 */ ? 0 : SNIPER_KD * 0.8 /* c898: 넉백 80% */ * 0.8 /* c953: 진압 넉백 거리 20% ↓ */ * (1 - 0.5 * Math.min(1, e / (R / 1.2 / 1.5)));   /* c898: 거리별 넉백은 예전 범위 기준 그대로 */   /* c581: 저격수 넉백 — 붙으면 100% · 끝에서 50% */
       if (D > 0.001 && t.hp > 0 && t.mode !== 'bite' && chKbAbs(t) < D - 0.001) { const T = ARMOR_KT * D / SNIPER_KD, V = D * 4 / (1 - Math.exp(-4 * T)); if (t.mode === 'pounce') stopPounce(t); giveKnock(t, ex, ez, V, T); }
     }
   }
@@ -5788,7 +5788,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     retryEl.hidden = true; joy.style.visibility = '';
 
     me = addBody('me', 0, 0);
-    if (CHAPTER) { const rim = new THREE.Mesh(new THREE.RingGeometry(RADIUS * 0.84, RADIUS, 48), new THREE.MeshBasicMaterial({ color: 0x1d4228 /* c952 */ /* c948: 새 내 색보다 35% 어둡게 · c946: 새 내 색보다 35% 어둡게 */, transparent: true, depthTest: false, depthWrite: false })); rim.position.z = 0.002; me.mesh.add(rim); me.rim = rim; }   /* c944: 내 테두리 — 내 색보다 어두운 녹색 (변이 검은 테두리가 그 위에) */
+    if (CHAPTER) { const rim = new THREE.Mesh(new THREE.RingGeometry(RADIUS * 0.84, RADIUS, 48), new THREE.MeshBasicMaterial({ color: 0x193f24 /* c953 · c952 */ /* c948: 새 내 색보다 35% 어둡게 · c946: 새 내 색보다 35% 어둡게 */, transparent: true, depthTest: false, depthWrite: false })); rim.position.z = 0.002; me.mesh.add(rim); me.rim = rim; }   /* c944: 내 테두리 — 내 색보다 어두운 녹색 (변이 검은 테두리가 그 위에) */
     me.mode = 'free';
     me.mut = null; me.r = MY_BODY; delete me.halfH; if (me.mesh) me.mesh.scale.setScalar(1);   // v558: 새 판은 각성 없이
     me.target = null;
