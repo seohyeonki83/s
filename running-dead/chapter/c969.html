@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c968</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c969</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3417,7 +3417,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const SNIPER_TRAIL = 2, SNIPER_THICK = 2.2 * 2 /* c845: 2배 */ * 0.5 /* c963: 절반으로 얇게 */;   // v408: 저격수 총알 선 — 맞은 자리 너머로 2칸 더, 굵기 2.2배
   const SNIPER_SPEED = PANIC_SPEED * POLICE_PACE;   // v435: 저격수 속도는 군인과 완전히 같음 (3.06) — v437부터 회피할 때도 같음
   const SNIPER_EVADE = PANIC_SPEED * POLICE_PACE;   // v437: 회피할 때도 군인과 같은 속도 (3.06) — 저격수 속도는 하나로 통일 (v432: 4.2였음)
-  const copSpeed = (c) => CHAPTER && c.military && !c.robot ? 2.7 * 0.93 * (c.sniper ? 0.95 : 1) /* c905: 저격수 5% · c817: 7% 낮춤 · c782: 저격수 · 군인 2.7 (c760 2.6) */ : c.military ? PANIC_SPEED * POLICE_PACE * 0.95 :   /* v508: 저격수·군인 5% 느리게 (3.06 → 2.91) */   /* v476 */ PANIC_SPEED * POLICE_PACE * 0.95;   /* v511: 경찰도 군인과 같은 2.91 */
+  const copSpeed = (c) => CHAPTER && c.military && !c.robot ? 2.7 * 0.93 * (c.sniper ? 0.95 * 0.95 /* c969: 저격수 5% 더 */ : 1) /* c905: 저격수 5% · c817: 7% 낮춤 · c782: 저격수 · 군인 2.7 (c760 2.6) */ : c.military ? PANIC_SPEED * POLICE_PACE * 0.95 :   /* v508: 저격수·군인 5% 느리게 (3.06 → 2.91) */   /* v476 */ PANIC_SPEED * POLICE_PACE * 0.95;   /* v511: 경찰도 군인과 같은 2.91 */
   const sniperEvadeR = () => ATTACK * 1.1 * 1.05 * 1.1 * 1.1 * 0.9 * 0.9 * 0.95 * 0.7 /* c761: c757(3분의 1 줄임) 취소 */ * rand(0.85, 1.15);   /* v538: 30% 더 → 2.44칸 */   /* v483: 10% 줄임 → 4.08칸 ±15% (회피 중 인지거리 = 이것의 1.2배라 같이 10% 줄어든다) */   /* v433: 10% 더 → 4.53칸 ±15% (3.85 ~ 5.21칸) */   /* v418: 10% 더 → 4.12칸 ±15% (3.5 ~ 4.7칸) */   // v409: 5% 늘림 → 3.74칸 ±15% (3.2 ~ 4.3칸) — v407: 3.56칸 ±15%
   const accelOf = (c) => c.sniper ? PANIC_SPEED * POLICE_PACE / 0.12 : ACCEL;   /* v500: 저격수 최고 속도(3.06)까지 0.12초 (v426: 2배, 약 0.08초) */   /* v426: 다시 2배 (최고 속도까지 약 0.12초) */   // v420: 저격수 즉시 최고 속도 — 무한대는 시간 0인 프레임에서 계산이 깨져서(NaN) 아주 큰 값으로 (v419)
   const evBuf = [];
@@ -3673,7 +3673,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       chBloodHit(hx, hz, Math.atan2(uz, ux), c.sniper ? 2 : (c.soldier || c.robot || c.turret || c.gtCar) ? 0.5 : 1, z);   /* c928: 저격 2배 · 기관총류 절반 · 한 발 경찰 */
     }
     const base = CHAPTER ? (c.sniper ? CH_DMG_SN : c.soldier ? CH_DMG_SO * (c.robot ? (c.gtCar ? 1 : c.turret ? 1.1 * 0.5608785607732548 * 30 / 50 /* c882: 초당 30 · c880: 89 → 50 · c768: 터렛 10% */ : 0.95 * 0.95 * 1.05 * 1.1 * 0.95 * 1.05 * 0.95 /* c879: 사각 로봇 = 군인과 같은 한 발 (초당 40) · c863 · c837 · c814: 5% · c772 · c768 · c767 · c751 */) : 0.95 * 0.95 * 1.05 * 1.1 * 0.95 * 1.05 * 0.95 /* c863 · c837 · c814: 5% · c768 · c767 · c748 */) * (c.gtCar ? 0.8 : 1) /* c740: 건트럭 포탑 20% 낮춤 */ : 37 * 27 / 28.267859704210423 /* c960: 경찰 한 발 27 (스테이지 1 기준) */ * 0.95 /* c959: 경찰 5% ↓ */ * 0.95 * 0.95 * 0.95 * 0.95 * 1.05 * 1.1 * 0.93 * 1.05 * 0.95 * 0.95 * (c.dc893 ? 18 / 30.67591941356659 : 1) /* c893: 사건 경찰 한 방 18 · c888 · c863 · c837: 5% · c814: 7% · c768 · c767 · c758 · c754 · c748 */ / (CH_EMUL * CH_E7) /* c739: 경찰 · 군인 5% 낮춤 */) : POLICE_DAMAGE * (c.sniper ? 3 * 0.8 * 0.9 * 2.4 * 0.9 * 0.9 /* v578: 10% 하강 (62.8) */ /* v552: 10% 하강 (69.8) */ /* v547: 시험 맵 값 적용 — 공격력 2.4배 (77.5) */ :   /* v462: 10% 더 줄임 (v460: 20%) */ c.soldier ? 1.2 / 4 * 0.9 * 0.9 /* v578: 10% 하강 */ :   /* v462: 군인 데미지 10% 줄임 */ 0.95);   /* v494: 경찰 공격력 5% 줄임 */   // v396: 저격수 3배 · v410: 군인은 경찰의 120%를 4발에 나눠서
-    const bk = CHAPTER && (c.sniper || (c.soldier && !c.gtCar)) ? 0.97 : 1;   /* c960: 저격수 · 군인 · 터렛 · 사각 로봇 3% ↓ (건트럭 그대로) */
+    const bk = CHAPTER && (c.sniper || (c.soldier && !c.gtCar)) ? 0.97 * (c.sniper ? 0.9 /* c969: 저격수 10% ↓ */ : !c.turret ? 0.95 /* c969: 군인 · 군사 로봇 5% ↓ */ : 1) : 1;   /* c960: 저격수 · 군인 · 터렛 · 사각 로봇 3% ↓ (건트럭 그대로) */
     landHit(c, z, z === me && hasVest ? base * bk * vestK(lvE('vest')) : base * bk);   // 방탄복 — 내 총알 피해 감소 (v201)
     if (c.sniper && isZombie(z)) sniperHit(c, z);
     else if (c.soldier && isZombie(z)) soldierHit(c, z);   // v478
