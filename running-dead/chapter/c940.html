@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c939</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c940</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3611,13 +3611,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!c.foe) { c.chaseR = 0; steer(c.vel, wantV.set(0, 0), accelOf(c) * dt); enterNormal(c); return; }
     const z = c.foe, d = far(z);
     if (d > range || fireBlocked(c.foot.x, c.foot.z, z.foot.x, z.foot.z)) { c.inRange = false; steer(c.vel, CHAPTER && c.gar ? wantV.set(0, 0) : toward(c, z.foot.x, z.foot.z, copSpeed(c)), accelOf(c) * dt); moveShoot(c, dt); return; }   /* c60: 수비대는 안 다가간다 */   // 사거리 밖이거나 벽에 막힘 → 다가간다 (v297: 열린 문 틈으로는 쏜다)
-    c.inRange = true;
+    c.inRange = true; if (c.sniper) { c.lzZ = z; c.lzT = clock; }   /* c940: 저격 레이저 = 공격 중일 때만 */
     steer(c.vel, wantV.set(0, 0), accelOf(c) * dt);
     if (c.atkT <= 0) { if (c.soldier) { c.burstN = c.turret ? 8 : 4; c.burstT = 0; c.burstZ = z;   /* c437: 터렛 8발 */ c.burstX = z.foot.x; c.burstZz = z.foot.z; } else if (c.sg) chShotgun(c, z); else shoot(c, z); c.atkT = HIT_EVERY * (c.sniper ? 4 : c.sg ? 1 / HIT_EVERY / 0.75 / 1.2 / 0.75 /* c759: 25% 느리게 · c728: 20% 빠르게 */ /* c714: 공속 25% 줄임 */ : 1); }   /* c573: 샷건 1초마다 */   /* c436: 샷건 공속 = 저격수의 2.5배 */   // v410: 군인은 4발 연사   // v401: 저격수는 경찰 공격 속도의 1/4 (3.1초마다)
   }
 
   function moveShoot(c, dt, own) {                // v443: 군인·저격수는 움직이면서도 쏜다 — 움직이는 동안은 쿨타임이 절반 속도로 흐른다 (공격 속도 절반)
     if (!c.military) return;
+    if (CHAPTER && c.sniper) { const q = nearestZombie(c, c.boostT > 0 ? c.boostSight : c.fb ? c.sight0 : c.sight, true); if (q) { c.lzZ = q; c.lzT = clock; } }   /* c940: 움직이며 쏘는 중에도 노림 기록 */
     if (c.atkT > 0) { c.atkT += own ? -dt * (c.goo && !CHAPTER ? 0.56 : 1) * chDownA(c) : 0;   /* c421 */   /* c418 */ return; }   /* v540: 이동 중에도 공격 속도 그대로 */   // own: 쿨타임을 여기서 직접 흘린다 (평소 이동 중)
     if (c.burstN > 0) return;
     const z = nearestZombie(c, c.boostT > 0 ? c.boostSight : c.fb ? c.sight0 : c.sight, true);
@@ -5342,7 +5343,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     let n = 0;
     for (const b of bodies) {
       if (!b.sniper || b.kind !== 'citizen' || !b.mark || !b.mark.visible || !b.mark.parent || b.hp <= 0 || b.sleep || b.stunT > 0) continue;
-      const z = nearestZombie(b, b.boostT > 0 ? b.boostSight : b.fb ? b.sight0 : b.sight, true); if (!z) continue;
+      const z = b.lzZ; if (!z || !(clock - b.lzT < 0.4) || !isZombie(z) || z.hp <= 0) continue;   /* c940: 0.4초 안에 공격 코드가 노린 대상만 (쏜 뒤 0.3초 멈춤 포함) */
       if (!chLz[n]) { const core = new THREE.Mesh(chLzGeo, chLzMat(0, 1)), glow = new THREE.Mesh(chLzGeo, chLzMat(0, 0.35)); core.renderOrder = 1001; glow.renderOrder = 1000; scene.add(core, glow); chLz[n] = { core, glow }; }
       const L = chLz[n++], x0 = b.foot.x, z0 = b.foot.z, x1 = z.foot.x, z1 = z.foot.z, d = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0);
       for (const [m, w] of [[L.core, 0.05], [L.glow, 0.2]]) { m.visible = true; m.position.set((x0 + x1) / 2, RADIUS, (z0 + z1) / 2); m.rotation.set(0, -a, 0); m.scale.set(d, 1, w); }
