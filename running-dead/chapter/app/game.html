@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c906</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c907</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -12077,21 +12077,21 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   // ── 튜토리얼 (v202) — 판을 시작하면 목표를 위쪽에 크게 띄웠다가 사라지고, 처음 만난 적·경찰서는 화면 가운데에 소개 (누르면 닫힘) ──
   const TUT = {
-    citizen: { col: CHAPTER ? '#f2f2f2' : '#ffcf33', name: CHAPTER ? '인간' : '좃밥', say: CHAPTER ? '물어뜯어 체력을 회복하세요' : '살점을 뜯어먹어 체력을 회복하세요' }   /* c341 */,   // 이름 (v204) — 원 위에 뜬다
+    citizen: { col: CHAPTER ? '#f2f2f2' : '#ffcf33', name: CHAPTER ? '인간' : '좃밥', say: CHAPTER ? '인간 발견!<br>물어뜯어 체력을 회복해라' /* c907 */ : '살점을 뜯어먹어 체력을 회복하세요' }   /* c341 */,   // 이름 (v204) — 원 위에 뜬다
     guard: { col: CHAPTER ? '#ffcf33' : '#ff8c1a', name: CHAPTER ? '강한 인간' : '헬창', say: CHAPTER ? '체력이 높은 인간입니다.' : '깝침' },
     attacker: { col: CHAPTER ? '#ff8c1a' : '#c62828', name: CHAPTER ? '위협적인 인간' : '만두귀', say: CHAPTER ? '보자마자 덤벼듭니다.' : '좀 침' },
-    police: { col: '#8e24aa', name: CHAPTER ? '경찰' : '짭새', say: CHAPTER ? '총을 든 경찰입니다.<br>멀리서 쏩니다.' : '건법 씀' },
-    soldier: { col: '#' + COLOR.soldier.toString(16).padStart(6, '0'), name: '군인', say: '훈련된 인간입니다.' },   // v480
-    sniper: { col: '#ff2a2a', name: '저격수', say: CHAPTER ? '매우 위험한 인간입니다.<br>제거 1순위' : '발빠른 저격수<br>제거 1순위' },   // v270: 총(건) — 권법 아님
+    police: { col: '#8e24aa', name: CHAPTER ? '경찰' : '짭새', say: CHAPTER ? '멀리서 공격하는 인간!!<br>조심해라' /* c907 */ : '건법 씀' },
+    soldier: { col: '#' + COLOR.soldier.toString(16).padStart(6, '0'), name: '군인', say: '훈련된 인간!<br>강하다!' /* c907 */ },   // v480
+    sniper: { col: '#ff2a2a', name: '저격수', say: CHAPTER ? '매우 위험!!<br>제거 대상 1순위' /* c907 */ : '발빠른 저격수<br>제거 1순위' },   // v270: 총(건) — 권법 아님
     station: { col: '#b44ee6', name: '경찰서', say: '깝치면 개털림' },
-    sg: { col: '#8a2aa8', name: '제압 로봇', say: '산탄을 쏘는 제압용 로봇입니다.' }   /* c901 */   /* c576: 짧게 */,   /* c575: 챕터 첫 발견 소개 */
-    robot: { col: '#2f5a1a', name: '사각 로봇', say: '인간이 다루는 튼튼한 로봇입니다.' },
-    turret: { col: '#8a93a3', name: '터렛', say: '건널목을 지키는 고정 포대입니다.' },
-    drone: { col: '#7fe3ff', name: '드론', say: '하늘에서 총을 쏘는 드론입니다.' },
-    red: { col: '#ff4a3d', name: '자경단', say: '몽둥이로 때려 밀어냅니다.' },
+    sg: { col: '#8a2aa8', name: '진압 로봇', say: '범위 공격을 하는<br>까다로운 기계' }   /* c907 · c901 */   /* c576: 짧게 */,   /* c575: 챕터 첫 발견 소개 */
+    robot: { col: '#2f5a1a', name: '군사 로봇', say: '군이 만든<br>튼튼한 기계' } /* c907 */,
+    turret: { col: '#8a93a3', name: '터렛', say: '방어용 군사 시설!!<br>매우 튼튼하다' } /* c907 */,
+    drone: { col: '#7fe3ff', name: '드론', say: '비행하는 기계<br>방치하면 위험!!' } /* c907 */,
+    red: { col: '#ff4a3d', name: '싸움꾼', say: '호전적인 인간!!<br>무기를 들었다' } /* c907 */,
     pink: { col: '#ff5fa8', name: '변이 인간', say: '감염시키면 변이 동료가 됩니다.' },
-    pinkA: { col: '#ff5fa8', name: '괴력 인간' /* c840 */, say: '강해 보이는 인간입니다. 훌륭한 동료가 될 것입니다.' },   // c702: 덩치 좀비가 될 사람
-    pinkH: { col: '#ff5fa8', name: '흉악한 인간' /* c840 */, say: '민첩해 보이는 인간입니다. 동료로 만들면 쓸모 있을 것입니다.' },   // c702: 히드라 좀비가 될 사람   // v223: 이름 줄에 '경찰서 발견!!!'이 있으니 설명은 짧게   // v221: 사람과 같은 방식 — 대상이 지붕 느낌표일 뿐
+    pinkA: { col: '#ff5fa8', name: '괴력 인간' /* c840 */, say: '덩치 큰 인간!!<br>강한 동료가 될 것이다' } /* c907 */,   // c702: 덩치 좀비가 될 사람
+    pinkH: { col: '#ff5fa8', name: '흉악범' /* c907 */, say: '흉악한 인간!!<br>쓸모 있는 동료가 될 것이다' } /* c907 */,   // c702: 히드라 좀비가 될 사람   // v223: 이름 줄에 '경찰서 발견!!!'이 있으니 설명은 짧게   // v221: 사람과 같은 방식 — 대상이 지붕 느낌표일 뿐
   };
   let goalShown = false, tutOpen = false, spawnFrames = 0, mmBang = false;
   const tutSeen = {}, tutQueue = [];
@@ -12175,7 +12175,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       for (const b of bodies) {
         if (b.kind !== 'citizen' || b.bBoss || b.dead) continue;
         const k = b.turret ? 'turret' : b.robot ? 'robot' : b.sg ? 'sg' : b.sniper ? 'sniper' : b.soldier ? 'soldier' : b.police ? 'police' : b.boss ? (b.boss === 'hydra' ? 'pinkH' : 'pinkA') : b.vig ? 'red' : b.attacker ? 'attacker' : b.guard ? 'guard' : 'citizen';
-        if (SV[k] || k === 'red' || k === 'attacker' || k === 'guard' || k === 'turret' || !(iSee(b) || zSeen(b))) continue;   /* c577: 터렛도 소개 안 함 */   /* c576: 빨강 · 주황 · 노랑은 소개 안 함 */
+        if (SV[k] || k === 'attacker' || k === 'guard' || b.gtCar || !(iSee(b) || zSeen(b))) continue;   /* c907: 빨강 · 터렛도 소개 (노랑 · 주황 · 건트럭 포탑은 빼고) */   /* c577: 터렛도 소개 안 함 */   /* c576: 빨강 · 주황 · 노랑은 소개 안 함 */
         chTutAdd(k, { x: b.foot.x, z: b.foot.z, b });
       }
       if (!SV.drone) for (const d of chDrones) if (!d.dead && (iSee(d) || zSeen(d))) { chTutAdd('drone', { x: d.foot.x, z: d.foot.z, b: { foot: d.foot, halfH: d.h, mesh: d.s } }); break; }
