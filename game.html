@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c967</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c968</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -11643,7 +11643,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     let lu = u - qu, lv = v - qv; const ll = Math.hypot(lu, lv);
     if (ll > 1e-4) { lu /= ll; lv /= ll; } else if (hu - Math.abs(u) < hv - Math.abs(v)) { lu = u < 0 ? -1 : 1; lv = 0; } else { lu = 0; lv = v < 0 ? -1 : 1; }
     const nX = lu * fx + lv * rx, nZ = lu * fz + lv * rz, vcn = car.vx * nX + car.vz * nZ;   // 법선 (차 → 몸) · 차가 그쪽으로 밀고 드는 빠르기
-    const rvx = car.vx - b.vel.x, rvz = car.vz - b.vel.y, rn = rvx * nX + rvz * nZ, vn = Math.max(0, rn);   // 둘이 가까워지던 빠르기 (법선 쪽) — 마주 달려들면 크고, 같은 쪽으로 가던 중이면 작다
+    const cvn = Math.max(0, vcn), bvn = Math.max(0, -(b.vel.x * nX + b.vel.y * nZ)), vn = cvn < CH_VN_MIN ? 0 : cvn + Math.min(bvn, cvn), rvx = car.vx, rvz = car.vz, rn = vcn;   /* c968: 세기는 차가 밀고 드는 빠르기로만 — 몸이 달려든 몫은 차 빠르기까지만 더한다 (서 있다시피 한 차에 달려들면 튕기던 것) */   // 둘이 가까워지던 빠르기 (법선 쪽) — 마주 달려들면 크고, 같은 쪽으로 가던 중이면 작다
     const tX = rvx - rn * nX, tZ = rvz - rn * nZ, vt = Math.hypot(tX, tZ);   // 스치는 쪽 (옆구리에 쓸릴 때)
     const ve = Math.min(CAR_SPEED * 1.6, Math.hypot(vn, CH_SCRAPE * vt));    // 충돌 세기 — 정면이면 그대로, 모서리면 조금 덜, 옆구리에 쓸리기만 하면 3분의 1쯤
     if (ve < CH_VN_MIN) return;
