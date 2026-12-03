@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c971</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c972</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3001,7 +3001,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && !c.police) { c.soft = true; c.sight *= CH_SOFT_SIGHT; }   // c84: 하양·노랑·주황 (빨강·분홍은 chVig·chBoss에서 되돌린다)
     if (c.soldier) c.sense = c.sight;    // v410: 군인은 경계 없이 시야 안이면 바로 싸움
     if (c.sniper) { c.evadeR = sniperEvadeR(); c.sight = SIGHT * 1.1; c.sense = c.sight;   /* v432: 시야(사거리) = 경찰의 1.1배 → 7.92칸 */   /* v404: 경찰과 차이를 절반으로 (1.5 → 1.25배, 9칸) */ if (CHAPTER) { c.snR0 = c.r; c.r = 0.83 /* c966: 저격수 콜라이더 반지름 0.83 · c942: 1.3배 */; c.snR = true; const rim = new THREE.Mesh(chSnRimGeo, chSnRimMat); rim.position.z = 0.002; c.mesh.add(rim); c.snRim = rim; }   /* c964: 빨간 테두리 */   /* c942: 저격수 콜라이더 1.3배 */ c.mark = new THREE.Sprite(diamondMat); c.mark.scale.set(0.5, 0.5, 1);   /* c938: 빨간 점 (번짐 포함 지름 0.5칸) */ /* v482: 테두리 + 십자 */ c.mark.renderOrder = UI; c.mark.visible = false; scene.add(c.mark); }   // v396: 저격수 시야 10.8칸 — 시야 안이면 경계 없이 바로 싸움
-    if (CHAPTER && !chNoMix)   /* c581 · c898: 경찰 30% → 샷건 (샷건 시점) · 군인 30% → 사각 (섞임 시점) */ { if (type === 'police' && chSgOn() && (chPolN += CH_MIX_K) >= 1) { chPolN -= 1; chMakeSg(c); } else if (type === 'soldier' && chMixOn() && (chSolN += CH_MIX_K) >= 1) { chSolN -= 1; chMakeRobot(c); } }   // c436
+    if (CHAPTER && !chNoMix)   /* c581 · c898: 경찰 30% → 샷건 (샷건 시점) · 군인 30% → 사각 (섞임 시점) */ { if (type === 'police' && chSgOn() && (chPolN += ({ e: 0.2, n: 0.3, h: 0.4 }[CH_DIF] || 0.3) /* c972: 진압 로봇 10명 중 2 · 3 · 4 */) >= 1 - 1e-9 /* c972: 소수 오차 */) { chPolN -= 1; chMakeSg(c); } /* c972: 군인 → 군사 로봇 섞임 없앰 */ }   // c436
     c.flee = new THREE.Vector2();
     c.lastSeen = new THREE.Vector3();
     c.lastSeenSpeed = SPEED;
@@ -4331,7 +4331,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   if (CHAPTER) { STAR_AT[3] = CH_AL_AT[3]; STAR_AT[4] = CH_AL_AT[4]; }   // c436: 1~5단계는 지금 5단계와 같은 내용 (기준 수만 새 표)
   const chMixAt = () => CH_RUN && CH_DIF === 'e' ? CH_AL_AT[2] /* c839: 쉬움 = 비상 */ : ((CH_MIXL >= 2 ? CH_AL_AT[CH_MIXL - 2] : 0) + CH_AL_AT[CH_MIXL - 1]) / 2;   /* c802: 반 단계 앞 */
   const chMixOn = () => CHAPTER && deaths >= chMixAt();
-  const chSgAt = () => !CH_RUN ? chMixAt() : CH_DIF === 'h' ? CH_AL_AT[0] : CH_DIF === 'n' ? (CH_AL_AT[0] + CH_AL_AT[1]) / 2 : (CH_AL_AT[1] + CH_AL_AT[2]) / 2;   /* c898: 샷건 경찰 — 어려움 수상함 · 보통 수상함~경계 중간 · 쉬움 경계~비상 중간 */
+  const chSgAt = () => !CH_RUN ? chMixAt() : CH_DIF === 'h' ? CH_AL_AT[0] : CH_DIF === 'n' ? CH_AL_AT[1] /* c972: 보통 경계부터 */ : (CH_AL_AT[1] + CH_AL_AT[2]) / 2;   /* c898: 샷건 경찰 — 어려움 수상함 · 보통 수상함~경계 중간 · 쉬움 경계~비상 중간 */
   const chSgOn = () => CHAPTER && deaths >= chSgAt();
   const chALv = () => CHAPTER ? Math.max(stars, chAL) : stars;   // 보이는 경보 단계
   let chPolN = 0, chSolN = 0, chNoMix = false, chRobotAny = false;   // c437: chNoMix = 건널목 터렛 · 샷건을 직접 만들 때                  // c436: 계엄부터 새로 나오는 경찰 · 군인 수 (5명마다 1명 = 샷건 경찰 · 사각 로봇)
@@ -5812,7 +5812,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     me.mode = 'free';
     me.mut = null; me.r = MY_BODY; delete me.halfH; if (me.mesh) me.mesh.scale.setScalar(1);   // v558: 새 판은 각성 없이
     me.target = null;
-    me.maxHp = MY_HP * CH_UPK.hp * (CHAPTER ? 1.03 /* c960: 3% ↑ */ * 1.03 * 1.05 * 1.04 : 1) /* c918: 4% 다시 · c911 · c906 */;   // c505: 성장
+    me.maxHp = MY_HP * CH_UPK.hp * (CHAPTER ? 1.05 /* c972: 5% ↑ */ * 1.03 /* c960: 3% ↑ */ * 1.03 * 1.05 * 1.04 : 1) /* c918: 4% 다시 · c911 · c906 */;   // c505: 성장
     me.hp = MY_HP * (CHAPTER ? 0.8 : MY_START_HP);   /* c195: 처음 체력 80% */
     me.r = MY_BODY;                          // 내 부딪힘은 작고 미는 힘은 세다 — 동료들 사이에 덜 갇히게
     me.force = CHAPTER ? CH_MY_FORCE + chStrB() : MY_FORCE;   /* c592: 괴력 */   /* c376: 평소 나 7 */
@@ -6592,7 +6592,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const bitePct = (n = up.bite) => 12 * Math.max(0, n);
   const biteK = (n = up.bite) => Math.max(0, 1 - bitePct(n) / 100) * (CHAPTER && owned.teeth ? 1 / (1 + 1 / 6 * (1 + lvE('teeth')) /* c781: 최대 2배 (c775 3배) */) : 1);   /* c288: 틀니 — 감염 속도 113 · 127 · 140 · 153 · 167 · 180% */   // 감염 시간 배율 — 0이면 즉시 감염
   const myBiteLen = (n = up.bite) => INFECT / MY_INFECT * biteK(n) * (CHAPTER ? 0.9 * 0.95 : 1);   /* c634 */   /* c452 */
-  const zDamage = (z) => CH_UPK.atk * (z === me ? MY_DAMAGE : ALLY_DAMAGE) * (1 + 0.07 * up.arm) * (z.mut === 'armor' && z !== me ? (CHAPTER ? 3 : 1.3 * 1.3 * 2) : 1)   /* c378: 동료 덩치 = 일반 좀비의 3배 */ * (CHAPTER && z.mut ? 1 + chCatB() : 1   /* c420: 촉매제 — 변이 좀비(나 포함) 공격력 +5%씩 */   /* c282: 10%씩 */);   /* c19: 촉매제 */   /* v558: 각성한 나는 내 공격력 그대로 */   /* v551: 덩치 기본 데미지 2배 */   // v275: 갑옷좀비 공격력 1.3배
+  const zDamage = (z) => CH_UPK.atk * (z === me ? MY_DAMAGE : ALLY_DAMAGE * (CHAPTER ? 1.05 /* c972: 동료 5% ↑ */ : 1)) * (1 + 0.07 * up.arm) * (z.mut === 'armor' && z !== me ? (CHAPTER ? 3 : 1.3 * 1.3 * 2) : 1)   /* c378: 동료 덩치 = 일반 좀비의 3배 */ * (CHAPTER && z.mut ? 1 + chCatB() : 1   /* c420: 촉매제 — 변이 좀비(나 포함) 공격력 +5%씩 */   /* c282: 10%씩 */);   /* c19: 촉매제 */   /* v558: 각성한 나는 내 공격력 그대로 */   /* v551: 덩치 기본 데미지 2배 */   // v275: 갑옷좀비 공격력 1.3배
   const zHeal = (z) => ((z === me ? MY_BITE_HEAL : BITE_HEAL) + 0.04 * up.meat) * (CHAPTER && owned.teeth ? 1 + 0.05 * (1 + lvE('teeth')) : 1);   /* c288: 틀니 — 회복량 +5%씩 (나·동료 전부) */   // 감염 시간 1배 기준 초당 회복 (최대 체력 대비)
   const allyMaxHp = () => (CHAPTER ? 1.02 /* c965: 2% ↑ */ * 1.03 /* c959: 3% ↑ */ * 1.03 * 1.05 * 1.04 * 0.97 : 1) /* c922: 동료 3% ↓ · c918: 4% 다시 · c911 · c906 */ * ALLY_HP * 0.9 * 0.9 * (1 + 0.07 * up.skin) * CH_UPK.ahp;   /* c505 */   /* c230: 10% 줄임 */   /* c164: c163의 7%를 되돌림 (85.05) */   /* c163: 동료 7% 올림 (85.05 → 91.0) */   /* c136: 동료 10% 깎음 (94.5 → 85.05) — 체력바 한 겹 기준(ALLY_HP)은 그대로 */   // v267: 단단한 피부 3% → 5%
   const allyAttack = () => ALLY_ATTACK;       // v256: 빠른 다리는 이제 습격 거리가 아니라 이동 속도
@@ -8578,8 +8578,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const CH_LM = new Set(['bank', 'police', 'fire', 'mart', 'hospital', 'army', 'library', 'conv', 'gym']);
   const CH_MORE = 1.25, CH_MIX_K = 0.3;   /* c581: 섞임 시작부터 출동 경찰 · 특공대 군인 25% 늘림 · 그중 30% 교체 */
   function chSfMore(groups) {   // c581: 무리들의 군인 수 합을 1.25배로 — 늘어난 군인은 무리마다 돌아가며 붙인다 (저격수 그대로)
-    if (CH_DIF !== 'h') return;   /* c959: 어려움만 특공대 군인 20% 더 (소수점은 확률로) · c904: 1.25배 없앰 */
-    groups[0].push('robot');   /* c971: 어려움은 군인 20% 대신 특공대마다 군사 로봇 1 더 */
+    if (CH_DIF === 'e') return; groups[0].push('soldier'); if (CH_DIF === 'h') groups[0].push('robot');   /* c972: 보통 팀마다 군인 +1 · 어려움 군인 +1 로봇 +1 */   /* c959: 어려움만 특공대 군인 20% 더 (소수점은 확률로) · c904: 1.25배 없앰 */
+    /* c972: 아래에서 난이도별로 */
   }
   const CH_DISP_N = [[2, 2], [2, 3], [3, 3], [3, 4], [4, 5]] /* c896: 비상 3 고정 · c894: 2 · 2~3 · 2~3 · 3~4 · 4~5 (전: 2 · 2~3 · 3~4 · 4 · 5~6) */, CH_DISP_T = [40, 32, 31, 30, 30];   /* c892: 수상함 40 · 경계 32 · 비상 31 · 팬데믹 30 · 그 뒤 30 · c891: 40 · 30 · 30 · 27 */   /* c717 */   /* c715: 수상함 35 · 경계 30초 */   // c248: 경보 단계별 출동 인원 (최소, 최대) · 간격(초)   // 경보 단계별 출동 인원 (최소, 최대)
   let chDispT = -1, chDispStage = 0;
@@ -8620,9 +8620,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!stars || !isZombie(me)) return;      // ② 경보 출동
     if (stars !== chDispStage) { if (!chDispStage) chDispT = 0; chDispStage = stars; }
     if (chDispT > 0) { chDispT -= dt; return; }
-    const chCarK = 1 + 0.15 * (5 - stars) / 4; chDispT = CH_DISP_T[Math.min(CH_DISP_T.length, stars) - 1] / 1.15;   /* c962: 출동 간격 15% 빠르게 */   /* c891: 표 값 그대로 (c876 · c890 배율 뺌) */   /* c248: 수상함 28초 → 데프콘 22초 (사이는 1.5초씩) */
+    const chCarK = 1 + 0.15 * (5 - stars) / 4; chDispT = CH_DISP_T[Math.min(CH_DISP_T.length, stars) - 1] / 1.15 + (CH_DIF === 'e' ? 2 : CH_DIF === 'h' ? -3 : 0) /* c972: 쉬움 +2초 · 어려움 -3초 */;   /* c962: 출동 간격 15% 빠르게 */   /* c891: 표 값 그대로 (c876 · c890 배율 뺌) */   /* c248: 수상함 28초 → 데프콘 22초 (사이는 1.5초씩) */
     const site = lastIncident ? lastIncident.clone() : new THREE.Vector2(me.foot.x, me.foot.z);
-    const [lo, hi] = CH_DISP_N[Math.min(CH_DISP_N.length, stars) - 1], n0 = (lo + Math.floor(Math.random() * (hi - lo + 1))) * (CH_DIF === 'h' ? 1.2 : 1) /* c959: 어려움 출동 경찰 20% 더 */   /* c896: 섞임 뒤 1.25배 없앰 */, n = Math.floor(n0) + (Math.random() < n0 % 1 ? 1 : 0);   /* c581 */
+    const [lo, hi] = CH_DISP_N[Math.min(CH_DISP_N.length, stars) - 1], n0 = (lo + Math.floor(Math.random() * (hi - lo + 1))) /* c972: 어려움 1.2배 없앰 (c959) */   /* c896: 섞임 뒤 1.25배 없앰 */, n = Math.floor(n0) + (Math.random() < n0 % 1 ? 1 : 0);   /* c581 */
     const pCar = chCarK / (1 + chCarK), zi = chZoneAt(me.foot.x, me.foot.z);   // c248: 인원을 무리로 나눠 — 무리마다 경찰차(2~3명) 또는 걸어서(1~2명)
     for (let left = n; left > 0;) {
       if (Math.random() < pCar) { const k = Math.min(left, 2 + (Math.random() < 0.5 ? 1 : 0)), q = chEdgeSpot(zi); addCar(q.x, q.z, Math.atan2(site.y - q.z, site.x - q.x), site, k); cars[cars.length - 1].disp = true; left -= k; continue; }   /* c650 */
@@ -10191,8 +10191,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     teamsSpawned++; chBanner.push('sf');                            // '특공대 출동' 알림 한 번 — 알림이 사라지고 2초 뒤부터 나온다
     const seg = teamSeg();
     if (i < 4) {   // c459: 3 = 보스 뒤 100초마다 오는 팀 · c457: 3차례 · c250: 차례마다 [걸어서 'W' | 군인차 'C', 구성]
-      const CR = [null, [S_, G_] /* c970: 2팀 군인 1 ↓ */, [S_, G_, G_, G_] /* c970: 3팀 군인 1 ↓ */, [S_, S_, G_, G_, G_, G_, G_, G_]][i];   /* c505: 4번째 = 보통의 네 번째 (3팀 + 군2 · 저1) */   // c462: 차에 탈 사람 (2팀 저1군2 · 3팀 저1군4)
-      let P = [['W', i ? [S_, G_, G_] : [S_, G_, G_, G_]]];
+      const CR = [null, [S_, G_] /* c970: 2팀 군인 1 ↓ */, [S_, G_] /* c972: 3팀 차 저1 군1 */, [S_, S_, G_, G_, G_, G_, G_, G_]][i];   /* c505: 4번째 = 보통의 네 번째 (3팀 + 군2 · 저1) */   // c462: 차에 탈 사람 (2팀 저1군2 · 3팀 저1군4)
+      let P = [['W', i === 1 ? [S_, G_] : [S_, G_, G_] /* c972: 쉬움 기준 1팀 저1군2로1 · 2팀 저2군2로1 · 3팀 저2군3로2 */]];
       if (CR) {   // c462: 군인차 1대 또는 2대 (반반) · 사람은 랜덤으로 나눠 탄다 · 저격수는 맨 앞
         const L = CR.slice(); for (let k = L.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [L[k], L[j]] = [L[j], L[k]]; }
         const cut = Math.random() < 0.5 ? 0 : 1 + Math.floor(Math.random() * (L.length - 1)), C = cut ? [L.slice(0, cut), L.slice(cut)] : [L];
