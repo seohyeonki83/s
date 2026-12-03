@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c916</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c917</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -12488,7 +12488,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!goalShown) { if (chLdxWait) return; if (CH_TUT ? now - chGoalAt >= 500 : spawnFrames >= 3) showGoal(); return; }   /* c346: 튜토리얼 — 시작 0.5초 뒤 목표 창 */   // 판 시작 → 첫 장면을 몇 프레임 그린 뒤 목표 (v202)
     if (now < fxGapUntil) return;
     if (tutQueue.length) { showTut(tutQueue.shift()); return; }
-    if ((CH_RUN || CH_TUT) && !chRunOver && ((CH_RUN && chSf.won) || (CH_TUT && chTutGate && chTutGate.dead && me.foot.z < chTutGateZ - 0.5))) { chRunResult(true); return; }   // c505: 클리어 → 결과 창
+    if (CH_RUN && chSf.won && chSf.wonAt === undefined) chSf.wonAt = clock;   /* c917 */
+    if ((CH_RUN || CH_TUT) && !chRunOver && ((CH_RUN && chSf.won && clock - chSf.wonAt >= 4 /* c917: 4초 뒤 */) || (CH_TUT && chTutGate && chTutGate.dead && me.foot.z < chTutGateZ - 0.5))) { chRunResult(true); return; }   // c505: 클리어 → 결과 창
     if ((((stationDown || (CHAPTER && chSf.won)) && !(CHAPTER && !CH_TUT))   /* c453: 챕터는 승리 없음 — 계속 한다 */ || (CH_TUT && chTutGate && chTutGate.dead && me.foot.z < chTutGateZ - 0.5)) && !victoryOn) { showVictory(); return; }   /* c333: 튜토리얼 — 철망 문을 부수고 나가면 클리어 */   // 경찰서 다 파괴 → 승리 (v201)
     const e = fxQueue.shift();
     if (!e) return;
