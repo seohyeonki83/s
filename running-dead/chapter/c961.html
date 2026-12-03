@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c960</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c961</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7188,7 +7188,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     mutate(z);
     return true;
   }
-  const MUT_COL = { armor: 0x1f3d99, hydra: 0x2fb84a };
+  const MUT_COL = { armor: 0x1f3d99, hydra: 0x5ec4f0 /* c961: 하늘색 */ };
   const TEST_ARMOR = false;   /* v351: 시험 끝 */                    // v348: 시험용 — 변이는 덩치만, 덩치는 안 죽고 안 풀린다 (false면 원래대로)
   function chCatT() { return CHAPTER && owned.catalyst ? (1 + lvE('catalyst')) / 6 : 0; }   // c373: 촉매제 진행 (획득 1/6 … 다 강화 6/6)
   const chEuZ = (z, u) => chEu((z === me ? 'awaken' : 'mutate') + u);   // c673: 그 좀비가 받는 주사 강화 단계 (나 = 각성 주사 · 동료와 맵 변이 = 변이 주사)
@@ -10676,7 +10676,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         g.beginPath(); g.arc(w / 2, h / 2 + 4, 96, 0, Math.PI * 2); g.fillStyle = '#1f3d99'; g.fill();
         for (const [x, y, r] of [[44, 80, 7], [252, 110, 6], [240, 250, 8], [54, 240, 6], [150, 60, 5]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = 'rgba(220,245,255,0.8)'; g.fill(); } } },
     hvat: { r: 0.8, w: 1.6, h: 2.0, hits: 5, f: 1, bits: 'white', px: [208, 260], draw: (g, w, h) => { chBx(g, 10, h - 34, w - 20, 26, '#4a4f5c'); chBx(g, 10, 8, w - 20, 22, '#4a4f5c'); chBx(g, 16, 30, w - 32, h - 64, 'rgba(120,220,170,0.5)'); chFl(g, 20, 44, w - 40, h - 82, 'rgba(70,170,110,0.55)');   // c300: 히드라 좀비가 갇힌 수조 — 초록 원 + 보라 보석
-        const cx = w / 2, cy = h / 2 + 4; g.beginPath(); g.arc(cx, cy, 64, 0, Math.PI * 2); g.fillStyle = '#2fb84a'; g.fill();
+        const cx = w / 2, cy = h / 2 + 4; g.beginPath(); g.arc(cx, cy, 64, 0, Math.PI * 2); g.fillStyle = '#5ec4f0'; g.fill();
         const gem = (s, c) => { g.beginPath(); g.moveTo(cx, cy - 64 - s); g.lineTo(cx + s, cy - 64); g.lineTo(cx, cy - 64 + s); g.lineTo(cx - s, cy - 64); g.closePath(); g.fillStyle = c; g.fill(); }; gem(24, '#1c1c1e'); gem(17, '#b05cff');
         for (const [x, y, r] of [[38, 70, 6], [170, 96, 5], [160, 196, 7], [44, 190, 5]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = 'rgba(220,255,230,0.8)'; g.fill(); } } },
     zvat: { r: 0.8, w: 1.6, h: 2.0, hits: 5, f: 1, bits: 'white', px: [208, 260], draw: (g, w, h) => { chBx(g, 10, h - 34, w - 20, 26, '#4a4f5c'); chBx(g, 10, 8, w - 20, 22, '#4a4f5c'); chBx(g, 16, 30, w - 32, h - 64, 'rgba(120,220,170,0.5)'); chFl(g, 20, 44, w - 40, h - 82, 'rgba(70,170,110,0.55)');   // c295: 좀비가 갇힌 넓은 수조 — 안에 게임 속 동료 좀비(연파랑 원, 지름 1칸) 그대로
@@ -12003,7 +12003,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     });
   }
   function chMutIcon(type) {                  // c316: 얻은 변이 동료 그림 — 게임 속 모양 그대로 (색 원 + 머리 위 보석), 덩치는 1.5배
-    const r = type === 'armor' ? 48 : 32, cx = 60, cy = 68, col = type === 'armor' ? '#1f3d99' : type === 'zombie' ? '#3b714e' : '#2fb84a', gy = cy - r;   /* c341: zombie = 보통 동료 (보석 없음) */
+    const r = type === 'armor' ? 48 : 32, cx = 60, cy = 68, col = type === 'armor' ? '#1f3d99' : type === 'zombie' ? '#3b714e' : '#5ec4f0', gy = cy - r;   /* c341: zombie = 보통 동료 (보석 없음) */
     const dia = (s, c) => `<path d="M${cx} ${gy - s}L${cx + s} ${gy}L${cx} ${gy + s}L${cx - s} ${gy}Z" fill="${c}"/>`;
     return `<svg viewBox="0 0 120 120" width="1.5em" height="1.5em" style="display:block;margin:0 auto"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}"/>${type === 'zombie' ? '' : dia(r * 0.375, '#1c1c1e') + dia(r * 0.27, '#b05cff')}</svg>`;
   }
