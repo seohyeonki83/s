@@ -1,0 +1,1 @@
+C971_R = [("    const g = groups.reduce((n, L) => n + L.filter((t) => t === 'soldier').length, 0), x = g * 0.2, add = Math.floor(x) + (Math.random() < x % 1 ? 1 : 0);\n    for (let i = 0; i < add; i++) groups[i % groups.length].push('soldier');\n  }\n", "    groups[0].push('robot');   /* c971: 어려움은 군인 20% 대신 특공대마다 군사 로봇 1 더 */\n  }\n")]

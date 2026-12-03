@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c970</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c971</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8579,8 +8579,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const CH_MORE = 1.25, CH_MIX_K = 0.3;   /* c581: 섞임 시작부터 출동 경찰 · 특공대 군인 25% 늘림 · 그중 30% 교체 */
   function chSfMore(groups) {   // c581: 무리들의 군인 수 합을 1.25배로 — 늘어난 군인은 무리마다 돌아가며 붙인다 (저격수 그대로)
     if (CH_DIF !== 'h') return;   /* c959: 어려움만 특공대 군인 20% 더 (소수점은 확률로) · c904: 1.25배 없앰 */
-    const g = groups.reduce((n, L) => n + L.filter((t) => t === 'soldier').length, 0), x = g * 0.2, add = Math.floor(x) + (Math.random() < x % 1 ? 1 : 0);
-    for (let i = 0; i < add; i++) groups[i % groups.length].push('soldier');
+    groups[0].push('robot');   /* c971: 어려움은 군인 20% 대신 특공대마다 군사 로봇 1 더 */
   }
   const CH_DISP_N = [[2, 2], [2, 3], [3, 3], [3, 4], [4, 5]] /* c896: 비상 3 고정 · c894: 2 · 2~3 · 2~3 · 3~4 · 4~5 (전: 2 · 2~3 · 3~4 · 4 · 5~6) */, CH_DISP_T = [40, 32, 31, 30, 30];   /* c892: 수상함 40 · 경계 32 · 비상 31 · 팬데믹 30 · 그 뒤 30 · c891: 40 · 30 · 30 · 27 */   /* c717 */   /* c715: 수상함 35 · 경계 30초 */   // c248: 경보 단계별 출동 인원 (최소, 최대) · 간격(초)   // 경보 단계별 출동 인원 (최소, 최대)
   let chDispT = -1, chDispStage = 0;
