@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c929</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c930</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1412,7 +1412,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const BITE_GAP = RADIUS;   // 물 때 두 원 중심 거리 = 반지름 → 반쯤 겹친다
   const SPLIT = 1.5;      // 물기가 끝나고 둘이 떨어지는 속도 (유닛/초)
   const ICON_H = 0.55;    // 머리 위 ? ! !!! 높이 (유닛)
-  const COLOR = { me: 0x3366f2, citizen: CHAPTER ? 0xf2f2f2 : 0xffcf33, guard: CHAPTER ? 0xffcf33 : 0xff8c1a, attacker: CHAPTER ? 0xff8c1a : 0xc62828, police: 0x8e24aa, sniper: 0x556b2f, soldier: 0x556b2f, ally: 0x8aa4f5, dead: 0x555555 };   // 나 = 유니티 큐브 파랑, 시민 = 노랑, 수비형 = 주황, 공격형 = 진한 빨강, 경찰 = 보라, 동료 좀비 = 연한 파랑
+  const COLOR = { me: 0x3f5226 /* c930: 진한 썩은 녹색 */, citizen: CHAPTER ? 0xf2f2f2 : 0xffcf33, guard: CHAPTER ? 0xffcf33 : 0xff8c1a, attacker: CHAPTER ? 0xff8c1a : 0xc62828, police: 0x8e24aa, sniper: 0x556b2f, soldier: 0x556b2f, ally: 0x7d9450 /* c930: 썩은 녹색 */, dead: 0x555555 };   // 나 = 유니티 큐브 파랑, 시민 = 노랑, 수비형 = 주황, 공격형 = 진한 빨강, 경찰 = 보라, 동료 좀비 = 연한 파랑
 
   // 그리는 층 (v132) — 바닥·벽·어둠·경찰차·캐릭터 < 모든 UI(체력바·머리 위 표시) < 내 UI(내 체력바·감염 시계·조준 테두리·명령 화살표)
   const UI = 10, UI_ME = 20;
@@ -3567,12 +3567,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const f1 = puff(c.foot.x + ux * RADIUS, 0, c.foot.z + uz * RADIUS, 0xfff23a, 2.2, 2.4, 0.12, 0, 0, 0, 0.9);
     f1.s.material.map = flashTex; f1.s.position.addScaledVector(UP, RADIUS); f1.s.renderOrder = UI - 0.5; f1.peak = true;
     if (z.hp > 0) for (let i = 0; i < 3; i++) {   // v546: 맞은 자리에 피 안개가 팍 — 크게 부풀며 옅어진다
-      const m = puff(z.foot.x + rand(-0.25, 0.25), 0.7, z.foot.z + rand(-0.25, 0.25), ((z.kind === 'me' || z.kind === 'ally') ? (i ? 0x2a7a1a : 0x3c9e24) : (i ? 0xa8101a : 0xd01c24)), rand(1.1, 1.4), rand(3.2, 4), rand(0.4, 0.55), ux * 0.6, 0.2, uz * 0.6, 0.85);
+      const m = puff(z.foot.x + rand(-0.25, 0.25), 0.7, z.foot.z + rand(-0.25, 0.25), ((z.kind === 'me' || z.kind === 'ally') ? (i ? 0x5fd02a : 0x7ae83a) : (i ? 0xa8101a : 0xd01c24)), rand(1.1, 1.4), rand(3.2, 4), rand(0.4, 0.55), ux * 0.6, 0.2, uz * 0.6, 0.85);
       m.s.renderOrder = UI - 0.6;
     }
     if (z.hp > 0) for (let i = 0; i < 7; i++) {   // v544: 자잘한 피 말고 살짝 큰 피 뭉치 — 총알 나가는 쪽(뒤)으로 부채꼴로 튄다
       const a = Math.atan2(uz, ux) + rand(-0.9, 0.9), sp = rand(4.4, 10);   /* v545: 2배 넓게 */
-      const f = puff(z.foot.x, 0.6, z.foot.z, ((z.kind === 'me' || z.kind === 'ally') ? (i % 2 ? 0x2f8f1f : 0x3fae2a) : (i % 2 ? 0xb5121b : 0xd91e1e)), rand(0.6, 0.85), rand(0.3, 0.45), rand(0.4, 0.55), Math.cos(a) * sp, rand(0.4, 1.2), Math.sin(a) * sp, 0.97);
+      const f = puff(z.foot.x, 0.6, z.foot.z, ((z.kind === 'me' || z.kind === 'ally') ? (i % 2 ? 0x6aef2a : 0x9dff3a) : (i % 2 ? 0xb5121b : 0xd91e1e)), rand(0.6, 0.85), rand(0.3, 0.45), rand(0.4, 0.55), Math.cos(a) * sp, rand(0.4, 1.2), Math.sin(a) * sp, 0.97);
       f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true;
     }
   }
@@ -4650,12 +4650,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
 
   function chBloodHit(hx, hz, ang, m, t) {   /* c929: 좀비 피 = 녹색 */ const G = !t || t.kind === 'me' || t.kind === 'ally';   /* c928: 총 맞은 자리 피 튀김 — m 1 = 경찰(7방울) · 0.5 = 기관총·진압(4방울 · 크기 · 퍼짐 절반) · 2 = 저격(14방울 · 크기 1.5배) */
     const n = m >= 2 ? 14 : m < 1 ? 4 : 7, sk = m >= 2 ? 1.5 : m < 1 ? 0.5 : 1, pk = m < 1 ? 1.5 : 3;
-    for (let i = 0; i < n; i++) { const a = ang + rand(-1.1, 1.1), sp = rand(1.5, 3.5) * pk; const f = puff(hx, 0.6, hz, (G ? (i % 3 ? 0x3fae2a : 0x7fe04a) : (i % 3 ? 0xd91e1e : 0xff4a3a)), rand(0.28, 0.48) * sk, rand(0.12, 0.24) * sk, rand(0.25, 0.4), Math.cos(a) * sp, rand(0.3, 1), Math.sin(a) * sp, 0.95); f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true; }
+    for (let i = 0; i < n; i++) { const a = ang + rand(-1.1, 1.1), sp = rand(1.5, 3.5) * pk; const f = puff(hx, 0.6, hz, (G ? (i % 3 ? 0x6aef2a : 0x9dff3a) : (i % 3 ? 0xd91e1e : 0xff4a3a)), rand(0.28, 0.48) * sk, rand(0.12, 0.24) * sk, rand(0.25, 0.4), Math.cos(a) * sp, rand(0.3, 1), Math.sin(a) * sp, 0.95); f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true; }
   }
   function bloodBurst(x, z, n, sp0, sp1, g) {   /* c929: g = 좀비 녹색 */   // v317: 작은 빨간 원들이 사방으로 피 튀듯
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, sp = rand(sp0, sp1) * 3;   // v319: 퍼지는 범위 3배 (원 크기는 그대로)
-      const f = puff(x, 0.6, z, (g ? (i % 3 ? 0x3fae2a : 0x7fe04a) : (i % 3 ? 0xd91e1e : 0xff4a3a)), rand(0.24, 0.44), rand(0.1, 0.2), rand(0.25, 0.4), Math.cos(a) * sp, rand(0.3, 1), Math.sin(a) * sp, 0.95);
+      const f = puff(x, 0.6, z, (g ? (i % 3 ? 0x6aef2a : 0x9dff3a) : (i % 3 ? 0xd91e1e : 0xff4a3a)), rand(0.24, 0.44), rand(0.1, 0.2), rand(0.25, 0.4), Math.cos(a) * sp, rand(0.3, 1), Math.sin(a) * sp, 0.95);
       f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true;
     }
   }
@@ -10939,7 +10939,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (b.prop === 'hvat') mutate(c, 'hydra');
     if (b.prop === 'hvat' || b.prop === 'avat') { pendingAward.push(b.prop === 'avat' ? 'mut:armor' : 'mut:hydra'); chMutFoc.push(c); }   // c449: 카메라가 비출 동료   // c316: 동료 획득창
     if (b.prop === 'hvat' || b.prop === 'avat') { const gq = new THREE.Group(), mk = (sz, col, zz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), new THREE.MeshBasicMaterial({ color: col, transparent: true, depthTest: false, depthWrite: false })); m.rotation.z = Math.PI / 4; m.position.z = zz; m.renderOrder = 1; return m; }; gq.add(mk(0.38, 0x1c1c1e, 0), mk(0.27, 0xb05cff, 0.002)); gq.position.set(0, 0.5, 0.02); c.mesh.add(gq); c.gem = gq; }   // c300: 히드라 수조 = 영구 히드라 동료 (보석 표시) · c315: 덩치 수조 동료도 큰 맵에서 얻은 덩치처럼 다이아몬드
-    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; puff(x, 0.6, z, i % 2 ? 0x7ed3a0 : 0x8aa4f5, 0.4, 1.3, 0.55, Math.cos(a) * 3, 0.5, Math.sin(a) * 3, 0.9); }
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; puff(x, 0.6, z, i % 2 ? 0x7ed3a0 : 0x7d9450, 0.4, 1.3, 0.55, Math.cos(a) * 3, 0.5, Math.sin(a) * 3, 0.9); }
   }
   let chTutGate = null, chTutGateZ = 0;   // c333: 튜토리얼 마지막 철망 문
   function chTutLot() {                       // c333: 주차장 — 양옆 주차 칸(군데군데 빈칸) · 가운데 길 · 꾸밈 · 철망 문 앞 진지 (바리케이트·경찰차 뒤에 경찰 5 · 군인 7, 맨 뒤 저격수 4)
@@ -11972,7 +11972,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     });
   }
   function chMutIcon(type) {                  // c316: 얻은 변이 동료 그림 — 게임 속 모양 그대로 (색 원 + 머리 위 보석), 덩치는 1.5배
-    const r = type === 'armor' ? 48 : 32, cx = 60, cy = 68, col = type === 'armor' ? '#1f3d99' : type === 'zombie' ? '#8aa4f5' : '#2fb84a', gy = cy - r;   /* c341: zombie = 보통 동료 (보석 없음) */
+    const r = type === 'armor' ? 48 : 32, cx = 60, cy = 68, col = type === 'armor' ? '#1f3d99' : type === 'zombie' ? '#7d9450' : '#2fb84a', gy = cy - r;   /* c341: zombie = 보통 동료 (보석 없음) */
     const dia = (s, c) => `<path d="M${cx} ${gy - s}L${cx + s} ${gy}L${cx} ${gy + s}L${cx - s} ${gy}Z" fill="${c}"/>`;
     return `<svg viewBox="0 0 120 120" width="1.5em" height="1.5em" style="display:block;margin:0 auto"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}"/>${type === 'zombie' ? '' : dia(r * 0.375, '#1c1c1e') + dia(r * 0.27, '#b05cff')}</svg>`;
   }
