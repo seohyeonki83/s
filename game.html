@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c904</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c905</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -323,7 +323,7 @@
   const ALLY_DAMAGE = DAMAGE * 1.1;   // 동료 좀비 공격력 — v163에 10% 올림 (7 → 7.7). 시민(수비형·공격형)은 DAMAGE 그대로
   const MY_DAMAGE = DAMAGE * 3 * 2 * 1.15;   // 내 공격력 = 3배 (v64), v67에 그 두 배, v120에 15% 더 (약 48.3)
   const CH_EMUL = 1.15 * 1.2 * 0.95 * 0.93 * 0.93;   // c235: 챕터 적 공격 배율 (landHit에서 곱한다) — 아래 값은 이걸 곱한 뒤 정확히 그 숫자가 되게
-  const CH_EK = 0.9 * 0.95 * 0.98,   /* c253 */   /* c245: 5% 더 */ CH_DMG_ORG = 15 * HPK * CH_EK / CH_EMUL, CH_DMG_RED = 18 * HPK * CH_EK / CH_EMUL, CH_DMG_PO = 20 * HPK * CH_EK / CH_EMUL, CH_DMG_SO = 5 * HPK * CH_EK / CH_EMUL, CH_DMG_SN = 70 * HPK * CH_EK / CH_EMUL * 0.9 /* c890: 저격 10% */, CH_DMG_YEL = DAMAGE * CH_EK;   /* c239: 보스 빼고 적 공격력 10% 줄임 */   // 주황 · 빨강 · 경찰 · 군인 한 발 · 저격수
+  const CH_EK = 0.9 * 0.95 * 0.98,   /* c253 */   /* c245: 5% 더 */ CH_DMG_ORG = 15 * HPK * CH_EK / CH_EMUL, CH_DMG_RED = 18 * HPK * CH_EK / CH_EMUL, CH_DMG_PO = 20 * HPK * CH_EK / CH_EMUL, CH_DMG_SO = 5 * HPK * CH_EK / CH_EMUL, CH_DMG_SN = 70 * HPK * CH_EK / CH_EMUL * 0.9 /* c890: 저격 10% */ * 0.95 /* c905 */, CH_DMG_YEL = DAMAGE * CH_EK;   /* c239: 보스 빼고 적 공격력 10% 줄임 */   // 주황 · 빨강 · 경찰 · 군인 한 발 · 저격수
   const HIT_EVERY = 1 / 1.3;   // 공격 간격 (초) — v71에 공속 30% 올림 (약 0.77초)
   const MELEE = 1.7;      // 근접 공격 거리 (원 중심끼리, 유닛) — v97에 1.0 → 1.7
   const LUNGE = 0.35;     // 때릴 때 상대 쪽으로 살짝 붙는 거리 (유닛, 그림만)
@@ -3420,7 +3420,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const SNIPER_TRAIL = 2, SNIPER_THICK = 2.2 * 2 /* c845: 2배 */;   // v408: 저격수 총알 선 — 맞은 자리 너머로 2칸 더, 굵기 2.2배
   const SNIPER_SPEED = PANIC_SPEED * POLICE_PACE;   // v435: 저격수 속도는 군인과 완전히 같음 (3.06) — v437부터 회피할 때도 같음
   const SNIPER_EVADE = PANIC_SPEED * POLICE_PACE;   // v437: 회피할 때도 군인과 같은 속도 (3.06) — 저격수 속도는 하나로 통일 (v432: 4.2였음)
-  const copSpeed = (c) => CHAPTER && c.military && !c.robot ? 2.7 * 0.93 /* c817: 7% 낮춤 · c782: 저격수 · 군인 2.7 (c760 2.6) */ : c.military ? PANIC_SPEED * POLICE_PACE * 0.95 :   /* v508: 저격수·군인 5% 느리게 (3.06 → 2.91) */   /* v476 */ PANIC_SPEED * POLICE_PACE * 0.95;   /* v511: 경찰도 군인과 같은 2.91 */
+  const copSpeed = (c) => CHAPTER && c.military && !c.robot ? 2.7 * 0.93 * (c.sniper ? 0.95 : 1) /* c905: 저격수 5% · c817: 7% 낮춤 · c782: 저격수 · 군인 2.7 (c760 2.6) */ : c.military ? PANIC_SPEED * POLICE_PACE * 0.95 :   /* v508: 저격수·군인 5% 느리게 (3.06 → 2.91) */   /* v476 */ PANIC_SPEED * POLICE_PACE * 0.95;   /* v511: 경찰도 군인과 같은 2.91 */
   const sniperEvadeR = () => ATTACK * 1.1 * 1.05 * 1.1 * 1.1 * 0.9 * 0.9 * 0.95 * 0.7 /* c761: c757(3분의 1 줄임) 취소 */ * rand(0.85, 1.15);   /* v538: 30% 더 → 2.44칸 */   /* v483: 10% 줄임 → 4.08칸 ±15% (회피 중 인지거리 = 이것의 1.2배라 같이 10% 줄어든다) */   /* v433: 10% 더 → 4.53칸 ±15% (3.85 ~ 5.21칸) */   /* v418: 10% 더 → 4.12칸 ±15% (3.5 ~ 4.7칸) */   // v409: 5% 늘림 → 3.74칸 ±15% (3.2 ~ 4.3칸) — v407: 3.56칸 ±15%
   const accelOf = (c) => c.sniper ? PANIC_SPEED * POLICE_PACE / 0.12 : ACCEL;   /* v500: 저격수 최고 속도(3.06)까지 0.12초 (v426: 2배, 약 0.08초) */   /* v426: 다시 2배 (최고 속도까지 약 0.12초) */   // v420: 저격수 즉시 최고 속도 — 무한대는 시간 0인 프레임에서 계산이 깨져서(NaN) 아주 큰 값으로 (v419)
   const evBuf = [];
