@@ -1,0 +1,1 @@
+C922_R = [('const allyMaxHp = () => (CHAPTER ? 1.03 * 1.05 * 1.04 : 1) /* c918: 4% 다시 · c911 · c906 */ * ALLY_HP', 'const allyMaxHp = () => (CHAPTER ? 1.03 * 1.05 * 1.04 * 0.97 : 1) /* c922: 동료 3% ↓ · c918: 4% 다시 · c911 · c906 */ * ALLY_HP')]
