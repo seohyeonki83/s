@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c935</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c936</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2988,7 +2988,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     c.sight = SIGHT * rand(0.9, 1.1);
     if (CHAPTER && !c.police) { c.soft = true; c.sight *= CH_SOFT_SIGHT; }   // c84: 하양·노랑·주황 (빨강·분홍은 chVig·chBoss에서 되돌린다)
     if (c.soldier) c.sense = c.sight;    // v410: 군인은 경계 없이 시야 안이면 바로 싸움
-    if (c.sniper) { c.evadeR = sniperEvadeR(); c.sight = SIGHT * 1.1; c.sense = c.sight;   /* v432: 시야(사거리) = 경찰의 1.1배 → 7.92칸 */   /* v404: 경찰과 차이를 절반으로 (1.5 → 1.25배, 9칸) */ c.mark = new THREE.Sprite(diamondMat); c.mark.scale.set(1.3, 1.3, 1); /* v482: 테두리 + 십자 */ c.mark.renderOrder = UI; c.mark.visible = false; scene.add(c.mark); }   // v396: 저격수 시야 10.8칸 — 시야 안이면 경계 없이 바로 싸움
+    if (c.sniper) { c.evadeR = sniperEvadeR(); c.sight = SIGHT * 1.1; c.sense = c.sight;   /* v432: 시야(사거리) = 경찰의 1.1배 → 7.92칸 */   /* v404: 경찰과 차이를 절반으로 (1.5 → 1.25배, 9칸) */ c.mark = new THREE.Sprite(diamondMat); c.mark.scale.set(1.3 * 0.7, 1.3 * 0.7, 1);   /* c936: 30% 축소 */ /* v482: 테두리 + 십자 */ c.mark.renderOrder = UI; c.mark.visible = false; scene.add(c.mark); }   // v396: 저격수 시야 10.8칸 — 시야 안이면 경계 없이 바로 싸움
     if (CHAPTER && !chNoMix)   /* c581 · c898: 경찰 30% → 샷건 (샷건 시점) · 군인 30% → 사각 (섞임 시점) */ { if (type === 'police' && chSgOn() && (chPolN += CH_MIX_K) >= 1) { chPolN -= 1; chMakeSg(c); } else if (type === 'soldier' && chMixOn() && (chSolN += CH_MIX_K) >= 1) { chSolN -= 1; chMakeRobot(c); } }   // c436
     c.flee = new THREE.Vector2();
     c.lastSeen = new THREE.Vector3();
@@ -5435,7 +5435,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (b.kind !== 'citizen') continue;
       if (b.mark) { b.mark.visible = !hide; if (!hide) b.mark.position.copy(b.foot).addScaledVector(UP, RADIUS); }   // v412: 저격수 스코프 — 몸 한가운데에 크게
       if (b.stunT > 0 || b.stunShown) {       // 감전 중 깜빡임 (v190)
-        const base = b.baseCol !== undefined ? b.baseCol : b.turret ? 0x5a5246 : b.boss ? CH_PINK : b.vig ? 0xc62828 : COLOR[   /* c573: 샷건 · 사각 · 터렛 · 보스는 제 색으로 돌아온다 */b.sniper ? 'sniper' : b.soldier ? 'soldier' : b.police ? 'police' : b.attacker ? 'attacker' : b.guard ? 'guard' : 'citizen'];   /* c54: 빨강은 감전 뒤에도 빨강 */
+        const base = b.baseCol !== undefined ? b.baseCol : b.turret ? 0x66593a : b.boss ? CH_PINK : b.vig ? 0xc62828 : COLOR[   /* c573: 샷건 · 사각 · 터렛 · 보스는 제 색으로 돌아온다 */b.sniper ? 'sniper' : b.soldier ? 'soldier' : b.police ? 'police' : b.attacker ? 'attacker' : b.guard ? 'guard' : 'citizen'];   /* c54: 빨강은 감전 뒤에도 빨강 */
         b.stunShown = b.stunT > 0;
         b.mesh.material.color.setHex(b.stunShown && Math.floor(clock * 14) % 2 ? 0xc8f0ff : base);
       }
@@ -7492,7 +7492,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       for (const [t, ox, oz] of [['soldier', -1, 0], ['soldier', 1, 0], ['robot', 0, -1]]) { const c = man(null, t, tx + ox, hz + oz, 0.7); c.yardT = teams.length - 1; c.lastHp = c.hp; yard.push(c); } }
     const X = chBar && chBar.X[0], turrets = [];
     if (X) for (const sgn of [-1, 1]) { const [x, z] = chBarXZ(X, 0, sgn * (CH_BAR_HALF - 0.75)), t = addCitizen(x, z, square(x, z), 'soldier');   // 검문소 기본 터렛 2기 (양쪽 벽)
-      t.robot = t.turret = true; chRobotAny = true; t.noLure = true; t.fixed = true; t.met = true; t.sleep = false; t.tick = 0; t.hp = t.maxHp = t.maxHp / (t.hp105 ? 1.05 : 1) / (t.so95 ? 0.95 * 0.95 : 1) / (t.hp110 ? 1.1 * 1.1 : 1) / (t.so865 ? 0.95 : 1) / (t.so879 ? 600 / 635.618314715161 : 1) /* c880 · c754: 터렛은 군인 체력 조정을 안 물려받음 */ * 3 * 1.05 * 0.8160744632294774 * 1300 / 1500 * 0.93 /* c904 · c882: 1300 · c880: 1838.1 → 1500 */ /* c766 */;   /* c718 */ t.r = BODY * 1.35; t.halfH = RADIUS * 1.35; t.mesh.scale.setScalar(1.35); t.mesh.geometry = chSqGeo; t.mesh.material.color.setHex(0x5a5246 /* c932: 터렛 갈색 섞인 회색 */); chAddGun(t, 0.6, 0.2, 0x1a1d21); turrets.push(t); }
+      t.robot = t.turret = true; chRobotAny = true; t.noLure = true; t.fixed = true; t.met = true; t.sleep = false; t.tick = 0; t.hp = t.maxHp = t.maxHp / (t.hp105 ? 1.05 : 1) / (t.so95 ? 0.95 * 0.95 : 1) / (t.hp110 ? 1.1 * 1.1 : 1) / (t.so865 ? 0.95 : 1) / (t.so879 ? 600 / 635.618314715161 : 1) /* c880 · c754: 터렛은 군인 체력 조정을 안 물려받음 */ * 3 * 1.05 * 0.8160744632294774 * 1300 / 1500 * 0.93 /* c904 · c882: 1300 · c880: 1838.1 → 1500 */ /* c766 */;   /* c718 */ t.r = BODY * 1.35; t.halfH = RADIUS * 1.35; t.mesh.scale.setScalar(1.35); t.mesh.geometry = chSqGeo; t.mesh.material.color.setHex(0x66593a /* c932: 터렛 갈색 섞인 회색 */); chAddGun(t, 0.6, 0.2, 0x1a1d21); turrets.push(t); }
     const soHp = (() => { const c = addCitizen(0, 0, square(0, 0), 'soldier'), h = c.maxHp; for (const o of [c.mesh, c.hpBar, c.icon, c.gauge]) if (o && o.parent) o.parent.remove(o); c.kind = 'gone'; bodies.splice(bodies.indexOf(c), 1); return h; })();
     chB = { base: B0, inside, teams, yard, pool: 0, cd: 0, thr: soHp * 0.5, entered: false, waveT: 0, X, turrets, chkCap: false, nzR, inN };
   }
@@ -7575,7 +7575,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const o of bodies) { if (o.target === z) { o.target = null; if (o.mode === 'pounce' || o.mode === 'bite') o.mode = 'free'; } if (o.foe === z) o.foe = null; if (o.engaging === z) o.engaging = null; }
     chBTgone(z);
     chNoMix = true; const t = addCitizen(x, zz, square(x, zz), 'soldier'); chNoMix = false; t.space = sp;
-    if (tur) { t.robot = t.turret = true; chRobotAny = true; t.noLure = true; t.fixed = true; t.sleep = false; t.tick = 0; t.hp = t.maxHp = t.maxHp / (t.hp105 ? 1.05 : 1) / (t.so95 ? 0.95 * 0.95 : 1) / (t.hp110 ? 1.1 * 1.1 : 1) / (t.so865 ? 0.95 : 1) / (t.so879 ? 600 / 635.618314715161 : 1) /* c880 · c754: 터렛은 군인 체력 조정을 안 물려받음 */ * 3 * 1.05 * 0.8160744632294774 * 1300 / 1500 * 0.93 /* c904 · c882: 1300 · c880: 1838.1 → 1500 */ /* c766 */;   /* c718 */ t.r = BODY * 1.35; t.halfH = RADIUS * 1.35; t.mesh.scale.setScalar(1.35); t.mesh.geometry = chSqGeo; t.mesh.material.color.setHex(0x5a5246 /* c932: 터렛 갈색 섞인 회색 */); chAddGun(t, 0.6, 0.2, 0x1a1d21); }
+    if (tur) { t.robot = t.turret = true; chRobotAny = true; t.noLure = true; t.fixed = true; t.sleep = false; t.tick = 0; t.hp = t.maxHp = t.maxHp / (t.hp105 ? 1.05 : 1) / (t.so95 ? 0.95 * 0.95 : 1) / (t.hp110 ? 1.1 * 1.1 : 1) / (t.so865 ? 0.95 : 1) / (t.so879 ? 600 / 635.618314715161 : 1) /* c880 · c754: 터렛은 군인 체력 조정을 안 물려받음 */ * 3 * 1.05 * 0.8160744632294774 * 1300 / 1500 * 0.93 /* c904 · c882: 1300 · c880: 1838.1 → 1500 */ /* c766 */;   /* c718 */ t.r = BODY * 1.35; t.halfH = RADIUS * 1.35; t.mesh.scale.setScalar(1.35); t.mesh.geometry = chSqGeo; t.mesh.material.color.setHex(0x66593a /* c932: 터렛 갈색 섞인 회색 */); chAddGun(t, 0.6, 0.2, 0x1a1d21); }
     else chMakeRobot(t);
     t.met = true; t.disc = true; t.hp = t.maxHp * k; t.hpDisp = t.hp;
     for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; puff(x, 0.6, zz, 0x9fd8ff, 0.3, 0.6, 0.3, Math.cos(a) * 2, 0.3, Math.sin(a) * 2, 0.9); }   // 정신 차림
@@ -9044,7 +9044,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chMakeTurret(t) {                   // c671: 군인 바탕 → 고정 터렛 (건널목 터렛과 같은 몸 · 체력 3배)
     t.robot = t.turret = true; chRobotAny = true; t.noLure = true; t.fixed = true; t.tick = 0; t.hp = t.maxHp = t.maxHp / (t.hp105 ? 1.05 : 1) / (t.so95 ? 0.95 * 0.95 : 1) / (t.hp110 ? 1.1 * 1.1 : 1) / (t.so865 ? 0.95 : 1) / (t.so879 ? 600 / 635.618314715161 : 1) /* c880 · c754: 터렛은 군인 체력 조정을 안 물려받음 */ * 3 * 1.05 * 0.8160744632294774 * 1300 / 1500 * 0.93 /* c904 · c882: 1300 · c880: 1838.1 → 1500 */ /* c766 */;   /* c718 */
-    t.r = BODY * 1.35; t.halfH = RADIUS * 1.35; t.mesh.scale.setScalar(1.35); t.mesh.geometry = chSqGeo; t.mesh.material.color.setHex(0x5a5246 /* c932: 터렛 갈색 섞인 회색 */); chAddGun(t, 0.6, 0.2, 0x1a1d21);
+    t.r = BODY * 1.35; t.halfH = RADIUS * 1.35; t.mesh.scale.setScalar(1.35); t.mesh.geometry = chSqGeo; t.mesh.material.color.setHex(0x66593a /* c932: 터렛 갈색 섞인 회색 */); chAddGun(t, 0.6, 0.2, 0x1a1d21);
   }
   function chInTurret(B) {                     // c671: 건물 안 터렛 — 정문에서 안쪽으로 들어간 한가운데 (방 · 벽에 안 걸리는 가장 깊은 자리)
     const L = (B.locks || []).find((q) => q.front); if (!L) return null;
@@ -9060,7 +9060,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chNoMix = true;
     const [x, z] = chBarXZ(X, CH_TYPEB ? 2.6 * (X.side ? 1 : -1) : 0, CH_BAR_HALF - 0.75), t = addCitizen(x, z, square(x, z), 'soldier');   /* c539: Type B — 기본 2기 옆에 하나 더 */
     t.robot = t.turret = true; chRobotAny = true; t.noLure = true; t.fixed = true; t.met = true; t.sleep = false; t.tick = 0; t.hp = t.maxHp = t.maxHp / (t.hp105 ? 1.05 : 1) / (t.so95 ? 0.95 * 0.95 : 1) / (t.hp110 ? 1.1 * 1.1 : 1) / (t.so865 ? 0.95 : 1) / (t.so879 ? 600 / 635.618314715161 : 1) /* c880 · c754: 터렛은 군인 체력 조정을 안 물려받음 */ * 3 * 1.05 * 0.8160744632294774 * 1300 / 1500 * 0.93 /* c904 · c882: 1300 · c880: 1838.1 → 1500 */ /* c766 */;   /* c718 */
-    t.r = BODY * 1.35; t.halfH = RADIUS * 1.35; t.mesh.scale.setScalar(1.35); t.mesh.geometry = chSqGeo; t.mesh.material.color.setHex(0x5a5246 /* c932: 터렛 갈색 섞인 회색 */); chAddGun(t, 0.6, 0.2, 0x1a1d21);
+    t.r = BODY * 1.35; t.halfH = RADIUS * 1.35; t.mesh.scale.setScalar(1.35); t.mesh.geometry = chSqGeo; t.mesh.material.color.setHex(0x66593a /* c932: 터렛 갈색 섞인 회색 */); chAddGun(t, 0.6, 0.2, 0x1a1d21);
     /* c551: 터렛 단계엔 샷건 경찰 없음 */
     chNoMix = false;
   }
@@ -9072,9 +9072,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const CH_DRONE_DMG = CH_DMG_PO / 3 * 1.15 * 1.2 * 0.95 * 0.93 * 0.93;   // 경찰 한 발의 1/3 (적 공격 배율 그대로)
   const chDroneTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
     g.lineCap = 'round'; g.strokeStyle = '#1d2128'; g.lineWidth = 12; g.beginPath(); g.moveTo(30, 34); g.lineTo(98, 94); g.moveTo(98, 34); g.lineTo(30, 94); g.stroke();
-    g.strokeStyle = '#5a6270'; g.lineWidth = 6; g.stroke();
+    g.strokeStyle = '#817149'; g.lineWidth = 6; g.stroke();
     for (const [x, y] of [[28, 32], [100, 32], [28, 96], [100, 96]]) { g.beginPath(); g.ellipse(x, y, 22, 9, 0, 0, 7); g.fillStyle = 'rgba(210, 225, 240, 0.55)'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#1d2128'; g.stroke(); g.beginPath(); g.arc(x, y, 5, 0, 7); g.fillStyle = '#1d2128'; g.fill(); }
-    g.fillStyle = '#3a414d'; g.fillRect(46, 50, 36, 28); g.lineWidth = 5; g.strokeStyle = '#13161b'; g.strokeRect(46, 50, 36, 28);
+    g.fillStyle = '#564b31'; g.fillRect(46, 50, 36, 28); g.lineWidth = 5; g.strokeStyle = '#13161b'; g.strokeRect(46, 50, 36, 28);
     g.beginPath(); g.arc(64, 64, 5, 0, 7); g.fillStyle = '#ff3b30'; g.fill();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const chDroneShadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38, depthTest: false, depthWrite: false });
@@ -9513,7 +9513,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const t = addCitizen(car.x, car.z, square(car.x, car.z), 'soldier');
     chSfTag = sv; chNoMix = false;
     t.robot = t.turret = true; t.noLure = true; t.fixed = true; t.met = true; t.sleep = false; t.tick = 0;
-    t.r = BODY * 1.35; t.halfH = RADIUS * 1.35; t.mesh.scale.setScalar(1.35); t.mesh.geometry = chSqGeo; t.mesh.material.color.setHex(0x5a5246 /* c932: 터렛 갈색 섞인 회색 */); chAddGun(t, 0.6, 0.2, 0x1a1d21);
+    t.r = BODY * 1.35; t.halfH = RADIUS * 1.35; t.mesh.scale.setScalar(1.35); t.mesh.geometry = chSqGeo; t.mesh.material.color.setHex(0x66593a /* c932: 터렛 갈색 섞인 회색 */); chAddGun(t, 0.6, 0.2, 0x1a1d21);
     for (const L of t.mesh.children.slice()) if (L.geometry === chTurLeg) t.mesh.remove(L); t.r = BODY * 1.35;   /* c807: 건트럭 포탑은 원래 크기 */   // 땅에 박는 고정대는 뺀다
     const i = bodies.indexOf(t); if (i >= 0) bodies.splice(i, 1);
     for (const o of [t.hpBar, t.icon, t.gauge]) if (o) { o.visible = false; scene.remove(o); }
@@ -9610,7 +9610,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chGtBoom(car) {                     // 트럭과 같이 터진다
     const t = car.gtP; car.gtP = null; if (!t) return;
-    boom(t.foot.x, t.foot.z); dust(t.foot.x, t.foot.z, 12, 1.6); debris(t.foot.x, t.foot.z, 12, [0x5a5246, 0x2a2f35, 0x151515], 0.35, 6);
+    boom(t.foot.x, t.foot.z); dust(t.foot.x, t.foot.z, 12, 1.6); debris(t.foot.x, t.foot.z, 12, [0x66593a, 0x2a2f35, 0x151515], 0.35, 6);
     scene.remove(t.mesh); if (t.tracer) { t.tracer.visible = false; scene.remove(t.tracer); }
   }
   function chTankFoe(car) {                    // 사거리(저격수와 같다) 안에서 벽에 안 막힌 가장 가까운 좀비
