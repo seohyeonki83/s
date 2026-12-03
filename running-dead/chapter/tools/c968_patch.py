@@ -1,0 +1,1 @@
+C968_R = [('    const rvx = car.vx - b.vel.x, rvz = car.vz - b.vel.y, rn = rvx * nX + rvz * nZ, vn = Math.max(0, rn);', '    const cvn = Math.max(0, vcn), bvn = Math.max(0, -(b.vel.x * nX + b.vel.y * nZ)), vn = cvn < CH_VN_MIN ? 0 : cvn + Math.min(bvn, cvn), rvx = car.vx, rvz = car.vz, rn = vcn;   /* c968: 세기는 차가 밀고 드는 빠르기로만 — 몸이 달려든 몫은 차 빠르기까지만 더한다 (서 있다시피 한 차에 달려들면 튕기던 것) */')]
