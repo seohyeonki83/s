@@ -1,0 +1,1 @@
+C915_R = [('  function makeZombie(b) {\n', "  function makeZombie(b) {\n    if (CHAPTER && CH_RUN && b.sniper && b.kind === 'citizen') { const sp = spaceOf(b.foot.x, b.foot.z) || b.space || null; chEqDrop(chEqPick(), b.foot.x, b.foot.z, sp); }   /* c915: 저격수 → 장비 하나 */\n")]
