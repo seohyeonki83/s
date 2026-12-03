@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c909</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c910</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -12277,7 +12277,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function panCam(tx, tz, done, T, q) { camAnim = { fx: camOff.x, fz: camOff.y, tx, tz, t0: performance.now(), done, T: T || PAN_T, q }; }
   const CH_TUT_K = 0.5, CH_TUT_FX = CH_TUT_K / 3;   /* c627: 카메라 이동은 그대로 · 나머지(어두워지기 · 이름 튀어나오기)는 3배 더 빠르게 */   /* c624: 적 소개 연출에 걸리는 시간 배율 (0.5 = 2배 빠르게) */
   const panTut = (tx, tz, done) => { const d = Math.hypot(tx - camOff.x, tz - camOff.y); if (d < 0.05) { camOff.set(tx, tz); done(); return; } panCam(tx, tz, done, PAN_T * CH_TUT_K * Math.min(1, Math.max(0.35, Math.sqrt(d / 12))), true); };   /* c652: 먼 곳(12칸 이상)은 그대로 · 가까우면 그만큼 짧게 · 거의 제자리면 바로 */
-  { const st = document.createElement('style'); st.textContent = '#stage.hiDim.hiFast > :not(#view):not(#tut) { transition-duration: ' + 0.25 * CH_TUT_FX + 's !important; } #stage #tut .nm { animation-duration: ' + 0.35 * CH_TUT_FX + 's !important; }'; document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.textContent = '#stage.hiDim.hiFast > :not(#view):not(#tut) { transition-duration: ' + 0.25 * CH_TUT_FX + 's !important; } #stage #tut .nm { animation-duration: ' + 0.35 * CH_TUT_FX + 's !important; } #stage.hiDim > :not(#view):not(#tut) { filter: brightness(0.4) !important; }';   /* c910: 더 어둡게 */ document.head.appendChild(st); }
   function stepCamAnim(now) {
     const a = camAnim, u = Math.min(1, (now - a.t0) / 1000 / (a.T || PAN_T)), e = a.q ? (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2) : u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;   // 가속 → 감속 (c652: 소개 카메라는 끝 감속이 짧은 곡선 — 멈춘 듯 끄는 꼬리 없음)
     camOff.set(a.fx + (a.tx - a.fx) * e, a.fz + (a.tz - a.fz) * e);
@@ -12293,7 +12293,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   // 발견 강조 (v221): 게임 화면 전체를 덮는 검은 판(그리는 순서 HI)을 깔고, 대상(과 그 안의 화살표)만 그보다 위 순서로 그린다 → 대상이 진짜로 어둠 위
   //   화면 UI(미니맵·조이스틱 등)는 CSS로 같은 진하기만큼 어둡게. 대상 모양을 흉내 낸 임시 그림·구멍은 없다
-  const HI = 1e6, HI_DIM = 0.45, HI_T = 0.25;
+  const HI = 1e6, HI_DIM = CHAPTER ? 0.65 : 0.45 /* c910 */, HI_T = 0.25;
   const hiDim = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
   hiDim.renderOrder = HI; hiDim.frustumCulled = false; hiDim.visible = false;
   scene.add(hiDim);
