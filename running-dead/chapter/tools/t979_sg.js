@@ -1,0 +1,13 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file://' + __dirname + '/../var/' + process.argv[2] + '.html');
+  await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 }); await p.waitForTimeout(800);
+  const unp = async () => { for (let i = 0; i < 5; i++) { await p.waitForTimeout(200); await p.evaluate(() => [...document.querySelectorAll('.okBtn, #ldx .go, .tutOk, [data-ok], button, div')].filter((x) => x.matches('.okBtn, #ldx .go, .tutOk, [data-ok]') || (x.children.length === 0 && x.textContent.trim() === '닫기')).forEach((x) => { x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); x.click && x.click(); })); } };
+  await unp();
+  await p.evaluate(() => window.__rd.ev(`(() => { const A = chRoamArea(me.foot.x, me.foot.z); chNoMix = true; const s = addCitizen(me.foot.x + 4, me.foot.z + 2, A, 'police'); chNoMix = false; chMakeSg(s); s.sleep = false; s.met = true; s.space = me.space; window.__s = s; me.hp = me.maxHp = 1e9; window.__sgO = chShotgun; chShotgun = () => {}; return 1; })()`));
+  await unp(); await p.waitForTimeout(500); await unp(); await p.waitForTimeout(1500);
+  const info = await p.evaluate(() => window.__rd.ev(`(() => { const s = __s; s.aimGun.updateMatrixWorld(true); const v = s.aimGun.localToWorld(new THREE.Vector3(0.86, 0, 0)); const dx = me.foot.x - s.foot.x, dz = me.foot.z - s.foot.z, d = Math.hypot(dx, dz); const tip = Math.hypot(v.x - s.foot.x, v.z - s.foot.z); window.requestAnimationFrame = () => 0; __sgO(s, me); const T = performance.now(); setTimeout(() => { frame(T + 16); }, 50); return 'tip dist ' + tip.toFixed(3) + ' scale ' + s.mesh.scale.x.toFixed(3) + ' tipdir ' + ((v.x - s.foot.x) * dx / d / tip + (v.z - s.foot.z) * dz / d / tip).toFixed(3); })()`));
+  console.log(info);
+  await p.waitForTimeout(400); await p.screenshot({ path: process.argv[3] }); await b.close(); })();

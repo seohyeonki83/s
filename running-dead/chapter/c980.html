@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c979</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c980</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2050,12 +2050,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chShotgun(c, z) {                   // c436: 샷건 — 앞쪽 60° 부채꼴, 경찰 사거리 0.5배 안 좀비 모두 (경찰 공격력 1/5) · 넉백 가까우면 저격수의 40% → 끝에서 0
     const R = c.sight * 0.8 * 0.7 * 0.85 * 1.1 * 1.5 /* c898: 맞는 거리 1.5배 */ * 1.2 /* c926: 1.2배 */ * (5 / 6.785856) /* c956: 평균 시야(7.2)에서 5칸 */   /* c801: 1.1배 */   /* c640: 15% 줄임 */, dx = z.foot.x - c.foot.x,   /* c573: 맞는 범위 = 경찰 사거리 0.8배 */ dz = z.foot.z - c.foot.z, d0 = Math.hypot(dx, dz) || 1, ux = dx / d0, uz = dz / d0, cs = Math.cos(SG_ARC / 2);   /* c801: 80° */
     c.shotT = 0; c.shotAt = z; c.recoilT = 0; c.recoilX = -ux; c.recoilZ = -uz; c.recoilK = 2;
-    { const f = puffA(c.foot.x + ux * RADIUS, 0, c.foot.z + uz * RADIUS, 0xfff23a, 1.4, 1.6, 0.09, 0, 0, 0, 0.8); f.s.material.map = flashTex; f.s.position.addScaledVector(UP, RADIUS); f.s.renderOrder = UI - 0.5; f.peak = true; }
+    let gpx = c.foot.x + ux * RADIUS, gpz = c.foot.z + uz * RADIUS;   /* c980: 이펙트는 총구 살짝 뒤(나팔 시작)에서 */
+    if (c.aimGun) { c.aimGun.updateMatrixWorld(true); const v = c.aimGun.localToWorld(new THREE.Vector3(0.77, 0, 0)); gpx = v.x; gpz = v.z; }
+    { const f = puffA(gpx, 0, gpz, 0xfff23a, 1.4, 1.6, 0.09, 0, 0, 0, 0.8); f.s.material.map = flashTex; f.s.position.addScaledVector(UP, RADIUS); f.s.renderOrder = UI - 0.5; f.peak = true; }
     {   /* c574: 샷건 머즐 — 앞쪽 60° 부채꼴로 번쩍 + 산탄이 맞는 범위 끝까지 방사형으로 */
-      const a0 = Math.atan2(uz, ux), mx = c.foot.x + ux * 0.55, mz = c.foot.z + uz * 0.55;
-      for (let k = -2; k <= 2; k++) { const a = a0 + k * 0.21 * 4 / 3 /* c801 */, d = 0.75 + (2 - Math.abs(k)) * 0.2; const f = puffA(mx + Math.cos(a) * d, 0, mz + Math.sin(a) * d, 0xfff23a, 1.4 - Math.abs(k) * 0.15, 0.6, 0.11, 0, 0, 0, 0.95); f.s.material.map = flashTex; f.s.position.addScaledVector(UP, RADIUS); f.s.renderOrder = UI - 0.5; f.peak = true; }   // 부채꼴 섬광
+      const a0 = Math.atan2(uz, ux), mx = gpx, mz = gpz;   /* c980: 총구 */
+      for (let k = -2; k <= 2; k++) { const a = a0 + k * 0.21 * 4 / 3 /* c801 */, d = 0.2 + (2 - Math.abs(k)) * 0.2 /* c980: 총구에서 바로 */; const f = puffA(mx + Math.cos(a) * d, 0, mz + Math.sin(a) * d, 0xfff23a, 1.4 - Math.abs(k) * 0.15, 0.6, 0.11, 0, 0, 0, 0.95); f.s.material.map = flashTex; f.s.position.addScaledVector(UP, RADIUS); f.s.renderOrder = UI - 0.5; f.peak = true; }   // 부채꼴 섬광
       const life = 0.15, sp = R / 2 /* c955: 이펙트 거리 절반 */ / life * 1.25;   /* 이펙트 감속(초당 2.5) 만큼 보탠다 */
-      chFanAdd(c.foot.x, c.foot.z, a0, R / 2 /* c955: 이펙트 거리 절반 (맞는 범위는 그대로) */, c.space);   /* c581: 맞는 범위 부채꼴이 땅에 번쩍 */
+      chFanAdd(gpx, gpz /* c980: 총구에서 */, a0, R / 2 /* c955: 이펙트 거리 절반 (맞는 범위는 그대로) */, c.space);   /* c581: 맞는 범위 부채꼴이 땅에 번쩍 */
       for (let i = 0; i < 18; i++) { const a = a0 + (i / 17 - 0.5) * SG_ARC + rand(-0.04, 0.04), v = sp * rand(0.8, 1.0);   // 산탄 13알 — 부채꼴 끝까지
         for (let j = 0; j < 3; j++) { const f = puffA(mx, 0.6, mz, j ? 0xffc864 : 0xfff6c8, j ? 0.22 - j * 0.04 : 0.3, 0.08, life, Math.cos(a) * v, 0, Math.sin(a) * v, j ? 0.7 - j * 0.2 : 1, j * 0.018); f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true; } }   // 알갱이 + 꼬리 2개
     }
