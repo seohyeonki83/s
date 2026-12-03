@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c944</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c945</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7726,8 +7726,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chLitXZ(x, z) { if (!CHAPTER || typeof zCells === 'undefined' || !me) return true; const k = Math.round(x * 2) * 100003 + Math.round(z * 2), c = chLitC.get(k); if (c && clock - c.t < 0.2) return c.v;
     let v = false; for (const q of nearIn(zCells, x, z, eyeMaxR + RADIUS, viBuf)) { if (!isZombie(q) || Math.hypot(x - q.foot.x, z - q.foot.z) > q.sense) continue; if (!blocked(q.foot.x, q.foot.z, x, z)) { v = true; break; } }
     if (chLitC.size > 4000) chLitC.clear(); chLitC.set(k, { t: clock, v }); return v; }
+  const CH_ACID_SZ = 0.85;   /* c945: 산성 거품 크기 (15% 작게) */
   const chAcidObjL = [];   /* c823: 산성이 묻은 벽 · 문 · 차 · 바리케이트 · 사물 */
-  function chAcidBub(x, z, k = 1, two = true) { if (!chLitXZ(x, z)) return; if (two && Math.random() < 0.5) chAcidBub(x, z, k, false); k *= 1.5 * 1.3 * 1.3;   /* c927 · c912: 1.3배씩 더 · c897: 1.5배 · 반은 두 개 */ const a = Math.random() * Math.PI * 2, r = rand(0, 0.35) * k;   /* c823: 부글부글 — 연두 거품이 부풀다 터지고 작은 하얀 김 */
+  function chAcidBub(x, z, k = 1, two = true) { if (!chLitXZ(x, z)) return; if (two && Math.random() < 0.5) chAcidBub(x, z, k, false); k *= 1.5 * 1.3 * 1.3 * CH_ACID_SZ;   /* c945: 15% 작게 · c927 · c912: 1.3배씩 더 · c897: 1.5배 · 반은 두 개 */ const a = Math.random() * Math.PI * 2, r = rand(0, 0.35) * k;   /* c823: 부글부글 — 연두 거품이 부풀다 터지고 작은 하얀 김 */
     const b = puff(x + Math.cos(a) * r, rand(0.2, 0.6), z + Math.sin(a) * r, Math.random() < 0.5 ? 0x9cff3a : 0x5fcf3a, 0.08 * k, rand(0.2, 0.3) * k, rand(0.25, 0.4), 0, rand(0.3, 0.7), 0, 0.95); b.s.material.map = flashTex; b.peak = true;
     if (Math.random() < 0.65 /* c897 */) puff(x + Math.cos(a) * r, 0.5, z + Math.sin(a) * r, 0xeef8e8, 0.12 * k, rand(0.45, 0.7) * k, rand(0.6, 0.9), rand(-0.1, 0.1), rand(0.6, 1.0), rand(-0.1, 0.1), 0.45); }
   function chAcidObj(o, kind, T, x, z) { const e = chAcidObjL.find((q) => q.o === o); if (e) { e.T = Math.max(e.T, T); return; } chAcidObjL.push({ o, kind, T, t: 0, x, z, bt: 0, num: kind === 'obj' && !!(o.car && o.car.barr) }); }
@@ -7749,7 +7750,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (e.goo) return;   // c287: 자폭 산성이 묻어 있으면 산성 폭발은 안 묻는다
     if (!e.acid) e.acid = []; if (e.acid.length) e.acid[0] = Math.max(e.acid[0], T); else e.acid.push(T);   /* c261: 겹치지 않음 */ if (e.acidT === undefined) e.acidT = 0;
     if (!chAcidL.includes(e)) chAcidL.push(e);
-    if (!e.acidS && e.mesh) { const s = new THREE.Sprite(chAcidMat); s.position.set(-0.15, 0.18, 0.025); s.scale.setScalar(0.34); s.renderOrder = 1; e.mesh.add(s); e.acidS = s; }
+    if (!e.acidS && e.mesh) { const s = new THREE.Sprite(chAcidMat); s.position.set(-0.15, 0.18, 0.025); s.scale.setScalar(0.34 * CH_ACID_SZ / (e.mesh.scale.x || 1));   /* c945: 몸 크기와 상관없이 인간 기준 크기 · 15% 작게 */ s.renderOrder = 1; e.mesh.add(s); e.acidS = s; }
     else if (!e.acidS && e.tank && e.g) { const g = new THREE.Group(); for (const [ox, oz, sc] of [[0.3, 0.1, 0.5], [-0.35, -0.12, 0.4], [0, 0.2, 0.34]]) { const s = new THREE.Sprite(chAcidMat); s.position.set(ox, 0.3, oz); s.scale.setScalar(sc); s.renderOrder = 1; g.add(s); } e.g.add(g); e.acidS = g; }   // c394: 보스(장갑차)도 산성 폭발이 묻으면 연두 덩어리 (자폭 산성과 같은 자리)
   }
   let chAcidMiniF = false;   // c475: 새끼 좀비 산성 폭발 중
@@ -9120,7 +9121,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chDroneFx(d, dt);   // c380
     { const want = d.goo > 0 ? 'goo' : d.acid > 0 ? 'acid' : null;   // c393: 산성이 묻으면 사람처럼 녹색 덩어리가 덕지덕지 (자폭 산성 = 진한 녹색, 산성 폭발 = 연두)
       if (want !== d.slimeK) { if (d.slime) { d.s.remove(d.slime); d.slime = null; }
-        if (want) { const g = new THREE.Group(), mat = want === 'goo' ? gooMat : chAcidMat; for (const [gi, [ox, oy, sc]] of [[0.2, 0.1, 0.34], [-0.18, -0.06, 0.28], [0.04, -0.22, 0.24], [-0.06, 0.22, 0.2]].entries()) { const s = new THREE.Sprite(want === 'goo' ? chGooM(gi) : mat); s.position.set(ox, oy, 0.02); s.scale.setScalar(sc * (want === 'goo' ? chGooSz() : 1)); s.renderOrder = UI - 0.95; g.add(s); } d.s.add(g); d.slime = g; }
+        if (want) { const g = new THREE.Group(), mat = want === 'goo' ? gooMat : chAcidMat; for (const [gi, [ox, oy, sc]] of [[0.2, 0.1, 0.34], [-0.18, -0.06, 0.28], [0.04, -0.22, 0.24], [-0.06, 0.22, 0.2]].entries()) { const s = new THREE.Sprite(want === 'goo' ? chGooM(gi) : mat); s.position.set(ox, oy, 0.02); s.scale.setScalar(sc * (want === 'goo' ? chGooSz() : CH_ACID_SZ / (d.s.scale.x || 1))); s.renderOrder = UI - 0.95; g.add(s); } d.s.add(g); d.slime = g; }   /* c945: 드론 산성도 인간 기준 · 15% 작게 */
         d.slimeK = want; } }
     { const v = chDroneVis(d); d.s.visible = v; d.sh.visible = v; }   // c381: 그림자 자리가 밝은 곳(나·동료 시야 전체, 벽에 안 가림)일 때만 드론이 보인다 — 그림이 어둠 위에 그려져도 보이고, 그림자가 어둠이면 그림이 밝은 원 안이어도 안 보인다
     const k = 1 - Math.min(0.35, y / 8); d.sh.scale.setScalar(k); d.s.material.rotation = d.stunT > 0 ? 0.5 : Math.sin(d.bob * 0.7) * 0.06; d.s.material.color.setHex(d.stunT > 0 && Math.floor(clock * 14) % 2 ? 0x8fdcff : 0xffffff);   /* c390: 감전 중 번쩍번쩍 (사람·장갑차와 같은 깜빡임) */

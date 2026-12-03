@@ -1,0 +1,6 @@
+JSON.stringify((() => { const A = chRoamArea(me.foot.x, me.foot.z), out = {}, V = new THREE.Vector3();
+  const mk = { 하양: () => addCitizen(me.foot.x + 3, me.foot.z, A, 'citizen'), 노랑: () => addCitizen(me.foot.x + 3, me.foot.z, A, 'guard'), 경찰: () => addCitizen(me.foot.x + 3, me.foot.z, A, 'police'), 저격: () => addCitizen(me.foot.x + 3, me.foot.z, A, 'sniper'), 군인: () => addCitizen(me.foot.x + 3, me.foot.z, A, 'soldier'),
+    군사로봇: () => { const c = addCitizen(me.foot.x + 3, me.foot.z, A, 'soldier'); chMakeRobot(c); return c; }, 진압로봇: () => { const c = addCitizen(me.foot.x + 3, me.foot.z, A, 'police'); chMakeSg(c); return c; }, 터렛: () => { const c = addCitizen(me.foot.x + 3, me.foot.z, A, 'soldier'); chMakeTurret(c); return c; },
+    빨강: () => { const c = addCitizen(me.foot.x + 3, me.foot.z, A, 'attacker'); chVig(c); return c; }, 분홍덩치: () => { const c = addCitizen(me.foot.x + 3, me.foot.z, A, 'citizen'); chBossLook(c); return c; } };
+  for (const k in mk) { try { const c = mk[k](); chAcidOn(c, 3); c.acidS.updateMatrixWorld(true); c.acidS.getWorldScale(V); out[k] = +V.x.toFixed(3); } catch (e) { out[k] = 'ERR ' + e.message.slice(0, 40); } }
+  return out; })())
