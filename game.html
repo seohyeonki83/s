@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c918</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c919</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8251,7 +8251,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     else if (k === 'taser') t = `감전 ${chEuF(2 + 0.3 * chEu('taser_dur'))}초` + (chEu('taser_aoe') ? ' · 방전' : '') + (chEu('taser_mal') ? ` · 오작동 ${Math.round(10 + 20 * (chEu('taser_mal') - 1) / 9)}%` : '') + (chEu('taser_fol') ? ` · ${Math.round(30 + 90 * (chEu('taser_fol') - 1) / 9)}초 따라옴` : '');   /* c844 */
     else if (k === 'cash') t = `추가 유혹 ${chEuF(0.6 * chEu('cash_str'))}초` + (chEu('cash_mach') ? ' · 기계 유혹' : '') + (chEu('cash_spd') ? ` · 집착 ×${(1 + 0.2 * chEu('cash_spd')).toFixed(1)}` : '') + (chEu('cash_boss') ? ' · 보스 유혹' : '');   /* c844 */
     else if (k === 'mutate' || k === 'awaken') { const S = chEu(k + '_spl'), Rg = chEu(k + '_rng'), P = chEu(k + '_pow'), E = chEu(k + '_eva'); t = [S ? `덩치 범위 ×${(0.2 * S).toFixed(1)}` : '', Rg ? `히드라 사거리 ×${(1 + 0.05 * Rg).toFixed(2)}` : '', P ? `덩치 힘 +${chEuF(0.3 * P)}` : '', E ? `히드라 회피 ${chEuF(chEuNew(k + '_eva', 5, 30))}%` : ''].filter(Boolean).join(' · '); }   /* c844 */
-    return t ? `<br><span style="color:#7fdca6">강화제 효과: ${t}</span>` : ''; };
+    return '';   /* c919: 강화제 효과 줄 없앰 */ };
   const chTzNm = (n) => { const v = 1 + 0.5 * n; return v % 1 ? `${Math.floor(v)}명 + 1명(절반 시간)` : `${v}명`; };   // 테이저 명수 표시 — 0.5 = 한 명 더, 감전 시간 절반
   const CH_STAT = {                           // c21: 획득창·설명창에 나오는 수치 (n = 강화 단계)
     bomb: (n) => `터지는 범위 ${chEuF(1.7 + 0.3 * n + 0.085 * chTrait('bomb'))}칸`,   /* c673: 판 안에서는 범위만 큰다 (나머지는 강화제 강화 — 아래 chEuTail 줄) */
