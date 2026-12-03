@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c927</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c928</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2079,7 +2079,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const ex = t.foot.x - c.foot.x, ez = t.foot.z - c.foot.z, e = Math.hypot(ex, ez);
       if (e > R + (t.r || BODY) || e < 1e-3 || (ex * ux + ez * uz) / e < cs || fireBlocked(c.foot.x, c.foot.z, t.foot.x, t.foot.z)) continue;
       landHit(c, t, t === me && hasVest ? dmg * vestK(lvE('vest')) : dmg);
-      if (CHAPTER) { const hx = t.foot.x - (ex / e) * RADIUS * 0.5, hz = t.foot.z - (ez / e) * RADIUS * 0.5; for (let i = 0; i < 4; i++) { const a = Math.atan2(ez, ex) + rand(-1.1, 1.1), sp = rand(1.5, 3.5) * 1.5; const f = puff(hx, 0.6, hz, i % 3 ? 0xd91e1e : 0xff4a3a, rand(0.14, 0.24), rand(0.06, 0.12), rand(0.2, 0.32), Math.cos(a) * sp, rand(0.3, 1), Math.sin(a) * sp, 0.95); f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true; } }   /* c927: 피 튀김 — 경찰 총의 절반 */
+      if (CHAPTER) chBloodHit(t.foot.x - (ex / e) * RADIUS * 0.5, t.foot.z - (ez / e) * RADIUS * 0.5, Math.atan2(ez, ex), 0.5);   /* c928 · c927: 진압 = 절반 */
       const D = e > R / 1.2 * 2 / 3 /* c925 · c926: 넉백 거리는 그대로 */ ? 0 : SNIPER_KD * 0.8 /* c898: 넉백 80% */ * (1 - 0.5 * Math.min(1, e / (R / 1.2 / 1.5)));   /* c898: 거리별 넉백은 예전 범위 기준 그대로 */   /* c581: 저격수 넉백 — 붙으면 100% · 끝에서 50% */
       if (D > 0.001 && t.hp > 0 && t.mode !== 'bite' && chKbAbs(t) < D - 0.001) { const T = ARMOR_KT * D / SNIPER_KD, V = D * 4 / (1 - Math.exp(-4 * T)); if (t.mode === 'pounce') stopPounce(t); giveKnock(t, ex, ez, V, T); }
     }
@@ -3666,11 +3666,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     {                                         // v316: 총 맞은 자리 — 작은 빨간 원들이 피 튀듯 퍼진다
       const ddx = z.foot.x - c.foot.x, ddz = z.foot.z - c.foot.z, dl = Math.hypot(ddx, ddz) || 1, ux = ddx / dl, uz = ddz / dl;
       const hx = z.foot.x - ux * RADIUS * 0.5, hz = z.foot.z - uz * RADIUS * 0.5;
-      for (let i = 0; i < 7; i++) {
-        const a = Math.atan2(uz, ux) + rand(-1.1, 1.1), sp = rand(1.5, 3.5) * 3;   // v319: 퍼지는 범위 3배
-        const f = puff(hx, 0.6, hz, i % 3 ? 0xd91e1e : 0xff4a3a, rand(0.28, 0.48), rand(0.12, 0.24), rand(0.25, 0.4), Math.cos(a) * sp, rand(0.3, 1), Math.sin(a) * sp, 0.95);
-        f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true;
-      }
+      chBloodHit(hx, hz, Math.atan2(uz, ux), c.sniper ? 2 : (c.soldier || c.robot || c.turret || c.gtCar) ? 0.5 : 1);   /* c928: 저격 2배 · 기관총류 절반 · 한 발 경찰 */
     }
     const base = CHAPTER ? (c.sniper ? CH_DMG_SN : c.soldier ? CH_DMG_SO * (c.robot ? (c.gtCar ? 1 : c.turret ? 1.1 * 0.5608785607732548 * 30 / 50 /* c882: 초당 30 · c880: 89 → 50 · c768: 터렛 10% */ : 0.95 * 0.95 * 1.05 * 1.1 * 0.95 * 1.05 * 0.95 /* c879: 사각 로봇 = 군인과 같은 한 발 (초당 40) · c863 · c837 · c814: 5% · c772 · c768 · c767 · c751 */) : 0.95 * 0.95 * 1.05 * 1.1 * 0.95 * 1.05 * 0.95 /* c863 · c837 · c814: 5% · c768 · c767 · c748 */) * (c.gtCar ? 0.8 : 1) /* c740: 건트럭 포탑 20% 낮춤 */ : 37 * 0.95 * 0.95 * 0.95 * 0.95 * 1.05 * 1.1 * 0.93 * 1.05 * 0.95 * 0.95 * (c.dc893 ? 18 / 30.67591941356659 : 1) /* c893: 사건 경찰 한 방 18 · c888 · c863 · c837: 5% · c814: 7% · c768 · c767 · c758 · c754 · c748 */ / (CH_EMUL * CH_E7) /* c739: 경찰 · 군인 5% 낮춤 */) : POLICE_DAMAGE * (c.sniper ? 3 * 0.8 * 0.9 * 2.4 * 0.9 * 0.9 /* v578: 10% 하강 (62.8) */ /* v552: 10% 하강 (69.8) */ /* v547: 시험 맵 값 적용 — 공격력 2.4배 (77.5) */ :   /* v462: 10% 더 줄임 (v460: 20%) */ c.soldier ? 1.2 / 4 * 0.9 * 0.9 /* v578: 10% 하강 */ :   /* v462: 군인 데미지 10% 줄임 */ 0.95);   /* v494: 경찰 공격력 5% 줄임 */   // v396: 저격수 3배 · v410: 군인은 경찰의 120%를 4발에 나눠서
     landHit(c, z, z === me && hasVest ? base * vestK(lvE('vest')) : base);   // 방탄복 — 내 총알 피해 감소 (v201)
@@ -4652,6 +4648,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (s > z.speed) z.vel.multiplyScalar(z.speed / s);   // 덮치다 멈추면 평소 속도로 돌아온다
   }
 
+  function chBloodHit(hx, hz, ang, m) {   /* c928: 총 맞은 자리 피 튀김 — m 1 = 경찰(7방울) · 0.5 = 기관총·진압(4방울 · 크기 · 퍼짐 절반) · 2 = 저격(14방울 · 크기 1.5배) */
+    const n = m >= 2 ? 14 : m < 1 ? 4 : 7, sk = m >= 2 ? 1.5 : m < 1 ? 0.5 : 1, pk = m < 1 ? 1.5 : 3;
+    for (let i = 0; i < n; i++) { const a = ang + rand(-1.1, 1.1), sp = rand(1.5, 3.5) * pk; const f = puff(hx, 0.6, hz, i % 3 ? 0xd91e1e : 0xff4a3a, rand(0.28, 0.48) * sk, rand(0.12, 0.24) * sk, rand(0.25, 0.4), Math.cos(a) * sp, rand(0.3, 1), Math.sin(a) * sp, 0.95); f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true; }
+  }
   function bloodBurst(x, z, n, sp0, sp1) {   // v317: 작은 빨간 원들이 사방으로 피 튀듯
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, sp = rand(sp0, sp1) * 3;   // v319: 퍼지는 범위 3배 (원 크기는 그대로)
@@ -9131,7 +9131,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const sx = d.s.position.x + nx * RADIUS * 0.95, sy = d.s.position.y, sz = d.s.position.z + nz * RADIUS * 0.95;
     const f1 = puff(sx, sy, sz, 0xfff23a, 1.0, 1.0, 0.07, 0, 0, 0, 0.7); f1.s.material.map = flashTex; f1.s.renderOrder = UI - 0.5; f1.s.material.opacity = 0.7; f1.peak = true; f1.blink = true;
     { const hx = t.foot.x - nx * RADIUS * 0.5, hz = t.foot.z - nz * RADIUS * 0.5;   // 맞은 자리 — 작은 빨간 원들이 피 튀듯 (경찰과 같다)
-      for (let i = 0; i < 7; i++) { const a = Math.atan2(nz, nx) + rand(-1.1, 1.1), sp = rand(1.5, 3.5) * 3; const g = puff(hx, 0.6, hz, i % 3 ? 0xd91e1e : 0xff4a3a, rand(0.28, 0.48), rand(0.12, 0.24), rand(0.25, 0.4), Math.cos(a) * sp, rand(0.3, 1), Math.sin(a) * sp, 0.95); g.s.material.map = flashTex; g.s.renderOrder = UI - 0.5; g.peak = true; } }
+      chBloodHit(hx, hz, Math.atan2(nz, nx), 0.5); }   /* c928: 드론 기관총 = 절반 */
     if (!d.tr) { d.tr = new THREE.Mesh(chDroneTrGeo, new THREE.MeshBasicMaterial({ color: 0xffe14d, transparent: true, depthTest: false, depthWrite: false })); d.tr.renderOrder = UI - 1.2; scene.add(d.tr); }
     d.shotT = 0; d.shotAt = t; d.recoilT = 0; d.recoilX = -nx; d.recoilZ = -nz;
     landHit(d, t, t === me && hasVest ? CH_DRONE_DMG / 3 * vestK(lvE('vest')) : CH_DRONE_DMG / 3);
@@ -9685,7 +9685,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       ex = mx + ux * ht; ez = mz + uz * ht;
       if (!hit) { const da = Math.hypot(car.spAim.x - mx, car.spAim.z - mz) + 1.5; if (da < ht) { ex = mx + ux * da; ez = mz + uz * da; } ends.push([ex, ez, false, ux, uz]); continue; }
       ends.push([ex, ez, true, ux, uz]);
-      landHit(car.gun, hit, (hit === me && hasVest ? CH_SP_DMG * vestK(lvE('vest')) : CH_SP_DMG) * 0.8 /* c740: 장갑차 난사 20% 낮춤 */);
+      landHit(car.gun, hit, (hit === me && hasVest ? CH_SP_DMG * vestK(lvE('vest')) : CH_SP_DMG) * 0.8 /* c740: 장갑차 난사 20% 낮춤 */); if (CHAPTER && isZombie(hit)) chBloodHit(hit.foot.x - ux * RADIUS * 0.5, hit.foot.z - uz * RADIUS * 0.5, Math.atan2(uz, ux), 0.5);   /* c928: 보스 기관총 = 절반 */
       if (isZombie(hit) && hit.hp > 0 && hit.mode !== 'bite' &&   /* c436 */ !(clock - (hit.tkKn ?? -9) < HIT_EVERY)) {   // 군인 넉백 (3)
         hit.tkKn = clock;
         const T = ARMOR_KT * 3 / 12, D = SNIPER_KD * 3 / 12, V = D * 4 / (1 - Math.exp(-4 * T));
@@ -9714,7 +9714,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     f2.s.material.map = flashTex; f2.s.renderOrder = UI - 0.5; f2.peak = true;
     const hit = [z];
     for (const o of nearIn(zCells, z.foot.x, z.foot.z, CH_TK_SPLASH, chTkBuf2)) if (o !== z && isZombie(o) && o.hp > 0 && o.space === z.space && Math.hypot(o.foot.x - z.foot.x, o.foot.z - z.foot.z) <= CH_TK_SPLASH) hit.push(o);
-    for (const v of hit) { landHit(car.gun, v, v === me && hasVest ? base * vestK(lvE('vest')) : base); if (first && isZombie(v)) chTankKnock(car, v); }
+    for (const v of hit) { landHit(car.gun, v, v === me && hasVest ? base * vestK(lvE('vest')) : base); if (first && isZombie(v)) chTankKnock(car, v); if (CHAPTER && isZombie(v)) chBloodHit(v.foot.x, v.foot.z, Math.random() * 6.283, 1); }   /* c928: 보스 주포 = 한 발 (경찰) */
   }
   function chSegBox(sg, cx, cz, fx, fz, hu, hv) {   // 벽 토막이 장갑차 네모에 걸치나
     const ax = sg[0] - cx, az = sg[1] - cz, bx = sg[2] - cx, bz = sg[3] - cz;
