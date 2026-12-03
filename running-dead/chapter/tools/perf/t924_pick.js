@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  await p.route('**/three.module.min.js', (r) => r.fulfill({ path: __dirname + '/../../node_modules/three/build/three.module.min.js', contentType: 'application/javascript' }));
+  await p.goto('file://' + __dirname + '/../var/' + process.argv[2] + '.html');
+  await p.waitForFunction(() => window.__rdReady && window.__rd && window.__rd.me, null, { timeout: 120000 }); await p.waitForTimeout(800);
+  await p.evaluate(() => document.querySelectorAll('.okBtn, #ldx .go').forEach((x) => x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })))); await p.waitForTimeout(500);
+  const ev = (c) => p.evaluate((c) => { try { const r = window.__rd.ev(c); return typeof r === 'string' ? r : JSON.stringify(r); } catch (e) { return 'THROW ' + e.message; } }, c);
+  await ev(`(() => { me.hp = me.maxHp = 1e9; window.__n0 = pickups.length; window.__t0 = clock; chEqDrop('taser0', me.foot.x, me.foot.z, me.space); window.__got = null; const iv = setInterval(() => { if (window.__got === null && !pickups.some((q) => q.kind === 'eq')) { window.__got = clock - window.__t0; clearInterval(iv); } }, 16); return 1; })()`);
+  await p.waitForTimeout(3000);
+  console.log(await ev(`JSON.stringify({ 떨어지고_주울때까지_초: window.__got && +window.__got.toFixed(2) })`), errs.slice(0, 2)); await b.close(); })();
