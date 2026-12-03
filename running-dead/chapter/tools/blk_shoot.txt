@@ -1,0 +1,8 @@
+      const ddx = z.foot.x - c.foot.x, ddz = z.foot.z - c.foot.z, dl = Math.hypot(ddx, ddz) || 1, ux = ddx / dl, uz = ddz / dl;
+      const hx = z.foot.x - ux * RADIUS * 0.5, hz = z.foot.z - uz * RADIUS * 0.5;
+      for (let i = 0; i < 7; i++) {
+        const a = Math.atan2(uz, ux) + rand(-1.1, 1.1), sp = rand(1.5, 3.5) * 3;   // v319: 퍼지는 범위 3배
+        const f = puff(hx, 0.6, hz, i % 3 ? 0xd91e1e : 0xff4a3a, rand(0.28, 0.48), rand(0.12, 0.24), rand(0.25, 0.4), Math.cos(a) * sp, rand(0.3, 1), Math.sin(a) * sp, 0.95);
+        f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true;
+      }
+    }
