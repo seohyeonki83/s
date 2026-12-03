@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c938</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c939</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5336,6 +5336,19 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
 
   let chDrawN = 0;
+  const chLzGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), chLz = [];   /* c939: 저격수 레이저 (몸에 안 붙이고 매 프레임 따로 그린다) */
+  const chLzMat = (w, op) => new THREE.MeshBasicMaterial({ color: 0xff2a2a, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false });
+  function chLzTick() {
+    let n = 0;
+    for (const b of bodies) {
+      if (!b.sniper || b.kind !== 'citizen' || !b.mark || !b.mark.visible || !b.mark.parent || b.hp <= 0 || b.sleep || b.stunT > 0) continue;
+      const z = nearestZombie(b, b.boostT > 0 ? b.boostSight : b.fb ? b.sight0 : b.sight, true); if (!z) continue;
+      if (!chLz[n]) { const core = new THREE.Mesh(chLzGeo, chLzMat(0, 1)), glow = new THREE.Mesh(chLzGeo, chLzMat(0, 0.35)); core.renderOrder = 1001; glow.renderOrder = 1000; scene.add(core, glow); chLz[n] = { core, glow }; }
+      const L = chLz[n++], x0 = b.foot.x, z0 = b.foot.z, x1 = z.foot.x, z1 = z.foot.z, d = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0);
+      for (const [m, w] of [[L.core, 0.05], [L.glow, 0.2]]) { m.visible = true; m.position.set((x0 + x1) / 2, RADIUS, (z0 + z1) / 2); m.rotation.set(0, -a, 0); m.scale.set(d, 1, w); }
+    }
+    for (let i = n; i < chLz.length; i++) chLz[i].core.visible = chLz[i].glow.visible = false;
+  }
   function draw(dt) {
     const eyes = bodies.filter((b) => isZombie(b) || b === me);
     if (CH_TUT) { chFogTick(eyes); chTutFx(); }   // c290 · c296   // 시야 = 나 + 동료 좀비 전부 (내가 죽어도 마지막 자리 시야는 남는다)
@@ -6357,7 +6370,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER) chBarTick(dt);   // c59: 건널목 바리케이트와 수비대
     if (CHAPTER && !CH_TUT && !CH_ET) chDroneTick(dt);   // c374: 드론
     if (CHAPTER) { chRespawnTick(dt); if (chStartW) chStartTick(); }   // c56: 사람·무리 다시 채우기 · 집 점령 표시                         // 수배 별에 따라 경찰서에서 출동
-    draw(dt);
+    draw(dt); if (CHAPTER) chLzTick();   /* c939 */
     if (CHAPTER) chShadow();                  // c13: 산 그림자
     checkTut();                               // 처음 만난 적 소개 (v202)
     stepFx(dt); stepChips(dt); if (CHAPTER) chEmitTick(dt);   /* c822 */ drawObjBars(dt); if (CHAPTER) chFanTick(dt);   /* c581 */              // 사물 이펙트·체력바 (v239)
