@@ -1,0 +1,1 @@
+C1001_R = [('#outg .gs .tr2 .tl{margin-top:auto;margin-bottom:0}#outg .gs .tr2 .up{margin-top:8px}', '#outg .gs .tr2 .tl{margin-top:auto;margin-bottom:0}#outg .gs .tr2 .up{margin-top:8px}\n/* c1001: 설명 칸이 남는 높이를 다 차지 */\n#outg .gs .tr2 .ds2{flex:1 1 auto;margin-bottom:6px}#outg .gs .tr2 .tl{margin-top:0}')]
