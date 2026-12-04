@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1001</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1002</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5549,7 +5549,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     drawMyTarget();                           // v288: 내가 노리는 문·경찰차·금고 = 빨강
   }
 
+  const CH_ME_RO = 5;   /* c1002: 내 몸 = 모든 유닛(0 ~ 1.x) 위 · UI(10) 밑 */
+  const chMeTop = (o) => { if (o.__ro0 === undefined) o.__ro0 = o.renderOrder || 0; if (o.__ro0 < UI - 1) o.renderOrder = o.__ro0 + CH_ME_RO; };
   function place() {
+    if (CHAPTER && me && me.mesh) me.mesh.traverse(chMeTop);   /* c1002: 나중에 붙은 것(변이 테두리 · 후광)까지 */
     camera.position.copy(me.foot).addScaledVector(UP, RADIUS).addScaledVector(BACK, camDist);   // 카메라는 나를 정면으로 겨눈다 (때리는 모션엔 안 흔들린다). 거리는 부대 크기만큼 (v122)
     nearRing.scale.setScalar(armyK);          // 영역 원도 부대 크기만큼
     domainRing.scale.setScalar(armyK);
@@ -5840,6 +5843,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
 
     me = addBody('me', 0, 0);
     if (CHAPTER) { const rim = new THREE.Mesh(new THREE.RingGeometry(RADIUS * 0.84, RADIUS, 48), new THREE.MeshBasicMaterial({ color: 0x193f24 /* c953 · c952 */ /* c948: 새 내 색보다 35% 어둡게 · c946: 새 내 색보다 35% 어둡게 */, transparent: true, depthTest: false, depthWrite: false })); rim.position.z = 0.002; me.mesh.add(rim); me.rim = rim; }   /* c944: 내 테두리 — 내 색보다 어두운 녹색 (변이 검은 테두리가 그 위에) */
+    if (CHAPTER) { const wr = new THREE.Mesh(new THREE.RingGeometry(RADIUS * 0.995, RADIUS * 1.16, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, depthWrite: false })); wr.position.z = 0.001; me.mesh.add(wr); me.wRim = wr; }   /* c1002: 내 하얀 바깥 테두리 — 잘 보이게 */
     me.mode = 'free';
     me.mut = null; me.r = MY_BODY; delete me.halfH; if (me.mesh) me.mesh.scale.setScalar(1);   // v558: 새 판은 각성 없이
     me.target = null;
