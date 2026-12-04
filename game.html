@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1002</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1003</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -4406,7 +4406,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CH_TYPEB) { if (!chB) return '메인 기지 점령하기'; if (!chB.entered) return '메인 기지 점령하기'; return `기지 안 적 처치 · 남은 ${chB.inside.filter((c) => c.kind === 'citizen' && chExists(c)).length}`; }   // c539
     if (!chSf.bossOut) return '보스 물리치기';
     const n = bodies.filter((b) => b.kind === 'citizen' && (b.tkU || b.cvy || (b.disp && !chBossAlive()))).length + cars.filter((c) => c.disp && !c.wreck && c.state !== 'parked' && !chBossAlive()).length + chDrones.filter((d) => d.cvy && !d.dead).length + chTanks.filter((t) => !t.wreck).length + chCvy.filter((c) => !c.wreck && !c.crewOut).length;
-    return `보스 물리치기 · 남은 적 ${n}`;
+    return chBossAlive() ? `보스 물리치기 · 남은 적 ${n}` : `남은 적 ${n}`;   /* c1003: 보스가 죽은 뒤엔 남은 적만 (아래에 잔당 처리 초) */
   }
   function chAlHud() {                         // c509: 5칸 게이지 — 칸마다 한 단계, 칸이 차면 그 끝 느낌표에 불
     const S = starsEl.querySelectorAll('.alr .s'); if (!S.length) return;   // c513: 느낌표(해골) 하나 = 한 단계 — 그 단계까지 얼마나 왔는지만큼 아래에서 위로 색이 찬다
@@ -9524,6 +9524,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       chSf.T += dt;
       const alive = chBossAlive();
       if (chSf.bossOut && alive && (chSf.waveT += dt) >= CH_SF_WAVE) { chSf.waveT -= CH_SF_WAVE; chSf.wn = (chSf.wn || 0) + 1; teamWait.push({ comp: CH_DIF === 'e' ? [G_] : CH_DIF === 'h' ? [G_, 'robot'] : [G_, G_] /* c821 */, t: 0, first: false, seg: teamSeg(), tk: true }); }   // 보스가 살아 있는 동안 15초마다 (c821: 쉬움 군인 1 · 보통 군인 2 · 어려움 군인 1 + 사각 1)
+      if (chSf.bossOut && !alive && !chSf.won && !chRunOver) { if (chSf.mopT === undefined) chSf.mopT = CH_MOP_T; else if ((chSf.mopT -= dt) <= 0) { chSf.mopT = 0; chRunResult(false); } }   /* c1003: 잔당 처리 30초 — 못 하면 실패 */
       if (chSf.bossOut && !alive && !chSf.won && (chSf.chk -= dt) <= 0) {
         chSf.chk = 0.5;
         if (!teamWait.some((w) => w.tk || w.boss || w.cvy) && !cars.some((c) => c.tkWave && !c.wreck && !c.crewOut && c.state !== 'parked') && !bodies.some((b) => b.kind === 'citizen' && (b.tkU || b.cvy || b.disp)) && !cars.some((c) => c.disp && !c.wreck && c.state !== 'parked')) chSf.won = true;   /* c650: 출동 경찰도 */
@@ -9531,8 +9532,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
     chSfHud();
   }
+  const CH_MOP_T = 30;   /* c1003: 보스가 죽은 뒤 잔당 처리 시간 (초) */
   function chSfHud() {
     let s = '';
+    if (CH_RUN && chSf.boss && chSf.mopT !== undefined && !chSf.won) s = '<span class="bosscd"><i>!</i>잔당 처리 ' + Math.ceil(chSf.mopT) + '초<i>!</i></span>';   /* c1003 */
     if (chSf.on && !chSf.boss && !chSf.hide) {
       const left = Math.max(0, Math.ceil(chSfAt(chSf.n + 1) - chSf.T)), bossNext = chSf.n >= chBossN() - 1;   /* c617 */
       s = !bossNext ? (chSf.n === 0 ? '특공대 도착까지 ' : '다음 특공대 출동까지 ') + left + '초' : '<span class="bosscd"><i>!</i>보스 출동까지 ' + left + '초<i>!</i></span>';   /* c126 · c505 */
