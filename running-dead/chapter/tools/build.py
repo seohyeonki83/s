@@ -2542,6 +2542,8 @@ from c996_patch import C996_R
 R += C996_R
 from c997_patch import C997_R
 R += C997_R
+from c998_patch import C998_R
+R += C998_R
 for e in R:
     a, b, n = (e + (1,))[:3]
     assert s.count(a) == n, (s.count(a), n, a[:70])
