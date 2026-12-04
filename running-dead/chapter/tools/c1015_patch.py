@@ -1,0 +1,1 @@
+C1015_R = [('const CH_SK = CH_RUN ? 0.90 + 0.17 * (CH_STG - 1) : 1;', 'const CH_SK = CH_RUN ? 0.90 /* c1015: 스테이지 상승 없음 — 타입(A · B · …)을 같은 조건에서 맞춘다 */ : 1;'), ('const chUnlocked = (st, d) => (st === 1 ||', 'const chUnlocked = (st, d) => st <= 2 /* c1015: 만든 타입은 바로 */ || (st === 1 ||')]
