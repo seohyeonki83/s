@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c992</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c993</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1076,7 +1076,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const cw = e.target.closest('.cw'), cb = cw ? cw.querySelector('.cb') : e.target.closest('.cb'); pick(n, cb ? cb.dataset.cb.slice(-1) : (n === selN ? selD : null));   // 동그라미 = 그 난이도 · 이름 = 그 스테이지에서 다음에 할 난이도
     });
     draw(); document.body.appendChild(ov); fitMap();   /* c688: 화면에 붙은 뒤에 지도 높이를 잰다 */
-    if (anim) chOgAnim(ov, anim, pre, () => { anim = null; pre.hide = null; pre.tut = false; pre.lock = null; curN = 1; for (const n of [1, 2, 3, 4]) if (okN(n)) curN = n; selN = curN; selD = defD(curN); mode = null; closeSheet(); { const m0 = ov.querySelector('.map'); draw(m0 ? m0.scrollLeft : 0); }   /* c991: 지도는 보던 자리 그대로 다시 그리고, 고른 곳이 화면 밖이면 부드럽게 옮긴다 */
+    if (anim) chOgAnim(ov, anim, pre, () => { const a0 = anim; anim = null; pre.hide = null; pre.tut = false; pre.lock = null; curN = 1; for (const n of [1, 2, 3, 4]) if (okN(n)) curN = n; selN = curN; selD = defD(curN); if (!a0.t && a0.d !== 'h') { selN = a0.n; selD = defD(a0.n); }   /* c993: 어려움이 아니면 깬 스테이지의 다음 난이도 */ mode = null; closeSheet(); { const m0 = ov.querySelector('.map'); draw(m0 ? m0.scrollLeft : 0); }   /* c991: 지도는 보던 자리 그대로 다시 그리고, 고른 곳이 화면 밖이면 부드럽게 옮긴다 */
       { const m = ov.querySelector('.map'), nd = ov.querySelector(selN ? `.nd[data-st="${selN}"]` : '.nd[data-tn]'); if (m && nd) { const to = Math.max(0, Math.min(m.scrollWidth - m.clientWidth, nd.offsetLeft + nd.offsetParent.offsetLeft - m.clientWidth / 2)), x0 = m.scrollLeft, t0 = performance.now(); if (Math.abs(to - x0) > 2) { const f = (t) => { const k = Math.min(1, (t - t0) / 700), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; m.scrollLeft = x0 + (to - x0) * e; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); } } } });   /* c678: 연출이 끝나면 다음에 할 곳을 고른 채로 */
   }
   function chOgAnim(ov, anim, pre, done) {      // c532: 클리어 체크가 쾅 박히고 (2.5초) → 처음 깬 거면 다음 스테이지로 카메라 → 자물쇠 박살 · 해금 → 제자리로. 그동안 손 못 댄다
@@ -1113,7 +1113,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         for (let k = 0; k < 12; k++) { const p = document.createElement('div'); p.className = 'shard'; p.style.left = lx + 'px'; p.style.top = ly + 'px'; inn.appendChild(p); const a = k / 12 * Math.PI * 2 + Math.random() * 0.4, d = 60 + Math.random() * 70; p.animate([{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d - 6}px,${Math.sin(a) * d + 30}px) rotate(${Math.random() * 540}deg)`, opacity: 0 }], { duration: 800, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }); setTimeout(() => p.remove(), 850); }
         const r = document.createElement('div'); r.className = 'ring'; r.style.borderColor = 'rgba(255,214,120,0.95)'; r.style.left = lx + 'px'; r.style.top = ly + 'px'; inn.appendChild(r); r.animate([{ width: '20px', height: '20px', opacity: 1 }, { width: '260px', height: '260px', opacity: 0 }], { duration: 800, easing: 'ease-out', fill: 'forwards' }); setTimeout(() => r.remove(), 850);
         nx.classList.remove('lk'); if (fl.classList.contains('lkI')) fl.remove(); for (const q of [nx.querySelector('.nm'), nx.querySelector('.cbx')]) if (q) q.animate([{ transform: 'scale(0.6)' }, { transform: 'scale(1.3)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 550, easing: 'ease-out' });
-        await wait(1300);   /* c991: 되돌아가지 않고 새로 열린 스테이지에 머문다 (전: 제자리로 갔다가 다시 그릴 때 순간이동) */
+        await wait(1300);
+        if (!anim.t && anim.d !== 'h') await pan(x0, 900);   /* c993: 어려움이 아니면 남은 난이도가 있으니 깬 스테이지로 돌아온다 */   /* c991: 되돌아가지 않고 새로 열린 스테이지에 머문다 (전: 제자리로 갔다가 다시 그릴 때 순간이동) */
       }
       await wait(200);
       blk.remove(); done();
