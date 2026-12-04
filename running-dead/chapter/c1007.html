@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1006</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1007</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -4429,7 +4429,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && a === me && !a.splashing && !chTzHit && v && v.kind === 'citizen' && !v.robot && v.hp > 0 && chTrait('leech') && me.hp > 0) me.hp = Math.min(me.maxHp, me.hp + me.maxHp * 0.0005 * chTrait('leech'));   /* c594: 20단계 */   /* c592: 흡혈 — 사람을 때릴 때마다 (한 번에 한 번) */   // c370: 작은 좀비 공격력 1/3
     if (CHAPTER && a && (a.kind === 'citizen' || a.kind === 'tank')) dmg *= 1.15 * 1.2 * 0.95 * 0.93 * 0.93;
     if (CHAPTER && a && a.kind === 'citizen') dmg *= CH_E7;   /* c555: 적 캐릭터 공격 7% 낮춤 (드론 · 차량 제외) */
-    if (CHAPTER && CH_SK !== 1 && a && (a.kind === 'citizen' || a.kind === 'drone' || a.kind === 'tank')) dmg *= CH_SK;   /* c506: 보스 공격도 */   // c505: 스테이지 강화 — 적 공격력
+    if (CHAPTER && a && a.mad && a.kind === 'drone') dmg *= CH_UPK.atk;   /* c1007: 오작동 드론 = 적 강화 대신 내 공격 성장 (배율이 딱 1인 스테이지에서도) */ else if (CHAPTER && CH_SK !== 1 && a && (a.kind === 'citizen' || a.kind === 'drone' || a.kind === 'tank')) dmg *= CH_SK;   /* c506: 보스 공격도 */   // c505: 스테이지 강화 — 적 공격력
     if (CHAPTER && CH_SK !== 1 && (v.kind === 'obj' || v.kind === 'safe') && !(v.car && (v.car.tank || v.car.cvy))) dmg /= CH_SK;   /* c591: 보스 차량(군인차 부대)은 챕터 강화 빼기 */   // c505: 벽 · 사물 체력   /* c164: 7% 더 줄임 → 원래의 1.134배 */   /* c159: 7% 줄임 → 원래의 1.219배 */   /* c150: 장갑차도 군인과 같은 배율 */   /* c149: 전부 5% 줄임 → 사람·경찰·군인·저격수 1.311배 · 장갑차 1.0925배 */   /* c146: 사람·경찰·군인·저격수 20% 더 (합쳐서 1.38배) — 장갑차는 1.15배 그대로 */   // c143: 적(사람·경찰·군인·저격수·장갑차)의 공격력 15% 올림
     if (((TEST_MAP && !CHAPTER) && v === me) || (CH_ET && ((isZombie(v) && !v.mad) || (a && isZombie(a) && !a.mad)))) dmg = 0;   /* c465: 적 테스트 — 우리 편은 안 다치고, 우리 편 공격도 안 들어간다 */   /* c463: 적 테스트도 */   // v396: 시험 맵 — 나는 무적 (c42: 챕터는 빼고)
     if (CHAPTER && a && a.vig && isZombie(v) && v.mode !== 'bite' && !(chKbAbs(v) >= SNIPER_KD * 2 / 12 - 0.001)   /* c436 */) {   // c39: 자경단 몽둥이 — 밀림 1
@@ -5831,8 +5831,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     me.mode = 'free';
     me.mut = null; me.r = MY_BODY; delete me.halfH; if (me.mesh) me.mesh.scale.setScalar(1);   // v558: 새 판은 각성 없이
     me.target = null;
-    me.maxHp = MY_HP * CH_UPK.hp * (CHAPTER ? 1.05 /* c972: 5% ↑ */ * 1.03 /* c960: 3% ↑ */ * 1.03 * 1.05 * 1.04 : 1) /* c918: 4% 다시 · c911 · c906 */;   // c505: 성장
-    me.hp = MY_HP * (CHAPTER ? 0.8 : MY_START_HP);   /* c195: 처음 체력 80% */
+    me.maxHp = MY_HP * CH_UPK.hp * (CHAPTER ? 1.05 /* c972: 5% ↑ */ * 1.03 /* c960: 3% ↑ */ * 1.03 * 1.05 * 1.04 : 1) /* c918: 4% 다시 · c911 · c906 */; me.mhp0 = me.maxHp;   /* c1007: 판 시작 최대 체력 (혈액팩 기준) */   // c505: 성장
+    me.hp = MY_HP * (CHAPTER ? 0.8 * CH_UPK.hp /* c1007: 시작 체력도 체력 성장을 따라간다 */ : MY_START_HP);   /* c195: 처음 체력 80% */
     me.r = MY_BODY;                          // 내 부딪힘은 작고 미는 힘은 세다 — 동료들 사이에 덜 갇히게
     me.force = CHAPTER ? CH_MY_FORCE + chStrB() : MY_FORCE;   /* c592: 괴력 */   /* c376: 평소 나 7 */
     addHpBar(me, hpOurMat);
@@ -7627,7 +7627,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if ((z.madAtk -= dt) <= 0) {
       let best = null, bd = SIGHT;
       for (const c of nearIn(cCells, z.foot.x, z.foot.z, SIGHT, chMadBuf)) { if (c.kind !== 'citizen' || !(c.hp > 0 || c.robot) || c.space !== z.space) continue; const q = Math.hypot(c.foot.x - z.foot.x, c.foot.z - z.foot.z); if (q < bd && !fireBlocked(z.foot.x, z.foot.z, c.foot.x, c.foot.z)) { bd = q; best = c; } }
-      if (best) { z.madAtk = HIT_EVERY / 2; sniperFx(z, best); landHit(z, best, CH_DMG_SO * (z.turret ? 8 : 4)); } else z.madAtk = 0.2;   // 공격 속도 2배 · 한 번에 연사 몫
+      if (best) { z.madAtk = HIT_EVERY / 2; sniperFx(z, best); landHit(z, best, CH_DMG_SO * (z.turret ? 8 : 4) * CH_UPK.atk /* c1007: 오작동 기계도 내 공격 성장 */); } else z.madAtk = 0.2;   // 공격 속도 2배 · 한 번에 연사 몫
     }
   }
   const CH_MAD_T = 30;   // c482: 오작동 최대 30초 (연출 2초 포함)
@@ -7783,8 +7783,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (o.dead || o.off || (e.T -= dt) <= 0) { chAcidObjL.splice(i, 1); continue; }
       if (me && Math.hypot(e.x - me.foot.x, e.z - me.foot.z) < 26 && (e.bt -= dt) <= 0) { e.bt = rand(0.07, 0.18) /* c897 */; chAcidBub(e.x, e.z, e.kind === 'obj' && o.car ? 1.4 : 1); }
       if ((e.t += dt) < CH_DOT_T) continue; e.t -= CH_DOT_T;
-      if (e.kind === 'safe') { if (o.inv || !(o.hp > 0)) continue; o.hp -= d; if (o.hp <= 0) breakSafe(o); continue; }
-      if (!(o.hp > 0)) continue; o.hp -= d; if (e.num) chDotPop(e.x + 0.6, e.z, CH_ACID_DOT + chAcidB());   // 숫자는 바리케이트만 (벽 · 차 · 문 · 사물은 중립)
+      if (e.kind === 'safe') { if (o.inv || !(o.hp > 0)) continue; o.hp -= d / CH_SK;   /* c1007 */ if (o.hp <= 0) breakSafe(o); continue; }
+      if (!(o.hp > 0)) continue; o.hp -= d / (o.car && (o.car.tank || o.car.cvy) ? 1 : CH_SK);   /* c1007: 산성피 도트도 벽 · 사물 체력 강화를 따른다 */ if (e.num) chDotPop(e.x + 0.6, e.z, CH_ACID_DOT + chAcidB());   // 숫자는 바리케이트만 (벽 · 차 · 문 · 사물은 중립)
       if (o.hp <= 0) breakObj(o); } }
   function chAcidSpread(x, zz, R, T, sp) {   /* c823: 산성피가 닿은 벽 · 문 · 차 · 바리케이트 · 사물 */
     const p = { foot: { x, z: zz }, r: BODY, space: sp };
@@ -8379,7 +8379,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && kind === 'bomb') chBombLook();   // c479
     if (false && CHAPTER && CH_BRANCH[kind] && lv(kind) > 6 && !chBr[kind]   /* c468: 갈림길 없음 */ && !pendingAward.includes('br:' + kind)) pendingAward.push('br:' + kind);   // c422: 갈림길 고르기              // 얻었거나 강화한 바로 그때 적용할 것
     if (kind === 'blood' && isZombie(me)) {   // 혈액팩: 나만 최대 체력 +10% (기본 체력 기준 — 얻을 때, 그리고 강화할 때마다)
-      const d = MY_HP * CH_UPK.hp * (CHAPTER ? (lv('blood') > 0 ? 0.88 / 6 : 0.12) /* c776: 획득 12% · 6번 강화로 100% */ : 0.10);   /* c505: 성장한 체력 기준 */   /* c504: 강화는 6%씩 (10단계) · c198: 12%씩 */
+      const d = (CHAPTER && me.mhp0 ? me.mhp0 /* c1007: 판 시작 최대 체력 기준 (표기대로) */ : MY_HP * CH_UPK.hp) * (CHAPTER ? (lv('blood') > 0 ? 0.88 / 6 : 0.12) /* c776: 획득 12% · 6번 강화로 100% */ : 0.10);   /* c505: 성장한 체력 기준 */   /* c504: 강화는 6%씩 (10단계) · c198: 12%씩 */
       if (me.baseMaxHp) { me.baseMaxHp += d; me.maxHp += d * 3; me.hp = Math.min(me.maxHp, me.hp + d * 3); } else { me.maxHp += d; me.hp = Math.min(me.maxHp, me.hp + d); }
     }
     if (kind === 'shoes') for (const b of bodies) if (isZombie(b)) b.speed = b === me ? meSpeed() : SPEED * legK() * (b.mut === 'armor' ? MUT_SPEED : 1);   /* c313 */   // c224: 나·동료·변이 다
@@ -8903,7 +8903,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const c = chPut(x, z, B, 'attacker', B);
     c.boss = type; c.mesh.material.color.setHex(CH_PINK); chSoftOff(c);   /* c84 */   // c55: 변이 좀비가 될 사람은 분홍
     if (type === 'armor') { c.r = BODY * 1.5 * CH_UK; c.halfH = RADIUS * 1.5; c.mesh.scale.setScalar(1.5); }   // c55: 덩치가 될 사람만 크다 — 히드라가 될 사람은 보통 크기 (다이아몬드로 알아본다)
-    c.hp = c.maxHp = GUARD_HP * (type === 'armor' ? 4 * 0.9 /* c881: 덩치 10% */ : 2) * 0.95 * 0.9 * 1.1 * 0.95 * CH_E7H; c.hpDisp = c.hp;   /* c555 */   /* c230 · c232 · c245 */   /* c153 */ c.dmgK = type === 'armor' ? 2 : 4;
+    c.hp = c.maxHp = GUARD_HP * (type === 'armor' ? 4 * 0.9 /* c881: 덩치 10% */ : 2) * 0.95 * 0.9 * 1.1 * 0.95 * CH_E7H * CH_SK /* c1007: 분홍도 스테이지 강화 */; c.hpDisp = c.hp;   /* c555 */   /* c230 · c232 · c245 */   /* c153 */ c.dmgK = type === 'armor' ? 2 : 4;
     const g = new THREE.Group();
     const mk = (sz, col, zz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), new THREE.MeshBasicMaterial({ color: col, transparent: true, depthTest: false, depthWrite: false })); m.rotation.z = Math.PI / 4; m.position.z = zz; m.renderOrder = 1; return m; };
     g.add(mk(0.38, 0x1c1c1e, 0), mk(0.27, 0xb05cff, 0.002)); g.position.set(0, 0.5, 0.02);
@@ -9561,7 +9561,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       for (const sd of [-1, 1]) for (const wx of [-0.43, -0.05, 0.4]) car.g.add(mg(0.3, 0.17, wx * Lb, sd * (CAR_W / 2 + 0.005), 0x0d0f0b, -10), mg(0.12, 0.06, wx * Lb, sd * (CAR_W / 2 + 0.03), 0x4a4f44, -9));
       car.g.add(mg(Lb * 0.6, CAR_W * 0.84, -Lb * 0.15, 0, 0x302918, 0), mg(0.3, CAR_W * 0.9, Lb / 2 - 0.17, 0, 0x241f12, 1), mg(0.09, CAR_W * 0.66, Lb / 2 - 0.06, 0, 0x7fb4d6, 2));   // 짐칸 · 운전석 · 앞 창
     }
-    chCarObj(car, false); car.obj.oneBar = true; car.obj.hpBar.scale.y = 3 * 0.7; for (const m of car.obj.hpBar.children) m.renderOrder += UI_ME + 60 - UI;   // c185: 내 체력바만큼 굵게 · 내 것보다 위
+    car.hpK *= CH_SK;   /* c1007: 보스 차량 체력도 스테이지 강화 (모양 · 패턴만 스테이지마다 따로) */ chCarObj(car, false); car.obj.oneBar = true; car.obj.hpBar.scale.y = 3 * 0.7; for (const m of car.obj.hpBar.children) m.renderOrder += UI_ME + 60 - UI;   // c185: 내 체력바만큼 굵게 · 내 것보다 위
     Object.assign(car, { tkV: 1, atkT: 1, burstN: 0, burstT: 0, burstZ: null, dashAt: rand(10 * 2 / 3, 15 * 2 / 3), dashT: 0, tkPh: null, tkPhT: 0, tkSegs: [], scanT: 0, foe: null, shotT: -1, shotX: 0, shotZ: 0, rubBack: 0, rubCool: 0, crT: 0, goo: false, gooT: 0 }); if (car.dozer || car.dzl) car.dashAt /= 1.5;   /* c505 */   /* c436: 불도저는 돌진 1.5배 자주 */
     car.gun = { kind: 'tank', foot: car.foot };
     car.tracer = new THREE.Mesh(tracerGeo, new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, depthTest: false, depthWrite: false }));
