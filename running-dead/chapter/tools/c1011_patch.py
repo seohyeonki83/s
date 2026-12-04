@@ -1,0 +1,1 @@
+C1011_R = [('      b.mesh.visible = !hide;\n      b.mesh.position.copy(b.foot)', '      b.mesh.visible = !hide && !(CHAPTER && b === me && chInvT > 0 && Math.floor(chInvT * 8) % 2);   // c1011: 부활 무적 깜빡임 (1초에 4번)\n      b.mesh.position.copy(b.foot)')]

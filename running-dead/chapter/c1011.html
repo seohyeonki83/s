@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1010</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1011</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5468,7 +5468,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       }
       b.offView = false;
       const hide = b.out ? chOutHidden(b, eyes) : !(b === me || isZombie(b) || seen(b, eyes));   /* c85 */   // 시민·경찰은 좀비 시야 안에 있을 때만 보인다
-      b.mesh.visible = !hide;
+      b.mesh.visible = !hide && !(CHAPTER && b === me && chInvT > 0 && Math.floor(chInvT * 8) % 2);   // c1011: 부활 무적 깜빡임 (1초에 4번)
       b.mesh.position.copy(b.foot).addScaledVector(UP, b.halfH || RADIUS);
       if (b.madIn > 0) { b.mesh.position.x += rand(-0.13, 0.13); b.mesh.position.z += rand(-0.13, 0.13); }   // c480: 오작동 — 덜덜
       if (b.mode === 'bite' || b.state === 'held') { b.mesh.position.x += rand(-0.09, 0.09); b.mesh.position.z += rand(-0.09, 0.09); }   // v321: 감염 중엔 둘 다 미친 듯이 떨린다 (그림만)   // 원 아랫끝이 바닥에 닿는다 (금고는 더 크다, v195)
