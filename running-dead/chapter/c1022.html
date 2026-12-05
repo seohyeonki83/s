@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1021</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1022</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8528,7 +8528,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       bomb: ['동료 하나가 자폭합니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', (n) => `폭발 범위 ${chEuF(1.7 + 0.3 * Math.min(10, n) + 0.085 * chTrait('bomb'))}칸`],
       awaken: ['내가 변이합니다.', '충전한 시간만큼 내가 변이하며 체력을 회복합니다. 가득 충전하는데 40초가 걸립니다.', '충전한 시간만큼 내가 변이하며 체력을 회복합니다. 가득 충전하는데 40초가 걸립니다.', (n) => `최대 변이 시간 ${chEuF(chMutT10(n))}초`],
       mutate: ['동료 하나를 변이시킵니다.', '동료 하나가 일정 시간 변이합니다.', '동료 하나가 일정 시간 변이합니다.', (n) => `변이 시간 ${chEuF(chMutT10(n))}초`],
-      fury: ['내가 분노합니다.', '잠시 동안 나의 모든 속도가 빨라집니다.', '잠시 동안 나의 모든 속도가 빨라집니다.', (n) => `공격·이동 속도 ×${chEuF(chFuryK(n))} · ${chEuF(chFuryDur())}초 · 쿨타임 ${Math.round(chFuryCd())}초`],   /* c1018 */
+      fury: ['내가 분노합니다.', '잠시 동안 나의 모든 속도가 빨라집니다.', '잠시 동안 나의 모든 속도가 빨라집니다.', (n) => `공격·이동 속도 ×${chEuF(chFuryK(n))}`   /* c1022: 판 안에서 크는 것만 (지속 · 쿨타임은 기본 수치 칸) */],   /* c1018 */
     };
     for (const k of Object.keys(T)) { const [c, g, d, v] = T[k]; CH_BRIEF[k] = c; ITEM_TEXT[k] = [g]; if (typeof d === 'function') Object.defineProperty(CH_DETAIL, k, { get: d, configurable: true, enumerable: true }); else CH_DETAIL[k] = d; CH_STAT[k] = ITEM[k] && ITEM[k].passive && typeof v === 'function' ? (n) => chHalfTxt(v(n)) : v; }   /* c791 */
   }
@@ -12543,10 +12543,32 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   pauseEl.addEventListener('pointerdown', (e) => e.stopPropagation());
   pauseEl.addEventListener('click', togglePause);
+  function chWpFix(k) {                       // c1022: 판 안에서 안 변하는 수치 [이름, 값] — 쿨타임 · 장탄 · 아웃게임 강화(연 것만)
+    const s = (v) => chEuF(v) + '초', E = (id) => chEu(id), P = (id, a, b) => chEuF(chEuNew(id, a, b)), R = [];
+    if (k === 'awaken') R.push(['가득 충전', s(40 * (1 - bookCut()))], ['회복', '최대 체력의 최대 20%']);
+    else R.push([k === 'taser' || k === 'mutate' ? '쿨타임 (한 발)' : '쿨타임', s(itemReload(k))]);
+    if (k === 'taser' || k === 'mutate') R.push(['장탄', itemMax(k) + '발']);
+    if (k === 'fury') { R.push(['지속', s(chFuryDur())]); if (E('fury_ls')) R.push(['흡혈', '한 대마다 최대 체력의 ' + P('fury_ls', 0.5, 2) + '%']); if (E('fury_crit')) R.push(['치명타', P('fury_crit', 5, 20) + '% · 피해 2배']); }
+    if (k === 'taser') { R.push(['감전', s(2 + 0.3 * E('taser_dur'))]); if (E('taser_aoe')) R.push(['방전', '범위 ' + chEuF(1 + 2 * (E('taser_aoe') - 1) / 9) + '칸']); if (E('taser_mal')) R.push(['오작동', Math.round(10 + 20 * (E('taser_mal') - 1) / 9) + '%']); if (E('taser_fol')) R.push(['오작동 유지', Math.round(30 + 90 * (E('taser_fol') - 1) / 9) + '초 따라옴']); }
+    if (k === 'cash') { if (E('cash_str')) R.push(['추가 유혹', '+' + s(0.6 * E('cash_str'))]); if (E('cash_mach')) R.push(['기계 유혹', Math.round(30 + 70 * (E('cash_mach') - 1) / 9) + '%']); if (E('cash_spd')) R.push(['광적인 집착', '달려오는 속도 +' + 20 * E('cash_spd') + '%']); if (E('cash_boss')) R.push(['보스 유혹', Math.round(30 + 70 * (E('cash_boss') - 1) / 9) + '%']); }
+    if (k === 'bomb') { R.push(['산성', s(4 + 0.6 * E('bomb_dur'))]); if (E('bomb_stk')) R.push(['끈적임', P('bomb_stk', 20, 90) + '% 느려짐']); if (E('bomb_baby')) R.push(['새끼 번식', P('bomb_baby', 20, 50) + '%']); if (E('bomb_heal')) R.push(['포식', '회복 +' + Math.round(100 * chEuNew('bomb_heal', 0.2, 1.0)) + '%']); }
+    if (k === 'mutate' || k === 'awaken') { if (E(k + '_spl')) R.push(['덩치 범위 공격', '거리 ×' + (0.2 * E(k + '_spl')).toFixed(1)]); if (E(k + '_rng')) R.push(['히드라 사거리', '+' + 5 * E(k + '_rng') + '%']); if (E(k + '_pow')) R.push(['덩치 힘', '+' + chEuF(0.3 * E(k + '_pow'))]); if (E(k + '_eva')) R.push(['히드라 회피', P(k + '_eva', 5, 30) + '%']); }
+    return R;
+  }
+  function chWpInfo(k) {                      // c1022: 무기 돋보기 창
+    const d = ITEM[k], n = Math.min(lv(k), chLvMax(k)), mx = chLvMax(k), col = d.col || '#5fd38f';
+    const fix = chWpFix(k).map(([a, b]) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:3px 0"><span style="color:#9aa6b8">${a}</span><b style="color:#fff;font-weight:800;text-align:right">${b}</b></div>`).join('');
+    const rows = Array.from({ length: mx + 1 }, (_, i) => `<div class="${i === n ? 'on' : ''}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 0 5px;border-radius:9px;${i === n ? 'background:rgba(95,211,143,.16);box-shadow:inset 0 0 0 2px #5fd38f' : 'background:rgba(255,255,255,.05)'};${i < n ? 'opacity:.5' : ''}"><span style="flex:none;width:46px;font:800 13px/1.2 var(--font);color:${i === n ? '#5fd38f' : '#9aa6b8'}">${i ? i + '단계' : '처음'}</span><span style="font:700 14px/1.35 var(--font);color:#fff">${CH_STAT[k] ? CH_STAT[k](i) : statLine(k, i)}</span></div>`).join('');
+    return `<div class="big" style="font-size:52px">${d.icon}</div><div class="t" style="margin-top:6px;font-size:21px">${d.name}</div>` +
+      `<div class="ds" style="margin-top:12px;width:calc(100% - 44px);box-sizing:border-box"><div class="main" style="font-size:16px">${ITEM_TEXT[k][0]}</div>` +
+      `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15);font:600 14px/1.4 var(--font)"><div style="font:800 12px/1 var(--font);color:${col};margin-bottom:5px">기본 수치</div>${fix}</div>` +
+      `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15)"><div style="font:800 12px/1 var(--font);color:${col};margin-bottom:7px">판 안 강화</div><div class="wlv" style="overflow-y:auto;-webkit-overflow-scrolling:touch;pointer-events:auto;touch-action:pan-y">${rows}</div></div></div>`;
+  }
   function showInfo(kind) {                   // 패시브 배지를 누르면 → 얻을 때 봤던 설명창 그대로 (닫기)
     if (!canMenu()) return;
     const d = ITEM[kind], ov = document.createElement('div');
     ov.id = 'acq'; ov.className = 'info';
+    if (CHAPTER && !d.passive) { ov.innerHTML = chWpInfo(kind); ov.style.paddingTop = 'calc(5% + env(safe-area-inset-top, 0px))'; openMenu(ov, '닫기'); { const w = ov.querySelector('.wlv'), b = ov.querySelector('.okBtn'); if (w && b) w.style.maxHeight = Math.max(110, b.getBoundingClientRect().top - 30 - w.getBoundingClientRect().top) + 'px'; const cur = w && w.querySelector('.on'); if (cur) w.scrollTop = cur.offsetTop - w.offsetTop - (w.clientHeight - cur.offsetHeight) / 2; } return; }   // c1022: 무기
     ov.innerHTML = `<div class="big">${d.icon}</div><div class="t">${d.name}</div><div class="ds">${itemDesc(kind)}<div class="up">${lvText(kind)}</div></div>`;   // v344: 지금 수치와 다음 강화 수치
     openMenu(ov, '닫기');
   }
