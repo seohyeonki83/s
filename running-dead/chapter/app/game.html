@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1041</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1042</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -845,7 +845,7 @@
 #outg .swp .bx{width:100%;max-width:380px;box-sizing:border-box;padding:18px 16px 14px;border-radius:18px;background:#161c25;border:2px solid #2d3a4d;box-shadow:0 12px 40px rgba(0,0,0,.6);display:flex;flex-direction:column}
 #outg .swp .t{font:900 21px system-ui;color:#fff;text-align:center}#outg .swp .s{display:flex;align-items:center;justify-content:center;gap:3px;margin:5px 0 14px;font:800 13px system-ui;color:#8fa0b8}
 #outg .swp table{width:100%;border-collapse:collapse;font:900 16px system-ui;color:#fff}
-#outg .swp th{font:800 12px/1.25 system-ui;color:#8fa0b8;padding:0 2px 8px;border-bottom:1.5px solid #2d3a4d;text-align:center}#outg .swp th small{display:block;font:900 15px system-ui;color:#cfe0ff;margin-top:2px}
+#outg .swp th{font:800 12px/1.25 system-ui;color:#8fa0b8;padding:0 2px 8px;border-bottom:1.5px solid #2d3a4d;text-align:center}#outg .swp th small{display:block;font:900 17px system-ui;color:#cfe0ff;margin-top:3px}#outg .swp th{position:relative;padding:4px 4px 8px;font-size:11px;letter-spacing:-.3px;word-break:keep-all}#outg .swp td.k{width:1%}#outg .swp th em{position:absolute;left:50%;top:-22px;transform:translateX(-50%);padding:2px 9px;border-radius:9px;background:#5fa8ff;color:#0d1a2e;font:900 11px/1.3 system-ui;font-style:normal;white-space:nowrap}#outg .swp th.on,#outg .swp td.on{box-shadow:inset 2px 0 0 #5fa8ff,inset -2px 0 0 #5fa8ff}#outg .swp table{margin-top:16px}#outg .swp .ei6{display:flex!important;gap:6px;margin:8px 0 0 0!important}
 #outg .swp td{padding:11px 2px;text-align:center;border-bottom:1px solid #232c3a}#outg .swp td.k{text-align:left;font:800 14px system-ui;color:#cfd8e4;white-space:nowrap}#outg .swp td.k svg,#outg .swp td.k .ei{display:inline-flex;vertical-align:-3px;margin-right:4px}
 #outg .swp th.on,#outg .swp td.on{background:rgba(95,168,255,.14)}#outg .swp th.on{border-radius:10px 10px 0 0;color:#cfe0ff}#outg .swp th.on small{color:#7fc0ff}
 #outg .swp ul{margin:14px 0 4px;padding:0 0 0 18px;font:700 13px/1.5 system-ui;color:#aab6c6}#outg .swp li{margin:3px 0}#outg .swp .ei6{display:inline-flex;gap:2px;vertical-align:-3px;margin-left:5px}
@@ -946,16 +946,16 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const swInfo = () => {   /* c1041: 소탕 보상 — 서브 미션 0 · 1 · 2개 (80 · 90 · 100%) */
       const key = selN + selD, p = chSwPct(key), C = [80, 90, 100], on = (q) => (q === p ? ' class="on"' : '');
       swPop(`<div class="t">소탕 보상</div><div class="s">스테이지 ${selN} · ${CH_DIF_NM[selD]} · ${CH_EN_I(14)}${CH_EN_SW} 소모</div>` +
-        `<table><tr><th></th>${C.map((q, i) => `<th${on(q)}>서브 미션 ${i}개<small>${q}%</small></th>`).join('')}</tr>` +
+        `<table><tr><th></th>${C.map((q, i) => `<th${on(q)}>${q === p ? '<em>현재</em>' : ''}서브 미션 완료<small>${i}개</small></th>`).join('')}</tr>` +
         `<tr><td class="k">${CH_GENE_I(16)}유전자</td>${C.map((q) => `<td${on(q)}>${chSwRw(selD, q).g}</td>`).join('')}</tr>` +
         `<tr><td class="k"><span class="ei">${chEnhImg('taser', 16)}</span>강화제</td>${C.map((q) => `<td${on(q)}>${chSwRw(selD, q).e}</td>`).join('')}</tr></table>` +
-        `<ul><li>서브 미션을 하나 깰 때마다 보상 +10%</li><li>강화제는 6종류에 골고루 나눠 줍니다<span class="ei6">${CH_EU_TABS.map((k) => chEnhImg(k, 15)).join('')}</span></li><li>보석 · 특성 포인트는 나오지 않습니다</li><li>클리어한 난이도만 소탕할 수 있습니다</li></ul>`); };
+        `<ul><li>서브 미션을 하나 깰 때마다 보상 +10%</li><li>강화제 6종을 골고루 나눠줍니다<span class="ei6">${CH_EU_TABS.map((k) => chEnhImg(k, 22)).join('')}</span></li></ul>`); };
     const chSweep = () => {   /* c1041: 소탕 — 판 없이 보상만 */
       const key = selN + selD; if (!cleared(key) || chEn() < CH_EN_SW) return; const p = chSwPct(key), r = chSwRw(selD, p), K = CH_EU_TABS.slice(), got = {};
       for (const k of K) got[k] = Math.floor(r.e / K.length); for (let i = K.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [K[i], K[j]] = [K[j], K[i]]; } for (let i = 0; i < r.e % K.length; i++) got[K[i]]++;
       CH_SV.en -= CH_EN_SW; CH_SV.genes += r.g; CH_SV.enh = CH_SV.enh || {}; for (const k of CH_EU_TABS) CH_SV.enh[k] = (CH_SV.enh[k] || 0) + got[k]; chSave();
       { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); }
-      swPop(`<div class="t">소탕 완료!</div><div class="s">스테이지 ${selN} · ${CH_DIF_NM[selD]} · 보상 ${p}%</div><div class="rg">${CH_GENE_I(22)}<b>+${r.g}</b></div><div class="re">${CH_EU_TABS.map((k) => `<span>${chEnhImg(k, 30)}<b>+${got[k]}</b></span>`).join('')}</div>`);
+      swPop(`<div class="t">소탕 완료!</div><div class="s">스테이지 ${selN} · ${CH_DIF_NM[selD]}</div><div class="rg">${CH_GENE_I(22)}<b>+${r.g}</b></div><div class="re">${CH_EU_TABS.map((k) => `<span>${chEnhImg(k, 30)}<b>+${got[k]}</b></span>`).join('')}</div>`);
       for (const s of ov.querySelectorAll('.swp .re span, .swp .rg')) if (s.animate) s.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: 0.7 }, { transform: 'scale(1)' }], { duration: 320, delay: 80, fill: 'backwards', easing: 'ease-out' }); };
     const stagePanel = () => { const P = ov.querySelector('.pn'); if (!P) return; P.innerHTML = `<div class="sh">${stageHtml(selN, selD)}</div>`; P.scrollTop = 0; fitMap();
       P.onclick = (e) => { const b = e.target.closest('button'); if (b && b.dataset.swi) { swInfo(); return; } if (b && !b.disabled && b.dataset.sw) { chSweep(); return; } if (!b || b.disabled || !b.dataset.go) return;
