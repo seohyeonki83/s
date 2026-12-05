@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1061</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1062</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7296,7 +7296,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const MUT_T = () => CHAPTER ? chMutT10(lv('mutate')) : CH_MUT_TT[chLvB('mutate')];   /* c442: 잔류제 안 걸림 (c441 되돌림) */   /* c430 */   /* c21: 변이 10초, 강화마다 +3초 (주사 개수 +1은 테스트맵 그대로) */                            // 변이 유지 시간 — v299: 기본 20 → 23초, 도구 다루기마다 +2 → +4초
   const itemMax = (k) => k === 'mutate' ? (CHAPTER ? 3   /* c673: 장탄 3 고정 */ : CH_WV('mutN', chLvB('mutate')))   /* c505: 빨간 별에서 4발 되던 것 */ : CHAPTER && k === 'taser' ? 3   /* c420: 장탄 3 고정 */ : ITEM[k].max;   // 변이 주사 장탄 +1씩
   const bookCut = () => owned.book ? (CHAPTER ? 0.05 + 0.09 * lvE('book') : 0.07 * (1 + lvE('book'))) : 0;   /* c373: 5% · 14 · 23 · 32 · 41 · 50% */   /* c198: 7%씩 */   /* c21: 백과사전 5%, 강화마다 +5%p (30%까지) */   /* v582: 7%, 강화마다 남은 쿨타임에서 7%씩 */   // v286: 백과사전 — 사용 도구 쿨타임 7% 줄임, 도구 다루기마다 3%p씩 더
-  const itemReload = (k) => (k === 'fury' ? chFuryCd() : k === 'bomb' ? 40 * 1.15 * 1.1 * 0.75   /* c279: 25% 줄임 (상수끼리라 미리 계산됨) */   /* c21: 자폭 쿨타임은 고정 — 강화는 범위로 간다 */ /* v559: +10% 더 */ : ITEM[k].reload * (k === 'taser' ? 1.1 * (CHAPTER ? 1.3 : 1) : 1) * (CHAPTER && k === 'mutate' ? 40 / 35 : 1)   /* c485: 한 발 40초 */)   /* c371: 변이 주사 쿨타임 15% 늘림 */   /* c251: 테이저 쿨타임 30% 늘림 */   /* v556: 자폭 +15% · 테이저 +10% */ * (1 - bookCut());   // 자폭 쿨타임 −3초씩 → 그 위에 백과사전
+  const itemReload = (k) => (k === 'fury' ? chFuryCd() : k === 'bomb' ? 40 * 1.15 * 1.1 * 0.75 * (CHAPTER ? 1 - 0.02 * Math.min(10, lv('bomb')) : 1) /* c1062: 10단계 20% ↓ */   /* c279: 25% 줄임 (상수끼리라 미리 계산됨) */   /* c21: 자폭 쿨타임은 고정 — 강화는 범위로 간다 */ /* v559: +10% 더 */ : ITEM[k].reload * (k === 'taser' ? 1.1 * (CHAPTER ? 1.3 : 1) : 1) * (CHAPTER && k === 'mutate' ? 40 / 35 : 1)   /* c485: 한 발 40초 */)   /* c371: 변이 주사 쿨타임 15% 늘림 */   /* c251: 테이저 쿨타임 30% 늘림 */   /* v556: 자폭 +15% · 테이저 +10% */ * (1 - bookCut());   // 자폭 쿨타임 −3초씩 → 그 위에 백과사전
   function refreshBadges() {                  // 패시브 배지 아래 숫자
     const t = {
       vest: () => '-' + vestPct(lvE('vest')) + '%',
@@ -8493,7 +8493,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return '';   /* c919: 강화제 효과 줄 없앰 */ };
   const chTzNm = (n) => { const v = 1 + 0.5 * n; return v % 1 ? `${Math.floor(v)}명 + 1명(절반 시간)` : `${v}명`; };   // 테이저 명수 표시 — 0.5 = 한 명 더, 감전 시간 절반
   const CH_STAT = {                           // c21: 획득창·설명창에 나오는 수치 (n = 강화 단계)
-    bomb: (n) => `터지는 범위 ${chEuF(2 + 0.3 * n + 0.085 * chTrait('bomb'))}칸`,   /* c673: 판 안에서는 범위만 큰다 (나머지는 강화제 강화 — 아래 chEuTail 줄) */
+    bomb: (n) => `터지는 범위 ${chEuF(2 + 0.3 * n + 0.085 * chTrait('bomb'))}칸${n ? ` · 쿨타임 -${2 * Math.min(10, n)}%` : ''}`,   /* c673: 판 안에서는 범위만 큰다 (나머지는 강화제 강화 — 아래 chEuTail 줄) */
     mutate: (n) => `변이 ${chEuF(chMutT10(n))}초 · 주사 3개`,   /* c673 */
     taser: (n) => `한 번에 ${chTzNm(n)} · 장탄 3`,   /* c673 */
     awaken: (n) => `최대 사용 시간 ${chEuF(chMutT10(n))}초 · 가득 차는 데 40초`,   /* c673 */
@@ -8617,7 +8617,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       linger: ['지속 시간 증가', '테이저건, 현금, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', '테이저건, 현금, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', (n) => `감전·산성·유혹 시간 +${chEuF(5 + 9 * (n * 5 / 6))}%`],
       cash: ['적들의 정신을 흔듭니다.', '인간들이 돈에 현혹되어 달려듭니다.', '인간들이 돈에 현혹되어 달려듭니다. 훈련된 인간은 유혹에 강합니다.', (n) => `알아채는 거리 ${chEuF(chCashR(Math.min(10, n)))}칸 · 유혹 ${chEuF(3 + 0.3 * Math.min(10, n) + 0.6 * chEu('cash_str'))}초`],
       taser: ['적을 감전시킵니다.', '대상을 일정시간 감전시켜 못 움직이게 합니다.', '대상을 일정시간 감전시켜 못 움직이게 합니다. 장탄 3발.', (n) => `${chEuF(1 + 0.5 * Math.min(10, n))}명 감전`],
-      bomb: ['동료 하나가 자폭합니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', (n) => `폭발 범위 ${chEuF(2 + 0.3 * Math.min(10, n) + 0.085 * chTrait('bomb'))}칸`],
+      bomb: ['동료 하나가 자폭합니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', (n) => `폭발 범위 ${chEuF(2 + 0.3 * Math.min(10, n) + 0.085 * chTrait('bomb'))}칸${n ? ` · 쿨타임 -${2 * Math.min(10, n)}%` : ''}`],
       awaken: ['내가 변이합니다.', '충전한 시간만큼 내가 변이하며 체력을 회복합니다. 가득 충전하는데 40초가 걸립니다.', '충전한 시간만큼 내가 변이하며 체력을 회복합니다. 가득 충전하는데 40초가 걸립니다.', (n) => `최대 변이 시간 ${chEuF(chMutT10(n))}초`],
       mutate: ['동료 하나를 변이시킵니다.', '동료 하나가 일정 시간 변이합니다.', '동료 하나가 일정 시간 변이합니다.', (n) => `변이 시간 ${chEuF(chMutT10(n))}초`],
       fury: ['내가 분노합니다.', '잠시 동안 나의 모든 속도가 빨라집니다.', '잠시 동안 나의 모든 속도가 빨라집니다.', (n) => `공격·이동 속도 ×${chEuF(chFuryK(n))}`   /* c1022: 판 안에서 크는 것만 (지속 · 쿨타임은 기본 수치 칸) */],   /* c1018 */
