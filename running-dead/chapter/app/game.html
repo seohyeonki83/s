@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1045</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1046</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -832,6 +832,7 @@
 #outg .pn .cd{padding:8px 12px;margin-bottom:6px}#outg .pn .cd .k{margin-bottom:2px}#outg .pn .rw{padding:2px 0}
 #outg .pn .cl{display:flex;align-items:center;gap:12px}#outg .pn .cl .tx{flex:1;min-width:0}#outg .pn .cl .bn{font-size:15px;font-weight:900;color:#ff8a80;margin-top:2px}#outg .pn .cl img{width:124px;height:70px;object-fit:cover;border-radius:10px;border:2px solid #3a2020;flex:none;display:block}
 #outg .pn .go{position:static;margin-top:4px;padding:13px 0;box-shadow:0 4px 0 #8a4205}#outg .pn .go:disabled{box-shadow:0 4px 0 #20262f}#outg .pn{order:-1;padding-top:calc(52px + env(safe-area-inset-top,0px))}#outg .map{border-bottom:0;border-top:3px solid #2a3442}#outg .gof{position:absolute;left:16px;right:16px;bottom:12px;z-index:4;max-width:488px;margin:0 auto}#outg .gof:empty{display:none}
+#outg .gor{position:relative}#outg .gor .swi{position:absolute;z-index:3;left:calc(31% - 20px);top:-11px;width:28px;height:28px;padding:0;border-radius:50%;border:2px solid #1b3f80;background:#eaf3ff;color:#1b3f80;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,.5)}#outg .gor .swi svg path,#outg .gor .swi svg circle{stroke:#1b3f80}
 #outg .swp th small.dm{display:flex;justify-content:center;gap:6px;margin-top:6px}
 #outg .top .gp{display:none}#outg[data-m=map] .top .enw,#outg[data-m=ug] .top .gnw,#outg[data-m=ug] .top .tpw,#outg[data-m=trs] .top .tpw,#outg[data-m=eqs] .top .gmw,#outg[data-m=shop] .top .gmw{display:flex}#outg .top .ttl{flex:1}
 #outg button:disabled{pointer-events:none}
@@ -932,11 +933,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const I = CH_STG_INFO[n], key = n + d, ok = chUnlocked(n, d);
       let h = `<div class="hd one"><div class="l">스테이지 ${n} <span class="df ${d}">${CH_DIF_NM[d]}</span></div><div class="r">${I.nm}${cleared(key) ? ' <span class="ck">★</span>' : ''}</div></div>`;
       { const BI = chBossI(n, d), bo = n !== 2 || d === 'h';   /* c679: 클리어 조건 + 보스 이름 · 오른쪽에 보스 그림 */
-        h += `<div class="cd cl"><div class="tx"><div class="k">클리어 조건</div><div class="v">${chClrText(d, n)}</div>${bo ? `<div class="bn">${BI[0]}</div>` : ''}</div><button class="swi" data-swi="1"><span class="mg">${CH_MIS_MAG0}</span><small>소탕 보상</small></button></div>`;   /* c1041: 보스 그림 대신 소탕 보상 돋보기 */ }
+        h += `<div class="cd cl"><div class="tx"><div class="k">클리어 조건</div><div class="v">${chClrText(d, n)}</div>${bo ? `<div class="bn">${BI[0]}</div>` : ''}</div>${bo ? `<img src="${BI[2] === 'bbot' ? CH_BBOT_IMG : CH_BOSS_IMG[BI[2]] || CH_BOSS_IMG.tank}" alt="">` : ''}</div>`;   /* c1046: 보스 그림 다시 */   /* c1041: 보스 그림 대신 소탕 보상 돋보기 */ }
       const g = CH_CLR_G[d], got = cleared(key);
       h += `<div class="cd"><div class="rw ${got ? 'got' : ''}"><div class="lb">클리어 보상</div><div class="gi">${CH_GENE_I()}${g} · ${CH_TP_I(14)}${CH_TP_CLR} · ${CH_GEM_I(14)}${CH_GEM_CLR[d]}</div></div></div>`;
       h += `<div class="cd"><div class="k">서브 미션</div>${[0, 1].map((i) => { const dn = !!CH_SV.sub[key + i]; return `<div class="rw ${dn ? 'got' : ''}"><div class="ck" style="border:0;background:none;display:flex;align-items:center;justify-content:center">${CH_DIA(dn, 20)}</div><div class="lb">${chMisTxt(d, i, n)}</div><div class="gi">${CH_GENE_I()}${CH_SUB_G} · ${CH_TP_I(14)}${chTpSub(n, d)} · ${CH_GEM_I(14)}${CH_GEM_SUB}</div></div>`; }).join('')}</div>`;
-      h += `<div class="gor"><button class="sw" data-sw="1" ${!got ? 'disabled data-why="아직 클리어하지 못했습니다"' : chEn() < CH_EN_SW ? 'disabled data-why="에너지가 부족합니다"' : ''}><span>소탕</span><small>${CH_EN_I(13)}${CH_EN_SW}</small></button>` + (ok ? `<button class="go" data-go="1">시작하기</button>` : `<button class="go" disabled data-why="${chLockWhy(n, d)}요">🔒 ${chLockWhy(n, d)}</button>`) + `</div>`;   /* c1041: 소탕 버튼 */
+      h += `<div class="gor"><button class="swi" data-swi="1" aria-label="소탕 보상">${CH_MIS_MAG0}</button><button class="sw" data-sw="1" ${!got ? 'disabled data-why="아직 클리어하지 못했습니다"' : chEn() < CH_EN_SW ? 'disabled data-why="에너지가 부족합니다"' : ''}><span>소탕</span><small>${CH_EN_I(13)}${CH_EN_SW}</small></button>` + (ok ? `<button class="go" data-go="1">시작하기</button>` : `<button class="go" disabled data-why="${chLockWhy(n, d)}요">🔒 ${chLockWhy(n, d)}</button>`) + `</div>`;   /* c1041: 소탕 버튼 */
       return h;
     };
     let mapH = 0;   // c680: 스테이지 칸일 때의 지도 높이
