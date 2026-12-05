@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1067</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1068</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8819,7 +8819,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const [x, z] = edge(); return { x, z };
   }
 
-  // ── c1067: 팀 Z — 내 단락 보물상자 70% 파괴 → 그 수의 70%만큼 팀 (바리케이트 3 부채꼴 + 군인 3 + 진압 로봇 2). 속도 = 나의 2/10 · 나·동료가 안 볼 때만 스폰 · 이동 · 회전 ──
+  // ── c1067 · c1068: 팀 Z — 내 단락 보물상자 70% 파괴 → 그 수의 70%만큼 팀 (바리케이트 3 부채꼴 + 터렛 3). 속도 = 나의 2/10 · 나·동료가 안 볼 때만 스폰 · 이동 · 회전 ──
   let chTz = { zones: {}, teams: [], fAt: -9, F: null }; const chTzQ = [];
   const CH_TZ_R = 2.5, CH_TZ_A = 0.62, CH_TZ_CELL = 2, CH_TZ_HOLD = 6;
   function chTzFrac(zi) { let n = 0, d = 0; const L = [];
@@ -8854,15 +8854,15 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     T.cars.forEach((car, i) => { if (car.wreck) return; const a = T.f + (i - 1) * T.a, x = T.x + Math.cos(a) * CH_TZ_R, z = T.z + Math.sin(a) * CH_TZ_R, h = a + Math.PI / 2;
       car.x = x; car.z = z; car.h = h; car.vx = car.vz = 0; car.foot.set(x, 0, z); if (car.obj) car.obj.foot.set(x, 0, z); car.g.position.set(x, 0.05, z); car.g.rotation.y = -h; });
     for (const c of T.men) { if (!chTzLive(c)) continue; const x = T.x + ux * c.tzU + vx * c.tzV, z = T.z + uz * c.tzU + vz * c.tzV;
-      c.foot.x = x; c.foot.z = z; c.px = x; c.pz = z; if (c.vel) c.vel.set(0, 0); }
+      c.foot.x = x; c.foot.z = z; c.px = x; c.pz = z; c.pin = [x, z]; if (c.vel) c.vel.set(0, 0); }
   }
   const chTzLive = (c) => c.kind === 'citizen' && !c.dead && chExists(c);
-  const CH_TZ_MEN = [['sg', 0.2, -0.85], ['sg', 0.2, 0.85], ['soldier', -1.3, -1.5], ['soldier', -1.3, 0], ['soldier', -1.3, 1.5]];   // 진압 로봇이 앞 · 군인이 그 뒤
+  const CH_TZ_MEN = [['tur', -0.4, -1.5], ['tur', -0.4, 0], ['tur', -0.4, 1.5]];   // c1068: 터렛 3대 — 바리케이트 부채꼴 뒤
   function chTzSpawn(T) {
     T.x = T.home.x; T.z = T.home.z; T.f = Math.atan2(me.foot.z - T.z, me.foot.x - T.x); T.a = CH_TZ_A; T.up = true; T.cars = []; T.men = [];
     for (let i = 0; i < 3; i++) { const car = chParked(T.x, T.z, 0, true); car.tz = T; T.cars.push(car); }
     chNoMix = true;
-    for (const [t, u, v] of CH_TZ_MEN) { const c = addCitizen(T.x, T.z, square(T.x, T.z), t === 'sg' ? 'police' : 'soldier'); if (t === 'sg') chMakeSg(c);
+    for (const [, u, v] of CH_TZ_MEN) { const c = addCitizen(T.x, T.z, square(T.x, T.z), 'soldier'); chMakeTurret(c);
       c.tz = T; c.tzU = u; c.tzV = v; c.fixed = true; c.noLure = true; c.met = true; c.sleep = false; T.men.push(c); }
     chNoMix = false;
     chTzFit(T); chTzPlace(T);
