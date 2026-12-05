@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1015</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1016</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9119,7 +9119,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chBarGrowX(X, s) {                  // 건널목 하나를 s단계만큼
     const N = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
     {
-      for (const e of (s <= STAR_MAX ? [0, 1] : [])) {   /* c551: 바리케이트·경찰차는 5단계까지 */
+      for (const e of (s <= (CHAPTER ? 2 : STAR_MAX) /* c1016: 바리케이트는 경계까지 */ ? [0, 1] : [])) {   /* c551: 바리케이트·경찰차는 5단계까지 */
         if (s === 1) { const q = Math.random(), kinds = q < 0.55 ? [true, false] : q < 0.8 ? [true, true] : [true, true, false];   /* c72: 3분의 1 줄임 — 바리케이트 1 + 경찰차 1 (넷에 한 번은 바리케이트만 2, 다섯에 한 번은 바리케이트 2 + 경찰차 1) */   // 바리케이트 2 + 경찰차 1 (가끔 하나 더)
           kinds.sort(() => Math.random() - 0.5); chBarRow0(X, e, kinds); }
         else { const q = Math.random(), k = s === 4 ? (q < 0.25 ? 1 : 0) : q < 0.2 ? 0 : q < 0.8 ? 1 : 2;   // 단계마다 양쪽에 하나씩 (4단계는 그대로) — 가끔 안 늘거나 둘이 는다
