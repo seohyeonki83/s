@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1069</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1070</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -914,6 +914,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (!sheet) return;
       sheet.innerHTML = `<div class="sh">${inner}</div>`;
       sheet.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.classList.contains('x')) { setMode(null); return; } onClick(b); }; };
+    { let hT = 0, hI = 0, hK = null, hFired = false;   /* c1070: 꾹 누르기 — 0.35초 뒤부터 0.09초마다 같은 버튼을 누른다 (판이 다시 그려져도 같은 버튼을 찾아서) */
+      const hStop = () => { clearTimeout(hT); clearInterval(hI); hT = hI = 0; hK = null; };
+      ov.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('button[data-up], button[data-tr]'); hStop(); hFired = false; if (!b || b.disabled || !sheet) return;
+        hK = b.dataset.up ? ['up', b.dataset.up] : ['tr', b.dataset.tr];
+        hT = setTimeout(() => { hI = setInterval(() => { if (!hK) return hStop(); const q = sheet && sheet.querySelector(`button[data-${hK[0]}="${hK[1]}"]`); if (!q || q.disabled) return hStop(); hFired = true; q.click(); }, 90); }, 350); }, true);
+      for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, hStop, true);
+      ov.addEventListener('click', (e) => { if (hFired && e.isTrusted) { hFired = false; e.stopPropagation(); e.preventDefault(); } }, true);   // 손을 뗄 때 한 번 더 눌리지 않게
+      ov.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('button[data-up], button[data-tr]')) e.preventDefault(); }); }
     const stageHtml = (n, d) => {              // 지도 아래 칸 — 고른 스테이지 · 난이도의 설명 (난이도 탭은 지도의 동그라미가 한다)
       if (!n) return `<div class="hd one"><div class="l">튜토리얼</div><div class="r">생체 연구소</div></div>` +
         `<div class="cd"><div class="k">목표</div><div class="v">생체 실험실을 탈출하라</div></div>` +
@@ -1000,13 +1008,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const x = document.createElement('div'); x.className = 'gcx'; x.style.setProperty('--c', G.col);
       x.innerHTML = `<div class="ry"></div><div class="cap"><i></i></div><div class="fl"></div><div class="rv"><div class="g5">${got.map(([k, g], i) => `<div class="c5" style="--c:${CH_GR[g].col}">${chWpImg(k, g, 74)}<div class="rg5">${CH_GR[g].nm}</div><div class="rn5">${CH_ENH[k].wp}</div>${up[i] ? '<div class="nw5">등급 상승!</div>' : ''}</div>`).join('')}</div><div class="ex5">${chEnhImg(ek, 34)}<span>${CH_ENH[ek].nm}</span><b>+${en}</b></div><div class="tp">탭해서 닫기</div></div>`;
       ov.appendChild(x); const cap = x.querySelector('.cap'), fl = x.querySelector('.fl'), rv = x.querySelector('.rv'), ry = x.querySelector('.ry');
-      const an = (el, k2, o) => el.animate ? el.animate(k2, o) : null, tint = best ? G.col : '#ffffff';
+      const GK = 2 / 3 /* c1070: 뽑기 연출 시간 2/3 */, an = (el, k2, o) => el.animate ? el.animate(k2, Object.assign({}, o, { duration: o.duration * GK, delay: (o.delay || 0) * GK })) : null, tint = best ? G.col : '#ffffff';
       an(cap, [{ transform: 'scale(0)' }, { transform: 'scale(1.15)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
       const sh = an(cap, [{ transform: 'rotate(0)', filter: 'drop-shadow(0 0 6px #fff)' }, { transform: 'rotate(-14deg)' }, { transform: 'rotate(12deg)' }, { transform: 'rotate(-10deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(0) scale(1.12)', filter: `drop-shadow(0 0 22px ${tint})` }], { duration: 900, delay: 260, easing: 'ease-in-out', fill: 'forwards' });
       const reveal = () => { cap.style.display = 'none'; an(fl, [{ opacity: 0 }, { opacity: 0.95, offset: 0.25 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }); ry.style.display = 'block'; rv.style.display = 'flex';
         { const e5 = rv.querySelector('.ex5'); if (e5) an(e5, [{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 380, delay: 120 * CH_GC_N + 80, easing: 'ease-out', fill: 'backwards' }); }   /* c877 */
         rv.querySelectorAll('.c5').forEach((c, i) => an(c, [{ transform: 'scale(0.2) rotate(-20deg)', opacity: 0 }, { transform: 'scale(1.15) rotate(3deg)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 480, delay: 120 * i, easing: 'cubic-bezier(.2,1.5,.4,1)', fill: 'backwards' }));
-        setTimeout(() => { x.onpointerdown = (e) => { e.stopPropagation(); x.remove(); gcBusy = false; { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } if (mode === 'eqs') eqSheet(got); }; }, 120 * CH_GC_N + 350); };
+        setTimeout(() => { x.onpointerdown = (e) => { e.stopPropagation(); x.remove(); gcBusy = false; { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } if (mode === 'eqs') eqSheet(got); }; }, (120 * CH_GC_N + 350) * GK); };
       if (sh) sh.onfinish = reveal; else reveal();
     };
     const markSel = () => { const k = selN ? selN + selD : 't'; for (const c of ov.querySelectorAll('.cb')) c.classList.toggle('sel', c.dataset.cb === k); for (const x of ov.querySelectorAll('.nd')) x.classList.toggle('seln', selN ? +x.dataset.st === selN : !!x.dataset.tn); };
