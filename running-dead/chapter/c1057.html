@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1056</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1057</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -622,7 +622,7 @@
   ];
   const CH_DIF_NM = { e: '쉬움', n: '보통', h: '어려움' };
   let CH_STG = +window.__stg || 2, CH_DIF = window.__dif || 'h';   // 테스트 맵 기본값 (불도저 · 어려움)
-  const chUnlocked = (st, d) => st <= 2 /* c1015: 만든 타입은 바로 */ || (st === 1 || ['e', 'n', 'h'].some((q) => CH_SV.clr[(st - 1) + q])) && (d === 'e' || CH_SV.clr[st + (d === 'n' ? 'e' : 'n')]);
+  const chUnlocked = (st, d) => (st === 1 || ['e', 'n', 'h'].some((q) => CH_SV.clr[(st - 1) + q])) && (d === 'e' || CH_SV.clr[st + (d === 'n' ? 'e' : 'n')]);
   // ── c517: 아웃게임 — 가로로 미는 지도 · 깃발 · 스테이지 상세 창 (난이도 탭 · 클리어 조건 · 보스 · 보상 · 서브 미션 · 시작하기) · 성장 · 설정 ──
   const CH_LVN = ['수상함', '경계', '비상', '팬데믹', '총동원령', '계엄', '데프콘', '전면전', '대재앙', '종말'];
   const CH_MIS_T = { e: [[3, 6], 30], n: [[4, 7], 50], h: [[5, 8], 70] };
@@ -640,18 +640,19 @@
     4: { nm: '국경 요새', ds: '군대가 지키는 마지막 도시.', boss: ['장갑차', '기관총을 쏘며 밀고 오는 장갑차', 'tank'] },
   };
   const CH_BOSS_D = { e: ['건트럭', '터렛을 싣고 무리 둘레를 맴도는 군용 트럭', 'gtruck'], n: ['불도저 2대', '벽을 부수며 돌진하는 불도저', 'dozer'], h: ['장갑차', '기관총을 쏘며 밀고 오는 장갑차', 'tank'] };   /* c617: 챕터 A형 — 쉬움 건트럭 · 보통 불도저 · 어려움 장갑차 (군인차 부대는 빠짐) */
-  const chBossI = (n, d) => n === 2 ? CH_STG_INFO[2].boss : CH_BOSS_D[d];   /* c654 */
+  const CH_B_STG = 0;   /* c1057: Type B 스테이지 없음 (2도 A형) */
+  const chBossI = (n, d) => n === CH_B_STG ? CH_STG_INFO[2].boss : CH_BOSS_D[d];   /* c654 */
   const chJosa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
   const CH_STORY = { t: '차가운 수조 속에서 눈을 떴다. 몸이 예전 같지 않다. 나를 이렇게 만든 건 저 흰 가운의 인간들이다. 문을 부수고, 길을 막는 자는 모두 물어뜯어라. 이곳을 빠져나가는 것, 그게 복수의 시작이다.',   /* c553 */
     1: '실험실을 빠져나온 감염은 조용한 도시로 번지기 시작했다. 도시를 지키려 특공대가 몰려온다. 그들마저 우리 무리로 만들어라.',
-    2: '모든 병력은 북쪽 군사기지에서 나온다. 검문소를 넘어 기지 한가운데까지 밀고 들어가라. 그곳이 무너지면 군은 머리를 잃는다.',
+    2: '모든 병력은 북쪽 군사기지에서 나온다. 기지로 가는 길목의 도시를 삼키고, 막아서는 군대를 무너뜨려라.',
     3: '공장과 창고 너머로 감염이 퍼지자 군은 중장비를 앞세웠다. 벽을 밀고 들어오는 강철을 무너뜨리고 이 지구를 삼켜라.',
     4: '마지막 방어선, 국경 요새. 장갑차가 길을 막고 서 있다. 이곳만 넘으면 더는 우리를 막을 것이 없다.' };
   const CH_TP_I = (w = 16) => `<svg class="tpi" viewBox="0 0 24 24" width="${w}" height="${w}" style="vertical-align:-3px"><path d="M12 1.5c.9 5.2 2.3 6.6 7.5 7.5v.1c-5.2.9-6.6 2.3-7.5 7.5h-.1c-.9-5.2-2.3-6.6-7.5-7.5V9c5.2-.9 6.6-2.3 7.5-7.5z" transform="translate(0 3)" fill="#c79bff" stroke="#f1e3ff" stroke-width="1.1" stroke-linejoin="round"/><circle cx="12" cy="12" r="2" fill="#fff" opacity=".85"/></svg>`;   // c597: 특성 포인트 아이콘
   const CH_GENE_I = (w = 16) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" style="vertical-align:-3px"><path d="M7 2c0 6 10 6 10 10S7 16 7 22" fill="none" stroke="#7fe3ff" stroke-width="2.6" stroke-linecap="round"/><path d="M17 2c0 6-10 6-10 10s10 4 10 10" fill="none" stroke="#c78bff" stroke-width="2.6" stroke-linecap="round"/><path d="M9 7h6M8 12h8M9 17h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/></svg>`;
-  const chClrText = (d, n = CH_STG) => n === 2 ? '메인 기지 점령하기' : '보스 물리치기';   /* c617 */   // c539
-  const chMisTxt = (d, i, n = CH_STG) => { if (n === 2) { const B = CH_MIS_B[d]; return i ? `${B[1]}분 안에 스테이지 클리어` : `${B[0]}분 안에 검문소 점령`; } const M = CH_MIS_T[d], ch = chMisChest(n, d); return i ? `동료 ${chMisAlly(n, d)}마리 모으기` : ch ? `보물상자 ${ch}개 부수기` : `${M[0][1]}분 안에 경보 '${CH_LVN[M[0][0] - 1]}' 도달`; };
-  const chMisChest = (n, d) => n === 1 && d === 'e' ? 8 /* c984: 8 · 10 · 12 */   /* c648 · c647 · c643 */ : n === 1 && d === 'n' ? 10 : n === 1 && d === 'h' ? 15 /* c1013: 12 → 15 */ : 0,   /* c657 · c656 */   /* c651 */ chMisAlly = (n, d) => n === 1 && d === 'e' ? 50   /* c658 */   /* c643 */ : n === 1 && d === 'n' ? 70 /* c985: 50 · 70 · 100 */ : n === 1 && d === 'h' ? 80 /* c1014: 100 → 80 */ : CH_MIS_T[d][1];   /* c651 */   /* c637: 1-보통 */   /* c636: 50 → 30 */
+  const chClrText = (d, n = CH_STG) => n === CH_B_STG ? '메인 기지 점령하기' : '보스 물리치기';   /* c617 */   // c539
+  const chMisTxt = (d, i, n = CH_STG) => { if (n === CH_B_STG) { const B = CH_MIS_B[d]; return i ? `${B[1]}분 안에 스테이지 클리어` : `${B[0]}분 안에 검문소 점령`; } const M = CH_MIS_T[d], ch = chMisChest(n, d); return i ? `동료 ${chMisAlly(n, d)}마리 모으기` : ch ? `보물상자 ${ch}개 부수기` : `${M[0][1]}분 안에 경보 '${CH_LVN[M[0][0] - 1]}' 도달`; };
+  const chMisChest = (n, d) => d === 'e' ? 8 /* c984: 8 · 10 · 12 */   /* c648 · c647 · c643 */ : d === 'n' ? 10 : d === 'h' ? 15 /* c1013: 12 → 15 */ : 0,   /* c657 · c656 */   /* c651 */ chMisAlly = (n, d) => d === 'e' ? 50   /* c658 */   /* c643 */ : d === 'n' ? 70 /* c985: 50 · 70 · 100 */ : d === 'h' ? 80 /* c1014: 100 → 80 */ : CH_MIS_T[d][1];   /* c651 */   /* c637: 1-보통 */   /* c636: 50 → 30 */
   const CH_DIA = (on, w = 14) => `<svg viewBox="0 0 20 20" width="${w}" height="${w}" style="display:block;flex:none"><path d="M10 1.6 18.4 10 10 18.4 1.6 10z" fill="${on ? '#ffd34d' : '#101318'}" stroke="#ffd34d" stroke-width="2.2" stroke-linejoin="round"/></svg>`;   /* c636: 서브 미션 표시 — 노란 마름모 (달성하면 채워진다) */   /* c635: 스테이지 1 쉬움 */   // c539
   const chLockWhy = (st, d) => d === 'e' ? `스테이지 ${st - 1}을 클리어하면 열려` : d === 'n' ? '쉬움을 클리어하면 열려' : '보통을 클리어하면 열려';
   function chOutgame(go, tut, anim) {
@@ -920,7 +921,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         `<button class="go" data-go="t">다시 하기</button>`;
       const I = CH_STG_INFO[n], key = n + d, ok = chUnlocked(n, d);
       let h = `<div class="hd one"><div class="l">스테이지 ${n} <span class="df ${d}">${CH_DIF_NM[d]}</span></div><div class="r">${I.nm}${cleared(key) ? ' <span class="ck">★</span>' : ''}</div></div>`;
-      { const BI = chBossI(n, d), bo = n !== 2 || d === 'h';   /* c679: 클리어 조건 + 보스 이름 · 오른쪽에 보스 그림 */
+      { const BI = chBossI(n, d), bo = n !== CH_B_STG || d === 'h';   /* c679: 클리어 조건 + 보스 이름 · 오른쪽에 보스 그림 */
         h += `<div class="cd cl"><div class="tx"><div class="k">클리어 조건</div><div class="v">${chClrText(d, n)}</div>${bo ? `<div class="bn">${BI[0]}</div>` : ''}</div>${bo ? `<img src="${BI[2] === 'bbot' ? CH_BBOT_IMG : CH_BOSS_IMG[BI[2]] || CH_BOSS_IMG.tank}" alt="">` : ''}</div>`;   /* c1046: 보스 그림 다시 */   /* c1041: 보스 그림 대신 소탕 보상 돋보기 */ }
       const g = CH_CLR_G[d], got = cleared(key);
       h += `<div class="cd"><div class="rw ${got ? 'got' : ''}"><div class="lb">클리어 보상</div><div class="gi">${CH_GENE_I()}${g} · ${CH_TP_I(14)}${CH_TP_CLR} · ${CH_GEM_I(14)}${CH_GEM_CLR[d]}</div></div></div>`;
@@ -1225,7 +1226,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chLoadShow(k) {                       // c548: 맵을 만드는 동안 — 검은 화면 + '인간 세계에 침투 중...'   /* c553: + 그 맵 이야기 · 끝나면 [침투하기] */
     if (document.getElementById('ldx')) return;
     const st = document.createElement('style'); st.textContent = '#ldx{position:fixed;inset:0;z-index:2000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;font:800 18px system-ui,-apple-system,sans-serif;color:#cfc6dd;letter-spacing:2px}#ldx i{font-style:normal;display:inline-block;width:1.6em;text-align:left}#ldx i::after{content:"";animation:ldxd 1.2s steps(4) infinite}@keyframes ldxd{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}'; st.textContent += '#ldx .st{width:min(320px,84vw);font:600 15px/1.75 system-ui,-apple-system,sans-serif;color:#e8e2f0;letter-spacing:0;text-align:left;word-break:keep-all}#ldx .lw{height:52px;display:flex;align-items:center}#ldx .gl{width:min(320px,84vw);text-align:center;letter-spacing:0;display:flex;flex-direction:column;align-items:center}#ldx .gl .bi{width:180px;height:138px;object-fit:cover;border-radius:12px;border:2px solid #3a2020;margin-top:12px}#ldx .st{text-align:center!important}#ldx .gl .k{font:900 12px system-ui,sans-serif;color:#ffd34d;letter-spacing:1px;margin-top:14px}#ldx .gl .k:first-child{margin-top:0}#ldx .gl .v{font:900 24px system-ui,sans-serif;color:#fff;margin-top:4px}#ldx .gl .m{font:800 15px/1.6 system-ui,sans-serif;color:#e8ecf2;margin-top:4px}#ldx .st{color:#a9a2b8!important;padding-top:18px;border-top:1px solid #2a2433}#ldx .go{font:900 18px system-ui,sans-serif;color:#fff;background:#7a2fb0;border:0;border-radius:14px;padding:14px 46px;letter-spacing:2px;box-shadow:0 4px 14px rgba(160,70,230,0.45);animation:ldxin 0.3s ease-out}@keyframes ldxin{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:none}}'; document.head.appendChild(st);
-    const d = document.createElement('div'); d.id = 'ldx'; d.innerHTML = (k !== 't' && CH_STG >= 1 ? '<div class="gl"><div class="k">목표</div><div class="v">' + (CH_STG === 2 ? '메인 기지 점령' : chBossI(CH_STG, CH_DIF)[0] + ' 물리치기') + '</div>' + ((B) => '<img class="bi" src="' + (B[2] === 'bbot' ? CH_BBOT_IMG : CH_BOSS_IMG[B[2]] || CH_BOSS_IMG.tank) + '" alt="">')(chBossI(CH_STG, CH_DIF)) + '<div class="k">서브 미션</div>' + [0, 1].map((i) => '<div class="m">· ' + chMisTxt(CH_DIF, i) + '</div>').join('') + '</div>' : '') + (CH_STORY[k] ? '<div class="st">' + CH_STORY[k] + '</div>' : '') + '<div class="lw">인간 세계에 침투 중<i></i></div>';   /* c1051: 목표 · 서브 미션 → 이야기 */ document.body.appendChild(d); chLdxWait = true;
+    const d = document.createElement('div'); d.id = 'ldx'; d.innerHTML = (k !== 't' && CH_STG >= 1 ? '<div class="gl"><div class="k">목표</div><div class="v">' + (CH_STG === CH_B_STG ? '메인 기지 점령' : chBossI(CH_STG, CH_DIF)[0] + ' 물리치기') + '</div>' + ((B) => '<img class="bi" src="' + (B[2] === 'bbot' ? CH_BBOT_IMG : CH_BOSS_IMG[B[2]] || CH_BOSS_IMG.tank) + '" alt="">')(chBossI(CH_STG, CH_DIF)) + '<div class="k">서브 미션</div>' + [0, 1].map((i) => '<div class="m">· ' + chMisTxt(CH_DIF, i) + '</div>').join('') + '</div>' : '') + (CH_STORY[k] ? '<div class="st">' + CH_STORY[k] + '</div>' : '') + '<div class="lw">인간 세계에 침투 중<i></i></div>';   /* c1051: 목표 · 서브 미션 → 이야기 */ document.body.appendChild(d); chLdxWait = true;
   }
   const CH_PICK = window.__map || await new Promise((res0) => {
     const res = (v) => { chLoadShow(v === 't' ? 't' : CH_STG); setTimeout(() => res0(v), 80); };   // c548: 로딩 화면이 먼저 그려지고 나서 맵을 만든다
@@ -1236,7 +1237,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chOutgame((st, d) => { CH_STG = st; CH_DIF = d; res('m'); }, () => res('t'), anim);
   });
   const CH_RUN = CH_PICK === 'm' && !window.__noRun;
-  const CH_TYPEB = CH_RUN && CH_STG === 2;   /* c654: 거점 맵은 스테이지 2 */   // c539: 챕터 3 = Type B (세로로 긴 맵 · 북쪽 군사기지)   // c505: 본편 판 (스테이지 · 난이도 규칙)
+  const CH_TYPEB = CH_RUN && CH_STG === CH_B_STG;   /* c654: 거점 맵은 스테이지 2 */   // c539: 챕터 3 = Type B (세로로 긴 맵 · 북쪽 군사기지)   // c505: 본편 판 (스테이지 · 난이도 규칙)
   const CH_E7H = 0.93 * 0.95;   /* c563: 적 체력만 5% 더 (공격력은 0.93 그대로) */
   const CH_E7 = 0.93;   /* c560: 다시 7%로 */   /* c557: 7% → 10% (원래 값 기준) · 챕터 강화(CH_SK)는 이 값 위에 곱해진다 */   /* c555: 적 캐릭터 기본 체력 · 공격력 7% 낮춤 (드론 · 차량 제외, 튜토리얼 포함) */
   const CH_SK = CH_RUN ? 0.90 * 1.03 /* c1025: 3% ↑ */ * 1.03 /* c1027: 3% 더 */ * 0.97 /* c1033: 3% ↓ */ /* c1015: 스테이지 상승 없음 — 타입(A · B · …)을 같은 조건에서 맞춘다 */ : 1;   /* c1012: c1010의 5% 하향 취소 (0.90 · 1.07 · 1.24 · 1.41) */   /* c1006: 스테이지 1은 10% 낮게 · 스테이지마다 +17% (0.90 · 1.07 · 1.24 · 1.41) */   /* c1005: 0.95 + 0.15씩 (0.95 · 1.10 · 1.25 · 1.40) */   /* c666: 스테이지마다 +25% 고정 (1.0 · 1.25 · 1.5 · 1.75) */   /* c663: 2스테이지 +25% */   /* c654: 2스테이지 +20% · 그 뒤 +10%씩 (1.0 · 1.2 · 1.3 · 1.4) */   /* c544: 챕터마다 +10% (복리 아님 — 1.0 · 1.1 · 1.2 · 1.3) */   /* c522: 다시 +20%씩 (1.0 · 1.2 · 1.4) */   /* c521: 스테이지마다 +30% (1.0 · 1.3 · 1.6) */   // 스테이지 강화 — 적 체력 · 공격력 · 벽 · 사물 (보스 체력 제외)
@@ -9730,7 +9731,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       for (const sd of [-1, 1]) for (const wx of [-0.43, -0.05, 0.4]) car.g.add(mg(0.3, 0.17, wx * Lb, sd * (CAR_W / 2 + 0.005), 0x0d0f0b, -10), mg(0.12, 0.06, wx * Lb, sd * (CAR_W / 2 + 0.03), 0x4a4f44, -9));
       car.g.add(mg(Lb * 0.6, CAR_W * 0.84, -Lb * 0.15, 0, 0x302918, 0), mg(0.3, CAR_W * 0.9, Lb / 2 - 0.17, 0, 0x241f12, 1), mg(0.09, CAR_W * 0.66, Lb / 2 - 0.06, 0, 0x7fb4d6, 2));   // 짐칸 · 운전석 · 앞 창
     }
-    car.hpK *= CH_SK;   /* c1007: 보스 차량 체력도 스테이지 강화 (모양 · 패턴만 스테이지마다 따로) */ chCarObj(car, false); car.obj.oneBar = true; car.obj.hpBar.scale.y = 3 * 0.7; for (const m of car.obj.hpBar.children) m.renderOrder += UI_ME + 60 - UI;   // c185: 내 체력바만큼 굵게 · 내 것보다 위
+    car.hpK *= CH_SK * 1.15 /* c1057: 보스 체력 15% ↑ */;   /* c1007: 보스 차량 체력도 스테이지 강화 (모양 · 패턴만 스테이지마다 따로) */ chCarObj(car, false); car.obj.oneBar = true; car.obj.hpBar.scale.y = 3 * 0.7; for (const m of car.obj.hpBar.children) m.renderOrder += UI_ME + 60 - UI;   // c185: 내 체력바만큼 굵게 · 내 것보다 위
     Object.assign(car, { tkV: 1, atkT: 1, burstN: 0, burstT: 0, burstZ: null, dashAt: rand(10 * 2 / 3, 15 * 2 / 3), dashT: 0, tkPh: null, tkPhT: 0, tkSegs: [], scanT: 0, foe: null, shotT: -1, shotX: 0, shotZ: 0, rubBack: 0, rubCool: 0, crT: 0, goo: false, gooT: 0 }); if (car.dozer || car.dzl) car.dashAt /= 1.5;   /* c505 */   /* c436: 불도저는 돌진 1.5배 자주 */
     car.gun = { kind: 'tank', foot: car.foot };
     car.tracer = new THREE.Mesh(tracerGeo, new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, depthTest: false, depthWrite: false }));
@@ -12455,7 +12456,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chStory() {                          // c540: 맵마다 이야기 한 단락
     if (CH_TUT) return '차가운 수조 속에서 눈을 떴다. 몸이 예전 같지 않다. 나를 이렇게 만든 건 저 흰 가운의 인간들이다. 문을 부수고, 길을 막는 자는 모두 물어뜯어라. 이곳을 빠져나가는 것, 그게 복수의 시작이다.';
     return { 1: '실험실을 빠져나온 감염은 조용한 도시로 번지기 시작했다. 도시를 지키려 특공대가 몰려온다. 그들마저 우리 무리로 만들어라.',
-      2: '모든 병력은 북쪽 군사기지에서 나온다. 검문소를 넘어 기지 한가운데까지 밀고 들어가라. 그곳이 무너지면 군은 머리를 잃는다.',
+      2: '모든 병력은 북쪽 군사기지에서 나온다. 기지로 가는 길목의 도시를 삼키고, 막아서는 군대를 무너뜨려라.',
       3: '공장과 창고 너머로 감염이 퍼지자 군은 중장비를 앞세웠다. 벽을 밀고 들어오는 강철을 무너뜨리고 이 지구를 삼켜라.',
       4: '마지막 방어선, 국경 요새. 장갑차가 길을 막고 서 있다. 이곳만 넘으면 더는 우리를 막을 것이 없다.' }[CH_STG] || '';
   }
