@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1062</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1063</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3129,7 +3129,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && !c.police) { c.soft = true; c.sight *= CH_SOFT_SIGHT; }   // c84: 하양·노랑·주황 (빨강·분홍은 chVig·chBoss에서 되돌린다)
     if (c.soldier) c.sense = c.sight;    // v410: 군인은 경계 없이 시야 안이면 바로 싸움
     if (c.sniper) { c.evadeR = sniperEvadeR(); c.sight = SIGHT * 1.1; c.sense = c.sight;   /* v432: 시야(사거리) = 경찰의 1.1배 → 7.92칸 */   /* v404: 경찰과 차이를 절반으로 (1.5 → 1.25배, 9칸) */ if (CHAPTER) { c.snR0 = c.r; c.r = 0.83 /* c966: 저격수 콜라이더 반지름 0.83 · c942: 1.3배 */; c.snR = true; const rim = new THREE.Mesh(chSnRimGeo, chSnRimMat); rim.position.z = 0.002; c.mesh.add(rim); c.snRim = rim; }   /* c964: 빨간 테두리 */   /* c942: 저격수 콜라이더 1.3배 */ c.mark = new THREE.Sprite(diamondMat); c.mark.scale.set(0.5, 0.5, 1);   /* c938: 빨간 점 (번짐 포함 지름 0.5칸) */ /* v482: 테두리 + 십자 */ c.mark.renderOrder = UI; c.mark.visible = false; scene.add(c.mark); }   // v396: 저격수 시야 10.8칸 — 시야 안이면 경계 없이 바로 싸움
-    if (CHAPTER && !chNoMix)   /* c581 · c898: 경찰 30% → 샷건 (샷건 시점) · 군인 30% → 사각 (섞임 시점) */ { if (type === 'police' && chSgOn() && (chPolN += 0.2 /* c989: 진압 로봇 — 세 난이도 모두 10명 중 2 (c972: 2 · 3 · 4) */) >= 1 - 1e-9 /* c972: 소수 오차 */) { chPolN -= 1; chMakeSg(c); } /* c972: 군인 → 군사 로봇 섞임 없앰 */ }   // c436
+    if (CHAPTER && !chNoMix)   /* c581 · c898: 경찰 30% → 샷건 (샷건 시점) · 군인 30% → 사각 (섞임 시점) */ { if (type === 'police' && chSgOn() && (chPolN += 0.2 * chZoneHeat() /* c1063: 단락 열기 */ /* c989: 진압 로봇 — 세 난이도 모두 10명 중 2 (c972: 2 · 3 · 4) */) >= 1 - 1e-9 /* c972: 소수 오차 */) { chPolN -= 1; chMakeSg(c); } /* c972: 군인 → 군사 로봇 섞임 없앰 */ }   // c436
     c.flee = new THREE.Vector2();
     c.lastSeen = new THREE.Vector3();
     c.lastSeenSpeed = SPEED;
@@ -8808,6 +8808,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (let k = 0; k < 300; k++) { const [x, z] = edge(); if (ok(x, z, false)) return { x, z }; }
     const [x, z] = edge(); return { x, z };
   }
+  let chHeatC = 1, chHeatAt = -9;
+  function chZoneHeat() {   /* c1063: 내 단락 랜드마크 보물상자 획득률 70% → 1배 · 100% → 1.7배 (0.5초마다 다시 센다) */
+    if (!CH_RUN || !me) return 1; if (clock - chHeatAt < 0.5 && clock >= chHeatAt) return chHeatC; chHeatAt = clock;
+    const zi = chZoneAt(me.foot.x, me.foot.z); let n = 0, d = 0;
+    for (const B of buildings) { if (B.parent || !CH_LM.has(B.type) || !(B.safe || B.done)) continue; const bz = B.zone >= 0 ? B.zone : chZoneAt((B.x0 + B.x1) / 2, (B.z0 + B.z1) / 2); if (bz !== zi) continue; n++; if (B.done) d++; }
+    const f = n ? d / n : 0; return (chHeatC = f < 0.7 ? 1 : 1 + 0.7 * Math.min(1, (f - 0.7) / 0.3)); }
   function chDispatchTick(dt) {
     if (CH_TUT) return;   // c293: 튜토리얼은 출동 없음
     chCopTick();   // c189
@@ -8824,7 +8830,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const B of buildings) if (B.called === 1 && B.lost && CH_TWICE.has(B.type)) { B.called = 2; chGuardCar(B); }   // 두 번 출동하는 건물: 문이 부서진 뒤 안에 있던 사람이 한 명이라도 감염되면 한 번 더
     if (!stars || !isZombie(me)) return;      // ② 경보 출동
     if (stars !== chDispStage) { if (!chDispStage) chDispT = 0; chDispStage = stars; }
-    if (chDispT > 0) { chDispT -= dt; return; }
+    if (chDispT > 0) { chDispT -= dt * chZoneHeat() /* c1063 */; return; }
     const chCarK = 1 + 0.15 * (5 - stars) / 4; chDispT = CH_DISP_T[Math.min(CH_DISP_T.length, stars) - 1] / 1.15 + (CH_DIF === 'e' ? 2 : CH_DIF === 'h' ? -3 : 0) /* c972: 쉬움 +2초 · 어려움 -3초 */;   /* c962: 출동 간격 15% 빠르게 */   /* c891: 표 값 그대로 (c876 · c890 배율 뺌) */   /* c248: 수상함 28초 → 데프콘 22초 (사이는 1.5초씩) */
     const site = lastIncident ? lastIncident.clone() : new THREE.Vector2(me.foot.x, me.foot.z);
     const [lo, hi] = CH_DISP_N[Math.min(CH_DISP_N.length, stars) - 1], n0 = (lo + Math.floor(Math.random() * (hi - lo + 1))) /* c987: 어려움 1.2배도 없앰 — 세 난이도 같은 인원 (c986: 어려움 1.2) */ /* c972: 어려움 1.2배 없앰 (c959) */   /* c896: 섞임 뒤 1.25배 없앰 */, n = Math.floor(n0) + (Math.random() < n0 % 1 ? 1 : 0);   /* c581 */
