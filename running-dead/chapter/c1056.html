@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1055</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1056</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5704,7 +5704,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   stage.addEventListener('pointerup', release);
   stage.addEventListener('pointercancel', release);
   stage.addEventListener('lostpointercapture', release);
-  document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', (e) => { const t = e.target; if (t && t.closest && t.closest('.wlv')) return; e.preventDefault(); }, { passive: false });   /* c1056: 무기 단계 목록은 스크롤 */
 
   // ── 명령 컨트롤키 (이동 조이스틱 오른쪽 위의 작은 조이스틱): 누르고 있는 동안 내 발밑에 방향 화살표가 뜨고, 손가락을 돌리면 같이 돈다.
   //    카메라는 화살표 방향으로 살짝 옮겨 가고, 놓으면 화살표가 사라지고 카메라가 돌아온다. 이동 조이스틱과 같이 쓸 수 있다 (v98) ──
@@ -12667,7 +12667,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return `<div class="big" style="font-size:52px">${d.icon}</div><div class="t" style="margin-top:6px;font-size:21px">${d.name}</div>` +
       `<div class="ds" style="margin-top:12px;width:calc(100% - 44px);box-sizing:border-box"><div class="main" style="font-size:16px">${ITEM_TEXT[k][0]}</div>` +
       (fix ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15);font:600 14px/1.4 var(--font)"><div style="font:800 12px/1 var(--font);color:${col};margin-bottom:5px">기본 수치</div>${fix}</div>` : '') +
-      `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15)"><div style="font:800 12px/1 var(--font);color:${col};margin-bottom:7px">판 안 강화</div><div class="wlv" style="overflow-y:auto;-webkit-overflow-scrolling:touch;pointer-events:auto;touch-action:pan-y">${rows}</div></div></div>`;
+      `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15)"><div style="font:800 12px/1 var(--font);color:${col};margin-bottom:7px">판 안 강화</div><div class="wlv" style="overflow-y:auto;-webkit-overflow-scrolling:touch;pointer-events:auto;touch-action:pan-y;overscroll-behavior:contain">${rows}</div></div></div>`;
   }
   function showInfo(kind) {                   // 패시브 배지를 누르면 → 얻을 때 봤던 설명창 그대로 (닫기)
     if (!canMenu()) return;
