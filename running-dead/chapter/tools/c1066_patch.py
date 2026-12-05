@@ -1,0 +1,1 @@
+C1066_R = [('if (B.parent || !CH_LM.has(B.type) || !(B.safe || B.done)) continue;', 'if (B.parent || !(B.safe || B.done)) continue;   /* c1066: 보물상자가 있던 건물 전부 */'), ('/* c1063: 내 단락 랜드마크 보물상자 획득률', '/* c1066: 내 단락 보물상자(창고 · 집 · 랜드마크 전부) 획득률')]
