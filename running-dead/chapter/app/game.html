@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1022</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1023</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8237,7 +8237,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chPopBtn(k) { const el = (items.find((x) => x.kind === k) || {}).el; if (el) { el.classList.remove('pop'); el.getBoundingClientRect(); el.classList.add('pop'); } }
   function chDetShow(ov, k) {                  // c274: 카드를 누르면 확인 버튼 위에 자세한 설명 (검은 반투명 판을 한 겹 더)
     const el = ov.querySelector('.det'); if (!el || !ITEM[k]) return;
-    const n = lv(k), now = chHas(k) ? lvText(k) : `지금: ${statLine(k, 0)}` + chEuTail(k);   /* c698 */
+    const n = lv(k), now = `지금: ${statLine(k, chHas(k) ? n : 0)}`;   /* c1023: 다음 없음 */   /* c698 */
     el.innerHTML = `<div class="dn"><span class="di">${ITEM[k].icon}</span><span>${ITEM[k].name}</span></div><div class="dt">${CH_DETAIL[k] || ITEM_TEXT[k][0]}</div><div class="dl">${now}</div>`;
     el.classList.add('on'); void n;
   }
@@ -8533,7 +8533,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       shoes: ['나와 동료들의 이동속도 증가', '나와 동료들의 이동속도 증가', '나와 동료들의 이동속도 증가', (n) => `이동속도 +${chEuF(5 + 9 * (n * 5 / 6))}%`],
       catalyst: ['변이된 좀비들의 공격력과 체력 증가', '동료와 내가 변이됐을 때 공격력과 체력이 상승합니다.', '동료와 내가 변이됐을 때 공격력과 체력이 상승합니다.', (n) => `공격력·체력 +${chEuF(5 + 9 * (n * 5 / 6))}%`],
       blood: ['내 최대 체력 증가', '내 최대 체력 증가', '내 최대 체력 증가', (n) => `내 최대 체력 +${chEuF(12 + 17.6 * (n * 5 / 6))}%`],
-      revive: ['되살아남', '되살아납니다. 재사용까지 2분이 걸립니다. 강화하면 좀비와 함께 되살아나고 잠시 무적이 됩니다.', '체력이 가득 찬 채로 되살아납니다. 다시 쓰려면 재사용까지 2분이 걸립니다. 강화하면 되살아날 때 내 주변에 좀비가 함께 나타나고, 잠시 동안 피해를 입지 않습니다.', (n) => `쿨타임 2분` + (n >= 1 ? ` · 좀비 ${n + 2}마리 · 무적 ${3 + 1.5 * (n - 1)}초` : '')],   /* c1009: 쿨타임 50초 고정 · 강화 = 함께 되살아나는 좀비 (2단계 3마리 · 단계마다 +1) */
+      revive: ['되살아남', '되살아납니다. 재사용까지 2분이 걸립니다. 강화하면 좀비와 함께 되살아나고 잠시 무적이 됩니다.', '체력이 가득 찬 채로 되살아납니다. 다시 쓰려면 재사용까지 2분이 걸립니다. 강화하면 되살아날 때 내 주변에 좀비가 함께 나타나고, 잠시 동안 피해를 입지 않습니다.', (n) => n >= 1 ? `좀비 ${n + 2}마리 · 무적 ${3 + 1.5 * (n - 1)}초` : '혼자 부활 · 무적 없음'   /* c1023: 쿨타임 2분은 기본 수치 칸 */],   /* c1009: 쿨타임 50초 고정 · 강화 = 함께 되살아나는 좀비 (2단계 3마리 · 단계마다 +1) */
       teeth: ['감염 속도·회복량 증가', '인간을 덮쳐 감염시키는 시간이 줄고 체력 회복량이 늘어납니다.', '인간을 덮쳐 감염시키는 시간이 줄고 체력 회복량이 늘어납니다.', (n) => `감염 속도 +${Math.round(100 / 6 * (1 + (n * 5 / 6)))}% · 한 번 물 때 회복 ${chEuF(10 * (1 + (1 + (n * 5 / 6)) / 3))}%`]   /* c774 */,
       acid: ['동료가 죽으면서 폭발', '동료들이 전사할 때 폭발하며 산성피를 뿌립니다.', '동료들이 죽을 때 폭파하며 데미지를 입히고, 산성피에 묻은 적은 지속 데미지를 입습니다.', (n) => `터질 확률 ${chEuF(30 + 10 * (n * 5 / 6))}% · 폭파 데미지 ${Math.round(3 + 7 * (n * 5 / 6) / 5) * HPK}`],
       acidp: ['산성 도트 데미지 증가', '산성 피해를 입은 적이 더 강한 지속 데미지를 입습니다.', '산성 폭발과 산성 자폭 스위치가 주는 지속 피해가 강해집니다.', (n) => `산성 도트 +${chEuF(1 + (n * 5 / 6))}`],
@@ -12176,7 +12176,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     acqOpen = true; paused = true; stopInput();
     const d = ITEM[kind], ov = document.createElement('div');
     ov.id = 'acq'; ov.dataset.kind = kind;   // c224
-    ov.innerHTML = (CHAPTER && !d.passive ? `<div style="font:900 54px/1 var(--font);letter-spacing:3px;color:#ff4a3a;text-shadow:0 0 16px rgba(255,60,0,0.95),0 0 44px #ff2a00,0 4px 10px rgba(0,0,0,0.85);animation:wpnpop 0.45s ease-out both;margin-bottom:14px">무기 획득</div><div class="big">${d.icon}</div><div class="t" style="font-size:30px;color:#ffd34d">${d.name}</div>` : `<div class="big">${d.icon}</div><div class="t">${d.name} 획득</div>`) + `<div class="ds">${itemDesc(kind)}<div class="up">${lvText(kind)}</div></div>`;   /* c125 */   // 자세한 설명 (v226) — v265: 꾹 누르기 대신 [획득] 버튼
+    ov.innerHTML = (CHAPTER && !d.passive ? `<div style="font:900 54px/1 var(--font);letter-spacing:3px;color:#ff4a3a;text-shadow:0 0 16px rgba(255,60,0,0.95),0 0 44px #ff2a00,0 4px 10px rgba(0,0,0,0.85);animation:wpnpop 0.45s ease-out both;margin-bottom:14px">무기 획득</div><div class="big">${d.icon}</div><div class="t" style="font-size:30px;color:#ffd34d">${d.name}</div>` : `<div class="big">${d.icon}</div><div class="t">${d.name} 획득</div>`) + `<div class="ds">${itemDesc(kind)}<div class="up">${CHAPTER ? '지금: ' + statLine(kind, lv(kind)) : lvText(kind)}</div></div>`;   /* c1023: 획득창은 지금만 */   /* c125 */   // 자세한 설명 (v226) — v265: 꾹 누르기 대신 [획득] 버튼
     stage.appendChild(ov);
     (CHAPTER && (!d.passive || kind === 'bag') && chCanDis(kind) ? chTwoOk : tapOk)(ov, '획득', () => {                 // v265 · c224: 다른 무기가 있으면 획득/분해: 조이스틱 자리 [획득] 버튼을 한 번 누르면
       if (ov.dataset.done) return;
@@ -12559,7 +12559,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   pauseEl.addEventListener('pointerdown', (e) => e.stopPropagation());
   pauseEl.addEventListener('click', togglePause);
-  function chWpFix(k) {                       // c1022: 판 안에서 안 변하는 수치 [이름, 값] — 쿨타임 · 장탄 · 아웃게임 강화(연 것만)
+  function chWpFix(k) {                       // c1022:
+    if (ITEM[k].passive) return k === 'revive' ? [['쿨타임', '2분'], ['부활 체력', '가득']] : [];   // c1023: 장비 — 판 안에서 안 변하는 것 판 안에서 안 변하는 수치 [이름, 값] — 쿨타임 · 장탄 · 아웃게임 강화(연 것만)
     const s = (v) => chEuF(v) + '초', E = (id) => chEu(id), P = (id, a, b) => chEuF(chEuNew(id, a, b)), R = [];
     if (k === 'awaken') R.push(['가득 충전', s(40 * (1 - bookCut()))], ['회복', '최대 체력의 최대 20%']);
     else R.push([k === 'taser' || k === 'mutate' ? '쿨타임 (한 발)' : '쿨타임', s(itemReload(k))]);
@@ -12577,14 +12578,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const rows = Array.from({ length: mx + 1 }, (_, i) => `<div class="${i === n ? 'on' : ''}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 0 5px;border-radius:9px;${i === n ? 'background:rgba(95,211,143,.16);box-shadow:inset 0 0 0 2px #5fd38f' : 'background:rgba(255,255,255,.05)'};${i < n ? 'opacity:.5' : ''}"><span style="flex:none;width:46px;font:800 13px/1.2 var(--font);color:${i === n ? '#5fd38f' : '#9aa6b8'}">${i ? i + '단계' : '처음'}</span><span style="font:700 14px/1.35 var(--font);color:#fff">${CH_STAT[k] ? CH_STAT[k](i) : statLine(k, i)}</span></div>`).join('');
     return `<div class="big" style="font-size:52px">${d.icon}</div><div class="t" style="margin-top:6px;font-size:21px">${d.name}</div>` +
       `<div class="ds" style="margin-top:12px;width:calc(100% - 44px);box-sizing:border-box"><div class="main" style="font-size:16px">${ITEM_TEXT[k][0]}</div>` +
-      `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15);font:600 14px/1.4 var(--font)"><div style="font:800 12px/1 var(--font);color:${col};margin-bottom:5px">기본 수치</div>${fix}</div>` +
+      (fix ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15);font:600 14px/1.4 var(--font)"><div style="font:800 12px/1 var(--font);color:${col};margin-bottom:5px">기본 수치</div>${fix}</div>` : '') +
       `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15)"><div style="font:800 12px/1 var(--font);color:${col};margin-bottom:7px">판 안 강화</div><div class="wlv" style="overflow-y:auto;-webkit-overflow-scrolling:touch;pointer-events:auto;touch-action:pan-y">${rows}</div></div></div>`;
   }
   function showInfo(kind) {                   // 패시브 배지를 누르면 → 얻을 때 봤던 설명창 그대로 (닫기)
     if (!canMenu()) return;
     const d = ITEM[kind], ov = document.createElement('div');
     ov.id = 'acq'; ov.className = 'info';
-    if (CHAPTER && !d.passive) { ov.innerHTML = chWpInfo(kind); ov.style.paddingTop = 'calc(5% + env(safe-area-inset-top, 0px))'; openMenu(ov, '닫기'); { const w = ov.querySelector('.wlv'), b = ov.querySelector('.okBtn'); if (w && b) w.style.maxHeight = Math.max(110, b.getBoundingClientRect().top - 30 - w.getBoundingClientRect().top) + 'px'; const cur = w && w.querySelector('.on'); if (cur) w.scrollTop = cur.offsetTop - w.offsetTop - (w.clientHeight - cur.offsetHeight) / 2; } return; }   // c1022: 무기
+    if (CHAPTER) { ov.innerHTML = chWpInfo(kind);   /* c1023: 장비도 */ ov.style.paddingTop = 'calc(5% + env(safe-area-inset-top, 0px))'; openMenu(ov, '닫기'); { const w = ov.querySelector('.wlv'), b = ov.querySelector('.okBtn'); if (w && b) w.style.maxHeight = Math.max(110, b.getBoundingClientRect().top - 30 - w.getBoundingClientRect().top) + 'px'; const cur = w && w.querySelector('.on'); if (cur) w.scrollTop = cur.offsetTop - w.offsetTop - (w.clientHeight - cur.offsetHeight) / 2; } return; }   // c1022: 무기
     ov.innerHTML = `<div class="big">${d.icon}</div><div class="t">${d.name}</div><div class="ds">${itemDesc(kind)}<div class="up">${lvText(kind)}</div></div>`;   // v344: 지금 수치와 다음 강화 수치
     openMenu(ov, '닫기');
   }
