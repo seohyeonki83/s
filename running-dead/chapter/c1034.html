@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1033</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1034</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5427,7 +5427,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function draw(dt) {
     const eyes = bodies.filter((b) => isZombie(b) || b === me);
-    if (CH_TUT) { chFogTick(eyes); chTutFx(); }   // c290 · c296   // 시야 = 나 + 동료 좀비 전부 (내가 죽어도 마지막 자리 시야는 남는다)
+    if (CH_TUT) { chFogTick(eyes); chTutFx(); chTutHintTick(); }   /* c1034 */   // c290 · c296   // 시야 = 나 + 동료 좀비 전부 (내가 죽어도 마지막 자리 시야는 남는다)
     eyeMaxR = 0; for (const z of eyes) if (z.sense > eyeMaxR) eyeMaxR = z.sense;
     let eX0 = Infinity, eZ0 = Infinity, eX1 = -Infinity, eZ1 = -Infinity; const eyeSp = new Set(); chDrawN++;   // c154
     for (const z of eyes) { const s = z.sense; if (z.foot.x - s < eX0) eX0 = z.foot.x - s; if (z.foot.x + s > eX1) eX1 = z.foot.x + s; if (z.foot.z - s < eZ0) eZ0 = z.foot.z - s; if (z.foot.z + s > eZ1) eZ1 = z.foot.z + s; if (z.space) { eyeSp.add(z.space); if (z.space.parent) eyeSp.add(z.space.parent); } }
@@ -5803,7 +5803,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     trickleT = TRICKLE_T; stimT = 0; reviveT = 0; chRevN = 0; chInvT = 0; chFuryT = 0;   /* c1009 */ rageT = 0; dispatchN = 0; for (const z of stimmed) scene.remove(z.flame); stimmed.length = 0;   // v355 · v369
     level = 0; xp = 0; pendingLv = 0; lvOpen = false; victoryOn = false; hasVest = false;
     vestEl = null;
-    for (const el of stage.querySelectorAll('#pick, #win, #tut, #goal, .okBtn')) el.remove();
+    for (const el of stage.querySelectorAll('#pick, #win, #tut, #goal, .okBtn, #tutHint')) el.remove();   /* c1034 */
     hiOff();
     rankNext = 0; rankAnim = false; fxQueue.length = 0; curFx = null; fxGapUntil = 0; fxBusyPrev = false; starsQueued = 0; lvQueued = 0; teamsSpawned = 0; teamsAnnounced = 0; squadAnim = false; for (const el of stage.querySelectorAll('.rank')) el.remove();   // v278: 칭호도 판마다 처음부터
     goalShown = false; tutOpen = false; spawnFrames = 0; mmBang = false; camAnim = null; tutQueue.length = 0; for (const k of Object.keys(tutSeen)) delete tutSeen[k];   // 튜토리얼도 판마다 처음부터 (v202)
@@ -11074,6 +11074,17 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (ch) F.tex.needsUpdate = true;
   }
   const chTutArrowTex = chTexOf(96, 80, (g) => { g.beginPath(); g.moveTo(10, 10); g.lineTo(86, 10); g.lineTo(48, 70); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.stroke(); g.fillStyle = '#ffffff'; g.fill(); });   // c296: 얻을 수 있는 곳 표시 — 하얀 세모
+  function chTutHintShow() {                   // c1034: 튜토리얼 첫 안내 — 박스 벽 토막이 하나라도 부서질 때까지 위쪽에 떠 있다
+    if (document.getElementById('tutHint')) return;
+    const el = document.createElement('div'); el.id = 'tutHint'; el.innerHTML = '벽 근처에서 손가락을 떼어<br>벽을 부수세요';
+    Object.assign(el.style, { position: 'absolute', left: '50%', top: '120px', transform: 'translateX(-50%)', zIndex: '20', width: 'max-content', maxWidth: '88vw', textAlign: 'center', font: '900 20px/1.4 system-ui,sans-serif', color: '#fff', textShadow: '0 0 12px rgba(180,78,230,0.8), 0 2px 4px #000', pointerEvents: 'none', wordBreak: 'keep-all', opacity: '0', transition: 'opacity 0.4s' });
+    stage.appendChild(el); el.getBoundingClientRect(); el.style.opacity = '1';
+  }
+  function chTutHintTick() {                   // c1034
+    const el = document.getElementById('tutHint'); if (!el || el.dataset.done) return;
+    if (!chWallObjs.some((o) => o.dead && o.B && o.B.type === 'box')) return;
+    el.dataset.done = '1'; el.style.opacity = '0'; setTimeout(() => el.remove(), 450);
+  }
   function chTutFx() {                         // c296: 좀비 수조 — 뒤에서 빛이 깜빡이고 머리 위 하얀 세모가 위아래로
     const t = performance.now() / 1000;
     for (const b of chProps) { if ((b.prop !== 'zvat' && b.prop !== 'hvat' && b.prop !== 'avat') || b.dead || !bodies.includes(b)) continue;
@@ -12358,6 +12369,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       4: '마지막 방어선, 국경 요새. 장갑차가 길을 막고 서 있다. 이곳만 넘으면 더는 우리를 막을 것이 없다.' }[CH_STG] || '';
   }
   function showGoal() {                       // 시작 목표 — 위쪽에 크게, [확인]을 누를 때까지 멈춰 있다 (v218)
+    if (CH_TUT) { goalShown = true; mmBang = true; chTutHintShow(); return; }   /* c1034: 튜토리얼은 확인 창 없이 위쪽 안내 글 */
     goalShown = true; tutOpen = true; paused = true; stopInput();
     if (CH_RUN) { stage.classList.add('misHide'); const st = document.createElement('style'); st.textContent = '#stage.misHide #chmis{opacity:0!important}'; document.head.appendChild(st); }   /* c731: 왼쪽 위 서브 미션은 박히는 순간 처음 나타난다 */
     const dim = document.createElement('div');   // 목표 뜰 때 바탕 어둡게 (v216)
