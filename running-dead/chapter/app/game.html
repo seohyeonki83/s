@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1068</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1069</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7003,7 +7003,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function enterLured(c) { c.diaF = CHAPTER && chBr.cash === 'dia' && c.maxHp > 0 && Math.random() < chBrR('cash', 'dia') / 6;   /* c429: 다이아몬드 — 싸우는 쪽으로 바뀔 확률 */ c.state = 'lured'; c.lureAlert = false; c.foe = null; c.locked = false; c.lureHit = 0; c.pickT = 0; c.lureT = 0; }
   function luredStep(c, dt) {                 // 유혹: 좀비는 안 보고 가장 가까운 돈다발로 달려간다. 닿으면 돈다발이 사라진다
-    if ((c.lureT = (c.lureT || 0) + dt) >= (c.robot ? (c.robotLure || 0) : chLureT() * chLingK()) * chLureK(c) /* c844 */   /* c592: 현금 강화 — 유혹 저항력 */) {   /* c139: 유혹 시간 — 저격수·군인 80% · 경찰 50% 짧다 */   /* v516: 군인·저격수 0.7초, 경찰 1.5초 */ c.state = 'normal'; c.ignoreCash = new Set(cashes); enterNormal(c); return; }   // v456: 군인·저격수는 최대 1.5초만 홀린다
+    if ((c.lureT = (c.lureT || 0) + dt) >= (c.robot && !c.tzM /* c1069: 팀 Z 군사 로봇은 사람처럼 홀린다 */ ? (c.robotLure || 0) : chLureT() * chLingK()) * chLureK(c) /* c844 */   /* c592: 현금 강화 — 유혹 저항력 */) {   /* c139: 유혹 시간 — 저격수·군인 80% · 경찰 50% 짧다 */   /* v516: 군인·저격수 0.7초, 경찰 1.5초 */ c.state = 'normal'; c.ignoreCash = new Set(cashes); enterNormal(c); return; }   // v456: 군인·저격수는 최대 1.5초만 홀린다
     if (CHAPTER && chBr.cash === 'dia' && c.diaF && c.maxHp > 0 && c.hp > 0 && chDiaFight(c, dt)) return;   // c427: 다이아몬드 — 근접형은 싸우는 중 (원거리는 쏘고 아래로 — 다이아몬드 쪽으로)
     const s = seeCash(c, SIGHT * cashK());
     if (!s) { enterNormal(c); return; }      // 볼 수 있는 돈다발이 없으면 유혹 끝
@@ -8835,7 +8835,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const [x, z] = edge(); return { x, z };
   }
 
-  // ── c1067 · c1068: 팀 Z — 내 단락 보물상자 70% 파괴 → 그 수의 70%만큼 팀 (바리케이트 3 부채꼴 + 터렛 3). 속도 = 나의 2/10 · 나·동료가 안 볼 때만 스폰 · 이동 · 회전 ──
+  // ── c1067 · c1068: 팀 Z — 내 단락 보물상자 90% 파괴 → 그 수의 50%만큼 팀 (나에게서 먼 건물들) (바리케이트 3 부채꼴 + 터렛 2 + 군사 로봇 1 + 군인 2). 속도 = 나의 2/10 · 나·동료가 안 볼 때만 스폰 · 이동 · 회전 ──
   let chTz = { zones: {}, teams: [], fAt: -9, F: null }; const chTzQ = [];
   const CH_TZ_R = 2.5, CH_TZ_A = 0.62, CH_TZ_CELL = 2, CH_TZ_HOLD = 6;
   function chTzFrac(zi) { let n = 0, d = 0; const L = [];
@@ -8856,13 +8856,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return { x: px + nx * 4, z: pz + nz * 4 };
   }
   function chTzTrigger(zi) {
-    const { n, d, L } = chTzFrac(zi); if (!n || d / n < 0.7 - 1e-9) return;
-    chTz.zones[zi] = true; const k = Math.max(1, Math.round(n * 0.7)), pick = [];
-    let far = null, fd = -1; for (const B of L) { const q = Math.hypot((B.x0 + B.x1) / 2 - me.foot.x, (B.z0 + B.z1) / 2 - me.foot.z); if (q > fd) { fd = q; far = B; } }
-    if (far) pick.push(far);
-    while (pick.length < Math.min(k, L.length)) { let bb = null, bd = -1;   // 가장 먼 점 고르기 — 고르게
-      for (const B of L) { if (pick.includes(B)) continue; const cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2; const q = Math.min(...pick.map((P) => Math.hypot((P.x0 + P.x1) / 2 - cx, (P.z0 + P.z1) / 2 - cz))); if (q > bd) { bd = q; bb = B; } }
-      pick.push(bb); }
+    const { n, d, L } = chTzFrac(zi); if (!n || d / n < 0.9 - 1e-9) return;   /* c1069: 90% */
+    chTz.zones[zi] = true; const k = Math.max(1, Math.round(n * 0.5)), dm = (B) => Math.hypot((B.x0 + B.x1) / 2 - me.foot.x, (B.z0 + B.z1) / 2 - me.foot.z);   /* c1069: 50% — 가까운 건물부터 뺀다 */
+    const pick = L.slice().sort((A, B) => dm(B) - dm(A)).slice(0, k);
     for (let i = 0; i < k; i++) { const h = chTzHome(pick[i % pick.length]); chTz.teams.push({ home: h, x: h.x, z: h.z, f: 0, a: CH_TZ_A, cars: [], men: [], up: false, zi }); }
   }
   function chTzPlace(T) {                      // 팀 모양 그대로 옮긴다 (바리케이트 부채꼴 · 뒤에 사람)
@@ -8870,16 +8866,21 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     T.cars.forEach((car, i) => { if (car.wreck) return; const a = T.f + (i - 1) * T.a, x = T.x + Math.cos(a) * CH_TZ_R, z = T.z + Math.sin(a) * CH_TZ_R, h = a + Math.PI / 2;
       car.x = x; car.z = z; car.h = h; car.vx = car.vz = 0; car.foot.set(x, 0, z); if (car.obj) car.obj.foot.set(x, 0, z); car.g.position.set(x, 0.05, z); car.g.rotation.y = -h; });
     for (const c of T.men) { if (!chTzLive(c)) continue; const x = T.x + ux * c.tzU + vx * c.tzV, z = T.z + uz * c.tzU + vz * c.tzV;
+      if (c.tzM) { const hx = c.hold.x, hz = c.hold.z; c.hold.x = x; c.hold.z = z; const A = c.post; A.x0 = x - 0.7; A.z0 = z - 0.7; A.x1 = x + 0.7; A.z1 = z + 0.7; c.area = A;
+        if (c.state === 'normal' && !c.recall && Math.hypot(c.foot.x - hx, c.foot.z - hz) <= CH_HOLD_NEAR + 0.3) { c.foot.x = x; c.foot.z = z; c.px = x; c.pz = z; if (c.vel) c.vel.set(0, 0); c.goal = null; }   // 자리에 있던 사람은 팀과 같이 옮긴다
+        continue; }
       c.foot.x = x; c.foot.z = z; c.px = x; c.pz = z; c.pin = [x, z]; if (c.vel) c.vel.set(0, 0); }
   }
   const chTzLive = (c) => c.kind === 'citizen' && !c.dead && chExists(c);
-  const CH_TZ_MEN = [['tur', -0.4, -1.5], ['tur', -0.4, 0], ['tur', -0.4, 1.5]];   // c1068: 터렛 3대 — 바리케이트 부채꼴 뒤
+  const CH_TZ_MEN = [['tur', -0.4, -1.5], ['robot', -0.4, 0], ['tur', -0.4, 1.5], ['soldier', -1.7, -0.8], ['soldier', -1.7, 0.8]];   // c1069: 터렛 2 (양옆) · 군사 로봇 (가운데) · 군인 2 (뒤)
   function chTzSpawn(T) {
     T.x = T.home.x; T.z = T.home.z; T.f = Math.atan2(me.foot.z - T.z, me.foot.x - T.x); T.a = CH_TZ_A; T.up = true; T.cars = []; T.men = [];
     for (let i = 0; i < 3; i++) { const car = chParked(T.x, T.z, 0, true); car.tz = T; T.cars.push(car); }
     chNoMix = true;
-    for (const [, u, v] of CH_TZ_MEN) { const c = addCitizen(T.x, T.z, square(T.x, T.z), 'soldier'); chMakeTurret(c);
-      c.tz = T; c.tzU = u; c.tzV = v; c.fixed = true; c.noLure = true; c.met = true; c.sleep = false; T.men.push(c); }
+    for (const [t, u, v] of CH_TZ_MEN) { const c = addCitizen(T.x, T.z, square(T.x, T.z), t === 'robot' ? 'robot' : 'soldier'); c.tz = T; c.tzU = u; c.tzV = v; c.met = true; c.sleep = false;
+      if (t === 'tur') { chMakeTurret(c); c.fixed = true; c.noLure = true; }
+      else { c.noLure = false; c.gar = true; c.noMaster = true; c.master = null; c.hold = { x: T.x, z: T.z }; c.post = c.area = { x0: 0, z0: 0, x1: 0, z1: 0 }; c.tzM = true; }   // 사수지역 = 바리케이트 뒤 자기 자리 (유혹되면 갔다가 돌아온다)
+      T.men.push(c); }
     chNoMix = false;
     chTzFit(T); chTzPlace(T);
   }
@@ -8917,7 +8918,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (clock - chTz.fAt > 0.6 || clock < chTz.fAt) { chTz.fAt = clock; chTz.F = chTzField(); }
     const F = chTz.F, sp = me.speed * 0.2;
     for (const T of chTz.teams) {
-      if (T.up) { T.men = T.men.filter(chTzLive); for (const c of T.men) if (c.state !== 'held') c.fixed = true;
+      if (T.up) { T.men = T.men.filter(chTzLive); for (const c of T.men) if (c.turret && c.state !== 'held') c.fixed = true;
         if (!T.men.length) { T.up = false; for (const car of T.cars) car.tz = null; T.cars = []; } }   // 인원 전멸 → 바리케이트는 그 자리에 두고 다시 스폰 대기
       if (!T.up) { if (!chTzSeen(T.home.x, T.home.z, 4)) chTzSpawn(T); continue; }
       if (chTzSeen(T.x, T.z, CH_TZ_R + 1.5) || T.men.some((c) => c.state === 'held')) continue;   // 보이면 이동 · 회전 멈춤
