@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1053</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1054</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -993,11 +993,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const gcInfo = () => {   /* c1051: 뽑기 정보 — 확률표 · 합성에 필요한 장수 */
       const gr = (i) => `<b style="color:${CH_GR[i].col}">${CH_GR[i].nm}</b>`, pct = (v) => (v ? (+v.toFixed(2)) + '%' : '-'), N1 = [1]; for (let i = 0; i < 4; i++) N1.push(N1[i] * CH_MG[i]);
       const o = swPop(`<div class="t">뽑기 정보</div>` +
-        `<div class="gh">뽑기 1번 · ${CH_GEM_I(15)}${CH_GC_COST}</div><div class="gl">무기 카드 ${CH_GC_N}장 + 강화제 1종 1~5개</div>` +
-        `<div class="gh">카드 1장 등급 확률</div><table class="gt"><tr><th>등급</th><th>확률</th></tr>${CH_GR.map((g, i) => `<tr><td>${gr(i)}</td><td>${CH_GC_P[i] ? pct(CH_GC_P[i]) : '<small>합성으로만</small>'}</td></tr>`).join('')}</table>` +
-        `<div class="gh">무기 종류</div><div class="gl">${CH_WP_K.length}종 중 하나 · 각 ${pct(100 / CH_WP_K.length)}</div><div class="gw">${CH_WP_K.map((k) => `<span>${chWpImg(k, 0, 34)}<small>${CH_ENH[k].wp}</small></span>`).join('')}</div>` +
-        `<div class="gh">합성 (같은 무기 · 모이면 자동)</div><table class="gt"><tr><th>재료</th><th></th><th>결과</th><th>일반 카드로</th></tr>${[0, 1, 2, 3].map((i) => `<tr><td>${gr(i)} ${CH_MG[i]}장</td><td>→</td><td>${gr(i + 1)} 1장</td><td>${N1[i + 1]}장</td></tr>`).join('')}</table>` +
-        `<div class="gh">강화제</div><div class="gl">6종 중 1종 · 각 ${pct(100 / 6)} · 1~5개 (각 20%)</div><div class="gw e">${CH_EU_TABS.map((k) => chEnhImg(k, 24)).join('')}</div>`);
+        `<div class="gh">합성 (같은 무기끼리 자동)</div><table class="gt">${[0, 1, 2, 3].map((i) => `<tr><td>${gr(i)} ${CH_MG[i]}장</td><td>→</td><td>${gr(i + 1)} 1장</td></tr>`).join('')}</table>`);
       o.querySelector('.bx').classList.add('gi2'); };
     const gcPull = () => {   /* c843 · c847: 5개 — 캡슐이 흔들리다(가장 좋은 등급 색으로 물듦) 펑 · 빛줄기 속에 카드 5장이 차례로 */
       if (gcBusy) return; if (!CH_GC_FREE && (CH_SV.gem || 0) < CH_GC_COST) return; gcBusy = true; if (!CH_GC_FREE) CH_SV.gem -= CH_GC_COST;
