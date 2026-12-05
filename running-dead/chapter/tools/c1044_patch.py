@@ -1,0 +1,1 @@
+C1044_R = [('서브 미션 완료<small>${i}개</small></th>`', '서브 미션 완료<small class="dm">${CH_DIA(i >= 1, 18)}${CH_DIA(i >= 2, 18)}</small></th>`'), ('#outg .gof:empty{display:none}', '#outg .gof:empty{display:none}\n#outg .swp th small.dm{display:flex;justify-content:center;gap:6px;margin-top:6px}')]
