@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1063</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1064</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -4223,7 +4223,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   //   여러 그룹을 이어 붙인 큰 월드는 그룹 하나 크기(mmRef)를 기준 배율로 쓴다. 누르면 지도 전체 (c18)
   const MM_SIDE = 88, MM_ZOOM = 1, MM_REF_S = CHAPTER && CH_MAP.mmRef ? Math.min(88 / CH_MAP.mmRef.w, 107 / CH_MAP.mmRef.h) : MM_S, MM_VIEW = MM_SIDE / (MM_REF_S * MM_ZOOM);
   const MM_SW = CHAPTER ? MM_SIDE : MM_CW, MM_SH = CHAPTER ? MM_SIDE : MM_CH;   // 작게 볼 때 크기
-  let mmWin = null;                           // 작게 볼 때 비추는 창 {x0, z0, V} (크게 볼 때는 null)
+  let mmWin = null, mmBV = null, mmVK = '', mmZ = 1, mmCX = 0, mmCZ = 0;   /* c1064: 큰 지도 확대 배율 · 가운데 */                           // 작게 볼 때 비추는 창 {x0, z0, V} (크게 볼 때는 null)
   const MM_CELL = 2;                          // 가 본 곳 기록 칸 (유닛)
   const mmW = Math.ceil((MM.x1 - MM.x0) / MM_CELL), mmH = Math.ceil((MM.z1 - MM.z0) / MM_CELL);
   const explored = new Uint8Array(mmW * mmH); // 1 = 한 번이라도 좀비 시야에 들어온 칸
@@ -4284,13 +4284,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return P;
   }
   function chMinimap(eyes, W, H, X, Z, sx, sz) {
-    const u = sx / MM_REF_S;                   // c18 · c404: 그림 한 칸 크기 — 지도가 확대된 만큼 아이콘·내 점도 같은 비율로 커진다 (기준 = 전에 지도 전체를 비추던 배율)
+    const u = mmBV ? sx / Math.sqrt(mmBV.z) / MM_REF_S /* c1064: 확대하면 아이콘은 √배만 */ : sx / MM_REF_S;                   // c18 · c404: 그림 한 칸 크기 — 지도가 확대된 만큼 아이콘·내 점도 같은 비율로 커진다 (기준 = 전에 지도 전체를 비추던 배율)
     const win = mmWin, mw = MM.x1 - MM.x0, mh = MM.z1 - MM.z0;
     const ls = win ? Math.min(sx, Math.sqrt(2.2e6 / (mw * mh))) : sx, lz = win ? ls : sz, lw = win ? Math.max(1, Math.round(mw * ls)) : W, lh = win ? Math.max(1, Math.round(mh * lz)) : H;   // 창으로 볼 때는 지도 전체를 그 배율로 한 번 그려 두고 내 둘레만 잘라 쓴다
     let L = win ? chLayW : chLayF;
-    if (!L || L.w !== lw || L.h !== lh) {       // c18: 크기가 바뀌면 바탕 그림을 그 크기로 새로 만든다
+    if (!L || L.w !== lw || L.h !== lh || L.key !== mmVK) {       // c18: 크기가 바뀌면 바탕 그림을 그 크기로 새로 만든다
       const LX = win ? (x) => (x - MM.x0) * ls : X, LZ = win ? (z) => (z - MM.z0) * lz : Z;
-      L = { w: lw, h: lh, dim: chLayer(lw, lh, LX, LZ, ls, lz, '#303036', '#27272c', '#141417', '#1b1b20', '#1a2a1a', '#14283a', '#3a342c'),     // 안개 속
+      L = { key: mmVK, w: lw, h: lh, dim: chLayer(lw, lh, LX, LZ, ls, lz, '#303036', '#27272c', '#141417', '#1b1b20', '#1a2a1a', '#14283a', '#3a342c'),     // 안개 속
         lit: chLayer(lw, lh, LX, LZ, ls, lz, '#9c9ca4', '#85858d', '#3a3a42', '#4c4c56', '#4f7447', '#3d82b6', '#a8957b') };     // 지금 보이는 곳
       if (win) chLayW = L; else chLayF = L;
     }
@@ -4305,7 +4305,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const g = mmCtx, m = chMask.getContext('2d');
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);                         // 못 가 본 곳 = 새까맣게
     m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, W, H); put(m, chDim, lw / mw, lh / mh);
-    m.globalCompositeOperation = 'destination-in'; m.imageSmoothingEnabled = true; if (win) put(m, mmFog, 1 / MM_CELL, 1 / MM_CELL); else m.drawImage(mmFog, 0, 0, W, H);   // 가 본 칸만 남긴다
+    m.globalCompositeOperation = 'destination-in'; m.imageSmoothingEnabled = true; if (win) put(m, mmFog, 1 / MM_CELL, 1 / MM_CELL); else if (mmBV) m.drawImage(mmFog, (mmBV.x0 - MM.x0) / MM_CELL, (mmBV.z0 - MM.z0) / MM_CELL, mmBV.Vx / MM_CELL, mmBV.Vz / MM_CELL, 0, 0, W, H); else m.drawImage(mmFog, 0, 0, W, H);   // 가 본 칸만 남긴다
     g.drawImage(chMask, 0, 0);                                            // 가 본 곳 = 안개
     g.save(); g.beginPath();
     for (const z of eyes) { if (!isZombie(z)) continue; const cx = X(z.foot.x), cz = Z(z.foot.z), r = z.sense * sx; if (cx + r < 0 || cx - r > W || cz + r < 0 || cz - r > H) continue; g.moveTo(cx + r, cz); g.arc(cx, cz, r, 0, Math.PI * 2); }
@@ -4319,7 +4319,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         for (let cz = cz0; cz <= cz1 && !B.found; cz++) for (let cx = cx0; cx <= cx1; cx++) if (explored[cz * mmW + cx]) { B.found = true; break; }
       }
       if (!B.found || (B.done ? 0 : B.type === 'store' ? 1 : 2) !== pass) continue;
-      if (win) { const ix = X((B.x0 + B.x1) / 2) - szB / 2, iz = Z((B.z0 + B.z1) / 2) - szB / 2; if (ix < W && iz < H && ix > -szB && iz > -szB) g.drawImage(CH_ICON[B.done ? 'x' : B.type], ix, iz, szB, szB); }   /* c404: 창으로 볼 때는 제자리에 (창 밖이면 안 그린다) */
+      if (win || mmBV) { const ix = X((B.x0 + B.x1) / 2) - szB / 2, iz = Z((B.z0 + B.z1) / 2) - szB / 2; if (ix < W && iz < H && ix > -szB && iz > -szB) g.drawImage(CH_ICON[B.done ? 'x' : B.type], ix, iz, szB, szB); }   /* c404: 창으로 볼 때는 제자리에 (창 밖이면 안 그린다) */
       else g.drawImage(CH_ICON[B.done ? 'x' : B.type], Math.max(0, Math.min(W - szB, X((B.x0 + B.x1) / 2) - szB / 2)), Math.max(0, Math.min(H - szB, Z((B.z0 + B.z1) / 2) - szB / 2)), szB, szB);   // 가장자리 건물은 미니맵 안쪽으로 당겨서 잘리지 않게
     }
     for (const B of buildings) if (B.type === 'house' && B.taken) { const s = szB / 3; g.drawImage(CH_ICON.x, X((B.x0 + B.x1) / 2) - s / 2, Z((B.z0 + B.z1) / 2) - s / 2, s, s); }   // c56: 점령한 집 = 3분의 1 크기 X (지붕엔 표시 없음)
@@ -4359,6 +4359,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   // ── c18: 미니맵을 누르면 화면 한가운데에 크게, 다시 누르면 제자리로. 보여 주는 내용은 같다 (크게 볼 때는 그 크기로 새로 그려서 또렷하게) ──
   let mmBig = false, mmPaused = false;   // c499
+  function mmClamp() { const Vx = (MM.x1 - MM.x0) / mmZ, Vz = (MM.z1 - MM.z0) / mmZ;   /* c1064: 지도 밖으로 안 나가게 */
+    mmCX = Math.max(MM.x0 + Vx / 2, Math.min(MM.x1 - Vx / 2, mmCX)); mmCZ = Math.max(MM.z0 + Vz / 2, Math.min(MM.z1 - Vz / 2, mmCZ)); }
   function mmLayout() {
     const S = mmEl.style;
     if (!mmBig) {
@@ -4373,9 +4375,28 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   if (CHAPTER) {
     mmEl.style.pointerEvents = 'auto'; mmEl.style.touchAction = 'none'; mmEl.style.cursor = 'pointer';
-    mmEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); mmBig = !mmBig;
-      if (mmBig && !paused) { paused = true; mmPaused = true; stopInput(); } else if (!mmBig && mmPaused) { mmPaused = false; paused = false; last = 0; }   // c499: 큰 지도를 연 동안 일시정지
-      mmLayout(); });   // 누른 손가락은 조이스틱으로 안 넘어간다
+    const mmPt = new Map(); let mmTap = null, mmRaf = 0;   /* c1064: 큰 지도 — 손가락 자리 · 톡 치기 판정 */
+    const mmRedraw = () => { if (mmRaf) return; mmRaf = requestAnimationFrame(() => { mmRaf = 0; if (mmBig) { mmT = 0; updateMinimap(0); } }); };
+    const mmPer = () => (MM.x1 - MM.x0) / mmZ / mmEl.getBoundingClientRect().width;   // 화면 1px = 몇 칸
+    const mmZoomAt = (f, px, py) => { const R = mmEl.getBoundingClientRect(), p0 = mmPer(), wx = mmCX + (px - R.left - R.width / 2) * p0, wz = mmCZ + (py - R.top - R.height / 2) * p0;
+      mmZ = Math.max(1, Math.min(16, mmZ * f)); const p1 = mmPer(); mmCX = wx - (px - R.left - R.width / 2) * p1; mmCZ = wz - (py - R.top - R.height / 2) * p1; mmClamp(); };
+    const mmClose = () => { mmBig = false; mmPt.clear(); mmTap = null; if (mmPaused) { mmPaused = false; paused = false; last = 0; } mmLayout(); };
+    mmEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault();
+      if (!mmBig) { mmBig = true; if (!paused) { paused = true; mmPaused = true; stopInput(); }   // c499: 큰 지도를 연 동안 일시정지
+        mmCX = me.foot.x; mmCZ = me.foot.z; mmLayout(); return; }   // c1064: 열 때는 내 자리가 가운데 (배율은 지난번 그대로)
+      try { mmEl.setPointerCapture(e.pointerId); } catch (er) {}
+      mmPt.set(e.pointerId, { x: e.clientX, y: e.clientY }); mmTap = mmPt.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; });   // 누른 손가락은 조이스틱으로 안 넘어간다
+    mmEl.addEventListener('pointermove', (e) => { const q = mmPt.get(e.pointerId); if (!mmBig || !q) return; e.stopPropagation(); e.preventDefault();
+      if (mmTap && Math.hypot(e.clientX - mmTap.x, e.clientY - mmTap.y) > 8) mmTap = null;
+      if (mmPt.size === 1) { const p = mmPer(); mmCX -= (e.clientX - q.x) * p; mmCZ -= (e.clientY - q.y) * p; mmClamp(); }   // 한 손가락 = 끌어 옮기기
+      else { let o = null; for (const [id, v] of mmPt) if (id !== e.pointerId) { o = v; break; }   // 두 손가락 = 벌리면 확대 · 오므리면 축소 (두 손가락 가운데를 기준으로)
+        const d0 = Math.hypot(q.x - o.x, q.y - o.y), d1 = Math.hypot(e.clientX - o.x, e.clientY - o.y), m0x = (q.x + o.x) / 2, m0y = (q.y + o.y) / 2, m1x = (e.clientX + o.x) / 2, m1y = (e.clientY + o.y) / 2;
+        if (d0 > 4) mmZoomAt(d1 / d0, m0x, m0y); const p = mmPer(); mmCX -= (m1x - m0x) * p; mmCZ -= (m1y - m0y) * p; mmClamp(); }
+      q.x = e.clientX; q.y = e.clientY; mmRedraw(); });
+    const mmUp = (e) => { if (!mmPt.has(e.pointerId)) return; e.stopPropagation(); mmPt.delete(e.pointerId);
+      if (mmTap && !mmPt.size && e.type === 'pointerup' && performance.now() - mmTap.t < 350) mmClose(); else if (!mmPt.size) mmTap = null; };   // 톡 치면 닫는다
+    mmEl.addEventListener('pointerup', mmUp); mmEl.addEventListener('pointercancel', mmUp);
+    mmEl.addEventListener('wheel', (e) => { if (!mmBig) return; e.preventDefault(); e.stopPropagation(); mmZoomAt(Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY); mmRedraw(); }, { passive: false });
     window.addEventListener('resize', () => { if (mmBig) mmLayout(); });
   }
   function updateMinimap(dt) {                // 0.1초마다
@@ -4395,6 +4416,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       chMinimap(eyes, W, H, (x) => (x - wx) * k, (z) => (z - wz) * k, k, k); return;
     }
     mmWin = null;
+    if (CHAPTER) {   /* c1064: 큰 지도 = 배율 mmZ로 가운데 (mmCX, mmCZ) 둘레만 */
+      mmClamp(); const Vx = (MM.x1 - MM.x0) / mmZ, Vz = (MM.z1 - MM.z0) / mmZ, x0 = mmCX - Vx / 2, z0 = mmCZ - Vz / 2, kx = W / Vx, kz = H / Vz;
+      mmBV = { x0, z0, Vx, Vz, z: mmZ }; mmVK = [x0, z0, kx].map((v) => v.toFixed(3)).join(',');
+      chMinimap(eyes, W, H, (x) => (x - x0) * kx, (z) => (z - z0) * kz, kx, kz); mmBV = null; mmVK = ''; return; }
     const sx = W / (MM.x1 - MM.x0), sz = H / (MM.z1 - MM.z0);
     const X = (x) => (x - MM.x0) * sx, Z = (z) => (z - MM.z0) * sz;
     if (CHAPTER) { chMinimap(eyes, W, H, X, Z, sx, sz); return; }
