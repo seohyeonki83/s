@@ -1,0 +1,1 @@
+C1048_R = [('<div class="t">소탕 보상</div><div class="s">스테이지 ${selN} · ${CH_DIF_NM[selD]} · ${CH_EN_I(14)}${CH_EN_SW} 소모</div>', '<div class="t">소탕 보상</div>'), ('#outg .gof:empty{display:none}', '#outg .gof:empty{display:none}\n#outg .swp .t+table{margin-top:18px!important}')]
