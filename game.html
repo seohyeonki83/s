@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1071</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1072</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8844,7 +8844,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const [x, z] = edge(); return { x, z };
   }
 
-  // ── c1067 · c1068: 팀 Z — 내 단락 보물상자 90% 파괴 → 그 수의 50%만큼 팀 (나에게서 먼 건물들) (바리케이트 3 부채꼴 + 터렛 2 + 군사 로봇 1 + 군인 2). 속도 = 나의 2/10 · 나·동료가 안 볼 때만 스폰 · 이동 · 회전 ──
+  // ── c1067 · c1068: 팀 Z — 내 단락 보물상자 90% 파괴 → 그 수의 50%만큼 팀 (나에게서 먼 건물들) (바리케이트 3 부채꼴 + 터렛 1 + 군사 로봇 1 + 군인 1). 속도 = 나의 2/10 · 나·동료가 안 볼 때만 스폰 · 이동 · 회전 ──
   let chTz = { zones: {}, teams: [], fAt: -9, F: null }; const chTzQ = [];
   const CH_TZ_R = 2.5, CH_TZ_A = 0.62, CH_TZ_CELL = 2, CH_TZ_HOLD = 6;
   function chTzFrac(zi) { let n = 0, d = 0; const L = [];
@@ -8881,7 +8881,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       c.foot.x = x; c.foot.z = z; c.px = x; c.pz = z; c.pin = [x, z]; if (c.vel) c.vel.set(0, 0); }
   }
   const chTzLive = (c) => c.kind === 'citizen' && !c.dead && chExists(c);
-  const CH_TZ_MEN = [['tur', -0.4, -1.5], ['robot', -0.4, 0], ['tur', -0.4, 1.5], ['soldier', -1.7, -0.8], ['soldier', -1.7, 0.8]];   // c1069: 터렛 2 (양옆) · 군사 로봇 (가운데) · 군인 2 (뒤)
+  const CH_TZ_MEN = [['tur', -0.4, -1.2], ['robot', -0.4, 1.2], ['soldier', -1.6, 0]];   // c1072: 터렛 1 · 군사 로봇 1 (바리케이트 뒤 양옆) · 군인 1 (그 뒤 가운데)
   function chTzSpawn(T) {
     T.x = T.home.x; T.z = T.home.z; T.f = Math.atan2(me.foot.z - T.z, me.foot.x - T.x); T.a = CH_TZ_A; T.up = true; T.cars = []; T.men = [];
     for (let i = 0; i < 3; i++) { const car = chParked(T.x, T.z, 0, true); car.tz = T; T.cars.push(car); }
@@ -9891,7 +9891,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       for (const sd of [-1, 1]) for (const wx of [-0.43, -0.05, 0.4]) car.g.add(mg(0.3, 0.17, wx * Lb, sd * (CAR_W / 2 + 0.005), 0x0d0f0b, -10), mg(0.12, 0.06, wx * Lb, sd * (CAR_W / 2 + 0.03), 0x4a4f44, -9));
       car.g.add(mg(Lb * 0.6, CAR_W * 0.84, -Lb * 0.15, 0, 0x302918, 0), mg(0.3, CAR_W * 0.9, Lb / 2 - 0.17, 0, 0x241f12, 1), mg(0.09, CAR_W * 0.66, Lb / 2 - 0.06, 0, 0x7fb4d6, 2));   // 짐칸 · 운전석 · 앞 창
     }
-    car.hpK *= CH_SK * 1.15 /* c1057: 보스 체력 15% ↑ */;   /* c1007: 보스 차량 체력도 스테이지 강화 (모양 · 패턴만 스테이지마다 따로) */ chCarObj(car, false); car.obj.oneBar = true; car.obj.hpBar.scale.y = 3 * 0.7; for (const m of car.obj.hpBar.children) m.renderOrder += UI_ME + 60 - UI;   // c185: 내 체력바만큼 굵게 · 내 것보다 위
+    car.hpK *= CH_SK * 1.15 /* c1057: 보스 체력 15% ↑ */ * 1.1 /* c1072: 10% 더 */;   /* c1007: 보스 차량 체력도 스테이지 강화 (모양 · 패턴만 스테이지마다 따로) */ chCarObj(car, false); car.obj.oneBar = true; car.obj.hpBar.scale.y = 3 * 0.7; for (const m of car.obj.hpBar.children) m.renderOrder += UI_ME + 60 - UI;   // c185: 내 체력바만큼 굵게 · 내 것보다 위
     Object.assign(car, { tkV: 1, atkT: 1, burstN: 0, burstT: 0, burstZ: null, dashAt: rand(10 * 2 / 3, 15 * 2 / 3), dashT: 0, tkPh: null, tkPhT: 0, tkSegs: [], scanT: 0, foe: null, shotT: -1, shotX: 0, shotZ: 0, rubBack: 0, rubCool: 0, crT: 0, goo: false, gooT: 0 }); if (car.dozer || car.dzl) car.dashAt /= 1.5;   /* c505 */   /* c436: 불도저는 돌진 1.5배 자주 */
     car.gun = { kind: 'tank', foot: car.foot };
     car.tracer = new THREE.Mesh(tracerGeo, new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, depthTest: false, depthWrite: false }));
