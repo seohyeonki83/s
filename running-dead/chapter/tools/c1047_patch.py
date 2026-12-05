@@ -1,0 +1,1 @@
+C1047_R = [("`<th${on(q)}>${q === p ? '<em>현재</em>' : ''}서브 미션 완료", '`<th${on(q)}>서브 미션 완료'), ('#outg .gof:empty{display:none}', '#outg .gof:empty{display:none}\n#outg .swp table{margin-top:2px!important}')]
