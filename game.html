@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1070</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1071</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -4027,12 +4027,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         let zombie = false;                   // 경찰 시야 안에 좀비 (밖에 있는 좀비만 — 경찰차는 늘 밖)
         for (const z of zombies) if (isZombie(z) && !z.space && Math.hypot(z.foot.x - car.x, z.foot.z - car.z) <= car.sight) { zombie = true; break; }
         const goal = zombie ? null : carGoal(car);
+        if (CHAPTER && !car.tank && goal) { if (Math.hypot(car.vx, car.vz) < 0.35 && Math.hypot(goal[0] - car.x, goal[1] - car.z) < 10) car.st71 = (car.st71 || 0) + dt; else car.st71 = 0; if (car.st71 > 1.5) { car.st71 = 0; car.state = 'brake'; car.brakeT = 0; } }   // c1071: 목적지 가까이(10칸 안)에서 막혀 못 가면 순간이동(빼 주기) 대신 그 자리에서 내린다
         if (zombie || !goal) { car.state = 'brake'; car.brakeT = CAR_BRAKE_DELAY * rand(1, 2) * (car.mil ? 0.5 : 1); }   // v447: 군인차는 늦게 밟는 시간 절반   // 좀비를 봤다 (또는 좀비가 하나도 없다) → 선다. 늦게 밟는 시간 = 원래~2배 사이 랜덤 (v229)
         else {
           const [tx, tz, k] = goal, d = Math.hypot(tx - car.x, tz - car.z);
           if (k >= 0 && d < 2.5 && car.guard) { car.state = 'brake'; car.brakeT = 0; car.arrived = true; }   // c46: 사수 경찰차는 그 문 앞에 선다
           else if (k >= 0 && d < 2.5) car.calls.splice(k, 1);   // 사건 자리에 닿았다 → 지우고 다음 곳으로 (서지 않는다)
-          else if (k < 0 && d < 1.5) carSteer(car, 0, 0, CAR_BRAKE * dt);   // 주인공이 건물 안이라 문 앞까지 왔다 → 문 앞에서 기다린다 (내리지는 않는다)
+          else if (k < 0 && d < 1.5) { if (CHAPTER) { car.state = 'brake'; car.brakeT = 0; } else carSteer(car, 0, 0, CAR_BRAKE * dt); }   // 주인공이 건물 안이라 문 앞까지 왔다 → c1071: 챕터는 바로 내린다 (전엔 문 앞에서 기다리기만 했다)
           else {
             let gx = tx, gz = tz; if (CHAPTER) { const r = chRoute({ foot: { x: car.x, z: car.z }, laneK: 0 }, tx, tz); gx = r[0]; gz = r[1]; }   // c47: 강·산 건너면 다리·길목으로
             const w = around(car.x, car.z, gx, gz, CAR_W * ck(car) / 2 + 0.6, CAR_L * ckl(car) / 2 + 1.3);   // 건물은 넉넉히 돌아간다
