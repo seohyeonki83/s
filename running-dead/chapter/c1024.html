@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1023</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1024</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5083,7 +5083,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (CHAPTER && chPounceBlocked(z.foot.x, z.foot.z, t.foot.x, t.foot.z)) stopPounce(z);   // c304: 덮치는 도중 큰 물건이 끼면 그만
       else if (touching) stopPounce(z);              // 손가락을 대면 그만
       else if ((z.pounceT -= dt) <= 0) { z.skip = t; z.skipT = 1; stopPounce(z); }   // 1초 안에 못 닿았다(막혔다) → 이 시민은 1초 동안 다시 안 덮친다
-      else if (d - BITE_GAP <= z.speed * POUNCE * (CHAPTER && z !== me ? 1.05 / 0.9 / 0.9 /* c816 */ : 1) /* c754: 덮치는 시간 10% 줄임 · c746: 동료 덮치기 5% */ * dt + 0.02) startBite(z, t);   // 이번 걸음에 닿으면 바로 문다 (도망치는 상대도 놓치지 않게)
+      else if (d - BITE_GAP <= z.speed * POUNCE * (CHAPTER && z !== me ? 1.05 / 0.9 / 0.9 /* c816 */ : 1) /* c754: 덮치는 시간 10% 줄임 · c746: 동료 덮치기 5% */ * (z === me && chFuryT > 0 ? chFuryK() : 1) /* c1024 */ * dt + 0.02) startBite(z, t);   // 이번 걸음에 닿으면 바로 문다 (도망치는 상대도 놓치지 않게)
       else z.vel.set(dx / d * z.speed * POUNCE * (CHAPTER && z !== me ? 1.05 / 0.9 / 0.9 /* c816 */ : 1) /* c754: 덮치는 시간 10% 줄임 · c746: 동료 덮치기 5% */, dz / d * z.speed * POUNCE * (CHAPTER && z !== me ? 1.05 / 0.9 / 0.9 /* c816 */ : 1) /* c754: 덮치는 시간 10% 줄임 · c746: 동료 덮치기 5% */);   // 덮치기는 가감속 없이 확 튀어 나간다
     }
     if (z.mode === 'free') {
