@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1036</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1037</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -465,7 +465,7 @@
   const CH_TR_MAX = 30;   /* c668: 30칸 = 10단계 × 게이지 3칸 */   // c618: 최대 10단계
   const chTrCost = (lv) => 10 + lv;   /* c655: 10 · 11 · 12 … */   /* c615: 5 · 6 · 7 … */   // c594: lv → lv+1 비용 (1 · 2 · 3 …)
   const CH_TP_CLR = 5, CH_TP_SUB = 1;
-  const CH_GEM_CLR = { e: 50, n: 50, h: 50 } /* c1032: 첫 클리어 보석 모두 50 */ /* c994: 첫 클리어 보석 쉬움 10 · 보통 20 · 어려움 30 */, CH_GEM_SUB = 10 /* c1032: 서브 미션 보석 10 */;   /* c875: 보석 — 어려움 첫 클리어 30 · 서브 미션 하나 5 (어느 난이도든) */
+  const CH_GEM_CLR = { e: 50, n: 50, h: 50 } /* c1032: 첫 클리어 보석 모두 50 */ /* c994: 첫 클리어 보석 쉬움 10 · 보통 20 · 어려움 30 */, CH_GEM_SUB = 10 /* c1032: 서브 미션 보석 10 */, CH_GEM_TUT = 30 /* c1037: 튜토리얼 첫 클리어 보석 */;   /* c875: 보석 — 어려움 첫 클리어 30 · 서브 미션 하나 5 (어느 난이도든) */
   const chTpSub = (n, d = CH_DIF) => CH_TP_SUB * ({ e: 1, n: 2, h: 3 }[d] || 1);   /* c660: 난이도별 쉬움 1 · 보통 2 · 어려움 3 */   // c610: 서브 미션 특성 = 챕터 번호만큼 (1 · 2 · 3 · 4)   // c594: 스테이지 첫 클리어 특성 5 · 서브 미션 특성 1
   const chTpAll = () => chUpLv('hp') + chUpLv('ahp') + chUpLv('atk') + CH_TP_CLR * Object.keys(CH_SV.clr || {}).length + Object.keys(CH_SV.sub || {}).reduce((t, k) => t + chTpSub(parseInt(k, 10), (k.match(/[enh]/) || ['e'])[0]), 0);   /* c660 */   /* c610 */
   const chTpLeft = () => Math.max(0, chTpAll() - CH_TR_ON.reduce((n, k) => { const lv = chTrait(k); return n + 10 * lv + lv * (lv - 1) / 2; }, 0));   /* c655 */   /* c618: 지금 있는 4개만 (옛 특성에 쓴 포인트는 돌려받는다) */   /* c615 */
@@ -860,7 +860,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const stageHtml = (n, d) => {              // 지도 아래 칸 — 고른 스테이지 · 난이도의 설명 (난이도 탭은 지도의 동그라미가 한다)
       if (!n) return `<div class="hd one"><div class="l">튜토리얼</div><div class="r">생체 연구소</div></div>` +
         `<div class="cd"><div class="k">목표</div><div class="v">생체 실험실을 탈출하라</div></div>` +
-        `<div class="cd"><div class="rw got"><div class="lb">클리어 보상</div><div class="gi">${CH_GENE_I()}500</div></div></div>` +
+        `<div class="cd"><div class="rw got"><div class="lb">클리어 보상</div><div class="gi">${CH_GENE_I()}500 · ${CH_GEM_I(14)}${CH_GEM_TUT}</div></div></div>` +
         `<button class="go" data-go="t">다시 하기</button>`;
       const I = CH_STG_INFO[n], key = n + d, ok = chUnlocked(n, d);
       let h = `<div class="hd one"><div class="l">스테이지 ${n} <span class="df ${d}">${CH_DIF_NM[d]}</span></div><div class="r">${I.nm}${cleared(key) ? ' <span class="ck">★</span>' : ''}</div></div>`;
@@ -1071,7 +1071,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           if (b.dataset.rst) {
             const t2 = b.dataset.rst === '2', lab = t2 ? '튜토리얼 클리어 상태로 초기화' : '초기화 (모든 기록 삭제)';   /* c552: 튜토리얼만 깬 상태 — 보상 500 + 시민 30명 몫 30 */
             if (!b.classList.contains('on')) { b.classList.add('on'); b.textContent = '정말 초기화? 한 번 더 누르기'; setTimeout(() => { if (b.isConnected) { b.classList.remove('on'); b.textContent = lab; } }, 3000); return; }
-            try { localStorage.removeItem('rd_genes'); localStorage.setItem('rd_save_v1', JSON.stringify({ genes: t2 ? 530 : 0, clr: {}, sub: {}, up: { hp: 0, ahp: 0, atk: 0 }, tut: t2, mig: 1, v2: 1, v3: 1, v4: 1, v5: 1, u2: 1, u3: 1, v6: 1, tr: {}, seen: {} })); window.name = ''; } catch (e) {}
+            try { localStorage.removeItem('rd_genes'); localStorage.setItem('rd_save_v1', JSON.stringify({ genes: t2 ? 530 : 0, gem: t2 ? CH_GEM_TUT : 0 /* c1037 */, clr: {}, sub: {}, up: { hp: 0, ahp: 0, atk: 0 }, tut: t2, mig: 1, v2: 1, v3: 1, v4: 1, v5: 1, u2: 1, u3: 1, v6: 1, tr: {}, seen: {} })); window.name = ''; } catch (e) {}
             location.reload();
           }
         });
@@ -7532,7 +7532,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chRunResult(win) {                 // c505 · c517: 클리어 · 실패 — 보상 정산 (아이콘 줄) → 지도로 · 다시 하기
     if (chRunOver) return; chRunOver = true; paused = true; stopInput();
     const R = []; let add = 0;
-    if (CH_TUT) { if (win && !CH_SV.tut) { chAnimKey = 'rd-anim:t'; add += 500; R.push(['🎓', '튜토리얼 첫 클리어', 500, true]);   /* c521: 100 → 500 */ } if (win) CH_SV.tut = true; }
+    if (CH_TUT) { if (win && !CH_SV.tut) { chAnimKey = 'rd-anim:t'; add += 500; R.push(['🎓', '튜토리얼 첫 클리어 · 💎+' + CH_GEM_TUT, 500, true]); CH_SV.gem = (CH_SV.gem || 0) + CH_GEM_TUT;   /* c1037: 보석 30 */   /* c521: 100 → 500 */ } if (win) CH_SV.tut = true; }
     else if (CH_RUN && win) {
       const key = CH_STG + CH_DIF;
       if (!CH_SV.clr[key]) { chAnimKey = 'rd-anim:' + CH_STG + ':' + CH_DIF; const g = CH_CLR_G[CH_DIF]; add += g; R.push(['★', CH_DIF_NM[CH_DIF] + ' 첫 클리어 · ✦+' + CH_TP_CLR + ' · 💎+' + CH_GEM_CLR[CH_DIF], g, true]); CH_SV.gem = (CH_SV.gem || 0) + CH_GEM_CLR[CH_DIF];   /* c875: 어려움 첫 클리어 보석 30 · c843: 10 */ CH_SV.clr[key] = 1; } else R.push(['★', CH_DIF_NM[CH_DIF] + ' 클리어 (이미 받음)', 0, false]);
