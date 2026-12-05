@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1048</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1049</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -471,7 +471,7 @@
   const chTpSub = (n, d = CH_DIF) => CH_TP_SUB * ({ e: 1, n: 2, h: 3 }[d] || 1);   /* c660: 난이도별 쉬움 1 · 보통 2 · 어려움 3 */   // c610: 서브 미션 특성 = 챕터 번호만큼 (1 · 2 · 3 · 4)   // c594: 스테이지 첫 클리어 특성 5 · 서브 미션 특성 1
   const chTpAll = () => chUpLv('hp') + chUpLv('ahp') + chUpLv('atk') + CH_TP_CLR * Object.keys(CH_SV.clr || {}).length + Object.keys(CH_SV.sub || {}).reduce((t, k) => t + chTpSub(parseInt(k, 10), (k.match(/[enh]/) || ['e'])[0]), 0);   /* c660 */   /* c610 */
   const chTpLeft = () => Math.max(0, chTpAll() - CH_TR_ON.reduce((n, k) => { const lv = chTrG(k); return n + 6 * lv + lv * (lv - 1) / 2; }   /* c1041 */, 0));   /* c655 */   /* c618: 지금 있는 4개만 (옛 특성에 쓴 포인트는 돌려받는다) */   /* c615 */
-  const CH_EN_MAX = 30, CH_EN_T = 360000, CH_EN_SW = 5;   /* c1041: 에너지 — 최대 30 · 6분마다 1 (꺼져 있어도) · 소탕 한 번 5 */
+  const CH_EN_MAX = 30, CH_EN_T = 24 * 60000 /* c1049: 24분마다 1 */, CH_EN_SW = 5;   /* c1041: 에너지 — 최대 30 · 6분마다 1 (꺼져 있어도) · 소탕 한 번 5 */
   const chEn = () => { const now = Date.now(); if (typeof CH_SV.en !== 'number') { CH_SV.en = CH_EN_MAX; CH_SV.enT = now; } if (!(CH_SV.enT <= now)) CH_SV.enT = now;
     if (CH_SV.en >= CH_EN_MAX) CH_SV.enT = now; else { const k = Math.floor((now - CH_SV.enT) / CH_EN_T); if (k > 0) { CH_SV.en = Math.min(CH_EN_MAX, CH_SV.en + k); CH_SV.enT = CH_SV.en >= CH_EN_MAX ? now : CH_SV.enT + k * CH_EN_T; } } return CH_SV.en; };
   const chEnLeft = () => (chEn() >= CH_EN_MAX ? 0 : Math.max(0, CH_EN_T - (Date.now() - CH_SV.enT)));   // 다음 1까지 남은 ms
@@ -1149,7 +1149,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     ov.addEventListener('click', (e) => {
       if ((sheet && sheet.contains(e.target)) || e.target.closest('.pn')) return;   // 열린 화면 · 설명 칸 안은 제 손잡이가 받는다
       const b = e.target.closest('button, [data-enw]');   /* c1041: 에너지 칩도 */
-      if (b) { if (b.dataset.ug) setMode('ug'); else if (b.dataset.trs) setMode('trs'); else if (b.dataset.ehs) setMode('ehs'); else if (b.dataset.eqs) setMode('eqs'); else if (b.dataset.shop) setMode('shop'); else if (b.dataset.set) setMode('set'); else if (b.dataset.enw) chTip(b, chEn() >= CH_EN_MAX ? '에너지가 가득 찼습니다' : `6분마다 에너지 1 회복 · 다음 ${chMmSs(chEnLeft())}`); return; }   // c678: 탭 — 바로 넘어가고, 같은 탭이면 닫힌다
+      if (b) { if (b.dataset.ug) setMode('ug'); else if (b.dataset.trs) setMode('trs'); else if (b.dataset.ehs) setMode('ehs'); else if (b.dataset.eqs) setMode('eqs'); else if (b.dataset.shop) setMode('shop'); else if (b.dataset.set) setMode('set'); else if (b.dataset.enw) chTip(b, chEn() >= CH_EN_MAX ? '에너지가 가득 찼습니다' : `24분마다 에너지 1 회복 · 다음 ${chMmSs(chEnLeft())}`); return; }   // c678: 탭 — 바로 넘어가고, 같은 탭이면 닫힌다
       const nd = e.target.closest('.nd'); if (!nd || nd.classList.contains('soon')) return;
       if (nd.dataset.tn) { pick(0); return; }
       const n = +nd.dataset.st; if (!chUnlocked(n, 'e')) { nd.animate([{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-46%,-50%)' }, { transform: 'translate(-54%,-50%)' }, { transform: 'translate(-50%,-50%)' }], { duration: 250 }); return; }
