@@ -1,0 +1,1 @@
+C1061_R = [('1.7 + (CHAPTER ? 0.28 /* c1060: 10단계 4.5칸 */', '(CHAPTER ? 2 : 1.7) + (CHAPTER ? 0.3 /* c1061: 2칸 · 10단계 5칸 */'), ("1.7 + 0.28 * Math.min(10, n) + 0.085 * chTrait('bomb')", "2 + 0.3 * Math.min(10, n) + 0.085 * chTrait('bomb')"), ("1.7 + 0.28 * n + 0.085 * chTrait('bomb')", "2 + 0.3 * n + 0.085 * chTrait('bomb')", 2)]
