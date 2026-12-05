@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1042</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1043</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -816,6 +816,7 @@
 #outg .pn .cd{padding:8px 12px;margin-bottom:6px}#outg .pn .cd .k{margin-bottom:2px}#outg .pn .rw{padding:2px 0}
 #outg .pn .cl{display:flex;align-items:center;gap:12px}#outg .pn .cl .tx{flex:1;min-width:0}#outg .pn .cl .bn{font-size:15px;font-weight:900;color:#ff8a80;margin-top:2px}#outg .pn .cl img{width:124px;height:70px;object-fit:cover;border-radius:10px;border:2px solid #3a2020;flex:none;display:block}
 #outg .pn .go{position:static;margin-top:4px;padding:13px 0;box-shadow:0 4px 0 #8a4205}#outg .pn .go:disabled{box-shadow:0 4px 0 #20262f}#outg .pn{order:-1;padding-top:calc(52px + env(safe-area-inset-top,0px))}#outg .map{border-bottom:0;border-top:3px solid #2a3442}#outg .gof{position:absolute;left:16px;right:16px;bottom:12px;z-index:4;max-width:488px;margin:0 auto}#outg .gof:empty{display:none}
+#outg .top .gp{display:none}#outg[data-m=map] .top .enw,#outg[data-m=ug] .top .gnw,#outg[data-m=ug] .top .tpw,#outg[data-m=trs] .top .tpw,#outg[data-m=eqs] .top .gmw,#outg[data-m=shop] .top .gmw{display:flex}#outg .top .ttl{flex:1}
 #outg button:disabled{pointer-events:none}
 .rdtip{position:fixed;z-index:100000;max-width:calc(100vw - 16px);box-sizing:border-box;padding:9px 15px;border-radius:12px;background:rgba(16,20,28,.96);border:1.5px solid rgba(255,255,255,.22);box-shadow:0 6px 20px rgba(0,0,0,.55);color:#fff;font:800 14px/1.3 system-ui;white-space:nowrap;pointer-events:none;text-align:center}
 #outg .gor{display:flex;gap:8px;align-items:stretch}#outg .gor .go{flex:1;min-width:0;margin:0}
@@ -884,7 +885,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
 <g stroke="#2f5c54" stroke-width="4"><rect x="${NODES[0][0] * 48 - 80}" y="${NODES[0][1] * 10 - 130}" width="160" height="62" rx="8" fill="#a9d9cc"/><path d="M${NODES[0][0] * 48 - 44} ${NODES[0][1] * 10 - 130} a44 44 0 0 1 88 0 Z" fill="#c6eee3"/><rect x="${NODES[0][0] * 48 - 8}" y="${NODES[0][1] * 10 - 190}" width="16" height="22" fill="#7fb8a8"/></g>
 </svg>`;
     const draw = (keep) => {
-      let h = `<div class="top"><div class="gp">${CH_GENE_I(20)}<span>${CH_SV.genes}</span></div><div class="gp tpw">${CH_TP_I(18)}<b class="tpn">${chTpLeft()}</b></div><div class="gp gmw">${CH_GEM_I(18)}<b>${CH_SV.gem || 0}</b></div><div class="gp enw" data-enw="1">${CH_EN_I(17)}<b class="enn">${chEn()}</b><small class="ent"></small></div><div class="ttl"><span class="vr">${((document.getElementById('ver') || {}).textContent || '').match(/c\d+/) || ''}</span></div><button class="tb${mode === 'set' ? ' on' : ''}" data-set="1" aria-label="설정">⚙️</button></div><div class="mid"><div class="map"><div class="in">${mapSvg}`;
+      ov.dataset.m = mode || 'map';   /* c1043 */
+      let h = `<div class="top"><div class="gp gnw">${CH_GENE_I(20)}<span>${CH_SV.genes}</span></div><div class="gp tpw">${CH_TP_I(18)}<b class="tpn">${chTpLeft()}</b></div><div class="gp gmw">${CH_GEM_I(18)}<b>${CH_SV.gem || 0}</b></div><div class="gp enw" data-enw="1">${CH_EN_I(17)}<b class="enn">${chEn()}</b><small class="ent"></small></div><div class="ttl"><span class="vr">${((document.getElementById('ver') || {}).textContent || '').match(/c\d+/) || ''}</span></div><button class="tb${mode === 'set' ? ' on' : ''}" data-set="1" aria-label="설정">⚙️</button></div><div class="mid"><div class="map"><div class="in">${mapSvg}`;
       NODES.forEach(([x, y], i) => {
         const n = i;
         if (n === 0) { h += `<div class="nd tn${selN === 0 ? ' seln' : ''}" data-tn="1" style="left:${x}%;top:${y}%"><div class="nm">생체 연구소</div><div class="cbx"><i class="cb ${pre.tut ? '' : 'on'}${selN === 0 ? ' sel' : ''}" data-cb="t"></i></div></div>`; return; }   // c520: 튜토리얼 = 지도 첫 깃발 (아웃게임에 왔으면 이미 클리어)
@@ -946,7 +948,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         if (b.dataset.go === 't') { ov.remove(); tut(); return; }
         CH_UPK.hp = 1 + CH_UP_K * chUpLv('hp'); CH_UPK.ahp = 1 + CH_UP_K * chUpLv('ahp'); CH_UPK.atk = 1 + CH_UP_K * chUpLv('atk');   /* c592 */ CH_SV.last = selN + selD; chSave();   /* c678: 마지막에 한 곳 — 다음에 지도를 열면 여기부터 */ ov.remove(); go(selN, selD); };
       { const F = ov.querySelector('.gof'), g = P.querySelector('.gor') || P.querySelector('.go'); if (F) { F.innerHTML = ''; if (g) F.appendChild(g); F.onclick = P.onclick; } } };   /* c689: 시작하기 = 지도 위에 떠 있는 버튼 */
-    const tabOn = () => { for (const b of ov.querySelectorAll('.bt .ugb')) b.classList.toggle('on', !!((b.dataset.ug && mode === 'ug') || (b.dataset.trs && mode === 'trs') || (b.dataset.ehs && mode === 'ehs') || (b.dataset.eqs && mode === 'eqs') || (b.dataset.shop && mode === 'shop'))); const t = ov.querySelector('.top .tb'); if (t) t.classList.toggle('on', mode === 'set'); };
+    const tabOn = () => { ov.dataset.m = mode || 'map';   /* c1043 */ for (const b of ov.querySelectorAll('.bt .ugb')) b.classList.toggle('on', !!((b.dataset.ug && mode === 'ug') || (b.dataset.trs && mode === 'trs') || (b.dataset.ehs && mode === 'ehs') || (b.dataset.eqs && mode === 'eqs') || (b.dataset.shop && mode === 'shop'))); const t = ov.querySelector('.top .tb'); if (t) t.classList.toggle('on', mode === 'set'); };
     const setMode = (m) => {                   // 탭을 누르면 그 화면으로 바로 넘어가고, 같은 탭을 한 번 더 누르면 닫힌다 (닫히면 지도 아래 칸은 다시 스테이지 설명)
       mode = m && m !== mode ? m : null; closeSheet(); tabOn();
       if (mode === 'ug') upSheet(); else if (mode === 'trs') trSheet(); else if (mode === 'ehs') ehSheet(); else if (mode === 'eqs') eqSheet(); else if (mode === 'shop') openSheet('<div class="shp"></div>', () => {}) /* c1041: 상점 — 아직 아무것도 없다 */; else if (mode === 'set') setSheet(); else stagePanel(); fitMap(); };
