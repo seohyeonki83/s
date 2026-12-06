@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1084</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1085</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1424,13 +1424,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chWorldGen(M, seed0) {
     const GAP = M.gap * 1.875, RH = M.ring / 2, PW = M.passW / 2;   // c416: 단락 사이 틈(건널목 길이) 25% 길게 · c417: 거기서 50% 더 — 13 → 24.4칸 (가장 긴 것도 25 → 46.9칸)
     const SRC = M.zones.map(([x0, z0, x1, z1], zi) => ({ zi, x0, z0, w: x1 - x0, h: z1 - z0, big: z1 - z0 > 60 }));
+    SRC.push({ zi: -1, pair: true, w: SRC[2].w, h: SRC[2].h + SRC[3].h, big: true });   // c1085: 4 = 작은 단락 둘(2 · 3)을 붙인 큰 단락 (51 × 81.6 — 큰 단락과 같은 크기)
     for (let seed = seed0 >>> 0, tries = 0; ; seed = (seed + 1000003) >>> 0, tries++) {
       let st = seed; const rnd = () => { st = (st + 0x6D2B79F5) >>> 0; let t = st; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
       const ri = (n) => Math.floor(rnd() * n), shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = ri(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
       // 1. 그룹 9개 — 2×2 칸에 단락을 섞어 놓고, 그룹 가운데 쪽으로 붙인다 (안쪽 틈 13)
-      const zones = [], groups = [], smallG = new Set(shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 6));   // c414: 작은 단락은 그룹 6개에 하나씩만 (원래 18 → 6) — 빠진 자리는 큰 단락
+      const zones = [], groups = [], smallG = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 6), pairG = new Set(smallG.slice(0, 3)), holeG = new Set(smallG.slice(3));   /* c1085: 작은 단락 대신 — 붙인 단락 3 · 빈자리 3 */   // c414: 작은 단락은 그룹 6개에 하나씩만 (원래 18 → 6) — 빠진 자리는 큰 단락
       for (let g = 0; g < 9; g++) {
-        const kinds = shuffle(smallG.has(g) ? [0, 1, ri(2), 2 + ri(2)] : [0, 1, 0, 1]), zs = kinds.map((si, s) => { const k = ri(4), f = ri(2), S = SRC[si]; return { si, k, f, W: k % 2 ? S.h : S.w, H: k % 2 ? S.w : S.h, r: s >> 1, c: s & 1, g }; });
+        const kinds = shuffle(pairG.has(g) ? [0, 1, ri(2), 4] : holeG.has(g) ? [0, 1, ri(2), -1] : [0, 1, 0, 1]), zs = kinds.map((si, s) => { if (si < 0) return null; const k = ri(4), f = ri(2), S = SRC[si]; return { si, k, f, W: k % 2 ? S.h : S.w, H: k % 2 ? S.w : S.h, r: s >> 1, c: s & 1, g }; }).filter(Boolean);   /* c1085: -1 = 빈자리 */
         const cw = [0, 1].map((c) => Math.max(...zs.filter((z) => z.c === c).map((z) => z.W))), rh = [0, 1].map((r) => Math.max(...zs.filter((z) => z.r === r).map((z) => z.H)));
         for (const z of zs) { z.ox = z.c === 0 ? cw[0] - z.W : cw[0] + GAP; z.oz = z.r === 0 ? rh[0] - z.H : rh[0] + GAP; }
         groups.push({ zs, W: cw[0] + GAP + cw[1], H: rh[0] + GAP + rh[1] });
@@ -1448,7 +1449,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           for (const d of [8, 4, 2, 1, 0.5]) while (step + d <= Math.abs(c) && !hits(a, ax ? 0 : u * (step + d), ax ? u * (step + d) : 0, list)) step += d;
           if (step) { if (ax) { a.z0 += u * step; a.z1 += u * step; } else { a.x0 += u * step; a.x1 += u * step; } mv = true; } }
         return mv; };
-      for (const G of groups) { const gcx = G.zs.reduce((s, z) => s + z.x0 + z.x1, 0) / 8, gcz = G.zs.reduce((s, z) => s + z.z0 + z.z1, 0) / 8;
+      for (const G of groups) { const gcx = G.zs.reduce((s, z) => s + z.x0 + z.x1, 0) / (2 * G.zs.length), gcz = G.zs.reduce((s, z) => s + z.z0 + z.z1, 0) / (2 * G.zs.length);   /* c1085: 단락이 3개인 그룹도 */
         for (let it = 0; it < 20; it++) { let mv = false; for (const a of G.zs) if (slide(a, gcx, gcz, G.zs)) mv = true; if (!mv) break; } }
       const box = (G) => { G.x = Math.min(...G.zs.map((z) => z.x0)); G.z = Math.min(...G.zs.map((z) => z.z0)); G.W = Math.max(...G.zs.map((z) => z.x1)) - G.x; G.H = Math.max(...G.zs.map((z) => z.z1)) - G.z; };
       groups.forEach(box);
@@ -1484,6 +1485,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         let u = pick(t, 24); if (u === null) u = pick(t, 14); if (u === null) u = pick(t, 0); if (u !== null) put(t, u);
       }
       if (new Set(zones.map((_, i) => fd(i))).size !== 1 && tries < 50) continue;   // 끊긴 곳이 있으면 다른 씨앗으로 다시
+      for (const z of zones) if (SRC[z.si].pair) {   // c1085: 붙인 단락 — 세로로 긴 칸이면 위아래, 가로로 긴 칸이면 옆으로 두 조각. 조각마다 돌리기 · 뒤집기 따로, 둘째 조각은 대로가 첫째와 한 줄로 이어지게 뒤집는다
+        const v = z.k % 2 === 0, ord = ri(2) ? [2, 3] : [3, 2]; let ref = null;
+        z.parts = ord.map((si, i) => { const S = SRC[si], Av = M.ave[S.zi] && M.ave[S.zi].V, k = (v ? 0 : 1) + 2 * ri(2); let f = ri(2);
+          const at = (ff) => { let u = Av.c - S.x0, w = (Av.a + Av.b) / 2 - S.z0, W = S.w, H = S.h; if (ff) u = W - u; for (let n = 0; n < k; n++) { const t = u; u = H - w; w = t; const q = W; W = H; H = q; } return v ? u : w; };
+          if (Av) { if (ref === null) ref = at(f); else if (Math.abs(at(1 - f) - ref) < Math.abs(at(f) - ref)) f = 1 - f; }
+          const W = k % 2 ? S.h : S.w, H = k % 2 ? S.w : S.h, x0 = v ? z.x0 : z.x0 + i * W, z0 = v ? z.z0 + i * H : z.z0;
+          return { si, k, f, x0, z0, x1: x0 + W, z1: z0 + H }; });
+      }
       return chWorldBuild(M, SRC, zones, cross, seed, rnd);
     }
   }
@@ -1528,29 +1537,41 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const srcOf = (x, z) => SRC.findIndex((S) => inZ(S, x, z));
     zones.forEach((Z, zi) => {
       if (Z.custom) { out.zones.push([Z.x0, Z.z0, Z.x1, Z.z1]); out.net.push({ nodes: [], edges: [] }); out.ave.push({ V: null, H: null }); return; }   // c539: 손으로 짓는 구역 (군사기지)
-      const S = SRC[Z.si], k = Z.k, f = Z.f;
-      const pt = (x, z) => { let u = x - S.x0, v = z - S.z0, W = S.w, H = S.h; if (f) u = W - u; for (let i = 0; i < k; i++) { const t = u; u = H - v; v = t; const w = W; W = H; H = w; } return [Z.x0 + u, Z.z0 + v]; };
+      out.zones.push([Z.x0, Z.z0, Z.x1, Z.z1]); if (Z.g === 4) out.startZ.push(zi);
+      const NN = { nodes: [], edges: [] }, AO = { V: null, H: null };   // c1085: 교통망 · 대로 — 조각들을 모아 단락 하나로
+      for (const P of Z.parts || [Z]) {
+      const S = SRC[P.si], k = P.k, f = P.f;
+      const pt = (x, z) => { let u = x - S.x0, v = z - S.z0, W = S.w, H = S.h; if (f) u = W - u; for (let i = 0; i < k; i++) { const t = u; u = H - v; v = t; const w = W; W = H; H = w; } return [P.x0 + u, P.z0 + v]; };
       const rc = (r) => { const a = pt(r[0], r[1]), b = pt(r[2], r[3]); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; };
       const sd = (s) => { let i = SIDES.indexOf(s); if (f && (i === 1 || i === 3)) i = 4 - i; return SIDES[(i + k) % 4]; };
       const hd = (h) => (f ? Math.PI - h : h) + k * Math.PI / 2;
-      out.zones.push([Z.x0, Z.z0, Z.x1, Z.z1]); if (Z.g === 4) out.startZ.push(zi);
       for (const r of M.roads) { const c = [Math.max(r[0], S.x0), Math.max(r[1], S.z0), Math.min(r[2], S.x0 + S.w), Math.min(r[3], S.z0 + S.h)]; if (c[2] - c[0] > 0.05 && c[3] - c[1] > 0.05) out.roads.push(rc(c)); }
       for (const l of M.lots) if (inZ(S, (l[0] + l[2]) / 2, (l[1] + l[3]) / 2)) out.lots.push(rc(l));
       const idx = new Map();                     // 건물 — 방은 부모 뒤에 (원래 순서 그대로)
-      M.b.forEach((b, bi) => { if (b.zone !== Z.si || b.t === 'hill') return;
+      M.b.forEach((b, bi) => { if (b.zone !== P.si || b.t === 'hill') return;
         const [x, z] = pt(b.x, b.z), n = Object.assign({}, b, { x, z, w: k % 2 ? b.d : b.w, d: k % 2 ? b.w : b.d, doors: b.doors.map(sd), zone: zi, local: out.b.length });
         if (b.open) n.open = b.open.map(sd); if (b.locks) n.locks = b.locks.map(sd); if (b.room) n.room = { doors: b.room.doors.map((d) => Object.assign({}, d, { s: sd(d.s) })) };
         if (b.parent !== undefined) n.parent = idx.get(b.parent);
         idx.set(bi, out.b.length); out.b.push(n); });
-      { const N = M.net[Z.si]; out.net.push({ nodes: N.nodes.map(([x, z]) => pt(x, z)), edges: N.edges }); }
-      { const A = M.ave[Z.si], o = { V: null, H: null };
+      { const N = M.net[P.si], o = NN.nodes.length; for (const [x, z] of N.nodes) NN.nodes.push(pt(x, z)); for (const e of N.edges) NN.edges.push([e[0] + o, e[1] + o].concat(e.slice(2))); }   // c1085: 조각마다 이어 붙인다
+      { const A = M.ave[P.si], o = AO.V || AO.H ? { V: null, H: null } : AO;   // c1085: 둘째 조각 대로는 more로
         for (const [kk, q] of [['V', A.V], ['H', A.H]]) { if (!q) continue; const a = kk === 'V' ? pt(q.c, q.a) : pt(q.a, q.c), b = kk === 'V' ? pt(q.c, q.b) : pt(q.b, q.c);
           if (Math.abs(a[0] - b[0]) < 1e-6) o.V = { c: a[0], hw: q.hw, a: Math.min(a[1], b[1]), b: Math.max(a[1], b[1]) }; else o.H = { c: a[1], hw: q.hw, a: Math.min(a[0], b[0]), b: Math.max(a[0], b[0]) }; }
-        out.ave.push(o); }
-      for (const A of M.areas) if (A.zone === Z.si) out.areas.push(Object.assign({}, A, { r: rc(A.r), zone: zi, src: A, rk: k, rf: f }, A.can ? { can: rc(A.can) } : {}, A.gate ? { gate: sd(A.gate) } : {}));
-      for (const p of M.props) if (srcOf(p[1], p[2]) === Z.si) { const q = pt(p[1], p[2]); out.props.push([p[0], q[0], q[1]].concat(p.slice(3))); }
-      for (const s of M.spots) if (s.zone === Z.si) { const n = Object.assign({}, s, { zone: zi }); if (s.at) n.at = pt(s.at[0], s.at[1]); if (s.ring) n.ring = pt(s.ring[0], s.ring[1]).concat(s.ring.slice(2)); out.spots.push(n); }
-      for (const F of M.fuel) if (F.zone === Z.si) out.fuel.push({ zone: zi, slots: F.slots.map(([x, z, h]) => pt(x, z).concat([hd(h)])) });
+        if (o !== AO) (AO.more = AO.more || []).push(o); }
+      for (const A of M.areas) if (A.zone === P.si) out.areas.push(Object.assign({}, A, { r: rc(A.r), zone: zi, src: A, rk: k, rf: f }, A.can ? { can: rc(A.can) } : {}, A.gate ? { gate: sd(A.gate) } : {}));
+      for (const p of M.props) if (srcOf(p[1], p[2]) === P.si) { const q = pt(p[1], p[2]); out.props.push([p[0], q[0], q[1]].concat(p.slice(3))); }
+      for (const s of M.spots) if (s.zone === P.si) { const n = Object.assign({}, s, { zone: zi }); if (s.at) n.at = pt(s.at[0], s.at[1]); if (s.ring) n.ring = pt(s.ring[0], s.ring[1]).concat(s.ring.slice(2)); out.spots.push(n); }
+      for (const F of M.fuel) if (F.zone === P.si) out.fuel.push({ zone: zi, slots: F.slots.map(([x, z, h]) => pt(x, z).concat([hd(h)])) });
+      }
+      if (Z.parts) {   // c1085: 두 조각 사이 = 맞붙은 순환도로 두 줄 (넓은 길) — 건너편과 한 줄로 이어지는 길(바깥 순환도로 · 대로)은 차가 건너가게 잇고, 칸 나누기(chBlockOf)에 두 줄을 더한다
+        const [A, B] = Z.parts, v = Math.abs(A.x0 - B.x0) < 1e-6, bd = v ? A.z1 : A.x1, ax = v ? 1 : 0, nA = M.net[A.si].nodes.length, Nd = NN.nodes;
+        for (let i = 0; i < nA; i++) { if (Math.abs(Nd[i][ax] - (bd - RH)) > 0.01) continue;
+          for (let j = nA; j < Nd.length; j++) { if (Math.abs(Nd[j][ax] - (bd + RH)) > 0.01 || Math.abs(Nd[j][1 - ax] - Nd[i][1 - ax]) > 0.5) continue;
+            const e = NN.edges.find((q) => (q[0] === i || q[1] === i) && Math.abs(Nd[q[0] === i ? q[1] : q[0]][1 - ax] - Nd[i][1 - ax]) < 0.01);
+            NN.edges.push([i, j, e ? e[2] : RH, e ? e[3] : RH / 2]); } }
+        AO.ring = [bd - RH, bd + RH].map((c) => ({ d: v ? 'H' : 'V', c, hw: RH }));
+      }
+      out.net.push(NN); out.ave.push(AO);
     });
     // 지도 = 단락 전체 둘레 + 틈 반 칸. 단락과 건널목 틈이 아닌 빈 곳은 물 또는 산 (c409: 반반) — 단락 변과 건널목 변으로 칸을 나눠, 같은 종류 칸을 가로로, 다시 세로로 이어 붙인다
     const span = cross.map((c) => { const p = zones[c.pi], q = zones[c.qi], PW = M.passW / 2 * (c.wk || 1); return c.x ? [p.x1, c.u - PW, q.x0, c.u + PW] : [c.u - PW, p.z1, c.u + PW, q.z0]; });   // 건널목이 놓인 틈 (비운다)
@@ -2424,6 +2445,16 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const strict of [true, false]) for (let k = 0; k < 200; k++) { const x = rand(x0 + 3, x1 - 3), z = rand(z0 + 3, z1 - 3); if (ok(x, z, strict)) return [x, z]; }
     return null;
   }
+  function chDangerUnit() {   // c1085: 아무 단락(넓이 비율 · 군사기지 빼고) 안 보이는 자리에 배회 경찰 50% · 진압 로봇 50% — 다시 채우기 목록엔 안 넣는다 (죽어도 다시 안 나오고, 짝 스폰을 또 부르지 않는다)
+    const Z = CH_MAP.zones, nz = CH_MAP.typeB ? CH_MAP.typeB.nz : -1, area = Z.map(([a, b, c, d], i) => i === nz ? 0 : (c - a) * (d - b)), tot = area.reduce((s, v) => s + v, 0);
+    let r = Math.random() * tot, zi = -1; do { zi++; r -= area[zi]; } while (r >= 0 && zi < Z.length - 1);
+    const p = chHiddenSpot(zi, 1.2); if (!p) return null;
+    const ex = chExact, nm = chNoMix; chExact = true; chNoMix = true;   // 말한 그대로 (색 낮추기 · 진압 로봇 섞기 없이 — 반반은 아래에서 정한다)
+    const c = chPut(p[0], p[1], chRoamArea(p[0], p[1]), 'police'); chExact = ex; chNoMix = nm;   // 배회 경찰과 같은 자리 둘레 돌기 (chPut이 post = area)
+    c.dz = true; if (Math.random() < 0.5) chMakeSg(c);
+    return c;
+  }
+  function chDanger(n) { if (!CHAPTER || CH_TUT) return; for (let i = 0; i < n; i++) chDangerUnit(); }   // c1085: 다시 나온 사람 수만큼
   function chRespawnTick(dt) {
     if (CH_BT) return;   // c166
     if ((chPop.acc += dt) < 0.5) return;
@@ -2438,13 +2469,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         if ((P.t -= d) > 0) continue;
         P.t = CH_RE_ONE;
         const gSum = deadW.reduce((n, G) => n + G.types.length, 0);
-        if (gSum && Math.random() * (miss + gSum) >= miss) { const G = deadW[Math.floor(Math.random() * deadW.length)], p = chHiddenSpot(zi, 2.5); if (p) { chGang(G, p); P.t = CH_RE_ONE * G.types.length; } }
-        else { const p = chHiddenSpot(zi, 1.2); if (p) P.list.push(type === 'police' ? chCop(p) : chPut(p[0], p[1], chRoamArea(p[0], p[1]), type)); }
+        if (gSum && Math.random() * (miss + gSum) >= miss) { const G = deadW[Math.floor(Math.random() * deadW.length)], p = chHiddenSpot(zi, 2.5); if (p) { const n0 = bodies.length; chGang(G, p); chDanger(bodies.length - n0); P.t = CH_RE_ONE * G.types.length; }   /* c1085 */ }
+        else { const p = chHiddenSpot(zi, 1.2); if (p) { P.list.push(type === 'police' ? chCop(p) : chPut(p[0], p[1], chRoamArea(p[0], p[1]), type)); chDanger(1); } }   /* c1085 */
       }
       const dead = chPop.gangs.filter((G) => G.zone === zi && !G.members.some((c) => c.kind === 'citizen'));
       if (!dead.length) { chPop.gt[zi] = CH_RE_GANG; continue; }
       if ((chPop.gt[zi] -= d) > 0) continue;
-      chPop.gt[zi] = CH_RE_GANG; const p = chHiddenSpot(zi, 2.5); if (p) chGang(dead[Math.floor(Math.random() * dead.length)], p);
+      chPop.gt[zi] = CH_RE_GANG; const p = chHiddenSpot(zi, 2.5); if (p) { const n0 = bodies.length; chGang(dead[Math.floor(Math.random() * dead.length)], p); chDanger(bodies.length - n0); }   /* c1085 */
     }
     for (const B of buildings) {               // c56: 집 점령 표시 — 문이 하나라도 부서졌고(차고는 좀비가 들어가 봤고) 안에 있던 사람이 전부 감염됐으면 (원래 빈집이면 문만)
       if (B.type !== 'house' || B.taken) continue;
@@ -6735,7 +6766,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     tickItems(dt);                            // 기술 다시 채우기 (v190)
     dispatchTick(dt);
     if (CHAPTER) chDispatchTick(dt);   // c46
-    if (CHAPTER) chTzTick(dt);   // c1067
+    // c1085: 팀 Z 없앰 — 보물상자 90% 발동도 같이 (chTzTick을 안 부른다)
     if (CHAPTER) chFurnTick(dt);  // c70
     if (CHAPTER) chBarTick(dt);   // c59: 건널목 바리케이트와 수비대
     if (CHAPTER && !CH_TUT && !CH_ET) chDroneTick(dt);   // c374: 드론
@@ -10930,14 +10961,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       for (let k = 0; k < n; k++) { const q = q0 + k * 0.62; alongZ ? zq(q, at - 0.7, q + 0.3, at + 0.7) : zq(at - 0.7, q, at + 0.7, q + 0.3); }
       chZebras.push(alongZ ? [lo, at - 0.7, hi, at + 0.7] : [at - 0.7, lo, at + 0.7, hi]);
     };
-    for (const A of CH_MAP.ave) { const r = CH_MAP.ring / 2 + 1.25;   // c83: 대로의 양 끝(순환도로와 만나는 자리 — 건널목 앞은 안쪽으로 들어가 있다)과 큰 네거리
+    for (const A of CH_MAP.ave.flatMap((q) => [q].concat(q.more || []))) { const r = CH_MAP.ring / 2 + 1.25;   // c83: 대로의 양 끝(순환도로와 만나는 자리 — 건널목 앞은 안쪽으로 들어가 있다)과 큰 네거리
       if (A.V) { zebra(true, A.V.c, A.V.hw, A.V.a + r); zebra(true, A.V.c, A.V.hw, A.V.b - r); if (A.H) { zebra(true, A.V.c, A.V.hw, A.H.c - A.H.hw - 1.25); zebra(true, A.V.c, A.V.hw, A.H.c + A.H.hw + 1.25); } }
       if (A.H) { zebra(false, A.H.c, A.H.hw, A.H.a + r); zebra(false, A.H.c, A.H.hw, A.H.b - r); if (A.V) { zebra(false, A.H.c, A.H.hw, A.V.c - A.V.hw - 1.25); zebra(false, A.H.c, A.H.hw, A.V.c + A.V.hw + 1.25); } }
     }
     {                                         // c85: 정지선 (교차로로 들어가는 쪽 차선, 횡단보도 바로 앞) · 맨홀 뚜껑 — 꾸밈만
       const stopL = (alongZ, c, hw, at, sg) => { const a0 = sg > 0 ? at + 0.95 : at - 1.2, a1 = a0 + 0.25, b0 = (alongZ ? sg > 0 : sg < 0) ? c + 0.12 : c - hw + 0.15, b1 = b0 + hw - 0.27; alongZ ? zq(b0, a0, b1, a1) : zq(a0, b0, a1, b1); };
       const mh = [], hole = (x, z) => { if (chZebras.some((q) => x > q[0] - 2 && x < q[2] + 2 && z > q[1] - 2 && z < q[3] + 2)) return; for (let k = 0; k < 12; k++) { const a0 = k / 12 * Math.PI * 2, a1 = (k + 1) / 12 * Math.PI * 2; mh.push(x, 0, z, x + Math.cos(a1) * 0.34, 0, z + Math.sin(a1) * 0.34, x + Math.cos(a0) * 0.34, 0, z + Math.sin(a0) * 0.34); } };
-      for (const A of CH_MAP.ave) { const r = CH_MAP.ring / 2 + 1.25;
+      for (const A of CH_MAP.ave.flatMap((q) => [q].concat(q.more || []))) { const r = CH_MAP.ring / 2 + 1.25;
         if (A.V) { stopL(true, A.V.c, A.V.hw, A.V.a + r, 1); stopL(true, A.V.c, A.V.hw, A.V.b - r, -1); if (A.H) { stopL(true, A.V.c, A.V.hw, A.H.c - A.H.hw - 1.25, -1); stopL(true, A.V.c, A.V.hw, A.H.c + A.H.hw + 1.25, 1); }
           [0.16, 0.41, 0.66, 0.88].forEach((f, i) => hole(A.V.c + (i % 2 ? 1.3 : -1.3), A.V.a + (A.V.b - A.V.a) * f)); }
         if (A.H) { stopL(false, A.H.c, A.H.hw, A.H.a + r, 1); stopL(false, A.H.c, A.H.hw, A.H.b - r, -1); if (A.V) { stopL(false, A.H.c, A.H.hw, A.V.c - A.V.hw - 1.25, -1); stopL(false, A.H.c, A.H.hw, A.V.c + A.V.hw + 1.25, 1); }
@@ -11849,7 +11880,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const r = CH_MAP.ring / 2;
     return CH_MAP.zones.map(([x0, z0, x1, z1], zi) => {
       const V = [{ c: x0 + r, hw: r, sd: 'W', sg: 1 }, { c: x1 - r, hw: r, sd: 'E', sg: -1 }], H = [{ c: z0 + r, hw: r, sd: 'N', sg: 1 }, { c: z1 - r, hw: r, sd: 'S', sg: -1 }];   // c83: sd = 어느 변의 순환도로인가 · sg = 안쪽 방향
-      { const A = CH_MAP.ave[zi]; if (A.V) V.push({ c: A.V.c, hw: A.V.hw }); if (A.H) H.push({ c: A.H.c, hw: A.H.hw }); }   // c83: 대로는 맵에 적힌 대로 (대로가 구역 끝까지 안 닿는다)
+      { const A0 = CH_MAP.ave[zi]; for (const A of [A0].concat(A0.more || [])) { if (A.V) V.push({ c: A.V.c, hw: A.V.hw }); if (A.H) H.push({ c: A.H.c, hw: A.H.hw }); } for (const R of A0.ring || []) (R.d === 'V' ? V : H).push({ c: R.c, hw: R.hw }); }   /* c1085: 붙인 단락 — 둘째 조각 대로 · 가운데 순환도로 두 줄 */   // c83: 대로는 맵에 적힌 대로 (대로가 구역 끝까지 안 닿는다)
       for (const L of [V, H]) { L.sort((p, q) => p.c - q.c); for (const l of L) l.lane = Math.min(1.3, l.hw / 2); }
       return { V, H };
     });
@@ -12944,6 +12975,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     pauseEl.classList.remove('on');
     paused = false; last = 0;
   }
+  function chQuitEn() {   // c1085: 지금 나가면 돌려받는 에너지 — Type B(거점)는 경계 2 · 기지에 들어가면 1 · 기지를 함락하면 0
+    if (!CH_RUN || chRunOver || chSf.won) return 0;
+    if (CH_TYPEB ? chB && chB.entered : chSf.bossOut) return CH_TYPEB || chBossAlive() ? 1 : 0;
+    const lv = chALv(); return lv >= 2 || chSf.on ? 2 : lv >= 1 ? 3 : 4;
+  }
   function togglePause() {
     if (menuOv && menuOv.id === 'pauseOv') { closeMenu(); return; }
     if (!canMenu()) return;
@@ -12951,13 +12987,18 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     ov.innerHTML = '<div class="t">일시정지</div>';
     if (CHAPTER) {   // c515: 나가기 — 포기하고 아웃게임으로 (그동안 얻은 유전자는 이미 저장돼 있다)
       ov.style.flexDirection = 'column'; ov.style.alignItems = 'center';
+      if (CH_RUN) { const n = chQuitEn(), t = document.createElement('div'); t.className = 'qen';   // c1085: 나가기 버튼 위 — 지금 나가면 돌려받는 에너지
+        t.innerHTML = n ? `종료 시 에너지 ${CH_EN_I(17)}<b style="font-weight:900;color:#ffd34d">${n}개</b> 반환` : '종료 시 에너지 반환 없음';
+        t.style.cssText = 'margin-top:26px;display:flex;align-items:center;gap:5px;font:800 15px system-ui,sans-serif;color:#eef2f6;text-shadow:0 1px 6px rgba(0,0,0,.85)'; ov.appendChild(t); }
       const q = document.createElement('button'); q.type = 'button'; q.textContent = '나가기';
-      q.style.cssText = 'margin-top:28px;font:900 17px system-ui,sans-serif;color:#fff;background:#c62828;border:none;border-radius:14px;padding:11px 34px;touch-action:manipulation';
+      q.style.cssText = 'margin-top:' + (CH_RUN ? 12 : 28) + 'px;font:900 17px system-ui,sans-serif;color:#fff;background:#c62828;border:none;border-radius:14px;padding:11px 34px;touch-action:manipulation';
       q.addEventListener('pointerdown', (e) => e.stopPropagation());
-      q.addEventListener('click', (e) => { e.stopPropagation(); chRunOver = true; try { window.name = ''; } catch (er) {} location.reload(); });
+      q.addEventListener('click', (e) => { e.stopPropagation(); const n = chQuitEn(); if (n > 0) { chEn(); CH_SV.en += n; chSave(); } /* c1085: 에너지 반환 */ chRunOver = true; try { window.name = ''; } catch (er) {} location.reload(); });
       ov.appendChild(q);
     }
     openMenu(ov, '계속');
+    if (CHAPTER) { const k = ov.querySelector('.okBtn'), q = [...ov.querySelectorAll('button')].find((x) => x.textContent === '나가기');   // c1085: 나가기가 아래 '계속' 동그라미에 닿으면 글자 묶음을 그만큼 위로 (화면 높이에 따라)
+      if (k && q) { const over = q.getBoundingClientRect().bottom + 22 - k.getBoundingClientRect().top; if (over > 0) ov.style.paddingBottom = 2 * over + 'px'; } }
   }
   pauseEl.addEventListener('pointerdown', (e) => e.stopPropagation());
   pauseEl.addEventListener('click', togglePause);
