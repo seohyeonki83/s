@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1083</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1084</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1321,7 +1321,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     ov.addEventListener('click', (e) => {
       if ((sheet && sheet.contains(e.target)) || e.target.closest('.pn')) return;   // 열린 화면 · 설명 칸 안은 제 손잡이가 받는다
       const b = e.target.closest('button, [data-enw]');   /* c1041: 에너지 칩도 */
-      if (b) { if (b.dataset.ug) setMode('ug'); else if (b.dataset.trs) setMode('trs'); else if (b.dataset.ehs) setMode('ehs'); else if (b.dataset.eqs) setMode('eqs'); else if (b.dataset.shop) setMode('shop'); else if (b.dataset.set) setMode('set'); else if (b.dataset.enw) chTip(b, chEn() >= CH_EN_MAX ? '에너지가 가득 찼습니다' : `24분마다 에너지 1 회복 · 다음 ${chMmSs(chEnLeft())}`); return; }   // c678: 탭 — 바로 넘어가고, 같은 탭이면 닫힌다
+      if (b) { if (b.dataset.ug) setMode('ug'); else if (b.dataset.trs) setMode('trs'); else if (b.dataset.ehs) setMode('ehs'); else if (b.dataset.eqs) setMode('eqs'); else if (b.dataset.shop) setMode('shop'); else if (b.dataset.set) setMode('set'); else if (b.dataset.enw) chTip(b, chEn() >= CH_EN_MAX ? '에너지가 가득 찼습니다' : `${Math.round(CH_EN_T / 60000)}분마다 에너지 1 회복 · 다음 ${chMmSs(chEnLeft())}`); return; }   // c678: 탭 — 바로 넘어가고, 같은 탭이면 닫힌다
       const nd = e.target.closest('.nd'); if (!nd || nd.classList.contains('soon')) return;
       if (nd.dataset.tn) { pick(0); return; }
       const n = +nd.dataset.st; if (!chUnlocked(n, 'e')) { nd.animate([{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-46%,-50%)' }, { transform: 'translate(-54%,-50%)' }, { transform: 'translate(-50%,-50%)' }], { duration: 250 }); return; }
@@ -7531,6 +7531,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (z.mut) unmutate(z);
     if (z.mode === 'pounce') stopPounce(z);
     const type = force || (TEST_ARMOR || CAR_TEST ? 'armor' : Math.random() < 0.5 ? 'armor' : 'hydra');
+    if (z.mini) { z.miniMut = z.maxHp; z.mini = false; z.maxHp *= 3; z.r = BODY * CH_UK; z.mesh.scale.setScalar(1); z.force = 1; }   // c1084: 새끼도 주사를 맞으면 다 큰 괴물 — 크기 · 체력 · 공격력 모두 어른 동료와 같다 (풀리면 다시 새끼)
     z.mut = type; z.mutT = force ? Infinity : MUT_T(); z.mutPerm = !!force;
     // c373: 촉매제 최대 체력 효과 없앰 (c282)
     z.hp = z.maxHp;                           // 체력 가득
@@ -7556,11 +7557,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function unmutate(z) {
     if (z === me) { if (me.catK) { me.maxHp /= me.catK; me.hp = Math.min(me.maxHp, me.hp / me.catK); me.catK = 0; }   /* c282 */ if (CHAPTER) chMeRing(false); me.mut = null; me.mesh.material.color.setHex(COLOR.me); me.r = MY_BODY; delete me.halfH; me.mesh.scale.setScalar(1); me.force = CHAPTER ? CH_MY_FORCE + chStrB() : MY_FORCE;   /* c592: 괴력 */   /* c376: 평소 나 7 */ me.speed = meSpeed(); return; }   // v558: 각성 끝
-    z.mut = null;
+    z.mut = null; if (z.miniMut) z.mini = true;   // c1084: 주사로 컸던 새끼는 다시 새끼로 (아래 chMini가 크기 · 색 · 미는 힘을 되돌린다)
     if (z.catK) { z.maxHp /= z.catK; z.hp = Math.min(z.hp, z.maxHp); z.catK = 0; }   // c282: 변이가 풀리면 원래 최대 체력
     z.mesh.material.color.setHex(COLOR.ally);   // v371: 흰색 없앰 (불꽃으로 표시)   // v369: 스팀팩 맞은 동료는 흰색으로
     z.r = BODY * CH_UK; delete z.halfH; z.mesh.scale.setScalar(1); z.force = 1; if (z.mini) chMini(z);   /* c370 */
     if (z.baseMaxHp) { z.maxHp = z.baseMaxHp; delete z.baseMaxHp; }   // v302: 덩치 3배 체력 원래대로
+    if (z.miniMut) { z.maxHp = z.miniMut; delete z.miniMut; if (z.mode === 'pounce') stopPounce(z); }   // c1084: 새끼 체력으로 — 덮치던 중이면 멈춘다 (새끼는 감염 못 시킨다)
     z.speed = SPEED * legK();                 // v304: 속도도 원래대로
     z.hp = Math.min(z.hp, z.maxHp);
   }
