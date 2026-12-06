@@ -1,0 +1,1 @@
+C1096_R = [('  const needXp = (L) => CHAPTER ? (L <= 8 ? chXp0(L) : Math.max(12, chXp0(8) - (L - 8)))', '  const needXp = (L) => CHAPTER ? (L <= 8 ? chXp0(L) : Math.max(15, Math.round(chXp0(8) - 0.5 * (L - 8)))) /* c1096: 그 뒤로 두 레벨마다 1씩 줄어 15까지 · 팬데믹(330)에서 원래보다 +6 */')]
