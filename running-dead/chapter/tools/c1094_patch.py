@@ -1,0 +1,1 @@
+C1094_R = [('  const needXp = (L) => CHAPTER ? Math.max(1, Math.round(15 + 0.1 * L * L - 10 * Math.exp(-L / 5))) :', '  const needXp = (L) => CHAPTER ? Math.max(1, Math.round(15 + 0.023 /* c1094: 0.1 → 0.023 — 계엄(감염 790)에서 Lv35 · 첫 레벨업 5 그대로 */ * L * L - 10 * Math.exp(-L / 5))) :')]
