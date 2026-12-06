@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1085</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1086</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7118,6 +7118,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           break;
         }
       }
+      if (CH_SEC && !window.__secOff && fresh.length) { const Rw = SIGHT * cashK() + CASH_R[1]; let w = false; for (const S of chSecs) if (!S.live && me.foot.x > S.x0 - Rw && me.foot.x < S.x1 + Rw && me.foot.z > S.z0 - Rw && me.foot.z < S.z1 + Rw) { S.live = true; w = true; } if (w) { chSecWake(false); if (CH_MAP.world) { chBarCatch(); chCopCatch(); } } }   // c1086: 알아채는 거리 안의 잠든 단락도 깨운다 (그 안 사람도 돈다발을 보면 달려온다)
       for (const c of bodies) {               // v235: 뿌리는 순간 딱 한 번 — 그때 돈다발을 볼 수 있는 사람만 그 돈다발에 홀린다
         if (c.kind !== 'citizen' || c.noLure || c.state === 'super' || c.state === 'held' || c.state === 'lured') continue;
         let bd = Infinity;
@@ -7128,7 +7129,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           k.who.add(c); bd = Math.min(bd, d);
         }
         if (bd === Infinity) continue;
-        if (bd <= SENSE * cashK()) enterLured(c);   // (c427: 아래 줄 다음에 차 · 기계)   /* c138: 바로 홀리는 거리도 기준 인지거리(3.6칸)로 통일 */ else { enterAlert(c); c.lureAlert = true; c.timer *= 0.5 / (c.soft ? CH_SOFT_ALERT : 1); }   /* c84: 돈을 보고 서 있는 시간은 그대로 */   // v275: 돈 보고 경계하는 시간 절반
+        if (CHAPTER) { if (c.sleep) { c.met = true; c.sleep = false; } enterLured(c); continue; }   // c1086: 알아채는 거리 안에서 돈다발을 본 사람은 경계 없이 바로 달려온다 (자던 사람도 깨운다) — 전에는 c427 주석이 이 줄의 else를 끊어, 거리 절반보다 먼 사람은 아무 반응이 없었다
+        if (bd <= SENSE * cashK()) enterLured(c);   // 테스트맵은 그대로 (가까운 사람만)
       }
       if (CHAPTER && (chEu('cash_mach') || chEu('cash_boss'))) chGoldMachines(fresh);   /* c844 */   /* c673: 기계 유혹 (차에서 내려 뛰어오는 것은 없앰) */   // c469: 빨간 별 — 차에서 내려 뛰어오고 · 기계도 홀린다
     }
@@ -9882,7 +9884,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!c.soft) { c.soft = true; c.sight *= CH_SOFT_SIGHT; }
     if (to === 'guard') { c.hp = c.maxHp = chYHPof() || CH_SK * CH_E7H * GUARD_HP * 0.95 * 0.9 * 0.95 * 0.9 * 1.1 * 0.95 * 0.85 * 0.95 * 0.95;   /* c746 · c739 · c714 */   /* c555 */   /* c505 */   /* c230 · c232 · c245 */ if (!c.hpBar) addHpBar(c, hpFoeMat); }
     else { c.hp = c.maxHp = 0; if (c.hpBar) { scene.remove(c.hpBar); c.hpBar = null; } }
-    c.hpDisp = c.hp; enterNormal(c);
+    c.hpDisp = c.hp; if (c.state !== 'lured') enterNormal(c);   // c1086: 홀려서 달려오던 중이면 그대로 (바뀌는 순간 유혹이 풀려 멈춰 섰다)
   }
   function chDiscTick(dt) {                    // c547: 처음 발견 보정 — 빨강 · 거리 경찰을 처음 볼 때 70% 확률로 바꾼다 (35% 노랑 · 35% 하양). 바뀐 빨강 2명 · 바뀐 경찰 2명이 되면 각각 끝. 주황 · 노랑은 안 바꾼다
     if (chDiscR >= CH_DISC_N && chDiscP >= CH_DISC_P && chDiscO >= CH_DISC_O) return;
