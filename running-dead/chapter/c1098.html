@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1097</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1098</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7621,9 +7621,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       shoes: () => '+' + Math.round(10 + 3 * lvE('shoes')) + '%',
       bag: () => chToolCap() + '칸', rage: () => (25 - lvE('rage')) + '초', catalyst: () => '+' + 5 * (1 + lvE('catalyst')) + '%', blood: () => '+' + 10 * (1 + lvE('blood')) + '%',   // c19
     };
-    for (const [k, el] of Object.entries(pBadges)) if (t[k]) el.querySelector('.pc').textContent = (CHAPTER && CH_BADGE[k] ? CH_BADGE[k] : t[k])();
+    for (const [k, el] of Object.entries(pBadges)) if (t[k]) el.querySelector('.pc').textContent = String((CHAPTER && CH_BADGE[k] ? CH_BADGE[k] : t[k])()).replace(/(^x)?\d+\.\d+/g, (m, x) => x ? m : String(Math.round(parseFloat(m))));   /* c1098: 배지 숫자 반올림 (18.3333… → 18 · 배율 x1.5만 그대로) */
     const n = up.brain, a = { taser: () => `${taserN(n)}명`, cash: () => `${(1.2 + 0.2 * n).toFixed(1)}배`, mutate: () => `${23 + 4 * n}초`, awaken: () => `${15 + 1.5 * n}초`, bomb: () => `${Math.round(Math.max(10, 40 - 3 * n) * 1.15 * 1.1)}초` };
-    for (const [k, el] of Object.entries(aBadges)) el.querySelector('.pc').textContent = a[k]();
+    for (const [k, el] of Object.entries(aBadges)) el.querySelector('.pc').textContent = String(a[k]()).replace(/(^x)?\d+\.\d+/g, (m, x) => x ? m : String(Math.round(parseFloat(m))));
     for (const [g, side] of [[pBadges, 'left'], [aBadges, 'right']]) {   // v354: 3개 넘으면 작게 · 촘촘하게 (조이스틱 안 가리게)
       const L = Object.values(g), tight = L.length >= 3, step = tight ? 40 : 54, sz = tight ? 36 : 46;
       L.forEach((el, i) => { el.style[side] = `calc(max(16px, env(safe-area-inset-${side}, 0px)) + ${i * step}px)`;   /* v526: 버튼 줄이 위로 가서 사용 장비 배지는 오른쪽 끝부터 */   /* v423: 사용 장비는 오른쪽 버튼 줄 바로 왼쪽부터 */ el.style.width = el.style.height = sz + 'px'; });
