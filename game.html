@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1115</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1116</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3349,7 +3349,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && !c.police) { c.soft = true; c.sight *= CH_SOFT_SIGHT; }   // c84: 하양·노랑·주황 (빨강·분홍은 chVig·chBoss에서 되돌린다)
     if (c.soldier) c.sense = c.sight;    // v410: 군인은 경계 없이 시야 안이면 바로 싸움
     if (c.sniper) { c.evadeR = sniperEvadeR(); c.sight = SIGHT * 1.1; c.sense = c.sight;   /* v432: 시야(사거리) = 경찰의 1.1배 → 7.92칸 */   /* v404: 경찰과 차이를 절반으로 (1.5 → 1.25배, 9칸) */ if (CHAPTER) { c.snR0 = c.r; c.r = 0.83 /* c966: 저격수 콜라이더 반지름 0.83 · c942: 1.3배 */; c.snR = true; const rim = new THREE.Mesh(chSnRimGeo, chSnRimMat); rim.position.z = 0.002; c.mesh.add(rim); c.snRim = rim; }   /* c964: 빨간 테두리 */   /* c942: 저격수 콜라이더 1.3배 */ c.mark = new THREE.Sprite(diamondMat); c.mark.scale.set(0.5, 0.5, 1);   /* c938: 빨간 점 (번짐 포함 지름 0.5칸) */ /* v482: 테두리 + 십자 */ c.mark.renderOrder = UI; c.mark.visible = false; scene.add(c.mark); }   // v396: 저격수 시야 10.8칸 — 시야 안이면 경계 없이 바로 싸움
-    if (CHAPTER && !chNoMix)   /* c581 · c898: 경찰 30% → 샷건 (샷건 시점) · 군인 30% → 사각 (섞임 시점) */ { if (type === 'police' && chSgOn() && (chPolN += 0.2 /* c989: 진압 로봇 — 세 난이도 모두 10명 중 2 (c972: 2 · 3 · 4) */) >= 1 - 1e-9 /* c972: 소수 오차 */) { chPolN -= 1; chMakeSg(c); } /* c972: 군인 → 군사 로봇 섞임 없앰 */ }   // c436
+    if (CHAPTER && !chNoMix)   /* c581 · c898: 경찰 30% → 샷건 (샷건 시점) · 군인 30% → 사각 (섞임 시점) */ { if (type === 'police' && chSgOn() && (chPolN += 0.2 + chRiotAdd() /* c1116: 2번째 특공대 뒤 +1 (10명 중 3) · 3번째 뒤 +2 (10명 중 4) */ /* c989: 진압 로봇 — 세 난이도 모두 10명 중 2 (c972: 2 · 3 · 4) */) >= 1 - 1e-9 /* c972: 소수 오차 */) { chPolN -= 1; chMakeSg(c); } /* c972: 군인 → 군사 로봇 섞임 없앰 */ }   // c436
     c.flee = new THREE.Vector2();
     c.lastSeen = new THREE.Vector3();
     c.lastSeenSpeed = SPEED;
@@ -9464,6 +9464,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const zi = chZoneAt(me.foot.x, me.foot.z); let n = 0, d = 0;
     for (const B of buildings) { if (B.parent || !(B.safe || B.done)) continue;   /* c1066: 보물상자가 있던 건물 전부 */ const bz = B.zone >= 0 ? B.zone : chZoneAt((B.x0 + B.x1) / 2, (B.z0 + B.z1) / 2); if (bz !== zi) continue; n++; if (B.done) d++; }
     const f = n ? d / n : 0; chHeatT = f < 0.7 ? 0 : Math.min(1, (f - 0.7) / 0.3); return (chHeatC = 1 + 0.7 * chHeatT); }
+  function chRiotAdd() { try { const k = Math.min(chSf.n, chBossN() - 1); return k >= 3 ? 0.2 : k >= 2 ? 0.1 : 0; } catch (e) { return 0; } }   /* c1116: 진압 로봇 섞임 추가 (보스 차례는 안 센다) */
   function chDispatchTick(dt) {
     if (CH_TUT) return;   // c293: 튜토리얼은 출동 없음
     chCopTick();   // c189
@@ -9978,7 +9979,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   //   기관총 (경찰 공격력의 1/3 · 경찰과 같은 공격 간격, 한 번에 세 발) · 체력 7 · 건물·산 위로는 못 간다 · 몸끼리 안 부딪힌다
   //   히드라(동료·각성한 나)만 맞힐 수 있다 · 테이저 = 땅에 떨어져 감전, 풀리면 다시 뜬다 · 산성 폭발·산성 자폭(원기둥) 안이면 산성이 묻는다 · 좀비가 안 되고 공중에서 터진다
   var chDrones = [], chDroneT = 0, chDroneOn = false;
-  const CH_DRONE_HP = 9,   /* c609: 드론 기본 체력 16 → 9 (화면 숫자 기준) */   /* c478 */   /* c434: 9 → 8 */   /* c433: 30 → 9 */   /* c387: 7 → 30 */ CH_DRONE_MAX = 8, CH_DRONE_EVERY = 187.2,   /* c436: 144 → 187.2초 (1.3배) */   /* c433: 120 → 144초 (1.2배) */   /* c423: 80 → 120초 (1.5배) */   /* c419: 40 → 80초 (주기 2배) */   /* c393: 60 → 40초 (3분의 1 빠르게) */   /* c388: 30 → 60초 (첫 출동은 그대로 개판 1분 뒤) */ CH_DRONE_N = 2, CH_DRONE_H = 1.9, CH_DRONE_SIGHT = 12, CH_DRONE_RANGE = 6.5, CH_DRONE_SPEED = SPEED * 0.85;
+  const CH_DRONE_HP = 9,   /* c609: 드론 기본 체력 16 → 9 (화면 숫자 기준) */   /* c478 */   /* c434: 9 → 8 */   /* c433: 30 → 9 */   /* c387: 7 → 30 */ CH_DRONE_MAX = 8, CH_DRONE_EVERY = 187.2 * 0.9 /* c1116: 주기 10% 줄임 (187 → 168초) */,   /* c436: 144 → 187.2초 (1.3배) */   /* c433: 120 → 144초 (1.2배) */   /* c423: 80 → 120초 (1.5배) */   /* c419: 40 → 80초 (주기 2배) */   /* c393: 60 → 40초 (3분의 1 빠르게) */   /* c388: 30 → 60초 (첫 출동은 그대로 개판 1분 뒤) */ CH_DRONE_N = 2, CH_DRONE_H = 1.9, CH_DRONE_SIGHT = 12, CH_DRONE_RANGE = 6.5, CH_DRONE_SPEED = SPEED * 0.85;
   const CH_DRONE_DMG = CH_DMG_PO / 3 * 1.15 * 1.2 * 0.95 * 0.93 * 0.93;   // 경찰 한 발의 1/3 (적 공격 배율 그대로)
   const chDroneTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
     g.lineCap = 'round'; g.strokeStyle = '#1d2128'; g.lineWidth = 12; g.beginPath(); g.moveTo(30, 34); g.lineTo(98, 94); g.moveTo(98, 34); g.lineTo(30, 94); g.stroke();
