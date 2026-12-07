@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1147</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1148</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5075,7 +5075,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function startBite(z, t) {
     bloodBurst(t.foot.x, t.foot.z, 10, 1.5, 3.5);   // v317: 덮치는 순간 확 터진다
     z.mode = 'bite';
-    z.biteT = z.biteLen = (z === me ? INFECT / MY_INFECT : INFECT) * biteK() * (z.mut ? 0.5 : 1) * (CHAPTER ? (z === me ? 0.9 * 0.95 : 0.94 * 0.9 / 1.04 / 1.03 /* c906: 동료 3% 빠르게 · c749: 동료 4% 빠르게 */ / 1.15 /* c1147: 동료 15% 더 */) : 1) / (CHAPTER ? 1.15 : 1) /* c1146: 감염 나·동료 15% 빠르게 */;   /* c634: 나 5% · 동료 10% 더 */   /* c453: 동료 6% · c452: 나 10% 짧게 */   // v421: 특수(변이) 좀비는 감염 속도 2배   // 나는 더 빨리 감염시킨다. 물어뜯기로 짧아진다 (v201)
+    z.biteT = z.biteLen = (z === me ? INFECT / MY_INFECT : INFECT) * biteK() * (z.mut ? 0.5 : 1) * (CHAPTER ? (z === me ? 0.9 * 0.95 : 0.94 * 0.9 / 1.04 / 1.03 /* c906: 동료 3% 빠르게 · c749: 동료 4% 빠르게 */ / 1.05 /* c1148: 동료 5% 더 (c1147 15% 취소) */) : 1) / (CHAPTER ? 1.15 : 1) /* c1146: 감염 나·동료 15% 빠르게 */;   /* c634: 나 5% · 동료 10% 더 */   /* c453: 동료 6% · c452: 나 10% 짧게 */   // v421: 특수(변이) 좀비는 감염 속도 2배   // 나는 더 빨리 감염시킨다. 물어뜯기로 짧아진다 (v201)
     z.biteT = z.biteLen * (1 - Math.min(0.999, t.infect || 0));   // 저장된 감염 게이지에서 이어서 (v213)
     if (z.biteLen <= 0.02) {                  // 물어뜯기를 많이 찍어 감염 시간이 0 → 즉시 감염, 회복 총량은 한 번에 (v201)
       z.hp = Math.min(z.maxHp, z.hp + z.maxHp * zHeal(z) * (z === me ? INFECT / MY_INFECT : INFECT));
