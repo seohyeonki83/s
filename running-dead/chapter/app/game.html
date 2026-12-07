@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1100</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1101</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1048,7 +1048,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (rw.enh) { const got = {}; for (let i = 0; i < rw.enh; i++) { const k = CH_EU_TABS[Math.floor(Math.random() * CH_EU_TABS.length)]; got[k] = (got[k] || 0) + 1; } for (const k in got) { CH_SV.enh[k] = (CH_SV.enh[k] || 0) + got[k]; L.push([chEnhImg(k, 30), got[k]]); } }
       if (rw.card) { const [g, n] = rw.card, got = {}; for (let i = 0; i < n; i++) { const k = CH_WP_K[Math.floor(Math.random() * CH_WP_K.length)]; chWpPut(k, g); got[k] = (got[k] || 0) + 1; } for (const k in got) L.push([chWpImg(k, g, 34), got[k]]); }
       chSave(); return L; };
-    const shIcons = (rw, s = 18) => [rw.tk && [CH_TK_I(s + 2), rw.tk], rw.gem && [CH_GEM_I(s), rw.gem], rw.genes && [CH_GENE_I(s), rw.genes], rw.en && [CH_EN_I(s), rw.en], rw.enh && [chEnhImg('taser', s), rw.enh], rw.card && [chWpImg('taser', rw.card[0], s + 4), rw.card[1]]].filter(Boolean).map(([i, n]) => `<span class="ri">${i}<b>${n}</b></span>`).join('');
+    const shIcons = (rw, s = 18) => [rw.tk && [CH_TK_I(s + 2), rw.tk], rw.gem && [CH_GEM_I(s), rw.gem], rw.genes && [CH_GENE_I(s), rw.genes], rw.en && [CH_EN_I(s), rw.en], rw.enh && [chEnhImg('taser', s), rw.enh], rw.card && [null, rw.card[1]]].filter(Boolean).map(([i, n]) => i === null ? `<span class="ri rtx" style="white-space:nowrap"><b style="color:${(CH_GR[rw.card[0]] || CH_GR[2]).col}">${(CH_GR[rw.card[0]] || CH_GR[2]).nm} 무기 ${n}개</b></span>` /* c1101: 테이저 그림 대신 글로 (무작위 무기라서) */ : `<span class="ri">${i}<b>${n}</b></span>`).join('');
     const shDot = () => { const S = shS(); return !S.day.free || !!(shMc() && S.mcC !== shDay()) || !!(S.life && S.lfC !== shDay()) || !!(S.lto && S.lto.until > Date.now()); };   /* c1079: 상점 탭 빨간 점 — 무료 보석 · 카드 보석을 아직 안 받았거나 기간 한정이 떠 있다 */
     const shDotUp = () => { const b = ov.querySelector('.bt .shb'); if (!b) return; const d = b.querySelector('.dot'), on = shDot(); if (on && !d) b.insertAdjacentHTML('beforeend', '<span class="bd2 dot"></span>'); else if (!on && d) d.remove(); };
     const shTop = () => { shDotUp(); const g = ov.querySelector('.top .gmw b'); if (g) g.textContent = CH_SV.gem || 0; const e = ov.querySelector('.top .enn'); if (e) e.textContent = chEn(); const n = ov.querySelector('.top .gnw span'); if (n) n.textContent = CH_SV.genes; const t = ov.querySelector('.top .tkw b'); if (t) t.textContent = CH_SV.tk || 0; };
