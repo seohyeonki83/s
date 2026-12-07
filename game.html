@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1151</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1152</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -4800,7 +4800,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && a && v && (v === me || isZombie(v)) && !isZombie(a) && !a.mad && a.kind !== 'tank' && !a.bBoss && !a.gtCar) dmg *= 1.05;   /* c976: 보스(장갑차 · 건트럭 · 기지 수호 로봇) 빼고 적 공격 5% ↑ */
     if (CHAPTER && a && v && a.kind === 'citizen' && (v === me || isZombie(v) || v.mad) && !a.mad && !a.conf && !a.boss && !a.bBoss && !a.gtCar && !a.sg) {   /* c1123: 보스 · 진압 로봇 · 드론 빼고 */
       if (a.police || a.robot || a.turret) dmg *= 1.03;   /* c1123: 경찰 · 저격수 · 군인 · 사각 로봇 · 터렛 3% ↑ */
-      else if (a.vig || a.guard || a.attacker) dmg *= 1.1;   /* c1127: 빨강 · 노랑 · 주황 10% ↑ (c1123 것 되살림) */
+      else if (a.vig || a.guard || a.attacker) dmg *= 1.1 * 0.95 /* c1152: 5% ↓ */;   /* c1127: 빨강 · 노랑 · 주황 10% ↑ (c1123 것 되살림) */
     }
     if (CHAPTER && a && v && (v === me || isZombie(v)) && !a.mad && a.police && !a.sg && !a.military && !a.robot && !a.turret) dmg *= 1.05 * 1.15;   /* c979: 15% 더 · c977: 일반 경찰 공격 5% ↑ */
     if (CHAPTER && v === me && a && a.sniper) { chShake('n'); const dx = me.foot.x - a.foot.x, dz = me.foot.z - a.foot.z, l = Math.hypot(dx, dz) || 1; if (chShA >= 0.6) { chShX = dx / l; chShZ = dz / l; chShP = 0; } }   /* c831: 저격 — 맞은 방향으로 일자 흔들림 · c822 */
