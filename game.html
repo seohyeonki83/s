@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1140</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1141</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -646,7 +646,7 @@
   const chWpnI = (k, px) => { let b = CH_WPN_SVG[k];    /* 테이저 — 지속력을 찍기 전에는 흰색 */ return `<svg viewBox="0 0 24 24" width="${px}" height="${px}" style="display:block;flex:none">${b}</svg>`; };
   const CH_EU_TABS = ['cash', 'taser', 'bomb', 'awaken', 'mutate', 'fury' /* c1018 */, 'gas' /* c1088 */];
   const chEuInj = (k, who) => [
-    { id: k + '_mon', nm: '괴물화', look: '머리에 뿔이 돋음', ds: who + ' 덩치로 변하면 미는 힘이 세지고 차와 바리케이트도 밀어냅니다. 히드라로 변하면 사거리가 늘어납니다.', fx: (L) => `덩치 미는 힘 +${chEuF(0.3 * L)} · 히드라 사거리 ×${(1 + 0.05 * L).toFixed(2)}` },
+    { id: k + '_mon', nm: '괴물화', look: '머리에 뿔이 돋음', ds: who + ' 덩치로 변하면 미는 힘이 세지고 차와 바리케이트도 밀어냅니다. 히드라로 변하면 사거리가 늘어납니다.', fx: (L) => `덩치 미는 힘 +${L} · 히드라 사거리 ×${(1 + 0.05 * L).toFixed(2)}` },
     { id: k + '_mut', nm: '돌연변이화', look: '몸에 돌기가 돋음', ds: who + ' 덩치로 변하면 앞쪽 70도 안의 적을 한꺼번에 때립니다. 히드라로 변하면 공격을 일정 확률로 피합니다.', fx: (L) => L ? `덩치 범위 공격 거리 ×${(0.2 * L).toFixed(1)} · 히드라 회피 ${chEuF(5 + (L - 1) * 25 / 9)}%` : '범위 공격 · 회피 없음' },
   ];
   const chEu4 = (k) => [{ id: k + '_spl', nm: '덩치 스플래시' }, { id: k + '_rng', nm: '히드라 사거리' }, { id: k + '_pow', nm: '덩치 힘' }, { id: k + '_eva', nm: '히드라 회피' }];
@@ -1275,13 +1275,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     let ehU = null;   /* c849: 무기 강화 — 고른 능력치 */
     let ehSel = 'cash';   // c673: 강화제 창 — 고른 무기
     const inj = (who) => [   // c693: 각성 · 변이 주사 설명 (나 / 동료)
-      { ds: `${who} 변이했을 때 더 강해집니다.`, v: (L) => `덩치 좀비 힘 +${chEuF(0.3 * L)}<br>히드라 좀비 사거리 ×${(1 + 0.05 * L).toFixed(2)}` },
+      { ds: `${who} 변이했을 때 더 강해집니다.`, v: (L) => `덩치 좀비 힘 +${L}<br>히드라 좀비 사거리 ×${(1 + 0.05 * L).toFixed(2)}` },
       { ds: `${who} 변이하면 특수 능력이 생깁니다.`, v: (L) => L ? `덩치 좀비 스플래시 데미지 ×${L}<br>히드라 좀비 회피 ${chEuF(5 + (L - 1) * 25 / 9)}%` : '덩치 좀비 특수 능력 없음<br>히드라 좀비 특수 능력 없음' } ];
     const chP = (L, a, b) => Math.round(a + (b - a) * (L - 1) / 9);
     const inj4 = (who) => [   /* c852: 짧게 · 내부 수치 빼기 */
       { ds: `${who} 덩치로 변하면 앞쪽 적을 한꺼번에 때립니다.`, v: (L) => L ? `범위 공격 거리 ×${(0.2 * L).toFixed(1)}` : '범위 공격 없음' },
       { ds: `${who} 히드라로 변하면 사거리가 늘어납니다.`, v: (L) => `사거리 +${5 * L}%` },
-      { ds: `${who} 덩치로 변하면 힘이 세집니다.`, v: (L) => `힘 +${chEuF(0.3 * L)}` },
+      { ds: `${who} 덩치로 변하면 힘이 세집니다.`, v: (L) => `힘 +${L}` },
       { ds: `${who} 히드라로 변하면 공격을 확률로 피합니다.`, v: (L) => L ? `회피 ${chEuF(5 + (L - 1) * 25 / 9)}%` : '회피 없음' }];
     const CH_EU2 = {   /* c843 · c852: 무기 강화 설명 · 지금/다음 (L = 0 ~ 10) */
       taser: [{ ds: '감전이 더 오래갑니다.', v: (L) => `감전 +${chEuF(0.3 * L)}초` },
@@ -9072,7 +9072,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (k === 'bomb') t = `산성 ${chEuF(3 + 0.6 * chEu('bomb_dur'))}초` + (chEu('bomb_stk') ? ` · 느려짐 ${chEuF(chEuNew('bomb_stk', 20, 90))}%` : '') + (chEu('bomb_baby') ? ` · 새끼 ${Math.round(chEuNew('bomb_baby', 20, 50))}%` : '') + (chEu('bomb_heal') ? ` · 포식 +${Math.round(100 * chEuNew('bomb_heal', 0.2, 1.0))}%` : '');   /* c844 */
     else if (k === 'taser') t = `감전 ${chEuF(2 + 0.3 * chEu('taser_dur'))}초` + (chEu('taser_aoe') ? ' · 방전' : '') + (chEu('taser_mal') ? ` · 오작동 ${Math.round(10 + 20 * (chEu('taser_mal') - 1) / 9)}%` : '') + (chEu('taser_fol') ? ` · ${Math.round(30 + 90 * (chEu('taser_fol') - 1) / 9)}초 따라옴` : '');   /* c844 */
     else if (k === 'cash') t = `추가 유혹 ${chEuF(0.6 * chEu('cash_str'))}초` + (chEu('cash_mach') ? ' · 기계 유혹' : '') + (chEu('cash_spd') ? ` · 집착 ×${(1 + 0.2 * chEu('cash_spd')).toFixed(1)}` : '') + (chEu('cash_boss') ? ' · 보스 유혹' : '');   /* c844 */
-    else if (k === 'mutate' || k === 'awaken') { const S = chEu(k + '_spl'), Rg = chEu(k + '_rng'), P = chEu(k + '_pow'), E = chEu(k + '_eva'); t = [S ? `덩치 범위 ×${(0.2 * S).toFixed(1)}` : '', Rg ? `히드라 사거리 ×${(1 + 0.05 * Rg).toFixed(2)}` : '', P ? `덩치 힘 +${chEuF(0.3 * P)}` : '', E ? `히드라 회피 ${chEuF(chEuNew(k + '_eva', 5, 30))}%` : ''].filter(Boolean).join(' · '); }   /* c844 */
+    else if (k === 'mutate' || k === 'awaken') { const S = chEu(k + '_spl'), Rg = chEu(k + '_rng'), P = chEu(k + '_pow'), E = chEu(k + '_eva'); t = [S ? `덩치 범위 ×${(0.2 * S).toFixed(1)}` : '', Rg ? `히드라 사거리 ×${(1 + 0.05 * Rg).toFixed(2)}` : '', P ? `덩치 힘 +${P}` : '', E ? `히드라 회피 ${chEuF(chEuNew(k + '_eva', 5, 30))}%` : ''].filter(Boolean).join(' · '); }   /* c844 */
     return '';   /* c919: 강화제 효과 줄 없앰 */ };
   const chTzNm = (n) => { const v = 1 + 0.5 * Math.round(n);   /* c1108 */ return v % 1 ? `${Math.floor(v)}명 + 1명(절반 시간)` : `${v}명`; };   // 테이저 명수 표시 — 0.5 = 한 명 더, 감전 시간 절반
   const CH_STAT = {                           // c21: 획득창·설명창에 나오는 수치 (n = 강화 단계)
@@ -13433,7 +13433,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (k === 'taser') { R.push(['감전', s(2 + 0.3 * E('taser_dur'))]); if (E('taser_aoe')) R.push(['방전', '범위 ' + chEuF(1 + 2 * (E('taser_aoe') - 1) / 9) + '칸']); if (E('taser_mal')) R.push(['오작동', Math.round(10 + 20 * (E('taser_mal') - 1) / 9) + '%']); if (E('taser_fol')) R.push(['오작동 유지', Math.round(30 + 90 * (E('taser_fol') - 1) / 9) + '초 따라옴']); }
     if (k === 'cash') { if (E('cash_str')) R.push(['추가 유혹', '+' + s(0.6 * E('cash_str'))]); if (E('cash_mach')) R.push(['기계 유혹', Math.round(30 + 70 * (E('cash_mach') - 1) / 9) + '%']); if (E('cash_spd')) R.push(['광적인 집착', '달려오는 속도 +' + 20 * E('cash_spd') + '%']); if (E('cash_boss')) R.push(['보스 유혹', Math.round(30 + 70 * (E('cash_boss') - 1) / 9) + '%']); }
     if (k === 'bomb') { R.push(['산성', s(4 + 0.6 * Math.min(10, lvW('bomb')))]);   /* c1111 */ if (E('bomb_stk')) R.push(['끈적임', P('bomb_stk', 20, 90) + '% 느려짐']); if (E('bomb_baby')) R.push(['새끼 번식', P('bomb_baby', 20, 50) + '%']); if (E('bomb_heal')) R.push(['포식', '회복 +' + Math.round(100 * chEuNew('bomb_heal', 0.2, 1.0)) + '%']); }
-    if (k === 'mutate' || k === 'awaken') { if (E(k + '_spl')) R.push(['덩치 범위 공격', '거리 ×' + (0.2 * E(k + '_spl')).toFixed(1)]); if (E(k + '_rng')) R.push(['히드라 사거리', '+' + 5 * E(k + '_rng') + '%']); if (E(k + '_pow')) R.push(['덩치 힘', '+' + chEuF(0.3 * E(k + '_pow'))]); if (E(k + '_eva')) R.push(['히드라 회피', P(k + '_eva', 5, 30) + '%']); }
+    if (k === 'mutate' || k === 'awaken') { if (E(k + '_spl')) R.push(['덩치 범위 공격', '거리 ×' + (0.2 * E(k + '_spl')).toFixed(1)]); if (E(k + '_rng')) R.push(['히드라 사거리', '+' + 5 * E(k + '_rng') + '%']); if (E(k + '_pow')) R.push(['덩치 힘', '+' + E(k + '_pow')]); if (E(k + '_eva')) R.push(['히드라 회피', P(k + '_eva', 5, 30) + '%']); }
     return R;
   }
   function chWpInfo(k) {                      // c1022: 무기 돋보기 창
