@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1101</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1102</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -597,7 +597,7 @@
   const chEuLin = (id, a, b) => a + (b - a) * chEu(id) / 10;
   const chEuNew = (id, a, b) => { const L = chEu(id); return L ? a + (b - a) * (L - 1) / 9 : 0; };
   const chEuF = (v) => String(+(+v).toFixed(1));
-  const chHalfTxt = (s) => typeof s === 'string' ? s.replace(/\d+\.\d+/g, (m) => { const v = Math.round(parseFloat(m) * 2) / 2; return v % 1 ? v.toFixed(1) : String(v); }) : s;   /* c791: 장비 설명의 소수 → 0.5 단위 */
+  const chHalfTxt = (s) => typeof s === 'string' ? s.replace(/\d+\.\d+/g, (m) => { const v = Math.round(parseFloat(m) * 10) / 10; return String(v);   /* c1102: 소수 첫째 자리까지 */ }) : s;   /* c791: 장비 설명의 소수 → 0.5 단위 */
   const CH_WPN_SVG = {                        // c674: 무기 5종 아이콘 (24 × 24 SVG 속) — 아웃게임 강화제 탭도 쓰려고 앞으로 옮겼다 (판 안 아이콘 IC도 이걸 쓴다)
     taser: '<path d="M14 2 5 14h6l-2 8 10-13h-6l3-7z" fill="#ffd23a"/>',
     cash: '<rect x="2" y="6" width="20" height="12" rx="2" fill="#3fbf6a"/><rect x="4.5" y="8.5" width="15" height="7" rx="1" fill="#2f9a53"/><circle cx="12" cy="12" r="2.6" fill="#bdf2cf"/>',
@@ -3882,7 +3882,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   // v505: 충격 흡수복 — 넉백 거리에서 고정량을 깎는다 (단계마다 저격수 넉백의 1/4). 다 깎이면 아예 안 밀리고 멈칫도 없다
   const knockDist = (v, T) => v * (1 - Math.exp(-4 * T)) / 4;   // knockStep 감속(e^-4t)으로 밀리는 거리
   const SNIPER_KD = knockDist(2.3 * 2 * 1.3, 0.4);   /* v547: 저격 넉백 1.3배에 맞춰 — 흡수복 4단계에 완전 무효 그대로 */   /* = ARMOR_KB × 2, ARMOR_KT (아래에서 선언) */            // 저격수 넉백 거리 (약 0.92칸)
-  const absorbAmt = () => (CHAPTER ? owned.vest : owned.absorb) ? SNIPER_KD / 12 * (2 + 2.5 * (CHAPTER ? lv('vest') * 10 / 6 /* c776: 6단계에 예전 10단계 */ : lv('absorb')))   /* c273: 방탄복에 합침 */   /* c198: 2씩 */ : 0;   /* c163: 처음부터 흡수 2 */   /* c21: 충격 흡수 1 = 저격수 넉백의 12분의 1 (근접 무기 1 · 권총 2 · 군인 3 · 저격수 12). 강화마다 +1, 6까지 */
+  const absorbAmt = () => (CHAPTER ? owned.vest : owned.absorb) ? SNIPER_KD / 12 * (2 + 2.5 * (CHAPTER ? lv('vest') * 2 /* c1102: 5단계에 예전 10단계 */ : lv('absorb')))   /* c273: 방탄복에 합침 */   /* c198: 2씩 */ : 0;   /* c163: 처음부터 흡수 2 */   /* c21: 충격 흡수 1 = 저격수 넉백의 12분의 1 (근접 무기 1 · 권총 2 · 군인 3 · 저격수 12). 강화마다 +1, 6까지 */
   function chKbAbs(z) {                        // c436: 넉백 이기는 힘 = 방탄복 개수 (덩치는 2개를 타고난다 · 괴물 덩치는 빨간 별마다 +1 · 나는 내 방탄복에 더한다)
     if (CH_ET && z === me) return 1e9;   // c463
     let n = z === me && owned.vest ? 1 + lvE('vest') : 0;
@@ -7013,7 +7013,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const up = { brain: 0, meat: 0, arm: 0, bite: 0, skin: 0, leg: 0, life: 0 };
   const ilv = {};                             // c19: 아이템마다 강화 단계 (챕터) — 같은 걸 또 얻으면 그것만 +1. 테스트맵은 지금까지처럼 '장비/도구 강화' 한 값을 다 같이 쓴다
   const lv = (k) => CHAPTER ? (ilv[k] || 0) : up.brain;
-  const lvE = (k) => CHAPTER && k !== 'bag' && ITEM[k] && ITEM[k].passive ? lv(k) * 5 / 6 /* c776: 장비 6단계 */ : lv(k);   // c504: 장비 효과 단계 — 장비는 10단계(흰 5 · 빨강 5)를 예전 5단계에 맞춰 반씩 쪼갠다
+  const lvE = (k) => CHAPTER && k !== 'bag' && ITEM[k] && ITEM[k].passive ? lv(k) /* c1102: 장비 5단계 — 예전 5단계 수치 그대로 (c776 6단계 × 5/6 없앰) */ : lv(k);   // c504: 장비 효과 단계 — 장비는 10단계(흰 5 · 빨강 5)를 예전 5단계에 맞춰 반씩 쪼갠다
   const chStars = (n) => '★'.repeat(Math.max(0, Math.min(5, n)));   /* c468: 흰 별 5개 */   // c26: 강화 단계 = 별 (최대 5개)
   const chStarsK = (k, n) => CHAPTER && n >= chLvMax(k) ? 'MAX' : CHAPTER && k !== 'bag' && ITEM[k] && ITEM[k].passive ? `<span style="color:#ffd34d">${'★'.repeat(Math.min(3, n))}</span>${n > 3 ? `<span style="color:#ff3b30">${'★'.repeat(n - 3)}</span>` : ''}` /* c776: 장비 노랑 ★3 · 빨강 ★3 */ : CHAPTER && n > 5 ? `<span style="color:#ff3b30">${'★'.repeat(n - 5)}</span>` : chStars(n);   /* c468: 흰 ★5 다음은 빨간 별 */   /* c422: 흰 ★6 다음은 빨간 별 */   // c283: 끝까지 강화 = 노란 MAX
   const starTag = (n, k) => n ? ` <span style="color:#ffd34d;letter-spacing:-1px">${k ? chStarsK(k, n) : chStars(n)}</span>` : '';
@@ -7621,9 +7621,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       shoes: () => '+' + Math.round(10 + 3 * lvE('shoes')) + '%',
       bag: () => chToolCap() + '칸', rage: () => (25 - lvE('rage')) + '초', catalyst: () => '+' + 5 * (1 + lvE('catalyst')) + '%', blood: () => '+' + 10 * (1 + lvE('blood')) + '%',   // c19
     };
-    for (const [k, el] of Object.entries(pBadges)) if (t[k]) el.querySelector('.pc').textContent = String((CHAPTER && CH_BADGE[k] ? CH_BADGE[k] : t[k])()).replace(/(^x)?\d+\.\d+/g, (m, x) => x ? m : String(Math.round(parseFloat(m))));   /* c1098: 배지 숫자 반올림 (18.3333… → 18 · 배율 x1.5만 그대로) */
+    for (const [k, el] of Object.entries(pBadges)) if (t[k]) el.querySelector('.pc').textContent = String((CHAPTER && CH_BADGE[k] ? CH_BADGE[k] : t[k])()).replace(/(^x)?\d+\.\d+/g, (m, x) => x ? m : String(Math.round(parseFloat(m) * 10) / 10) /* c1102: 소수 첫째 자리까지 */);   /* c1098: 배지 숫자 반올림 (18.3333… → 18 · 배율 x1.5만 그대로) */
     const n = up.brain, a = { taser: () => `${taserN(n)}명`, cash: () => `${(1.2 + 0.2 * n).toFixed(1)}배`, mutate: () => `${23 + 4 * n}초`, awaken: () => `${15 + 1.5 * n}초`, bomb: () => `${Math.round(Math.max(10, 40 - 3 * n) * 1.15 * 1.1)}초` };
-    for (const [k, el] of Object.entries(aBadges)) el.querySelector('.pc').textContent = String(a[k]()).replace(/(^x)?\d+\.\d+/g, (m, x) => x ? m : String(Math.round(parseFloat(m))));
+    for (const [k, el] of Object.entries(aBadges)) el.querySelector('.pc').textContent = String(a[k]()).replace(/(^x)?\d+\.\d+/g, (m, x) => x ? m : String(Math.round(parseFloat(m) * 10) / 10) /* c1102: 소수 첫째 자리까지 */);
     for (const [g, side] of [[pBadges, 'left'], [aBadges, 'right']]) {   // v354: 3개 넘으면 작게 · 촘촘하게 (조이스틱 안 가리게)
       const L = Object.values(g), tight = L.length >= 3, step = tight ? 40 : 54, sz = tight ? 36 : 46;
       L.forEach((el, i) => { el.style[side] = `calc(max(16px, env(safe-area-inset-${side}, 0px)) + ${i * step}px)`;   /* v526: 버튼 줄이 위로 가서 사용 장비 배지는 오른쪽 끝부터 */   /* v423: 사용 장비는 오른쪽 버튼 줄 바로 왼쪽부터 */ el.style.width = el.style.height = sz + 'px'; });
@@ -8608,9 +8608,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const reviveHp = (n = up.brain) => CHAPTER ? 1 : Math.min(1, 0.3 + 0.1 * n);   /* c102: 챕터는 체력 가득 */   // v376: 부활 체력 30%, 장비 강화마다 +10%p
   let reviveT = 0;
   let chInvT = 0;   // c1010: 부활 무적 남은 시간
-  const chReviveInv = (n = lv('revive')) => n >= 1 ? 3 + 1.5 * (n - 1) : 0;   // 1단계 0초 · 2단계 3초 · 그 뒤 +1.5초씩 (끝 10.5초)
+  const chReviveInv = (n = lv('revive')) => n >= 1 ? 3 + 1.875 * (n - 1) /* c1102: 5단계 */ : 0;   // 1단계 0초 · 2단계 3초 · 그 뒤 +1.5초씩 (끝 10.5초)
   let chRevN = 0;   // c1009: 되살아난 뒤 내 둘레에 만들 좀비 수 (바로 다음 itemsTick에서 만든다 — 몸 목록을 도는 중에 늘리지 않게)
-  const chReviveN = (n = lv('revive')) => n >= 1 ? n + 2 : 0;   // c1009: 줄기세포 강화 — 1단계(얻은 그대로) 그냥 부활 · 2단계 3마리 · 그 뒤 단계마다 +1 (끝 8마리)
+  const chReviveN = (n = lv('revive')) => n >= 1 ? Math.round(3 + 1.25 * (n - 1)) /* c1102: 5단계 — 3 · 4 · 5 · 7 · 8 */ : 0;   // c1009: 줄기세포 강화 — 1단계(얻은 그대로) 그냥 부활 · 2단계 3마리 · 그 뒤 단계마다 +1 (끝 8마리)
   function chMisAllyN() { let n = 0; for (const z of zombies) if (z !== me && !z.revA) n++; return n; }   // c1010: 서브 미션에 세는 동료 (부활 좀비 빼고)
   function chReviveAllies(n) {                 // c1009: 되살아날 때 내 둘레에 일반 좀비 n마리 (체력 가득 · 보통 동료와 똑같다)
     if (!me || !isZombie(me)) return;
@@ -8980,7 +8980,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chRedR = (k) => CHAPTER ? Math.max(0, Math.min(10, lv(k)) - 5) : 0;   /* c618: 11~13단계는 10단계 효과 그대로 */   // c468: 빨간 별 수 (갈림길 없이 한 길)     // c422: 원래 수치는 흰 ★6에서 멈춘다
   const chStickyK = () => 1 - (CHAPTER ? chEuNew('bomb_stk', 0.20, 0.90) /* c844: 10~90% */ : 0);   /* c673: 끈적임 강화 — 10% ~ 80% 느리게 */   // c479: 빨간 별마다 15%씩 느리게 (빨★5 = 75%)
   const chSlowK = (b) => Math.min(b.statT > 0 ? CH_STAT_SLOW : 1, CHAPTER && b.goo ? chStickyK() : 1);   // c479: 정전기 · 보라 산성 — 둘 중 더 느린 쪽, 모든 동작   // 끈적 산성 — 15%씩 느리게 (90%까지)
-  const chLvMax = (k) => k === 'bag' ? 3 : /* c198: 빠루도 5번 (+120%) */ ITEM[k] && !ITEM[k].passive ? (k === 'taser' || k === 'cash' || k === 'bomb' || k === 'mutate' || k === 'awaken' || k === 'fury' || k === 'gas' ? (CHAPTER ? chWpnMax() : 10) : 5)   /* c618: 무기 한도 3 + 무기 해금 */   /* c485: 변이 · 각성도 10단계 */   /* c479: 자폭 스위치도 10단계 */   /* c469: 현금도 10단계 */   /* c468: 갈림길 없앰 — 테이저건 10단계 (흰 5 · 빨강 5), 나머지 무기는 정해질 때까지 ★5 */   /* c422: 갈림길이 있는 무기는 빨간 ★6까지 */ : (CHAPTER ? 6 : 10);   /* c776: 장비 6단계 (노랑 ★3 · 빨강 ★3) */   /* c504: 장비도 10단계 (가방은 3) */   /* c139: 무기는 6번까지 강화 */   // c21: 가방은 4개가 끝 (도구 칸 5개가 다 열린다)
+  const chLvMax = (k) => k === 'bag' ? 3 : /* c198: 빠루도 5번 (+120%) */ ITEM[k] && !ITEM[k].passive ? (k === 'taser' || k === 'cash' || k === 'bomb' || k === 'mutate' || k === 'awaken' || k === 'fury' || k === 'gas' ? (CHAPTER ? chWpnMax() : 10) : 5)   /* c618: 무기 한도 3 + 무기 해금 */   /* c485: 변이 · 각성도 10단계 */   /* c479: 자폭 스위치도 10단계 */   /* c469: 현금도 10단계 */   /* c468: 갈림길 없앰 — 테이저건 10단계 (흰 5 · 빨강 5), 나머지 무기는 정해질 때까지 ★5 */   /* c422: 갈림길이 있는 무기는 빨간 ★6까지 */ : (CHAPTER ? 5 /* c1102: 장비 5단계 */ : 10);   /* c776: 장비 6단계 (노랑 ★3 · 빨강 ★3) */   /* c504: 장비도 10단계 (가방은 3) */   /* c139: 무기는 6번까지 강화 */   // c21: 가방은 4개가 끝 (도구 칸 5개가 다 열린다)
   const chHas = (k) => ITEM[k].passive ? !!owned[k] : items.some((x) => x.kind === k);
   const chToolCap = () => CH_ET ? SLOT_A.length : Math.min(SLOT_A.length, 1 + (owned.bag ? 1 + lv('bag') : 0));   // c21: 쓸 수 있는 도구는 처음 1개 — 가방 하나마다 +1, 최대 5
   const chAccMax = () => CHAPTER ? chMutT10(lv('awaken')) : CH_MUT_TT[chLvB('awaken')];   /* c484 */   /* c430 */   // c21: 각성 주사 — 모을 수 있는 시간(초). 가득 차는 데는 늘 40초
@@ -9034,7 +9034,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     blood: (n) => `내 최대 체력 +${chEuF(12 + 17.6 * n)}%`,
   };
   for (const k of (false ? Object.keys(CH_BRANCH) : [])) {   /* c673: 갈림길 표시 끔 — 7단계부터 설명이 6단계 값 + '갈림길'로 뜨던 것 */ const f = CH_STAT[k]; CH_STAT[k] = (n) => { if (n <= 6) return f(n); const B = CH_BRANCH[k].find((b) => b.id === chBr[k]); return f(6) + ' · ' + (B ? `${B.name}: ${B.line(n - 6)}` : '갈림길 — 둘 중 하나 선택'); }; }   // c422
-  const CH_BADGE = { rage: () => '+' + Math.round(10 + 18 * lvE('rage')) + '%', absorb: () => '흡수 ' + (2 + 2.5 * lvE('absorb')), crowbar: () => '+' + Math.round(15 + 27 * lvE('crowbar')) + '%', shoes: () => '+' + Math.round(5 + 9 * lvE('shoes')) + '%' };   /* c776 */   // 배지 아래 짧은 수치
+  const CH_BADGE = { catalyst: () => '+' + (5 + 9 * lvE('catalyst')) + '%', blood: () => '+' + (12 + 17.6 * lvE('blood')) + '%' /* c1102: 설명과 같은 값 */, rage: () => '+' + Math.round(10 + 18 * lvE('rage')) + '%', absorb: () => '흡수 ' + (2 + 2.5 * lvE('absorb')), crowbar: () => '+' + Math.round(15 + 27 * lvE('crowbar')) + '%', shoes: () => '+' + Math.round(5 + 9 * lvE('shoes')) + '%' };   /* c776 */   // 배지 아래 짧은 수치
   Object.assign(ITEM_TEXT, {                  // c21: 바뀐 규칙에 맞춘 설명
     taser: ['대상을 감전시켜 멈춥니다.', '강화 시 감전 대상과 시간이 늘어납니다.'],
     awaken: ['충전한 시간만큼 변이하고, 게이지가 찬 만큼 체력을 회복합니다 (가득이면 20%).', '강화 시 최대 사용 시간이 늘어납니다.'],
@@ -9067,7 +9067,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && kind === 'bomb') chBombLook();   // c479
     if (false && CHAPTER && CH_BRANCH[kind] && lv(kind) > 6 && !chBr[kind]   /* c468: 갈림길 없음 */ && !pendingAward.includes('br:' + kind)) pendingAward.push('br:' + kind);   // c422: 갈림길 고르기              // 얻었거나 강화한 바로 그때 적용할 것
     if (kind === 'blood' && isZombie(me)) {   // 혈액팩: 나만 최대 체력 +10% (기본 체력 기준 — 얻을 때, 그리고 강화할 때마다)
-      const d = (CHAPTER && me.mhp0 ? me.mhp0 /* c1007: 판 시작 최대 체력 기준 (표기대로) */ : MY_HP * CH_UPK.hp) * (CHAPTER ? (lv('blood') > 0 ? 0.88 / 6 : 0.12) /* c776: 획득 12% · 6번 강화로 100% */ : 0.10);   /* c505: 성장한 체력 기준 */   /* c504: 강화는 6%씩 (10단계) · c198: 12%씩 */
+      const d = (CHAPTER && me.mhp0 ? me.mhp0 /* c1007: 판 시작 최대 체력 기준 (표기대로) */ : MY_HP * CH_UPK.hp) * (CHAPTER ? (lv('blood') > 0 ? 0.88 / 5 /* c1102: 5번 강화로 100% */ : 0.12) /* c776: 획득 12% · 6번 강화로 100% */ : 0.10);   /* c505: 성장한 체력 기준 */   /* c504: 강화는 6%씩 (10단계) · c198: 12%씩 */
       if (me.baseMaxHp) { me.baseMaxHp += d; me.maxHp += d * 3; me.hp = Math.min(me.maxHp, me.hp + d * 3); } else { me.maxHp += d; me.hp = Math.min(me.maxHp, me.hp + d); }
     }
     if (kind === 'shoes') for (const b of bodies) if (isZombie(b)) b.speed = b === me ? meSpeed() : SPEED * legK() * (b.mut === 'armor' ? MUT_SPEED : 1);   /* c313 */   // c224: 나·동료·변이 다
@@ -9109,8 +9109,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     book: ['쿨타임', (n) => `-${5 + 9 * n}%`], bag: ['무기', (n) => `${Math.min(5, 2 + n)}칸`], rage: ['공속', (n) => `+${chEuF(10 + 18 * n)}%`], crowbar: ['건물', (n) => `+${chEuF(15 + 27 * n)}%`], absorb: ['흡수', (n) => `${2 + 2.5 * n}`], vest: ['총격', (n) => `-${10 * (1 + n)}%`]   /* c278: 카드는 총격만 (밀림은 설명 칸에) */,
     shoes: ['이동', (n) => `+${chEuF(5 + 9 * n)}%`], parasite: ['확률', (n) => `${chEuF(20 + 6 * n)}%`], teeth: ['감염', (n) => `${Math.round(100 + 100 / 6 * (1 + n))}%`], acid: ['확률', (n) => `${30 + 10 * n}%`], acidp: ['도트', (n) => `+${1 + n}`], linger: ['지속', (n) => `+${chEuF(5 + 9 * n)}%`],   /* c420 */   /* c224 */ catalyst: ['변이', (n) => `+${chEuF(5 + 9 * n)}%`], blood: ['체력', (n) => `+${chEuF(12 + 17.6 * n)}%`], revive: { get 0() { return chHas('revive') ? '좀비' : '쿨타임'; }, 1: (n) => { const L = Math.round(n * 6 / 5); return chHas('revive') ? `${L >= 1 ? L + 2 : 0}마리` : '2분'; } },   /* c1009: 쿨타임 고정 — 강화는 좀비 수 (새 카드 '쿨타임 50초' · 강화 카드 '좀비 0마리 → 3마리') */
   };
-  for (const k of Object.keys(CH_STAT)) if (k !== 'bag' && ITEM[k] && ITEM[k].passive) { const f = CH_STAT[k]; CH_STAT[k] = (n) => chHalfTxt(f(n * 5 / 6)); }   // c504: 장비 설명 숫자도 반씩
-  for (const k of Object.keys(CH_SHORT)) if (k !== 'bag' && ITEM[k] && ITEM[k].passive) { const S = CH_SHORT[k], f = S[1]; S[1] = (n) => chHalfTxt(f(n * 5 / 6)); }
+  for (const k of Object.keys(CH_STAT)) if (k !== 'bag' && ITEM[k] && ITEM[k].passive) { const f = CH_STAT[k]; CH_STAT[k] = (n) => chHalfTxt(f(n)); }   // c504: 장비 설명 숫자도 반씩
+  for (const k of Object.keys(CH_SHORT)) if (k !== 'bag' && ITEM[k] && ITEM[k].passive) { const S = CH_SHORT[k], f = S[1]; S[1] = (n) => chHalfTxt(f(n)); }
   for (const k of ['taser', 'cash', 'bomb', 'mutate', 'awaken', 'fury', 'gas']) { if (CH_STAT[k]) { const f = CH_STAT[k]; CH_STAT[k] = (n) => f(Math.min(10, n)); } if (CH_SHORT[k]) { const S = CH_SHORT[k], f = S[1]; S[1] = (n) => f(Math.min(10, n)); } }   // c618: 무기 11~13단계 표시 = 10단계 수치
   for (const k of (false ? Object.keys(CH_BRANCH) : [])) { const S = CH_SHORT[k], f = S[1]; S[1] = (n) => { if (n <= 6) return f(n);   /* c504: 갈림길 표시 끔 (빨간 별 카드에 '갈림길'로 뜨던 것) */ const B = CH_BRANCH[k].find((b) => b.id === chBr[k]); return B ? B.short[0] + ' ' + B.short[1](n - 6) : '갈림길'; }; }   // c422
   const CH_BRIEF = {                          // 카드에 쓰는 한 줄 설명
@@ -9120,20 +9120,20 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   {   // c698: 장비 · 무기 새 문구 (카드 · 획득창 · 자세히 · 지금/다음)
     ITEM.rage.name = '가속 바이러스'; ITEM.revive.name = '줄기세포';
     const T = {   // [카드, 획득창, 자세히, 지금/다음 (n = 강화 단계)]
-      book: ['무기 쿨타임 단축', '모든 사용 무기의 쿨타임 감소', '내가 사용하는 모든 무기의 쿨타임이 감소합니다.', (n) => `무기 쿨타임 -${chEuF(5 + 9 * (n * 5 / 6))}%`],
+      book: ['무기 쿨타임 단축', '모든 사용 무기의 쿨타임 감소', '내가 사용하는 모든 무기의 쿨타임이 감소합니다.', (n) => `무기 쿨타임 -${chEuF(5 + 9 * (n))}%`],
       bag: ['사용 가능 무기 +1', '사용할 수 있는 무기가 하나 늘어납니다.', () => `현재 ${chToolCap()}개의 무기를 사용할 수 있습니다.`, (n) => `무기 ${Math.min(5, 2 + n)}개 사용 가능`],
-      rage: ['30초마다 동료 한 명 가속화', '30초마다 동료 한 명의 공격 속도가 상승합니다.', '30초마다 동료 한 명의 공격 속도가 상승합니다.', (n) => `${chEuF(10 + 18 * (n * 5 / 6))}% 가속`],
-      crowbar: ['건물·사물 피해 증가', '나와 동료들이 건물과 사물을 더 잘 부숩니다.', '나와 동료들이 문, 벽, 금고, 차 등의 사물을 더 잘 부숩니다.', (n) => `피해 +${chEuF(15 + 27 * (n * 5 / 6))}%`],
-      vest: ['총격 피해와 밀림 감소', '총격 데미지가 감소하고, 총격에 밀리지 않습니다.', '총격 등의 원거리 피해가 줄어들고, 총격에 의해 뒤로 쉽게 밀리지 않습니다.', (n) => `원거리 피해 -${chEuF(10 * (1 + (n * 5 / 6)))}% · 밀림 저항 ${Math.round(1 + n * 10 / 6)}`],
-      shoes: ['나와 동료들의 이동속도 증가', '나와 동료들의 이동속도 증가', '나와 동료들의 이동속도 증가', (n) => `이동속도 +${chEuF(5 + 9 * (n * 5 / 6))}%`],
-      catalyst: ['변이된 좀비들의 공격력과 체력 증가', '동료와 내가 변이됐을 때 공격력과 체력이 상승합니다.', '동료와 내가 변이됐을 때 공격력과 체력이 상승합니다.', (n) => `공격력·체력 +${chEuF(5 + 9 * (n * 5 / 6))}%`],
-      blood: ['내 최대 체력 증가', '내 최대 체력 증가', '내 최대 체력 증가', (n) => `내 최대 체력 +${chEuF(12 + 17.6 * (n * 5 / 6))}%`],
-      revive: ['되살아남', '되살아납니다. 재사용까지 2분이 걸립니다. 강화하면 좀비와 함께 되살아나고 잠시 무적이 됩니다.', '체력이 가득 찬 채로 되살아납니다. 다시 쓰려면 재사용까지 2분이 걸립니다. 강화하면 되살아날 때 내 주변에 좀비가 함께 나타나고, 잠시 동안 피해를 입지 않습니다.', (n) => n >= 1 ? `좀비 ${n + 2}마리 · 무적 ${3 + 1.5 * (n - 1)}초` : '혼자 부활 · 무적 없음'   /* c1023: 쿨타임 2분은 기본 수치 칸 */],   /* c1009: 쿨타임 50초 고정 · 강화 = 함께 되살아나는 좀비 (2단계 3마리 · 단계마다 +1) */
-      teeth: ['감염 속도·회복량 증가', '인간을 덮쳐 감염시키는 시간이 줄고 체력 회복량이 늘어납니다.', '인간을 덮쳐 감염시키는 시간이 줄고 체력 회복량이 늘어납니다.', (n) => `감염 속도 +${Math.round(100 / 6 * (1 + (n * 5 / 6)))}% · 한 번 물 때 회복 ${chEuF(10 * (1 + (1 + (n * 5 / 6)) / 3))}%`]   /* c774 */,
-      acid: ['동료가 죽으면서 폭발', '동료들이 전사할 때 폭발하며 산성피를 뿌립니다.', '동료들이 죽을 때 폭파하며 데미지를 입히고, 산성피에 묻은 적은 지속 데미지를 입습니다.', (n) => `터질 확률 ${chEuF(30 + 10 * (n * 5 / 6))}% · 폭파 데미지 ${Math.round(3 + 7 * (n * 5 / 6) / 5) * HPK}`],
-      acidp: ['산성 도트 데미지 증가', '산성 피해를 입은 적이 더 강한 지속 데미지를 입습니다.', '산성 폭발과 산성 자폭 스위치가 주는 지속 피해가 강해집니다.', (n) => `산성 도트 +${chEuF(1 + (n * 5 / 6))}`],
-      parasite: ['감염 시 작은 좀비 추가', '인간이 좀비가 될 때 20% 확률로 작은 좀비가 만들어집니다.', '인간이 좀비가 될 때 20% 확률로 작은 좀비가 만들어집니다. 작은 좀비는 3분의 1의 능력치를 가집니다.', (n) => `확률 ${chEuF(20 + 6 * (n * 5 / 6))}%`],
-      linger: ['지속 시간 증가', '테이저건, 현금, 부패가스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', '테이저건, 현금, 부패가스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', (n) => `감전·산성·유혹·가스 시간 +${chEuF(5 + 9 * (n * 5 / 6))}%`],
+      rage: ['30초마다 동료 한 명 가속화', '30초마다 동료 한 명의 공격 속도가 상승합니다.', '30초마다 동료 한 명의 공격 속도가 상승합니다.', (n) => `${chEuF(10 + 18 * (n))}% 가속`],
+      crowbar: ['건물·사물 피해 증가', '나와 동료들이 건물과 사물을 더 잘 부숩니다.', '나와 동료들이 문, 벽, 금고, 차 등의 사물을 더 잘 부숩니다.', (n) => `피해 +${chEuF(15 + 27 * (n))}%`],
+      vest: ['총격 피해와 밀림 감소', '총격 데미지가 감소하고, 총격에 밀리지 않습니다.', '총격 등의 원거리 피해가 줄어들고, 총격에 의해 뒤로 쉽게 밀리지 않습니다.', (n) => `원거리 피해 -${chEuF(10 * (1 + (n)))}% · 밀림 저항 ${Math.round(1 + n * 2)}`],
+      shoes: ['나와 동료들의 이동속도 증가', '나와 동료들의 이동속도 증가', '나와 동료들의 이동속도 증가', (n) => `이동속도 +${chEuF(5 + 9 * (n))}%`],
+      catalyst: ['변이된 좀비들의 공격력과 체력 증가', '동료와 내가 변이됐을 때 공격력과 체력이 상승합니다.', '동료와 내가 변이됐을 때 공격력과 체력이 상승합니다.', (n) => `공격력·체력 +${chEuF(5 + 9 * (n))}%`],
+      blood: ['내 최대 체력 증가', '내 최대 체력 증가', '내 최대 체력 증가', (n) => `내 최대 체력 +${chEuF(12 + 17.6 * (n))}%`],
+      revive: ['되살아남', '되살아납니다. 재사용까지 2분이 걸립니다. 강화하면 좀비와 함께 되살아나고 잠시 무적이 됩니다.', '체력이 가득 찬 채로 되살아납니다. 다시 쓰려면 재사용까지 2분이 걸립니다. 강화하면 되살아날 때 내 주변에 좀비가 함께 나타나고, 잠시 동안 피해를 입지 않습니다.', (n) => n >= 1 ? `좀비 ${Math.round(3 + 1.25 * (n - 1))}마리 · 무적 ${chEuF(3 + 1.875 * (n - 1))}초` : '혼자 부활 · 무적 없음'   /* c1023: 쿨타임 2분은 기본 수치 칸 */],   /* c1009: 쿨타임 50초 고정 · 강화 = 함께 되살아나는 좀비 (2단계 3마리 · 단계마다 +1) */
+      teeth: ['감염 속도·회복량 증가', '인간을 덮쳐 감염시키는 시간이 줄고 체력 회복량이 늘어납니다.', '인간을 덮쳐 감염시키는 시간이 줄고 체력 회복량이 늘어납니다.', (n) => `감염 속도 +${Math.round(100 / 6 * (1 + (n)))}% · 한 번 물 때 회복 ${chEuF(10 * (1 + (1 + (n)) / 3))}%`]   /* c774 */,
+      acid: ['동료가 죽으면서 폭발', '동료들이 전사할 때 폭발하며 산성피를 뿌립니다.', '동료들이 죽을 때 폭파하며 데미지를 입히고, 산성피에 묻은 적은 지속 데미지를 입습니다.', (n) => `터질 확률 ${chEuF(30 + 10 * (n))}% · 폭파 데미지 ${Math.round(3 + 7 * (n) / 5) * HPK}`],
+      acidp: ['산성 도트 데미지 증가', '산성 피해를 입은 적이 더 강한 지속 데미지를 입습니다.', '산성 폭발과 산성 자폭 스위치가 주는 지속 피해가 강해집니다.', (n) => `산성 도트 +${chEuF(1 + (n))}`],
+      parasite: ['감염 시 작은 좀비 추가', '인간이 좀비가 될 때 20% 확률로 작은 좀비가 만들어집니다.', '인간이 좀비가 될 때 20% 확률로 작은 좀비가 만들어집니다. 작은 좀비는 3분의 1의 능력치를 가집니다.', (n) => `확률 ${chEuF(20 + 6 * (n))}%`],
+      linger: ['지속 시간 증가', '테이저건, 현금, 부패가스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', '테이저건, 현금, 부패가스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', (n) => `감전·산성·유혹·가스 시간 +${chEuF(5 + 9 * (n))}%`],
       cash: ['적들의 정신을 흔듭니다.', '인간들이 돈에 현혹되어 달려듭니다.', '인간들이 돈에 현혹되어 달려듭니다. 훈련된 인간은 유혹에 강합니다.', (n) => `알아채는 거리 ${chEuF(chCashR(Math.min(10, n)))}칸 · 유혹 ${chEuF(3 + 0.3 * Math.min(10, n) + 0.6 * chEu('cash_str'))}초`],
       taser: ['적을 감전시킵니다.', '대상을 일정시간 감전시켜 못 움직이게 합니다.', '대상을 일정시간 감전시켜 못 움직이게 합니다. 장탄 3발.', (n) => `${chEuF(1 + 0.5 * Math.min(10, n))}명 감전`],
       bomb: ['동료 하나가 자폭합니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', (n) => `폭발 범위 ${chEuF(2 + 0.3 * Math.min(10, n) + 0.085 * chTrait('bomb'))}칸${n ? ` · 쿨타임 -${2 * Math.min(10, n)}%` : ''}`],
