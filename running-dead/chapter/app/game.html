@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1137</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1138</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3915,8 +3915,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (z && z.missAt === clock) return false;   // c595: 회피한 공격은 넉백도 없다
     if (CH_ET && z === me) return false;   // c463: 적 테스트 — 나는 넉백 안 당함
     const kl = Math.hypot(kx, kz) || 1;
+    if (CHAPTER) v *= 2 / 3;   // c1138: 모든 넉백 거리 3분의 1 ↓ (버티기 판정은 거리 · 방탄복을 같이 줄인 것과 같아 그대로)
     if (z === me && owned.absorb) {
-      const D = knockDist(v, T), left = D - absorbAmt();
+      const D = knockDist(v, T), left = D - absorbAmt() * (CHAPTER ? 2 / 3 : 1) /* c1138 */;
       if (left <= 0.001) return false;
       const f = left / D; T *= f; v = left * 4 / (1 - Math.exp(-4 * T));   // 시간도 같은 비율로 줄이고, 남은 거리에 맞춘 속도
     }
@@ -7634,7 +7635,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       taser: () => `한 번에 ${taserN(n)}명 · ${+taserT(n).toFixed(2)}초 감전`, cash: () => `시야 ${(1.2 + 0.2 * n).toFixed(1)}배 · ${2 + 2 * n}대 버팀`,
       awaken: () => `변이 ${15 + 1.5 * n}초 · 체력 20% 회복`,
       mutate: () => `주사 ${1 + n}개 · 변이 ${23 + 4 * n}초`, bomb: () => `쿨타임 ${Math.round(Math.max(10, 40 - 3 * n) * 1.15 * 1.1)}초`,
-      vest: () => `원거리 공격 ${vestPct(n)}% 감쇄`, absorb: () => `넉백 ${(SNIPER_KD / 4 * (1 + n)).toFixed(2)}칸 흡수 (저격수 넉백의 ${Math.min(100, 25 * (1 + n))}%${n + 1 >= 4 ? ' · 완전 무효' : ''})`, crowbar: () => `건물·사물 피해 +${40 + 10 * n}%`, book: () => `무기 쿨타임 -${Math.round((1 - Math.pow(0.93, n + 1)) * 100)}%`,
+      vest: () => `원거리 공격 ${vestPct(n)}% 감쇄`, absorb: () => `넉백 ${CHAPTER ? chEuF(SNIPER_KD / 4 * (1 + n) * 2 / 3) /* c1138 */ : (SNIPER_KD / 4 * (1 + n)).toFixed(2)}칸 흡수 (저격수 넉백의 ${Math.min(100, 25 * (1 + n))}%${n + 1 >= 4 ? ' · 완전 무효' : ''})`, crowbar: () => `건물·사물 피해 +${40 + 10 * n}%`, book: () => `무기 쿨타임 -${Math.round((1 - Math.pow(0.93, n + 1)) * 100)}%`,
       revive: () => `체력 ${Math.round(Math.min(1, 0.3 + 0.1 * n) * 100)}%로 부활 · 쿨타임 120초`, stim: () => `${stimCd()}초마다 1명 · 공격력·체력 x${(1.5 + 0.1 * n).toFixed(1)}`, shoes: () => `이동 속도 +${10 + 3 * n}%`,
       bag: () => `무기 ${Math.min(5, 3 + n)}칸`, rage: () => `${25 - n}초마다 동료 1명 · 공격 속도·이동 속도 +5%`, catalyst: () => `변이 좀비 공격력 +${5 * (1 + n)}%`, blood: () => `내 최대 체력 +${10 * (1 + n)}%`,   // c19
     }[kind]();
