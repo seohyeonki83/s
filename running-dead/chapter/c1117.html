@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1116</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1117</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -463,7 +463,7 @@
   const chTrStep = (k) => Math.floor(chTrG(k) / 2);   /* c1041 */   // c668: 다 찬 단계 수 (0 ~ 10)
   const chGearX = () => (Array.isArray(CH_SV.gx) ? CH_SV.gx : []).filter((k, i, a) => CH_GEAR.some((q) => q[0] === k) && a.indexOf(k) === i).slice(0, chTrStep('gear'));   /* c1089: 시작 장비에서 뺀 것 (단계 수만큼) */
   var chAmpAcc = 0;   /* c618: 유전자 증폭 — 소수 몫을 모아 둔다 */
-  const chWpnMax = () => 10;   /* c1112: 다시 10단계 · c1108: 판 안 무기 8단계 (흰 ★4 · 빨간 ★4) — 효과는 lvW로 예전 10단계에 맞춘다 */   /* c836: 무기 강화 제약 없음 — 늘 10단계까지 */   /* c649 */   /* c637: 처음 1 · 해금 1~8단계 +1씩 · 9·10단계 둘 다 찍어야 마지막 +1 (최대 10) */   /* c618: 무기 강화 한도 = 3 + 무기 해금 단계 (최대 13) */
+  const chWpnMax = () => 8;   /* c1117: 다시 8단계 · c1112: 10단계 · c1108: 판 안 무기 8단계 (흰 ★4 · 빨간 ★4) — 효과는 lvW로 예전 10단계에 맞춘다 */   /* c836: 무기 강화 제약 없음 — 늘 10단계까지 */   /* c649 */   /* c637: 처음 1 · 해금 1~8단계 +1씩 · 9·10단계 둘 다 찍어야 마지막 +1 (최대 10) */   /* c618: 무기 강화 한도 = 3 + 무기 해금 단계 (최대 13) */
   const chLuckP = (L = chTrait('luck')) => { const S = Math.floor(L / 3); return S > 0 ? 5 + 10 * (S - 1) / 9 : 0; };   /* c835: 행운 — 1단계 5% → 10단계 15% (게이지 3칸 = 한 단계) */
   const CH_TR_MAX = 20;   /* c1041: 20칸 = 10단계 × 2칸 */   /* c668: 30칸 = 10단계 × 게이지 3칸 */   // c618: 최대 10단계
   const chTrCost = (lv) => 6 + lv;   /* c1041: 6 · 7 · 8 … */   /* c655: 10 · 11 · 12 … */   /* c615: 5 · 6 · 7 … */   // c594: lv → lv+1 비용 (1 · 2 · 3 …)
@@ -7016,10 +7016,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const up = { brain: 0, meat: 0, arm: 0, bite: 0, skin: 0, leg: 0, life: 0 };
   const ilv = {};                             // c19: 아이템마다 강화 단계 (챕터) — 같은 걸 또 얻으면 그것만 +1. 테스트맵은 지금까지처럼 '장비/도구 강화' 한 값을 다 같이 쓴다
   const lv = (k) => CHAPTER ? (ilv[k] || 0) : up.brain;
-  const lvW = (k) => CHAPTER ? lv(k) : lv(k);   /* c1112: 10단계라 그대로 · c1108: 무기 효과 단계 — 8단계를 예전 10단계 수치로 (끝값 그대로) */
+  const lvW = (k) => CHAPTER ? lv(k) * 10 / 8 : lv(k);   /* c1117: 다시 8단계 → 10단계 수치 · c1108: 무기 효과 단계 — 8단계를 예전 10단계 수치로 (끝값 그대로) */
   const lvE = (k) => CHAPTER && k !== 'bag' && ITEM[k] && ITEM[k].passive ? lv(k) /* c1102: 장비 5단계 — 예전 5단계 수치 그대로 (c776 6단계 × 5/6 없앰) */ : lv(k);   // c504: 장비 효과 단계 — 장비는 10단계(흰 5 · 빨강 5)를 예전 5단계에 맞춰 반씩 쪼갠다
   const chStars = (n) => '★'.repeat(Math.max(0, Math.min(5, n)));   /* c468: 흰 별 5개 */   // c26: 강화 단계 = 별 (최대 5개)
-  const chStarsK = (k, n) => CHAPTER && n >= chLvMax(k) ? 'MAX' : CHAPTER && k !== 'bag' && ITEM[k] && ITEM[k].passive ? `<span style="color:#ffd34d">${'★'.repeat(Math.min(3, n))}</span>${n > 3 ? `<span style="color:#ff3b30">${'★'.repeat(n - 3)}</span>` : ''}` /* c776: 장비 노랑 ★3 · 빨강 ★3 */ : CHAPTER && n > 5 ? `<span style="color:#ff3b30">${'★'.repeat(n - 5)}</span>` /* c1112: 다시 흰 ★5 · 빨간 ★5 */ : chStars(n);   /* c468: 흰 ★5 다음은 빨간 별 */   /* c422: 흰 ★6 다음은 빨간 별 */   // c283: 끝까지 강화 = 노란 MAX
+  const chStarsK = (k, n) => CHAPTER && n >= chLvMax(k) ? 'MAX' : CHAPTER && k !== 'bag' && ITEM[k] && ITEM[k].passive ? `<span style="color:#ffd34d">${'★'.repeat(Math.min(3, n))}</span>${n > 3 ? `<span style="color:#ff3b30">${'★'.repeat(n - 3)}</span>` : ''}` /* c776: 장비 노랑 ★3 · 빨강 ★3 */ : CHAPTER && n > 4 ? `<span style="color:#ff3b30">${'★'.repeat(n - 4)}</span>` /* c1117: 다시 흰 ★4 · 빨간 ★4 */ : chStars(n);   /* c468: 흰 ★5 다음은 빨간 별 */   /* c422: 흰 ★6 다음은 빨간 별 */   // c283: 끝까지 강화 = 노란 MAX
   const starTag = (n, k) => n ? ` <span style="color:#ffd34d;letter-spacing:-1px">${k ? chStarsK(k, n) : chStars(n)}</span>` : '';
   const lvText = (kind) => { const n = lv(kind); if (!CHAPTER) return `지금 (강화 ${n}단계): ${statLine(kind, n)}<br>다음 강화: ${statLine(kind, n + 1)}`; const max = n >= chLvMax(kind); return `지금: ${statLine(kind, n)}` + (max ? '' : `<br>다음: ${statLine(kind, n + 1)}`) + chEuTail(kind); };   /* c698 */
   let level = 0, xp = 0, pendingLv = 0, lvOpen = false, hasVest = false, vestEl = null, victoryOn = false;
@@ -9137,7 +9137,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   };
   for (const k of Object.keys(CH_STAT)) if (k !== 'bag' && ITEM[k] && ITEM[k].passive) { const f = CH_STAT[k]; CH_STAT[k] = (n) => chHalfTxt(f(n)); }   // c504: 장비 설명 숫자도 반씩
   for (const k of Object.keys(CH_SHORT)) if (k !== 'bag' && ITEM[k] && ITEM[k].passive) { const S = CH_SHORT[k], f = S[1]; S[1] = (n) => chHalfTxt(f(n)); }
-  for (const k of ['taser', 'cash', 'bomb', 'mutate', 'awaken', 'fury', 'gas']) { if (CH_STAT[k]) { const f = CH_STAT[k]; CH_STAT[k] = (n) => f(Math.min(10, n)); } if (CH_SHORT[k]) { const S = CH_SHORT[k], f = S[1]; S[1] = (n) => f(Math.min(10, n)); } }   /* c1108: 8단계 */   // c618: 무기 11~13단계 표시 = 10단계 수치
+  for (const k of ['taser', 'cash', 'bomb', 'mutate', 'awaken', 'fury', 'gas']) { if (CH_STAT[k]) { const f = CH_STAT[k]; CH_STAT[k] = (n) => f(Math.min(10, n * 10 / 8)); } if (CH_SHORT[k]) { const S = CH_SHORT[k], f = S[1]; S[1] = (n) => f(Math.min(10, n * 10 / 8)); } }   /* c1108: 8단계 */   // c618: 무기 11~13단계 표시 = 10단계 수치
   for (const k of (false ? Object.keys(CH_BRANCH) : [])) { const S = CH_SHORT[k], f = S[1]; S[1] = (n) => { if (n <= 6) return f(n);   /* c504: 갈림길 표시 끔 (빨간 별 카드에 '갈림길'로 뜨던 것) */ const B = CH_BRANCH[k].find((b) => b.id === chBr[k]); return B ? B.short[0] + ' ' + B.short[1](n - 6) : '갈림길'; }; }   // c422
   const CH_BRIEF = {                          // 카드에 쓰는 한 줄 설명
     gas: '가스 안의 적이 더 큰 피해', fury: '내 공격·이동 속도 증가', bomb: '동료 하나가 자폭', mutate: '동료 하나를 변이', taser: '적을 감전', awaken: '내가 변이', cash: '적을 유혹',
@@ -9169,7 +9169,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       gas: ['부패가스를 뿌립니다.', '가스 안의 적들이 더 많은 피해를 입습니다.', '내가 선 자리에 가스가 퍼집니다. 가스 안의 적은 때리는 공격에 더 큰 피해를 입고, 중심부일수록 피해가 커집니다. 산성 · 폭발 · 감전 피해는 그대로입니다.', (n) => `가스 지속 ${chEuF(chGasDur(n))}초`],   /* c1088 */
     };
     for (const k of Object.keys(T)) { const [c, g, d, v] = T[k]; CH_BRIEF[k] = c; ITEM_TEXT[k] = [g]; if (typeof d === 'function') Object.defineProperty(CH_DETAIL, k, { get: d, configurable: true, enumerable: true }); else CH_DETAIL[k] = d; CH_STAT[k] = ITEM[k] && ITEM[k].passive && typeof v === 'function' ? (n) => chHalfTxt(v(n)) : v; }   /* c791 */
-    for (const k of ['taser', 'cash', 'bomb', 'mutate', 'awaken', 'fury', 'gas']) { const f = CH_STAT[k]; if (typeof f === 'function') CH_STAT[k] = (n) => f(Math.min(10, n)); }   /* c1108: 무기 설명 — 8단계를 10단계 값으로 */
+    for (const k of ['taser', 'cash', 'bomb', 'mutate', 'awaken', 'fury', 'gas']) { const f = CH_STAT[k]; if (typeof f === 'function') CH_STAT[k] = (n) => f(Math.min(10, n * 10 / 8)); }   /* c1108: 무기 설명 — 8단계를 10단계 값으로 */
   }
   function chUpPool() {                       // 레벨업에 나올 수 있는 것 — 14종 전부, 끝까지 올린 것만 뺀다
     return CH_ITEMS.filter((k) => ITEM[k].passive && !(chHas(k) && lv(k) >= chLvMax(k)));   /* c125: 레벨업에는 장비만 (무기는 '무기 강화' 카드로) */
