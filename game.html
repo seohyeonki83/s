@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1108</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1109</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1301,7 +1301,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         { ds: '분노가 더 오래갑니다.', v: (L) => `지속 ${chEuF(5 + 0.5 * L)}초` },   /* c1025 */
         { ds: '분노 중에 적을 때리면 체력을 회복합니다.', v: (L) => L ? `한 대마다 최대 체력의 ${chEuF(0.5 + 1.5 * (L - 1) / 9)}%` : '흡혈 없음' },
         { ds: '분노 중의 공격이 확률로 2배 피해를 줍니다.', v: (L) => L ? `치명타 ${chEuF(5 + 15 * (L - 1) / 9)}%` : '치명타 없음' }],
-      gas: [{ ds: '가스가 짙어져 적이 더 큰 피해를 입습니다.', v: (L) => `가운데 피해 ×${chEuF(2 + 0.3 * L)}` },   /* c1088 */
+      gas: [{ ds: '가스가 짙어져 적이 더 큰 피해를 입습니다.', v: (L) => `중심부 피해 ×${chEuF(2 + 0.3 * L)}` },   /* c1109: 가운데 → 중심부 */   /* c1088 */
         { ds: '가스가 더 넓게 퍼집니다.', v: (L) => `범위 ${chEuF(SIGHT * 0.7 * (0.8 + 0.07 * L))}칸` },
         { ds: '가스 안의 적들이 일정 확률로 혼란에 빠져 서로 공격합니다.', v: (L) => L ? `혼란 확률 ${chEuF(5 + 15 * (L - 1) / 9)}%` : '혼란 없음' },
         { ds: '가스 안에서 감염된 인간이 확률로 가스를 쏘는 부패 좀비가 됩니다.', v: (L) => L ? `부패 좀비 확률 ${chEuF(5 + 15 * (L - 1) / 9)}%` : '부패 좀비 없음' }],
@@ -9182,7 +9182,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       awaken: ['내가 변이합니다.', '충전한 시간만큼 내가 변이하며 체력을 회복합니다. 가득 충전하는데 40초가 걸립니다.', '충전한 시간만큼 내가 변이하며 체력을 회복합니다. 가득 충전하는데 40초가 걸립니다.', (n) => `최대 변이 시간 ${chEuF(chMutT10(n))}초`],
       mutate: ['동료 하나를 변이시킵니다.', '동료 하나가 일정 시간 변이합니다.', '동료 하나가 일정 시간 변이합니다.', (n) => `변이 시간 ${chEuF(chMutT10(n))}초`],
       fury: ['내가 분노합니다.', '잠시 동안 나의 모든 속도가 빨라집니다.', '잠시 동안 나의 모든 속도가 빨라집니다.', (n) => `공격·이동 속도 ×${chEuF(chFuryK(n))}`   /* c1022: 판 안에서 크는 것만 (지속 · 쿨타임은 기본 수치 칸) */],   /* c1018 */
-      gas: ['부패가스를 뿌립니다.', '가스 안의 적들이 더 많은 피해를 입습니다.', '내가 선 자리에 가스가 퍼집니다. 가스 안의 적은 때리는 공격에 더 큰 피해를 입고, 가운데일수록 피해가 커집니다. 산성 · 폭발 · 감전 피해는 그대로입니다.', (n) => `가스 지속 ${chEuF(chGasDur(n))}초`],   /* c1088 */
+      gas: ['부패가스를 뿌립니다.', '가스 안의 적들이 더 많은 피해를 입습니다.', '내가 선 자리에 가스가 퍼집니다. 가스 안의 적은 때리는 공격에 더 큰 피해를 입고, 중심부일수록 피해가 커집니다. 산성 · 폭발 · 감전 피해는 그대로입니다.', (n) => `가스 지속 ${chEuF(chGasDur(n))}초`],   /* c1088 */
     };
     for (const k of Object.keys(T)) { const [c, g, d, v] = T[k]; CH_BRIEF[k] = c; ITEM_TEXT[k] = [g]; if (typeof d === 'function') Object.defineProperty(CH_DETAIL, k, { get: d, configurable: true, enumerable: true }); else CH_DETAIL[k] = d; CH_STAT[k] = ITEM[k] && ITEM[k].passive && typeof v === 'function' ? (n) => chHalfTxt(v(n)) : v; }   /* c791 */
     for (const k of ['taser', 'cash', 'bomb', 'mutate', 'awaken', 'fury', 'gas']) { const f = CH_STAT[k]; if (typeof f === 'function') CH_STAT[k] = (n) => f(Math.min(10, n * 10 / 8)); }   /* c1108: 무기 설명 — 8단계를 10단계 값으로 */
@@ -13344,7 +13344,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     else R.push([k === 'taser' || k === 'mutate' ? '쿨타임 (한 발)' : '쿨타임', s(itemReload(k))]);
     if (k === 'taser' || k === 'mutate') R.push(['장탄', itemMax(k) + '발']);
     if (k === 'fury') { R.push(['지속', s(chFuryDur())]); if (E('fury_ls')) R.push(['흡혈', '한 대마다 최대 체력의 ' + P('fury_ls', 0.5, 2) + '%']); if (E('fury_crit')) R.push(['치명타', P('fury_crit', 5, 20) + '% · 피해 2배']); }
-    if (k === 'gas') { R.push(['범위', chEuF(chGasR()) + '칸'], ['가운데 피해', '×' + chEuF(chGasM())]); if (E('gas_conf')) R.push(['혼란', P('gas_conf', 5, 20) + '%']); if (E('gas_rot')) R.push(['부패 좀비', P('gas_rot', 5, 20) + '%']); }   // c1088
+    if (k === 'gas') { R.push(['범위', chEuF(chGasR()) + '칸'], ['중심부 피해', '×' + chEuF(chGasM())]); if (E('gas_conf')) R.push(['혼란', P('gas_conf', 5, 20) + '%']); if (E('gas_rot')) R.push(['부패 좀비', P('gas_rot', 5, 20) + '%']); }   // c1088
     if (k === 'taser') { R.push(['감전', s(2 + 0.3 * E('taser_dur'))]); if (E('taser_aoe')) R.push(['방전', '범위 ' + chEuF(1 + 2 * (E('taser_aoe') - 1) / 9) + '칸']); if (E('taser_mal')) R.push(['오작동', Math.round(10 + 20 * (E('taser_mal') - 1) / 9) + '%']); if (E('taser_fol')) R.push(['오작동 유지', Math.round(30 + 90 * (E('taser_fol') - 1) / 9) + '초 따라옴']); }
     if (k === 'cash') { if (E('cash_str')) R.push(['추가 유혹', '+' + s(0.6 * E('cash_str'))]); if (E('cash_mach')) R.push(['기계 유혹', Math.round(30 + 70 * (E('cash_mach') - 1) / 9) + '%']); if (E('cash_spd')) R.push(['광적인 집착', '달려오는 속도 +' + 20 * E('cash_spd') + '%']); if (E('cash_boss')) R.push(['보스 유혹', Math.round(30 + 70 * (E('cash_boss') - 1) / 9) + '%']); }
     if (k === 'bomb') { R.push(['산성', s(4 + 0.6 * E('bomb_dur'))]); if (E('bomb_stk')) R.push(['끈적임', P('bomb_stk', 20, 90) + '% 느려짐']); if (E('bomb_baby')) R.push(['새끼 번식', P('bomb_baby', 20, 50) + '%']); if (E('bomb_heal')) R.push(['포식', '회복 +' + Math.round(100 * chEuNew('bomb_heal', 0.2, 1.0)) + '%']); }
