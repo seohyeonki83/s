@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1129</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1130</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1290,7 +1290,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         { ds: '가스 안의 적들이 일정 확률로 혼란에 빠져 서로 공격합니다.', v: (L) => L ? `혼란 확률 ${chEuF(5 + 15 * (L - 1) / 9)}%` : '혼란 없음' },
         { ds: '가스 안에서 감염된 인간이 확률로 가스를 쏘는 부패 좀비가 됩니다.', v: (L) => L ? `부패 좀비 확률 ${chEuF(5 + 15 * (L - 1) / 9)}%` : '부패 좀비 없음' }],
     };
-    const CH_WP_BASE = { taser: '판 안: 감전 2초 · 강화하면 감전 인원 증가', cash: '판 안: 유혹 3초 → 6초 · 사거리 증가', bomb: '판 안: 산성 3초 · 강화하면 범위 증가', mutate: '판 안: 강화하면 변이 시간 증가', awaken: '판 안: 강화하면 최대 각성 시간 증가', fury: '판 안: 공격 · 이동 · 덮치기 속도 2배 → 3배', gas: '판 안: 가스 지속 4초 → 10초' };
+    const CH_WP_BASE = { taser: '판 안: 감전 2초 · 강화하면 감전 인원 증가', cash: '판 안: 유혹 3초 → 6초 · 사거리 증가', bomb: '판 안: 산성 3초 · 강화하면 범위 증가', mutate: '판 안: 강화하면 변이 시간 증가', awaken: '판 안: 강화하면 최대 각성 시간 증가', fury: '판 안: 공격 · 이동 · 덮치기 속도 1.5배 → 3배', gas: '판 안: 가스 지속 4초 → 10초' };
     const chEuNew0 = (L, a, b) => (L ? a + (b - a) * (L - 1) / 9 : 0);
     const ZM = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';   /* c853: 돋보기 */
     const ehInfo = (w) => {   /* c995: 강화제 · 무기 설명 — 탭하면 닫힘 */
@@ -8323,7 +8323,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chMissTex = (() => { const cv = document.createElement('canvas'); cv.width = 160; cv.height = 64; const g = cv.getContext('2d'); g.font = 'italic 900 46px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 9; g.strokeStyle = 'rgba(0,0,0,0.8)'; g.strokeText('MISS', 80, 34); g.fillStyle = '#ffffff'; g.fillText('MISS', 80, 34); return new THREE.CanvasTexture(cv); })();
   // ── c1018: 분노 바이러스 — 나 혼자 · 공격 속도와 이동 속도 1.5배(처음) ~ 2.5배(판 안 10단계) · 지속 3초 + 강화 1초씩 · 쿨타임 = 자폭 스위치 + 10초 (강화하면 10단계에 절반) ──
   let chFuryT = 0, chFuryD = 3, chFuryPf = 0;
-  const chFuryK = (n = lvW('fury')) => 2 /* c1028: 2배 → 3배 */ + 0.1 * Math.max(0, Math.min(10, n));
+  const chFuryK = (n = lvW('fury')) => 1.5 + 0.15 * Math.max(0, Math.min(10, n));   /* c1130: 1.5배 → 3배 (c1028: 2배 → 3배) */
   const chFuryDur = () => 5 + 0.5 * chEu('fury_dur');   /* c1025: 5초 · 0.5초씩 */
   const chFuryCd = () => (40 * 1.15 * 1.1 * 0.75 + 10) * (1 - 0.05 * chEu('fury_cd'));
   const chFuryTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
