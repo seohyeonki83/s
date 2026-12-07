@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1114</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1115</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -10089,7 +10089,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return [dx / l, dz / l];
   }
   function chDroneTick(dt0) { let dt = dt0;   // c468: 드론마다 정전기면 30%
-    if (!chDroneOn && deaths >= (CH_DIF === 'h' ? (CH_AL_AT[1] + CH_AL_AT[2]) / 2 : CH_DIF === 'n' ? CH_AL_AT[2] : (CH_AL_AT[2] + CH_AL_AT[3]) / 2) /* c983: 어려움 경계~비상 사이 · 보통 비상 · 쉬움 비상~팬데믹 사이 (전: stars 3 = 감염 49) */ && isZombie(me)) { chDroneOn = true; chDroneT = CH_DRONE_EVERY - 60; }   // c382: 개판이 되고 1분 뒤 첫 출동 (표시 없이)   // c375: 난리남
+    if (!chDroneOn && deaths >= Math.round(0.85 /* c1115: 드론 시작 15% 앞당김 — 어려움 감염 95 → 81 · 보통 160 → 136 · 쉬움 245 → 208 */ * (CH_DIF === 'h' ? (CH_AL_AT[1] + CH_AL_AT[2]) / 2 : CH_DIF === 'n' ? CH_AL_AT[2] : (CH_AL_AT[2] + CH_AL_AT[3]) / 2)) /* c983: 어려움 경계~비상 사이 · 보통 비상 · 쉬움 비상~팬데믹 사이 (전: stars 3 = 감염 49) */ && isZombie(me)) { chDroneOn = true; chDroneT = CH_DRONE_EVERY - 60; }   // c382: 개판이 되고 1분 뒤 첫 출동 (표시 없이)   // c375: 난리남
     if (chDroneOn && !chDrones.some((d) => !d.dead && !d.cvy) && (chDroneT += dt) >= CH_DRONE_EVERY) {   // c433: 살아 있는 드론이 있으면 주기가 안 흐른다 (다 죽어야 다음 주기 시작)
       chDroneT = 0;
       for (let i = 0, N = (stars <= 3 ? 1 : stars === 4 ? 2 : 3) * 2   /* c419: 한 번에 2배 */; i < N && chDrones.filter((d) => !d.cvy).length < CH_DRONE_MAX; i++) {   /* c506: 보스 드론 제외 */   /* c375: 난리남 1 · 개판 1 · 계엄 2 · 데프콘 2 (두 단계마다 한 대씩) */ const p = chEdgeSpot(Math.max(0, chZoneOf(me.foot.x, me.foot.z))); if (chDroneFree(p.x, p.z)) chDroneAdd(p.x, p.z); }
