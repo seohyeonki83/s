@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1156</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1157</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3901,10 +3901,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   // v505: 충격 흡수복 — 넉백 거리에서 고정량을 깎는다 (단계마다 저격수 넉백의 1/4). 다 깎이면 아예 안 밀리고 멈칫도 없다
   const knockDist = (v, T) => v * (1 - Math.exp(-4 * T)) / 4;   // knockStep 감속(e^-4t)으로 밀리는 거리
   const SNIPER_KD = knockDist(2.3 * 2 * 1.3, 0.4);   /* v547: 저격 넉백 1.3배에 맞춰 — 흡수복 4단계에 완전 무효 그대로 */   /* = ARMOR_KB × 2, ARMOR_KT (아래에서 선언) */            // 저격수 넉백 거리 (약 0.92칸)
-  const absorbAmt = () => (CHAPTER ? owned.vest : owned.absorb) ? SNIPER_KD / 12 * (2 + 2.5 * (CHAPTER ? lv('vest') * 2 /* c1102: 5단계에 예전 10단계 */ : lv('absorb')))   /* c273: 방탄복에 합침 */   /* c198: 2씩 */ : 0;   /* c163: 처음부터 흡수 2 */   /* c21: 충격 흡수 1 = 저격수 넉백의 12분의 1 (근접 무기 1 · 권총 2 · 군인 3 · 저격수 12). 강화마다 +1, 6까지 */
+  const absorbAmt = () => (CHAPTER ? owned.vest : owned.absorb) ? SNIPER_KD / 12 * (2 + 2.5 * (CHAPTER ? lvE('vest') * 2 /* c1102: 5단계에 예전 10단계 */ : lv('absorb')))   /* c273: 방탄복에 합침 */   /* c198: 2씩 */ : 0;   /* c163: 처음부터 흡수 2 */   /* c21: 충격 흡수 1 = 저격수 넉백의 12분의 1 (근접 무기 1 · 권총 2 · 군인 3 · 저격수 12). 강화마다 +1, 6까지 */
   function chKbN(z) {                          // c1139: 넉백 깎는 개수 (저격수 넉백 = 10 기준) — 방탄복 1개마다 1 · 덩치 2.5 · 괴물 덩치는 빨간 별마다 더 · 자폭하러 가는 동료 2
     if (CH_ET && z === me) return 1e9;
-    let n = z === me && owned.vest ? Math.max(1, Math.min(5, lv('vest'))) : 0;
+    let n = z === me && owned.vest ? Math.max(1, Math.min(5, lvE('vest') /* c1157 */)) : 0;
     if (z === me) n += 4 * Math.min(1, chTrait('str') / 30);   // c1140: 괴력 — 다 찍으면 방탄복 4개만큼 (미는 힘은 그대로)
     if (z.mut === 'armor') { n += 2.5 + 0.4 * Math.min(10, chEuZ(z, '_pow'));   /* c1140: 덩치 힘 10단계 = 방탄복 4개만큼 더 */ const B = chMB(z); if (B && B.id === 'monster') n += B.r / 2; }
     if (z.bombing) n += 2;
@@ -7058,7 +7058,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const ilv = {};                             // c19: 아이템마다 강화 단계 (챕터) — 같은 걸 또 얻으면 그것만 +1. 테스트맵은 지금까지처럼 '장비/도구 강화' 한 값을 다 같이 쓴다
   const lv = (k) => CHAPTER ? (ilv[k] || 0) : up.brain;
   const lvW = (k) => CHAPTER ? lv(k) * 10 / 8 : lv(k);   /* c1117: 다시 8단계 → 10단계 수치 · c1108: 무기 효과 단계 — 8단계를 예전 10단계 수치로 (끝값 그대로) */
-  const lvE = (k) => CHAPTER && k !== 'bag' && ITEM[k] && ITEM[k].passive ? lv(k) /* c1102: 장비 5단계 — 예전 5단계 수치 그대로 (c776 6단계 × 5/6 없앰) */ : lv(k);   // c504: 장비 효과 단계 — 장비는 10단계(흰 5 · 빨강 5)를 예전 5단계에 맞춰 반씩 쪼갠다
+  const lvE = (k) => CHAPTER && k !== 'bag' && ITEM[k] && ITEM[k].passive ? lv(k) * 5 / 4 /* c1157: 4단계에 예전 5단계 수치 */ /* c1102: 장비 5단계 — 예전 5단계 수치 그대로 (c776 6단계 × 5/6 없앰) */ : lv(k);   // c504: 장비 효과 단계 — 장비는 10단계(흰 5 · 빨강 5)를 예전 5단계에 맞춰 반씩 쪼갠다
   const chStars = (n) => '★'.repeat(Math.max(0, Math.min(5, n)));   /* c468: 흰 별 5개 */   // c26: 강화 단계 = 별 (최대 5개)
   const chStarsK = (k, n) => CHAPTER && n >= chLvMax(k) ? 'MAX' : CHAPTER && k !== 'bag' && ITEM[k] && ITEM[k].passive ? `<span style="color:#ffd34d">${'★'.repeat(Math.min(3, n))}</span>${n > 3 ? `<span style="color:#ff3b30">${'★'.repeat(n - 3)}</span>` : ''}` /* c776: 장비 노랑 ★3 · 빨강 ★3 */ : CHAPTER && n > 4 ? `<span style="color:#ff3b30">${'★'.repeat(n - 4)}</span>` /* c1117: 다시 흰 ★4 · 빨간 ★4 */ : chStars(n);   /* c468: 흰 ★5 다음은 빨간 별 */   /* c422: 흰 ★6 다음은 빨간 별 */   // c283: 끝까지 강화 = 노란 MAX
   const starTag = (n, k) => n ? ` <span style="color:#ffd34d;letter-spacing:-1px">${k ? chStarsK(k, n) : chStars(n)}</span>` : '';
@@ -8690,9 +8690,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const reviveHp = (n = up.brain) => CHAPTER ? 1 : Math.min(1, 0.3 + 0.1 * n);   /* c102: 챕터는 체력 가득 */   // v376: 부활 체력 30%, 장비 강화마다 +10%p
   let reviveT = 0;
   let chInvT = 0;   // c1010: 부활 무적 남은 시간
-  const chReviveInv = (n = lv('revive')) => n >= 1 ? 3 + 1.875 * (n - 1) /* c1102: 5단계 */ : 0;   // 1단계 0초 · 2단계 3초 · 그 뒤 +1.5초씩 (끝 10.5초)
+  const chReviveInv = (n = lvE('revive') /* c1157 */) => n >= 1 ? 3 + 1.875 * (n - 1) /* c1102: 5단계 */ : 0;   // 1단계 0초 · 2단계 3초 · 그 뒤 +1.5초씩 (끝 10.5초)
   let chRevN = 0;   // c1009: 되살아난 뒤 내 둘레에 만들 좀비 수 (바로 다음 itemsTick에서 만든다 — 몸 목록을 도는 중에 늘리지 않게)
-  const chReviveN = (n = lv('revive')) => n >= 1 ? Math.round(3 + 1.25 * (n - 1)) /* c1102: 5단계 — 3 · 4 · 5 · 7 · 8 */ : 0;   // c1009: 줄기세포 강화 — 1단계(얻은 그대로) 그냥 부활 · 2단계 3마리 · 그 뒤 단계마다 +1 (끝 8마리)
+  const chReviveN = (n = lvE('revive') /* c1157 */) => n >= 1 ? Math.round(3 + 1.25 * (n - 1)) /* c1102: 5단계 — 3 · 4 · 5 · 7 · 8 */ : 0;   // c1009: 줄기세포 강화 — 1단계(얻은 그대로) 그냥 부활 · 2단계 3마리 · 그 뒤 단계마다 +1 (끝 8마리)
   function chMisAllyN() { let n = 0; for (const z of zombies) if (z !== me && !z.revA) n++; return n; }   // c1010: 서브 미션에 세는 동료 (부활 좀비 빼고)
   function chReviveAllies(n) {                 // c1009: 되살아날 때 내 둘레에 일반 좀비 n마리 (체력 가득 · 보통 동료와 똑같다)
     if (!me || !isZombie(me)) return;
@@ -9062,7 +9062,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chRedR = (k) => CHAPTER ? Math.max(0, Math.min(10, lv(k)) - 5) : 0;   /* c618: 11~13단계는 10단계 효과 그대로 */   // c468: 빨간 별 수 (갈림길 없이 한 길)     // c422: 원래 수치는 흰 ★6에서 멈춘다
   const chStickyK = () => 1 - (CHAPTER ? chEuNew('bomb_stk', 0.20, 0.90) /* c844: 10~90% */ : 0);   /* c673: 끈적임 강화 — 10% ~ 80% 느리게 */   // c479: 빨간 별마다 15%씩 느리게 (빨★5 = 75%)
   const chSlowK = (b) => Math.min(b.statT > 0 ? CH_STAT_SLOW : 1, CHAPTER && b.goo ? chStickyK() : 1);   // c479: 정전기 · 보라 산성 — 둘 중 더 느린 쪽, 모든 동작   // 끈적 산성 — 15%씩 느리게 (90%까지)
-  const chLvMax = (k) => k === 'bag' ? 3 : /* c198: 빠루도 5번 (+120%) */ ITEM[k] && !ITEM[k].passive ? (k === 'taser' || k === 'cash' || k === 'bomb' || k === 'mutate' || k === 'awaken' || k === 'fury' || k === 'gas' ? (CHAPTER ? chWpnMax() : 10) : 5)   /* c618: 무기 한도 3 + 무기 해금 */   /* c485: 변이 · 각성도 10단계 */   /* c479: 자폭 스위치도 10단계 */   /* c469: 현금도 10단계 */   /* c468: 갈림길 없앰 — 테이저건 10단계 (흰 5 · 빨강 5), 나머지 무기는 정해질 때까지 ★5 */   /* c422: 갈림길이 있는 무기는 빨간 ★6까지 */ : (CHAPTER ? 5 /* c1102: 장비 5단계 */ : 10);   /* c776: 장비 6단계 (노랑 ★3 · 빨강 ★3) */   /* c504: 장비도 10단계 (가방은 3) */   /* c139: 무기는 6번까지 강화 */   // c21: 가방은 4개가 끝 (도구 칸 5개가 다 열린다)
+  const chLvMax = (k) => k === 'bag' ? 3 : /* c198: 빠루도 5번 (+120%) */ ITEM[k] && !ITEM[k].passive ? (k === 'taser' || k === 'cash' || k === 'bomb' || k === 'mutate' || k === 'awaken' || k === 'fury' || k === 'gas' ? (CHAPTER ? chWpnMax() : 10) : 5)   /* c618: 무기 한도 3 + 무기 해금 */   /* c485: 변이 · 각성도 10단계 */   /* c479: 자폭 스위치도 10단계 */   /* c469: 현금도 10단계 */   /* c468: 갈림길 없앰 — 테이저건 10단계 (흰 5 · 빨강 5), 나머지 무기는 정해질 때까지 ★5 */   /* c422: 갈림길이 있는 무기는 빨간 ★6까지 */ : (CHAPTER ? 4 /* c1157: 장비 4단계 (끝값 그대로) · c1102: 장비 5단계 */ : 10);   /* c776: 장비 6단계 (노랑 ★3 · 빨강 ★3) */   /* c504: 장비도 10단계 (가방은 3) */   /* c139: 무기는 6번까지 강화 */   // c21: 가방은 4개가 끝 (도구 칸 5개가 다 열린다)
   const chHas = (k) => ITEM[k].passive ? !!owned[k] : items.some((x) => x.kind === k);
   const chToolCap = () => CH_ET ? SLOT_A.length : Math.min(SLOT_A.length, 1 + (owned.bag ? 1 + lv('bag') : 0));   // c21: 쓸 수 있는 도구는 처음 1개 — 가방 하나마다 +1, 최대 5
   const chAccMax = () => CHAPTER ? chMutT10(lvW('awaken')) : CH_MUT_TT[chLvB('awaken')];   /* c484 */   /* c430 */   // c21: 각성 주사 — 모을 수 있는 시간(초). 가득 차는 데는 늘 40초
@@ -9149,7 +9149,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && kind === 'bomb') chBombLook();   // c479
     if (false && CHAPTER && CH_BRANCH[kind] && lv(kind) > 6 && !chBr[kind]   /* c468: 갈림길 없음 */ && !pendingAward.includes('br:' + kind)) pendingAward.push('br:' + kind);   // c422: 갈림길 고르기              // 얻었거나 강화한 바로 그때 적용할 것
     if (kind === 'blood' && isZombie(me)) {   // 혈액팩: 나만 최대 체력 +10% (기본 체력 기준 — 얻을 때, 그리고 강화할 때마다)
-      const d = (CHAPTER && me.mhp0 ? me.mhp0 /* c1007: 판 시작 최대 체력 기준 (표기대로) */ : MY_HP * CH_UPK.hp) * (CHAPTER ? (lv('blood') > 0 ? 0.88 / 5 /* c1102: 5번 강화로 100% */ : 0.12) /* c776: 획득 12% · 6번 강화로 100% */ : 0.10);   /* c505: 성장한 체력 기준 */   /* c504: 강화는 6%씩 (10단계) · c198: 12%씩 */
+      const d = (CHAPTER && me.mhp0 ? me.mhp0 /* c1007: 판 시작 최대 체력 기준 (표기대로) */ : MY_HP * CH_UPK.hp) * (CHAPTER ? (lv('blood') > 0 ? 0.88 / 4 /* c1157: 4번 강화로 100% */ /* c1102: 5번 강화로 100% */ : 0.12) /* c776: 획득 12% · 6번 강화로 100% */ : 0.10);   /* c505: 성장한 체력 기준 */   /* c504: 강화는 6%씩 (10단계) · c198: 12%씩 */
       if (me.baseMaxHp) { me.baseMaxHp += d; me.maxHp += d * 3; me.hp = Math.min(me.maxHp, me.hp + d * 3); } else { me.maxHp += d; me.hp = Math.min(me.maxHp, me.hp + d); }
     }
     if (kind === 'shoes') for (const b of bodies) if (isZombie(b)) b.speed = b === me ? meSpeed() : SPEED * legK() * (b.mut === 'armor' ? MUT_SPEED : 1);   /* c313 */   // c224: 나·동료·변이 다
@@ -9192,7 +9192,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     shoes: ['이동', (n) => `+${chEuF(5 + 9 * n)}%`], parasite: ['확률', (n) => `${chEuF(20 + 6 * n)}%`], teeth: ['감염', (n) => `${Math.round(100 + 100 / 6 * (1 + n))}%`], acid: ['확률', (n) => `${30 + 10 * n}%`], acidp: ['도트', (n) => `+${1 + n}`], linger: ['지속', (n) => `+${chEuF(5 + 9 * n)}%`],   /* c420 */   /* c224 */ catalyst: ['변이', (n) => `+${chEuF(5 + 9 * n)}%`], blood: ['체력', (n) => `+${chEuF(12 + 17.6 * n)}%`], revive: { get 0() { return chHas('revive') ? '좀비' : '쿨타임'; }, 1: (n) => { const L = Math.round(n * 6 / 5); return chHas('revive') ? `${L >= 1 ? L + 2 : 0}마리` : '2분'; } },   /* c1009: 쿨타임 고정 — 강화는 좀비 수 (새 카드 '쿨타임 50초' · 강화 카드 '좀비 0마리 → 3마리') */
   };
   for (const k of Object.keys(CH_STAT)) if (k !== 'bag' && ITEM[k] && ITEM[k].passive) { const f = CH_STAT[k]; CH_STAT[k] = (n) => chHalfTxt(f(n)); }   // c504: 장비 설명 숫자도 반씩
-  for (const k of Object.keys(CH_SHORT)) if (k !== 'bag' && ITEM[k] && ITEM[k].passive) { const S = CH_SHORT[k], f = S[1]; S[1] = (n) => chHalfTxt(f(n)); }
+  for (const k of Object.keys(CH_SHORT)) if (k !== 'bag' && ITEM[k] && ITEM[k].passive) { const S = CH_SHORT[k], f = S[1]; S[1] = (n) => chHalfTxt(f(n * 5 / 4 /* c1157 */)); }
+  for (const k of Object.keys(CH_STAT)) if (k !== 'bag' && ITEM[k] && ITEM[k].passive) { const f = CH_STAT[k]; CH_STAT[k] = (n) => f(n * 5 / 4); }   /* c1157: 장비 4단계 — 예전 5단계 수치 */
   for (const k of ['taser', 'cash', 'bomb', 'mutate', 'awaken', 'fury', 'gas']) { if (CH_STAT[k]) { const f = CH_STAT[k]; CH_STAT[k] = (n) => f(Math.min(10, n * 10 / 8)); } if (CH_SHORT[k]) { const S = CH_SHORT[k], f = S[1]; S[1] = (n) => f(Math.min(10, n * 10 / 8)); } }   /* c1108: 8단계 */   // c618: 무기 11~13단계 표시 = 10단계 수치
   for (const k of (false ? Object.keys(CH_BRANCH) : [])) { const S = CH_SHORT[k], f = S[1]; S[1] = (n) => { if (n <= 6) return f(n);   /* c504: 갈림길 표시 끔 (빨간 별 카드에 '갈림길'로 뜨던 것) */ const B = CH_BRANCH[k].find((b) => b.id === chBr[k]); return B ? B.short[0] + ' ' + B.short[1](n - 6) : '갈림길'; }; }   // c422
   const CH_BRIEF = {                          // 카드에 쓰는 한 줄 설명
@@ -9224,7 +9225,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       fury: ['내가 분노합니다.', '잠시 동안 나의 모든 속도가 빨라집니다.', '잠시 동안 나의 모든 속도가 빨라집니다.', (n) => `공격·이동 속도 ×${chEuF(chFuryK(n))}`   /* c1022: 판 안에서 크는 것만 (지속 · 쿨타임은 기본 수치 칸) */],   /* c1018 */
       gas: ['부패가스를 뿌립니다.', '가스 안의 적들이 더 많은 피해를 입습니다.', '내가 선 자리에 가스가 퍼집니다. 가스 안의 적은 때리는 공격에 더 큰 피해를 입고, 중심부일수록 피해가 커집니다. 산성 · 폭발 · 감전 피해는 그대로입니다.', (n) => `가스 지속 ${chEuF(chGasDur(n))}초`],   /* c1088 */
     };
-    for (const k of Object.keys(T)) { const [c, g, d, v] = T[k]; CH_BRIEF[k] = c; ITEM_TEXT[k] = [g]; if (typeof d === 'function') Object.defineProperty(CH_DETAIL, k, { get: d, configurable: true, enumerable: true }); else CH_DETAIL[k] = d; CH_STAT[k] = ITEM[k] && ITEM[k].passive && typeof v === 'function' ? (n) => chHalfTxt(v(n)) : v; }   /* c791 */
+    for (const k of Object.keys(T)) { const [c, g, d, v] = T[k]; CH_BRIEF[k] = c; ITEM_TEXT[k] = [g]; if (typeof d === 'function') Object.defineProperty(CH_DETAIL, k, { get: d, configurable: true, enumerable: true }); else CH_DETAIL[k] = d; CH_STAT[k] = ITEM[k] && ITEM[k].passive && typeof v === 'function' ? (n) => chHalfTxt(v(k === 'bag' ? n : n * 5 / 4 /* c1157 */)) : v; }   /* c791 */
     for (const k of ['taser', 'cash', 'bomb', 'mutate', 'awaken', 'fury', 'gas']) { const f = CH_STAT[k]; if (typeof f === 'function') CH_STAT[k] = (n) => f(Math.min(10, n * 10 / 8)); }   /* c1108: 무기 설명 — 8단계를 10단계 값으로 */
   }
   function chUpPool() {                       // 레벨업에 나올 수 있는 것 — 14종 전부, 끝까지 올린 것만 뺀다
