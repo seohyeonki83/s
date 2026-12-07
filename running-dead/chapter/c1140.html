@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1139</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1140</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3889,7 +3889,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chKbN(z) {                          // c1139: 넉백 깎는 개수 (저격수 넉백 = 10 기준) — 방탄복 1개마다 1 · 덩치 2.5 · 괴물 덩치는 빨간 별마다 더 · 자폭하러 가는 동료 2
     if (CH_ET && z === me) return 1e9;
     let n = z === me && owned.vest ? Math.max(1, Math.min(5, lv('vest'))) : 0;
-    if (z.mut === 'armor') { n += 2.5; const B = chMB(z); if (B && B.id === 'monster') n += B.r / 2; }
+    if (z === me) n += 4 * Math.min(1, chTrait('str') / 30);   // c1140: 괴력 — 다 찍으면 방탄복 4개만큼 (미는 힘은 그대로)
+    if (z.mut === 'armor') { n += 2.5 + 0.4 * Math.min(10, chEuZ(z, '_pow'));   /* c1140: 덩치 힘 10단계 = 방탄복 4개만큼 더 */ const B = chMB(z); if (B && B.id === 'monster') n += B.r / 2; }
     if (z.bombing) n += 2;
     return n;
   }
