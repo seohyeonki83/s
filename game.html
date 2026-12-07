@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1150</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1151</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5501,11 +5501,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           if (cb && (!go || cd < Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) - RADIUS)) { z.carT = z.carHold === cb ? (z.carT || 0) + dt : dt; z.carHold = cb; } else { z.carT = 0; z.carHold = null; }
           if (z.carT >= 1.25) forced = z.carHold; if (noObj || CHAPTER) forced = null; }   // v501: 2.5 → 1.25초
         let ob = forced || (!t && !noObj && !(CHAPTER && go) ? nearObj(z) : null);
+        const bAg = CHAPTER && !t ? chBossAg(z, go) : null; if (bAg) { ob = bAg; forced = bAg; }   /* c1151 */
         if (CHAPTER && z === me && z.mut === 'hydra' && (!go || (go.kind === 'citizen' && !chHydCan(z, go)))) { const hb = chHydBest(z); if (hb) go = hb; }   /* c659: 멍때림 — 쏠 수 있는 적이 있으면 그 적 */
         const hydShot = CHAPTER && z === me && z.mut === 'hydra' && !!go && go.kind === 'citizen' && chHydCan(z, go);   /* c622 */
         if (hydShot) z.meLock = null;   // 치던 문 · 금고도 놓는다
         if (CHAPTER && z === me && !t && !hydShot && go && go.kind === 'citizen' && !go.sniper) { if (!ob) { const d = nearObj(z); if (d && (d.type === 'door' || d.type === 'wall')) ob = d;   /* c209: 벽도 */ } if (!sf) sf = nearSafe(z); }   // c186: 나 — 문·금고 = 사람과 같은 순위 (저격수만 먼저)   // c145: 나 — 문은 하양과 같은 순위 (노릴 사람이 하양이면 더 가까운 쪽을 친다)
-        if (CHAPTER && z !== me && z.phase === 'track') { if (ob && objGap(ob, z) <= chReach(z)) ob = null; if (sf && Math.hypot(sf.foot.x - z.foot.x, sf.foot.z - z.foot.z) - sf.r <= MELEE) sf = null; }   // c86: 자리로 가는 중인 동료는 서서 치지 않는다 (가면서 친다)       // v240: 문·경찰차도 다른 타겟과 같은 우선순위 — 더 가까우면 그걸 (대신 아주 가까이 있어야 알아챈다)
+        if (CHAPTER && z !== me && z.phase === 'track') { if (ob && ob !== bAg && objGap(ob, z) <= chReach(z)) ob = null; if (sf && Math.hypot(sf.foot.x - z.foot.x, sf.foot.z - z.foot.z) - sf.r <= MELEE) sf = null; }   // c86: 자리로 가는 중인 동료는 서서 치지 않는다 (가면서 친다)       // v240: 문·경찰차도 다른 타겟과 같은 우선순위 — 더 가까우면 그걸 (대신 아주 가까이 있어야 알아챈다)
         if (!CHAPTER && !noObj && !t && !ob && !go && !sf) ob = nearObj.any;   // v245: 주변에 다음 타겟이 없으면 3명이 찬 문·경찰차에도 제한 없이 붙는다
         if (CHAPTER) { z.adjNow = false; const isW = (o) => !!o && o.type === 'wall', w = isW(ob) ? ob : z === me && isW(z.meLock) ? z.meLock : null;   /* c811: 벽은 손 닿는 거리 안 순위 맨 마지막 */
           if (w && !w.dead && (objGap(w, z) <= chReach(z) + 0.05 || (z === me && !hydShot && chMeAdj(z)))) {   /* c1059 */
@@ -5514,7 +5515,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
             if (o2in || s2in || af) { z.adjNow = true; if (ob === w) ob = o2in; if (z.meLock === w) z.meLock = null; if (s2in && !sf) sf = s2in;
               if (af && af.hp > 0 && !t && (!go || chDown(go) || (!go.sniper && Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) > Math.hypot(af.foot.x - z.foot.x, af.foot.z - z.foot.z) + 0.01))) go = af; } } }
         const meLk = CHAPTER && z === me && !(go && go.sniper) ? z.meLock : null;   // c187: 나 — 치던 금고·문은 붙잡는다 (저격수만 예외)
-        if (ob && (forced || meLk === ob || !go || objGap(ob, z) < Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) - RADIUS) && (meLk === ob || !sf || objGap(ob, z) < Math.hypot(sf.foot.x - z.foot.x, sf.foot.z - z.foot.z) - sf.r)) { fightObj(z, ob, dt); if (CHAPTER && z === me) z.meLock = ob.type === 'door' || ob.type === 'wall' ? ob : null   /* c209 */; }
+        if (ob && (forced || meLk === ob || !go || objGap(ob, z) < Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) - RADIUS) && (meLk === ob || ob === bAg || !sf || objGap(ob, z) < Math.hypot(sf.foot.x - z.foot.x, sf.foot.z - z.foot.z) - sf.r)) { fightObj(z, ob, dt); if (CHAPTER && z === me) z.meLock = ob.type === 'door' || ob.type === 'wall' ? ob : null   /* c209 */; }
         else if (sf && (meLk === sf || !go || Math.hypot(sf.foot.x - z.foot.x, sf.foot.z - z.foot.z) - (CHAPTER && z === me ? sf.r : 0) < Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) - (CHAPTER && z === me ? RADIUS : 0))) { fight(z, sf, dt); if (CHAPTER && z === me) z.meLock = sf; }   /* c187: 겉면까지 거리로 견준다 · 붙잡는다 */
         else if (go && !chDown(go)) fight(z, go, dt);   /* c283 */     // HP가 남았으면 가서 때린다
         else if (t && dashOk(z, t)) { z.mode = 'pounce'; z.target = t; z.pounceT = 1; t.marked = true; }
@@ -7435,6 +7436,20 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const hotObj = (o) => o.hotF !== undefined && o.hotF >= objFrame - (CHAPTER ? 45 : 1);   /* c86: 가면서 칠 때는 한 대씩 띄엄띄엄 치므로 1.5초 동안 '치는 중' */   // v360: 내가 지금 때리고 있는 사물 — 동료가 보통 인지거리로 알아챈다 (멈추면 바로 원래대로)
   const objCrowd = new Map();
   let chNoWall = false;   /* c811: 벽 빼고 찾기 */
+  function chBossAg(z, go) {                  // c1151: 보스 어그로 — 군인과 같은 순위 (저격수만 위) · 인지거리 1.2배 · 겉면부터 잰다
+    if (!CHAPTER || z.space) return null;
+    if (go && (go.kind !== 'citizen' || go.drone || go.sniper || chDown(go))) return null;
+    const R = z.sense * 1.2; let best = null, bd = R;
+    for (const T of chTanks) {
+      if (T.wreck || !T.obj || T.obj.dead || T.obj.off) continue;
+      if (Math.abs(T.x - z.foot.x) > R + 8 || Math.abs(T.z - z.foot.z) > R + 8) continue;
+      const g = objGap(T.obj, z); if (g > bd || fireBlocked(z.foot.x, z.foot.z, T.x, T.z)) continue;
+      bd = g; best = T.obj;
+    }
+    if (!best) return null;
+    if (go && go.soldier && Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) - RADIUS < bd) return null;   // 군인과는 가까운 쪽
+    return best;
+  }
   function nearObj(z) {
     if (CHAPTER && z !== me && z.noT > clock && !(chNoWall && z.noV && z.noV.type === 'wall')) { const o = z.noV; if (!o || (!o.dead && !o.off)) { nearObj.any = o; return o; } }   // c114
     let best = null, bd = Infinity, any = null, ad = Infinity;
@@ -7779,9 +7794,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
     if (CHAPTER && z.mut === 'armor' && !z.space) { const dd = chDownDrone(z); if (dd) { t = dd; bd = Math.hypot(dd.x - z.foot.x, dd.z - z.foot.z); } }   // c398: 덩치도 떨어진 드론이 맨 먼저
     if (CHAPTER && z.mut === 'hydra' && !z.space) { let dq = Infinity, dt2 = null; for (const dr of chDrones) { const q = Math.hypot(dr.x - z.foot.x, dr.z - z.foot.z); if (!dr.dead && q < dq && q <= zs && !fireBlocked(z.foot.x, z.foot.z, dr.x, dr.z)) { dq = q; dt2 = dr; } } if (dt2) { bd = dq; t = dt2; } }   // c375: 히드라는 드론이 1순위 (보이는 드론 중 가장 가까운 것)   // c374: 히드라만 드론을 노린다 (그림자 점까지 거리)
-    if (!t && CHAPTER && z.objOff > clock) { allyIdle(z, dt); return; }   // c58: 맞은 변이 동료도 2초 동안 사물을 안 노린다
+    let bA = null; if (CHAPTER && !(t && t.hp <= 0)) { bA = chBossAg(z, t); if (bA) t = null; }   /* c1151: 보스 어그로 */
+    if (!t && !bA && CHAPTER && z.objOff > clock) { allyIdle(z, dt); return; }   // c58: 맞은 변이 동료도 2초 동안 사물을 안 노린다
     if (z.mut === 'armor') {
-      if (!t) { const ob = nearObj(z), sf = nearSafe(z); if (ob) fightObj(z, ob, dt); else if (sf) fight(z, sf, dt); else if (CHAPTER && (z.propT = chNearFurn(z))) chHitFurn(z, z.propT, dt); else allyIdle(z, dt); return; }   // v353: 덩치도 금고
+      if (!t) { const ob = bA || nearObj(z), sf = nearSafe(z); if (ob) fightObj(z, ob, dt); else if (sf) fight(z, sf, dt); else if (CHAPTER && (z.propT = chNearFurn(z))) chHitFurn(z, z.propT, dt); else allyIdle(z, dt); return; }   // v353: 덩치도 금고
       z.engaging = t;
       if (bd > z.r + (t.r || BODY) + (MELEE - 2 * BODY) / 3 || !chSameSp(t.space, z.space)) { steer(z.vel, toward(z, t.foot.x, t.foot.z, z.speed), ACCEL * dt); return; }   // v296: 덩치도 근접은 같은 공간에서
       steer(z.vel, wantV.set(0, 0), ACCEL * dt);
@@ -7789,7 +7805,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       return;
     }
     if (!t) {                                 // v380: 히드라는 사물·금고도 원거리로 (토사물)
-      const ob = nearObj(z), sf = ob ? null : nearSafe(z), o = ob || sf;
+      const ob = bA || nearObj(z), sf = ob ? null : nearSafe(z), o = ob || sf;
       if (!o) { allyIdle(z, dt); return; }
       const g = ob ? objGap(ob, z) : Math.hypot(sf.foot.x - z.foot.x, sf.foot.z - z.foot.z) - sf.r;
       if (g > z.sense * 0.91 * chHydK(z)) { steer(z.vel, toward(z, o.foot.x, o.foot.z, z.speed), ACCEL * dt); return; }
