@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1130</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1131</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3618,7 +3618,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (c.fb) chFightBoostTick(c, dt);   // c54
     if (c.sniper) sniperSpeed(c, dt);        // v411: 저격수 실제 이동 속도 (고립 판단)
     if (c.infect > 0 && c.state !== 'held') c.infect = Math.max(0, c.infect - INFECT_DECAY * dt);
-    c.force = c.state === 'lured' ? LURED_FORCE : c.sniper ? 5 : 1;   /* v512: 저격수 미는 힘 5 (v448: 8) */   // v448: 저격수 미는 힘 = 나와 같음
+    c.force = c.state === 'lured' ? LURED_FORCE : c.sniper ? 5 : CHAPTER && c.sg ? 5 * 2 / 3 /* c1131: 진압 로봇 무게 = 저격수의 2/3 */ : 1;   /* v512: 저격수 미는 힘 5 (v448: 8) */   // v448: 저격수 미는 힘 = 나와 같음
     if (c.boostT > 0) {                      // 경찰서에서 출동해 막 나온 경찰: 3배로 늘어난 인지거리·시야가 4초에 걸쳐 원래대로 (v158)
       c.boostT = Math.max(0, c.boostT - dt);
       const k = 1 + (SORTIE_SENSE - 1) * c.boostT / SORTIE_SENSE_T;
@@ -3974,7 +3974,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (d > range || fireBlocked(c.foot.x, c.foot.z, z.foot.x, z.foot.z)) { c.inRange = false; steer(c.vel, CHAPTER && c.gar ? wantV.set(0, 0) : toward(c, z.foot.x, z.foot.z, copSpeed(c)), accelOf(c) * dt); moveShoot(c, dt); return; }   /* c60: 수비대는 안 다가간다 */   // 사거리 밖이거나 벽에 막힘 → 다가간다 (v297: 열린 문 틈으로는 쏜다)
     c.inRange = true; if (c.sniper) { c.lzZ = z; c.lzT = clock; }   /* c940: 저격 레이저 = 공격 중일 때만 */
     steer(c.vel, wantV.set(0, 0), accelOf(c) * dt);
-    if (c.atkT <= 0) { if (c.soldier) { c.burstN = c.turret ? 8 : 4; c.burstT = 0; c.burstZ = z;   /* c437: 터렛 8발 */ c.burstX = z.foot.x; c.burstZz = z.foot.z; } else if (c.sg) chShotgun(c, z); else shoot(c, z); c.atkT = HIT_EVERY * (c.sniper ? 4 : c.sg ? 1 / HIT_EVERY / 0.75 / 1.2 / 0.75 * 1.15 /* c1129: 진압 공속 15% 느리게 */ /* c759: 25% 느리게 · c728: 20% 빠르게 */ /* c714: 공속 25% 줄임 */ : 1); }   /* c573: 샷건 1초마다 */   /* c436: 샷건 공속 = 저격수의 2.5배 */   // v410: 군인은 4발 연사   // v401: 저격수는 경찰 공격 속도의 1/4 (3.1초마다)
+    if (c.atkT <= 0) { if (c.soldier) { c.burstN = c.turret ? 8 : 4; c.burstT = 0; c.burstZ = z;   /* c437: 터렛 8발 */ c.burstX = z.foot.x; c.burstZz = z.foot.z; } else if (c.sg) chShotgun(c, z); else shoot(c, z); c.atkT = HIT_EVERY * (c.sniper ? 4 : c.sg ? 1 / HIT_EVERY / 0.75 / 1.2 / 0.75 * 1.07 /* c1131: 진압 공속 7% 느리게 (c1129 15% 대신) */ /* c759: 25% 느리게 · c728: 20% 빠르게 */ /* c714: 공속 25% 줄임 */ : 1); }   /* c573: 샷건 1초마다 */   /* c436: 샷건 공속 = 저격수의 2.5배 */   // v410: 군인은 4발 연사   // v401: 저격수는 경찰 공격 속도의 1/4 (3.1초마다)
   }
 
   function moveShoot(c, dt, own) {                // v443: 군인·저격수는 움직이면서도 쏜다 — 움직이는 동안은 쿨타임이 절반 속도로 흐른다 (공격 속도 절반)
@@ -8465,7 +8465,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!t) { if ((c.cnfW = (c.cnfW || 0) - dt) <= 0) { c.cnfW = rand(0.5, 1.1); c.cnfA = Math.random() * 6.2832; } steer(c.vel, wantV.set(Math.cos(c.cnfA) * WALK_SPEED * 0.5, Math.sin(c.cnfA) * WALK_SPEED * 0.5), ACCEL * dt); return; }
     if (rng) {
       steer(c.vel, wantV.set(0, 0), accelOf(c) * dt);
-      if (c.atkT <= 0 && !(c.cnfN > 0)) { if (c.soldier) { c.cnfN = 4; c.cnfT = 0; c.cnfZ = t; } else if (c.sg) chShotgun(c, t); else shoot(c, t); c.atkT = HIT_EVERY * (c.sniper ? 4 : c.sg ? 1 / HIT_EVERY / 0.75 / 1.2 / 0.75 * 1.15 /* c1129 */ : 1); }
+      if (c.atkT <= 0 && !(c.cnfN > 0)) { if (c.soldier) { c.cnfN = 4; c.cnfT = 0; c.cnfZ = t; } else if (c.sg) chShotgun(c, t); else shoot(c, t); c.atkT = HIT_EVERY * (c.sniper ? 4 : c.sg ? 1 / HIT_EVERY / 0.75 / 1.2 / 0.75 * 1.07 /* c1131 */ : 1); }
       return;
     }
     if (bd > MELEE + Math.max(0, (t.r || 0) - BODY)) { steer(c.vel, toward(c, t.foot.x, t.foot.z, PANIC_SPEED * (c.guard ? GUARD_PACE : 1) * (c.soft ? CH_SOFT_MOVE : 1)), ACCEL * dt); return; }
