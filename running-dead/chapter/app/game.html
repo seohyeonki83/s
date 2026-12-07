@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1148</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1149</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3910,12 +3910,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (z.bombing) n += 2;
     return n;
   }
+  let chKnK = 1;   /* c1149: 적 공격 넉백일 때 흡수복도 같이 1.2배 */
   function chKnock(z, sx, sz, k) {             // c1139: 넉백 k (저격수 10) − 깎는 개수 = 남은 넉백. 거리 · 시간 둘 다 남은 넉백에 비례. 0 이하면 안 밀리고 덮치기도 안 끊긴다
     if (!z || z.hp <= 0 || z.mode === 'bite') return false;
     const r = k - chKbN(z); if (r <= 0.001) return false;
-    const T = ARMOR_KT * r / 10, D = SNIPER_KD * r / 10, V = D * 4 / (1 - Math.exp(-4 * T));
+    const T = ARMOR_KT * r / 10 * 1.2, D = SNIPER_KD * r / 10 * 1.2 /* c1149: 적 공격 넉백 시간 · 거리 20% ↑ */, V = D * 4 / (1 - Math.exp(-4 * T));
     if (z.mode === 'pounce') stopPounce(z);
-    return giveKnock(z, z.foot.x - sx, z.foot.z - sz, V, T);
+    chKnK = 1.2; const ok = giveKnock(z, z.foot.x - sx, z.foot.z - sz, V, T); chKnK = 1; return ok;
   }
   function chKbAbs(z) {                        // c436: 넉백 이기는 힘 = 방탄복 개수 (덩치는 2개를 타고난다 · 괴물 덩치는 빨간 별마다 +1 · 나는 내 방탄복에 더한다)
     if (CH_ET && z === me) return 1e9;   // c463
@@ -3931,7 +3932,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const kl = Math.hypot(kx, kz) || 1;
     if (CHAPTER) v *= 2 / 3;   // c1138: 모든 넉백 거리 3분의 1 ↓ (버티기 판정은 거리 · 방탄복을 같이 줄인 것과 같아 그대로)
     if (z === me && owned.absorb) {
-      const D = knockDist(v, T), left = D - absorbAmt() * (CHAPTER ? 2 / 3 : 1) /* c1138 */;
+      const D = knockDist(v, T), left = D - absorbAmt() * (CHAPTER ? 2 / 3 : 1) /* c1138 */ * chKnK /* c1149 */;
       if (left <= 0.001) return false;
       const f = left / D; T *= f; v = left * 4 / (1 - Math.exp(-4 * T));   // 시간도 같은 비율로 줄이고, 남은 거리에 맞춘 속도
     }
