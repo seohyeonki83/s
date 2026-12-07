@@ -1,0 +1,1 @@
+C1132_R = [('const D = boss ? 2800 : Math.round(2200 * 2 / 3);', 'const D = boss ? Math.round(2800 / 1.5) /* c1132: 보스 연출 1.5배 빠르게 */ : Math.round(2200 * 2 / 3);'), ('CHAPTER && !boss ? Math.round(3050 * 2 / 3) : 3050);', 'CHAPTER && !boss ? Math.round(3050 * 2 / 3) : CHAPTER ? Math.round(3050 / 1.5) /* c1132 */ : 3050);')]

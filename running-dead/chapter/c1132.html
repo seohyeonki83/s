@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1131</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1132</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -13421,7 +13421,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (!document.getElementById('sqxst')) { const st = document.createElement('style'); st.id = 'sqxst'; st.textContent = '.sqx{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden;font-family:system-ui,sans-serif}.sqx .fl{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,40,40,0) 30%,rgba(200,0,0,0.75) 100%)}.sqx .dk{position:absolute;inset:0;background:rgba(0,0,0,0.7)}.sqx .bd{position:absolute;left:0;right:0;top:calc(30% - 44px);height:150px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0.92) 22%,rgba(0,0,0,0.92) 78%,rgba(0,0,0,0))}.sqx .tp{position:absolute;left:-20%;right:-20%;height:34px;background:repeating-linear-gradient(-45deg,#111 0 22px,#ffcc00 22px 44px);box-shadow:0 0 18px rgba(0,0,0,0.7)}.sqx .t1{top:calc(30% - 70px);transform:rotate(-4deg)}.sqx .t2{top:calc(30% + 96px);transform:rotate(-4deg)}.sqx .tx{position:absolute;left:0;right:0;top:30%;text-align:center}.sqx .tx b{display:block;font:900 54px/1.05 system-ui,sans-serif;color:#ff3b30;letter-spacing:3px;text-shadow:0 0 22px rgba(255,40,40,0.95),0 4px 0 #3a0000,0 0 2px #fff}.sqx .tx i{display:block;margin-top:8px;font:800 17px system-ui,sans-serif;font-style:normal;color:#fff;text-shadow:0 2px 6px #000}.sqx.boss .tx b{font-size:64px;color:#ff2a2a}'; document.head.appendChild(st); }
       el.innerHTML = `<div class="dk"></div><div class="fl"></div><div class="bd"></div><div class="tp t1"></div><div class="tp t2"></div><div class="tx"><b>${boss ? '보스 출동' : '특공대 출동'}</b><i>${boss ? (CH_RUN && CH_STG_INFO[CH_STG] ? chJosa(chBossI(CH_STG, CH_DIF)[0], '이', '가') + ' 온다' : '보스가 온다') : '특공대가 이쪽으로 온다'}</i></div>`;
       const wasP = paused; paused = true; stopInput(); el.dataset.wp = wasP ? '1' : '';
-      const D = boss ? 2800 : Math.round(2200 * 2 / 3);   /* c708: 특공대 출동 3분의 1 짧게 */
+      const D = boss ? Math.round(2800 / 1.5) /* c1132: 보스 연출 1.5배 빠르게 */ : Math.round(2200 * 2 / 3);   /* c708: 특공대 출동 3분의 1 짧게 */
       el.querySelector('.fl').animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }, { opacity: 0.2 }, { opacity: 0 }], { duration: D, fill: 'forwards' });
       el.querySelector('.bd').animate([{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: D, fill: 'forwards' });
       el.querySelector('.dk').animate([{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: D, fill: 'forwards' });
@@ -13433,7 +13433,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     } else el.innerHTML = '<div class="rbox"><div class="rt">특공대 출동</div></div>';
     stage.appendChild(el);
     const fx = curFx = { ev: { t: 'squad' }, els: [el], timers: [] };   // v428
-    fxTimer(fx, () => { el.remove(); squadAnim = false; if (curFx === fx) curFx = null; if (CHAPTER) chSfPop(); for (const w of teamWait) if (w.hold) { w.hold = false; w.t += 2; } }, CHAPTER && !boss ? Math.round(3050 * 2 / 3) : 3050);   /* c708 */   // v486: 알림이 사라지면 2초 뒤부터 출동
+    fxTimer(fx, () => { el.remove(); squadAnim = false; if (curFx === fx) curFx = null; if (CHAPTER) chSfPop(); for (const w of teamWait) if (w.hold) { w.hold = false; w.t += 2; } }, CHAPTER && !boss ? Math.round(3050 * 2 / 3) : CHAPTER ? Math.round(3050 / 1.5) /* c1132 */ : 3050);   /* c708 */   // v486: 알림이 사라지면 2초 뒤부터 출동
   }
   const dangerEl = document.getElementById('danger');
   function dangerTick() {                     // v450: 내 체력 20% 이하 (시작 체력이 딱 20%라 시작하자마자 깜빡인다 — 위험한 상태) → 화면 가장자리 빨간 경고가 깜빡인다 (0에 가까울수록 진하게)
