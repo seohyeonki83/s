@@ -1,0 +1,11 @@
+import pathlib
+s = pathlib.Path('c1127.mjs').read_text()
+OLD = "* 1.2 /* c1126: 동료 덮치기 20% 빠르게 */ : 1)"
+NEW = "* 1.2 /* c1126: 동료 덮치기 20% 빠르게 */ * 1.1 /* c1128: 동료 10% 더 */ : CHAPTER && z === me ? 1.1 /* c1128: 나 덮치기 10% 빠르게 */ : 1)"
+lines = [l for l in s.split('\n') if OLD in l]
+print(len(lines), sum(l.count(OLD) for l in lines))
+R = []
+for l in lines:
+    a = '\n' + l + '\n'; assert s.count(a) == 1
+    R.append((a, '\n' + l.replace(OLD, NEW) + '\n'))
+pathlib.Path('c1128_patch.py').write_text('C1128_R = ' + repr(R) + '\n'); print('GEN_OK')
