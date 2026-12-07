@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1142</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1143</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7703,7 +7703,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chEuZ = (z, u) => chEu((z === me ? 'awaken' : 'mutate') + u);   // c673: 그 좀비가 받는 주사 강화 단계 (나 = 각성 주사 · 동료와 맵 변이 = 변이 주사)
   function chMB(z) { if (!CHAPTER || !z) return null; const r = chEuZ(z, '_pow'); return r ? { id: 'monster', r } : null; }   /* c844: 덩치 힘 */   /* c673: 괴물화 1단계부터 괴물 (r = 1 ~ 10) */
   const chMonster = (z) => { const B = chMB(z); return !!B && B.id === 'monster'; };
-  function chArmF(z) { return ((CHAPTER ? 8 /* c1142: 덩치 = 나 6 + 2 · 동료 8 */ : 7) + (CHAPTER && z ? 0.4 /* c1142: 덩치 힘 10단계 +4 */ * chEuZ(z, '_pow') /* c844 */ : 0) + (z === me ? chStrB() : 0)) * (z.bombing ? 3 : 1); }   // c673: 덩치 미는 힘 7 · 괴물화 +0.3씩 (10단계 +3) · 나는 괴력이 더해진다 · 자폭 중 3배
+  function chArmF(z) { return ((CHAPTER ? 8 /* c1142: 덩치 = 나 6 + 2 · 동료 8 */ : 7) + (CHAPTER && z ? 0.4 /* c1142: 덩치 힘 10단계 +4 */ * chEuZ(z, '_pow') /* c844 */ : 0) + (z === me ? chStrB() : 0)) * (z.bombing ? 5 /* c1143: 자폭 중 5배 */ : 1); }   // c673: 덩치 미는 힘 7 · 괴물화 +0.3씩 (10단계 +3) · 나는 괴력이 더해진다 · 자폭 중 3배
   function chHydK(z) { return CHAPTER && z ? 1 + 0.05 * chEuZ(z, '_rng') /* c844 */ : 1; }   // c673: 히드라 사거리 — 괴물화 +5%씩 (10단계 1.5배)
   function chSplK(z) { return CHAPTER && z ? 0.2 * chEuZ(z, '_spl') /* c844 */ : 0; }   // c673: 덩치 범위 공격 거리 — 돌연변이화 0.2배씩 (10단계 2배)
   function chArmK() { return 10 / 11; }   // c420: 덩치 미는 힘 10 고정 (11 기준)   /* c377: 다 강화하면 미는 힘 13 (11 기준) */   // c373: 덩치 미는 힘 — 원래의 2/3, 촉매제 다 올리면 1.2배
@@ -7897,7 +7897,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (z.bombing) return;
     if (z.mode === 'pounce') stopPounce(z); if (z.mode === 'bite') endBite(z, false);
     z.bombing = { R, t: 0, tg: null };
-    if (CHAPTER) { z.hp = z.maxHp; if (z.hpBar) z.hpDisp = z.hp; z.force = (z.force || 1) * 3; }   // c460: 미는 힘 3배 · c432: 지정되는 순간 체력 가득
+    if (CHAPTER) { z.hp = z.maxHp; if (z.hpBar) z.hpDisp = z.hp; z.force = (z.force || 1) * 5 /* c1143: 자폭 중 5배 */; }   // c460: 미는 힘 3배 · c432: 지정되는 순간 체력 가득
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: chBombTex, transparent: true, depthTest: false, depthWrite: false })); s.scale.set(1.1, 1.1, 1); s.renderOrder = UI + 3; scene.add(s); z.bombS = s;
     chBombIcon(z);
   }
