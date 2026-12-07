@@ -1,0 +1,1 @@
+C1125_R = [('function chRiotAdd() { try {', 'function chRiotAdd() { return 0; /* c1125: 진압 로봇 섞임 추가 없앰 (경찰 증원은 그대로) */ try {'), ('else if (a.vig || a.guard || a.attacker) dmg *= 1.1;   /* c1123: 빨강 · 노랑 · 주황 10% ↑ */', 'else if (a.vig || a.guard || a.attacker) dmg *= 1.1 * 1.12;   /* c1123: 빨강 · 노랑 · 주황 10% ↑ · c1125: 12% 더 */')]
