@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1141</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1142</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -510,7 +510,7 @@
   const chMutK = () => 1;   /* c595: 옛 돌연변이(괴물 추가분) 없앰 — 새 돌연변이 = 덩치 가시 몸 · 히드라 회피 */
   const chSpkIv = () => 1.5 - (chTrait('mut') - 1) / 19;   // c595: 덩치 가시 몸 간격 1.5초 → 0.5초
   const chDodgeP = () => 0.025 * chTrait('mut');            // c595: 히드라 회피 2.5% → 50%            // 돌연변이 — 괴물 추가분 +2%씩
-  const chStrB = () => 0.05 * chTrait('str');   /* c668: 게이지 한 칸마다 +0.05 (30칸 1.5) */   /* c618: 단계마다 +0.15 (10단계 1.5) */   /* c594 */                // 괴력 — 내 미는 힘 +0.15씩
+  const chStrB = () => 4 / 30 * chTrait('str') /* c1142: 괴력 10단계 +4 */;   /* c668: 게이지 한 칸마다 +0.05 (30칸 1.5) */   /* c618: 단계마다 +0.15 (10단계 1.5) */   /* c594 */                // 괴력 — 내 미는 힘 +0.15씩
   const chCashF = () => 1 + 0.2 * chEu('cash_spd');   /* c844: 집착 — 홀린 적 속도 · 미는 힘 1~3배 */
   const chLureT = () => 3 + 0.3 * Math.min(10, CHAPTER ? lvW('cash') : 0) + 0.6 * chEu('cash_str');   /* c844: 판 안 3초 → 6초 + 추가 유혹 0~6초 */   /* c784: 판 안 현금 단계마다 +0.2초 (10단계 +2초) */
   const chLureK = (c) => c.sniper ? 0.3 : c.robot ? 0.6 : c.military ? 0.5 : c.police ? 0.6 : 1;   /* c844: 반응 비율 — 사람 100 · 경찰 60 · 군인 50 · 저격수 30 · 기계 60 (보스 50은 따로) */
@@ -7719,7 +7719,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chEuZ = (z, u) => chEu((z === me ? 'awaken' : 'mutate') + u);   // c673: 그 좀비가 받는 주사 강화 단계 (나 = 각성 주사 · 동료와 맵 변이 = 변이 주사)
   function chMB(z) { if (!CHAPTER || !z) return null; const r = chEuZ(z, '_pow'); return r ? { id: 'monster', r } : null; }   /* c844: 덩치 힘 */   /* c673: 괴물화 1단계부터 괴물 (r = 1 ~ 10) */
   const chMonster = (z) => { const B = chMB(z); return !!B && B.id === 'monster'; };
-  function chArmF(z) { return (7 + (CHAPTER && z ? 0.3 * chEuZ(z, '_pow') /* c844 */ : 0) + (z === me ? chStrB() : 0)) * (z.bombing ? 3 : 1); }   // c673: 덩치 미는 힘 7 · 괴물화 +0.3씩 (10단계 +3) · 나는 괴력이 더해진다 · 자폭 중 3배
+  function chArmF(z) { return ((CHAPTER ? 8 /* c1142: 덩치 = 나 6 + 2 · 동료 8 */ : 7) + (CHAPTER && z ? 0.4 /* c1142: 덩치 힘 10단계 +4 */ * chEuZ(z, '_pow') /* c844 */ : 0) + (z === me ? chStrB() : 0)) * (z.bombing ? 3 : 1); }   // c673: 덩치 미는 힘 7 · 괴물화 +0.3씩 (10단계 +3) · 나는 괴력이 더해진다 · 자폭 중 3배
   function chHydK(z) { return CHAPTER && z ? 1 + 0.05 * chEuZ(z, '_rng') /* c844 */ : 1; }   // c673: 히드라 사거리 — 괴물화 +5%씩 (10단계 1.5배)
   function chSplK(z) { return CHAPTER && z ? 0.2 * chEuZ(z, '_spl') /* c844 */ : 0; }   // c673: 덩치 범위 공격 거리 — 돌연변이화 0.2배씩 (10단계 2배)
   function chArmK() { return 10 / 11; }   // c420: 덩치 미는 힘 10 고정 (11 기준)   /* c377: 다 강화하면 미는 힘 13 (11 기준) */   // c373: 덩치 미는 힘 — 원래의 2/3, 촉매제 다 올리면 1.2배
