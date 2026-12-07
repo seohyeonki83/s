@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1145</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1146</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5075,7 +5075,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function startBite(z, t) {
     bloodBurst(t.foot.x, t.foot.z, 10, 1.5, 3.5);   // v317: 덮치는 순간 확 터진다
     z.mode = 'bite';
-    z.biteT = z.biteLen = (z === me ? INFECT / MY_INFECT : INFECT) * biteK() * (z.mut ? 0.5 : 1) * (CHAPTER ? (z === me ? 0.9 * 0.95 : 0.94 * 0.9 / 1.04 / 1.03 /* c906: 동료 3% 빠르게 · c749: 동료 4% 빠르게 */) : 1);   /* c634: 나 5% · 동료 10% 더 */   /* c453: 동료 6% · c452: 나 10% 짧게 */   // v421: 특수(변이) 좀비는 감염 속도 2배   // 나는 더 빨리 감염시킨다. 물어뜯기로 짧아진다 (v201)
+    z.biteT = z.biteLen = (z === me ? INFECT / MY_INFECT : INFECT) * biteK() * (z.mut ? 0.5 : 1) * (CHAPTER ? (z === me ? 0.9 * 0.95 : 0.94 * 0.9 / 1.04 / 1.03 /* c906: 동료 3% 빠르게 · c749: 동료 4% 빠르게 */) : 1) / (CHAPTER ? 1.15 : 1) /* c1146: 감염 나·동료 15% 빠르게 */;   /* c634: 나 5% · 동료 10% 더 */   /* c453: 동료 6% · c452: 나 10% 짧게 */   // v421: 특수(변이) 좀비는 감염 속도 2배   // 나는 더 빨리 감염시킨다. 물어뜯기로 짧아진다 (v201)
     z.biteT = z.biteLen * (1 - Math.min(0.999, t.infect || 0));   // 저장된 감염 게이지에서 이어서 (v213)
     if (z.biteLen <= 0.02) {                  // 물어뜯기를 많이 찍어 감염 시간이 0 → 즉시 감염, 회복 총량은 한 번에 (v201)
       z.hp = Math.min(z.maxHp, z.hp + z.maxHp * zHeal(z) * (z === me ? INFECT / MY_INFECT : INFECT));
@@ -5451,8 +5451,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (CHAPTER && chPounceBlocked(z.foot.x, z.foot.z, t.foot.x, t.foot.z)) stopPounce(z);   // c304: 덮치는 도중 큰 물건이 끼면 그만
       else if (touching) stopPounce(z);              // 손가락을 대면 그만
       else if ((z.pounceT -= dt) <= 0) { z.skip = t; z.skipT = 1; stopPounce(z); }   // 1초 안에 못 닿았다(막혔다) → 이 시민은 1초 동안 다시 안 덮친다
-      else if (d - BITE_GAP <= z.speed * POUNCE * (CHAPTER && z !== me ? 1.05 / 0.9 / 0.9 /* c816 */ /* c1145: c1126~c1144 덮치기 가속 원상복구 */ : 1) /* c754: 덮치는 시간 10% 줄임 · c746: 동료 덮치기 5% */ * (z === me && chFuryT > 0 ? chFuryK() : 1) /* c1024 */ * dt + 0.02) startBite(z, t);   // 이번 걸음에 닿으면 바로 문다 (도망치는 상대도 놓치지 않게)
-      else z.vel.set(dx / d * z.speed * POUNCE * (CHAPTER && z !== me ? 1.05 / 0.9 / 0.9 /* c816 */ /* c1145: c1126~c1144 덮치기 가속 원상복구 */ : 1) /* c754: 덮치는 시간 10% 줄임 · c746: 동료 덮치기 5% */, dz / d * z.speed * POUNCE * (CHAPTER && z !== me ? 1.05 / 0.9 / 0.9 /* c816 */ /* c1145: c1126~c1144 덮치기 가속 원상복구 */ : 1) /* c754: 덮치는 시간 10% 줄임 · c746: 동료 덮치기 5% */);   // 덮치기는 가감속 없이 확 튀어 나간다
+      else if (d - BITE_GAP <= z.speed * POUNCE * (CHAPTER && z !== me ? 1 /* c1146: 동료 덮치는 속도 = 나 (c816 배율 제거) */ /* c1145: c1126~c1144 덮치기 가속 원상복구 */ : 1) /* c754: 덮치는 시간 10% 줄임 · c746: 동료 덮치기 5% */ * (z === me && chFuryT > 0 ? chFuryK() : 1) /* c1024 */ * dt + 0.02) startBite(z, t);   // 이번 걸음에 닿으면 바로 문다 (도망치는 상대도 놓치지 않게)
+      else z.vel.set(dx / d * z.speed * POUNCE * (CHAPTER && z !== me ? 1 /* c1146: 동료 덮치는 속도 = 나 (c816 배율 제거) */ /* c1145: c1126~c1144 덮치기 가속 원상복구 */ : 1) /* c754: 덮치는 시간 10% 줄임 · c746: 동료 덮치기 5% */, dz / d * z.speed * POUNCE * (CHAPTER && z !== me ? 1 /* c1146: 동료 덮치는 속도 = 나 (c816 배율 제거) */ /* c1145: c1126~c1144 덮치기 가속 원상복구 */ : 1) /* c754: 덮치는 시간 10% 줄임 · c746: 동료 덮치기 5% */);   // 덮치기는 가감속 없이 확 튀어 나간다
     }
     if (z.mode === 'free') {
       if (touching) {
@@ -7911,7 +7911,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         if (B.t > 6) { chBombBoom(z); return; }
         const dx = D.x - z.foot.x, dz = D.z - z.foot.z, d = Math.hypot(dx, dz) || 1e-6;
         if (!B.pounce && d <= ATTACK) B.pounce = true;
-        const v = B.pounce ? z.speed * POUNCE * (CHAPTER && z !== me ? 1.05 / 0.9 / 0.9 /* c816 */ /* c1145: c1126~c1144 덮치기 가속 원상복구 */ : 1) /* c754: 덮치는 시간 10% 줄임 · c746: 동료 덮치기 5% */ : z.speed;
+        const v = B.pounce ? z.speed * POUNCE * (CHAPTER && z !== me ? 1 /* c1146: 동료 덮치는 속도 = 나 (c816 배율 제거) */ /* c1145: c1126~c1144 덮치기 가속 원상복구 */ : 1) /* c754: 덮치는 시간 10% 줄임 · c746: 동료 덮치기 5% */ : z.speed;
         if (d <= 0.3 + v * dt || (D.tk && D.tk.obj && objGap(D.tk.obj, z) - (z.r || BODY) <= 0.25 + v * dt)) { chBombBoom(z); return; }   /* c659: 보스 차량은 겉면에 닿으면 */
         if (B.pounce) z.vel.set(dx / d * v, dz / d * v); else steer(z.vel, wantV.set(dx / d * v, dz / d * v), ACCEL * dt);
         return;
@@ -7926,7 +7926,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!t || B.t > 6) { chBombBoom(z); return; }
     const dx = t.foot.x - z.foot.x, dz = t.foot.z - z.foot.z, d = Math.hypot(dx, dz) || 1e-6;   // c353: 평소처럼 달려가다가 덮치는 거리(ATTACK) 안에 들면 덮친다 — 덮쳐서 닿으면 감염 대신 터진다
     if (!B.pounce && d <= ATTACK && !chPounceBlocked(z.foot.x, z.foot.z, t.foot.x, t.foot.z)) B.pounce = true;
-    const v = B.pounce ? z.speed * POUNCE * (CHAPTER && z !== me ? 1.05 / 0.9 / 0.9 /* c816 */ /* c1145: c1126~c1144 덮치기 가속 원상복구 */ : 1) /* c754: 덮치는 시간 10% 줄임 · c746: 동료 덮치기 5% */ : z.speed;
+    const v = B.pounce ? z.speed * POUNCE * (CHAPTER && z !== me ? 1 /* c1146: 동료 덮치는 속도 = 나 (c816 배율 제거) */ /* c1145: c1126~c1144 덮치기 가속 원상복구 */ : 1) /* c754: 덮치는 시간 10% 줄임 · c746: 동료 덮치기 5% */ : z.speed;
     if (d - (z.r || BODY) - (t.r || BODY) <= 0.15 + v * dt) { chBombBoom(z); return; }
     if (B.pounce) z.vel.set(dx / d * v, dz / d * v); else steer(z.vel, wantV.set(dx / d * v, dz / d * v), ACCEL * dt);
   }
