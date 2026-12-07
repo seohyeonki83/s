@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1123</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1124</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3811,7 +3811,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function soldierBullet(c) {                 // v410: 연사 한 발 — 상대가 이미 죽었거나 사라졌으면 헛발
     c.burstN--; c.burstT += BURST_GAP;
     const z = c.burstZ;
-    if (z && bodies.includes(z) && isZombie(z) && z.hp > 0) { shoot(c, z); c.burstX = z.foot.x; c.burstZz = z.foot.z; }
+    if (z && bodies.includes(z) && isZombie(z) && z.hp > 0) { shoot(c, z); c.burstX = z.foot.x; c.burstZz = z.foot.z; if (CHAPTER && c.gtCar) { const dx = z.foot.x - c.foot.x, dz = z.foot.z - c.foot.z, l = Math.hypot(dx, dz) || 1; chHeavyImpact(z.foot.x - dx / l * 0.2, z.foot.z - dz / l * 0.2, dx / l, dz / l, true); } }   /* c1124: 건트럭 기관포 착탄 */
     else { c.shotT = 0; c.shotAt = { foot: new THREE.Vector3(c.burstX, 0, c.burstZz) }; muzzleFlash(c, c.burstX, c.burstZz); }   // v430: 헛발 선은 마지막에 노린 자리로 (전엔 첫 발부터 헛발이면 게임이 멈췄다)
   }
   function masterOf(c) {
@@ -4831,7 +4831,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       a.splashing = false;
     }
     if (v.kind === 'obj' && v.type === 'wall' && !v.dead) { if (a === me) { v.F.meT = clock; v.B.meT = clock; chWallAny = clock; }   /* c322: 내가 벽을 치기 시작하면 맵 모든 벽이 동료 공격 대상 */   /* c206: 나만 센다 · c210: 건물도 */ }   // c200 · c207: 벽은 체력바 없음
-    if (CHAPTER && a && isZombie(a) && (v.kind === 'obj' || (v.kind === 'safe' && !v.dead))) chHitDust(a, v);   // c302: 건물·사물을 때리면 작은 먼지 (나·동료)
+    if (CHAPTER && a && isZombie(a) && (v.kind === 'obj' || (v.kind === 'safe' && !v.dead))) chHitDust(a, v);
+    if (CHAPTER && a && isZombie(a) && v.kind === 'obj' && v.type === 'car' && !v.dead && v.car && v.car.dzl) chArmorHitFx(a, v);   // c1124: 장갑차 파편   // c302: 건물·사물을 때리면 작은 먼지 (나·동료)
     if (CHAPTER && v.kind === 'obj' && v.type === 'car' && !v.dead && a && a.mut === 'armor' && !a.splashing && chMonster(a) && !v.car.tank) { const car = v.car, kx = car.x - a.foot.x, kz = car.z - a.foot.z, kl = Math.hypot(kx, kz) || 1; car.knT = ARMOR_KT; car.knVX = kx / kl * ARMOR_KB * 1.5; car.knVZ = kz / kl * ARMOR_KB * 1.5; }   // c430: 괴물 덩치 — 차·바리케이트도 인간과 같은 만큼 밀린다
     if (v.kind === 'obj') { if (!v.dead) { v.hp = Math.max(0, v.hp - dmg); if (v.type === 'wall') { chWallWarp(v); chWallFlash(v); } if (v.hp <= 0) breakObj(v); } return; }   // 잠긴 문·경찰차 (v239)
     if (v.dead || !(v.kind === 'citizen' || v.kind === 'safe' || isZombie(v)) || v.hp <= 0) return;
@@ -10613,7 +10614,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         if (!(chKbAbs(hit) >= D - 0.001)) {   /* c436 */ if (hit.mode === 'pounce') stopPounce(hit); giveKnock(hit, hit.foot.x - car.x, hit.foot.z - car.z, V, T); }
       }
     }
-    if (ends.length) chSpImpact(...ends[ends.length - 1]); if (ends.length > 1) chSpImpact(...ends[0]);   // c202
+    if (ends.length) chHeavyImpact(...ends[ends.length - 1].slice(0, 2), ends[ends.length - 1][3], ends[ends.length - 1][4], ends[ends.length - 1][2]); if (ends.length > 1) chHeavyImpact(ends[0][0], ends[0][1], ends[0][3], ends[0][4], ends[0][2]);   // c202 · c1124: 바바박
     car.shotT = 0; car.shotX = ex; car.shotZ = ez;
     const f1 = puffA(mx, 0, mz, Math.random() < 0.5 ? 0xffe14d : 0xfff7c0, 0.6, rand(0.7, 0.9), 0.04, 0, 0, 0, 0.9);
     f1.s.material.map = flashTex; f1.s.renderOrder = UI - 0.5; f1.peak = true; f1.blink = true;
@@ -10861,6 +10862,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chTankSmoke(car, dt) {             // c175: 궤도 네 귀퉁이에서 연기 — 가는 반대쪽으로 흩어진다
     const dash = car.tkPh === 'dash';
+    if (car.dozer) { chDozerSteam(car, dt); if (!car.tkPh) return; }   // c1124
     if ((car.smT = (car.smT || 0) - dt) > 0) return; car.smT = dash ? 0.0175 : 0.03;   /* c180: 2배 */
     const fx = Math.cos(car.h), fz = Math.sin(car.h), rx = -fz, rz = fx, hl = CAR_L * CH_TK_KL / 2, hw = CAR_W * CH_TK_K / 2 * 0.85;
     const mv = dash ? 1 : -1;                  // 차가 가는 쪽 (후진이면 뒤)
@@ -10870,6 +10872,36 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const f = puff(x + rand(-0.15, 0.15), 0.25, z + rand(-0.15, 0.15), dash ? (Math.random() < 0.5 ? 0x4a4a4a : 0x6a6a6a) : (Math.random() < 0.5 ? 0x8a8a84 : 0xa8a8a0), rand(0.35, 0.55), rand(1.3, 2.0) * (dash ? 1.3 : 1), rand(0.55, 0.9), -fx * mv * sp + rx * sd * rand(0.3, 0.9), rand(0.3, 0.7), -fz * mv * sp + rz * sd * rand(0.3, 0.9), dash ? 0.75 : 0.6);
       f.s.renderOrder = -0.4;
     }
+  }
+  function chDozerSteam(car, dt) {             // c1124: 불도저 — 스팀펑크 증기. 굴뚝에서 푹 · 푹 · 푹 (돌진 때 빠르고 굵게) · 돌진 시작에 양옆으로 증기 분사
+    const ph = car.tkPh, fx = Math.cos(car.h), fz = Math.sin(car.h), rx = -fz, rz = fx, hl = CAR_L * CH_TK_KL / 2;
+    if (ph === 'dash' && car.dzPh !== 'dash') {   // 돌진 시작 — 양옆 증기 분사 + 바닥 먼지
+      for (const sd of [-1, 1]) for (let i = 0; i < 6; i++) { const sp = rand(4, 7), j = rand(-0.35, 0.35), vx = (rx * sd + fx * (j - 0.3)) * sp, vz = (rz * sd + fz * (j - 0.3)) * sp; const f = puff(car.x + rx * sd * 0.6 - fx * hl * 0.3, 0.5, car.z + rz * sd * 0.6 - fz * hl * 0.3, i % 2 ? 0xf4f1ea : 0xd9d5cc, rand(0.6, 0.8), rand(3, 4.2), rand(0.5, 0.8), vx, rand(0.6, 1.4), vz, 0.95, i * 0.015); f.s.renderOrder = 5.5; }
+      dust(car.x - fx * hl * 0.8, car.z - fz * hl * 0.8, 10, 1.8);
+    }
+    car.dzPh = ph;
+    const every = ph === 'dash' ? 0.085 : ph === 'back' ? 0.16 : 0.5;
+    if ((car.dzSt = (car.dzSt || 0) - dt) > 0) return; car.dzSt = every * rand(0.85, 1.15);
+    const big = ph === 'dash', sx = car.x - fx * hl * 0.45 + rx * 0.28, sz = car.z - fz * hl * 0.45 + rz * 0.28;   // 굴뚝 — 운전석 뒤 한쪽
+    const n = big ? 4 : ph ? 3 : 2;
+    for (let i = 0; i < n; i++) { const dr = big ? rand(1.5, 3) : rand(0.4, 1), f = puff(sx + rand(-0.1, 0.1), 0.9, sz + rand(-0.1, 0.1), Math.random() < 0.75 ? 0xf2efe6 : 0xc9c4b8, rand(0.45, 0.6) * (big ? 1.4 : 1), rand(2.4, 3.2) * (big ? 1.7 : 1), rand(0.7, 1.05), -fx * dr + rand(-0.4, 0.4), rand(1.6, 2.6), -fz * dr + rand(-0.4, 0.4), big ? 0.95 : 0.85, i * 0.03); f.s.renderOrder = 5.5; }
+    if (big || Math.random() < 0.35) { const f = puff(sx, 0.95, sz, 0x2f2b27, rand(0.3, 0.4), rand(1.4, 2), rand(0.5, 0.8), -fx * rand(0.5, 1.5), rand(1.2, 2), -fz * rand(0.5, 1.5), 0.6, 0.02); f.s.renderOrder = 5.4; }   // 그을음
+    if (big) for (let i = 0; i < 2; i++) { const a = Math.random() * Math.PI * 2, sp = rand(1, 3), e = puffA(sx, 1, sz, Math.random() < 0.5 ? 0xff9a2e : 0xffd36a, 0.1, 0.04, rand(0.25, 0.45), Math.cos(a) * sp - fx * 2, rand(2, 4), Math.sin(a) * sp - fz * 2, 1); e.s.material.map = flashTex; e.s.renderOrder = UI - 0.5; e.peak = true; }   // 불티
+  }
+  const CH_ARM_BITS = [0x4a412a, 0x6b6146, 0x2b2516, 0x9a9a92];
+  function chArmorHitFx(a, v) {                // c1124: 장갑차 — 맞으면 쇳조각 · 불티가 튄다 (차마다 0.07초에 한 번)
+    const car = v.car; if (clock - (car.armFxT ?? -9) < 0.07) return; car.armFxT = clock;
+    const p = objPoint(v, a), x = p[0], z = p[1], ux = a.foot.x - x, uz = a.foot.z - z, l = Math.hypot(ux, uz) || 1;
+    debris(x, z, 4, CH_ARM_BITS, 0.22, 5, 0.6);
+    const f = puffA(x, 0.5, z, 0xfff1b8, 0.4, rand(0.9, 1.2), 0.06, 0, 0, 0, 1); f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true; f.blink = true;
+    for (let k = 0; k < 7; k++) { const g = Math.atan2(uz / l, ux / l) + rand(-1.2, 1.2), sp = rand(5, 10), s = puffA(x, 0.45, z, Math.random() < 0.5 ? 0xffb02e : 0xfff2a0, rand(0.1, 0.16), 0.04, rand(0.12, 0.25), Math.cos(g) * sp, rand(1, 3), Math.sin(g) * sp, 1); s.s.material.map = flashTex; s.s.renderOrder = UI - 0.5; s.peak = true; }
+  }
+  function chHeavyImpact(x, z, ux, uz, hit) { // c1124: 기관포 착탄 — 바바박: 큰 섬광 · 불티 폭발 · 흙 조각 · 먼지 기둥
+    const f = puffA(x, 0.35, z, hit ? 0xffffff : 0xfff2b0, 0.8, rand(1.7, 2.2), 0.08, 0, 0, 0, 1); f.s.material.map = flashTex; f.s.renderOrder = UI - 0.5; f.peak = true; f.blink = true;
+    const o = puffA(x, 0.3, z, 0xff8a1e, 0.6, rand(1.2, 1.6), 0.13, 0, 0, 0, 0.85); o.s.material.map = flashTex; o.s.renderOrder = UI - 0.6; o.peak = true;
+    for (let k = 0; k < 10; k++) { const back = Math.random() < 0.55, a = back ? Math.atan2(-uz, -ux) + rand(-1.2, 1.2) : Math.random() * Math.PI * 2, sp = rand(7, 14); const s = puffA(x, 0.3, z, Math.random() < 0.5 ? 0xffb02e : 0xfff7c0, rand(0.13, 0.22), 0.04, rand(0.12, 0.24), Math.cos(a) * sp, rand(1, 4), Math.sin(a) * sp, 1); s.s.material.map = flashTex; s.s.renderOrder = UI - 0.5; s.peak = true; }
+    if (!hit && Math.random() < 0.6) debris(x, z, 2, [0x6e6656, 0x4b4538, 0x8a8170], 0.16, 4, 0.3);
+    for (let k = 0; k < 2; k++) { const d = puff(x + rand(-0.2, 0.2), 0.15, z + rand(-0.2, 0.2), Math.random() < 0.5 ? 0x8a8a84 : 0x5e5e58, rand(0.35, 0.5), rand(1.3, 1.9), rand(0.35, 0.55), rand(-0.8, 0.8), rand(0.6, 1.2), rand(-0.8, 0.8), 0.65, k * 0.03); d.s.renderOrder = -0.4; }
   }
   function chTankDrive(car, dt) {
     car.foot.set(car.x, 0, car.z);
@@ -10908,7 +10940,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     car.burstN = 0; if (car.gt) { if (car.rubBack > 0) car.rubBack -= dt; chGtFire(car, dt); chGtMove(car, dt, spd); return; }   /* c617: 건트럭 — 터렛 사격 · 맴돌기 */ if (!car.dozer) chTankSpray(car, dt);   // c201: 난사 (c436: 불도저는 직접 공격 없음)
     // 돌진
     car.dashAt -= dt;
-    if (car.tkPh) chTankSmoke(car, dt);   // c175
+    if (car.tkPh || car.dozer /* c1124: 불도저는 평소에도 증기 */) chTankSmoke(car, dt);   // c175
     if (car.tkPh === 'back') {                 // c171 ① 후진 (방향 고정)
       const v = MELEE * 3 / 2 * (car.dozer || car.dzl ? 1.5 : 1); car.tkPhT -= dt;   /* c436: 불도저 후진 1.5배 빠르게 */ car.rev = true; car.h = car.tkDh; car.vx = -car.tkDx * v; car.vz = -car.tkDz * v; car.tkV = v;
       if (car.tkPhT <= 0) { car.tkPh = 'dash'; car.tkPhT = 1.05;   /* c174 */ }
@@ -10917,7 +10949,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (car.tkPh === 'dash') {                 // c171 ② 돌진 (방향 고정 · 무리에 안 느려진다 — 걸음마다 속도를 다시 준다)
       car.tkM -= dt * (car.load || 0) / (CH_PUSH * chCarM(car)) * 0.5;   // c172: 앞을 막은 몸 무게만큼 기세가 깎인다
       const V = CAR_SPEED * 1.56 * Math.max(0, car.tkM);   /* c174: 30% 빠르게 */ car.tkPhT -= dt; if (car.tkLX !== undefined) car.tkLeft -= Math.hypot(car.x - car.tkLX, car.z - car.tkLZ); car.tkLX = car.x; car.tkLZ = car.z; car.rev = false; car.h = car.tkDh; car.vx = car.tkDx * V; car.vz = car.tkDz * V; car.tkV = V; car.dashT = Math.max(0, car.tkPhT);
-      if (car.tkLeft <= 0 || car.tkPhT <= -1.05 || car.tkM < 0.08) {   /* c172: 정한 거리(11.3칸)를 다 가거나 기세가 다하면 끝 (막혀 있던 시간은 안 센다 · 최대 3초) */ car.tkPh = null; car.dashT = 0; car.dashAt = rand(10 * 2 / 3, 15 * 2 / 3) / (car.dozer ? 1.5 : 1); }
+      if (car.tkLeft <= 0 || car.tkPhT <= -1.05 || car.tkM < 0.08) {   /* c172: 정한 거리(11.3칸)를 다 가거나 기세가 다하면 끝 (막혀 있던 시간은 안 센다 · 최대 3초) */ car.tkPh = null; car.dashT = 0; car.dashAt = rand(10 * 2 / 3, 15 * 2 / 3) / (car.dozer ? 1.5 * 1.5 /* c1124: 불도저 돌진 뒤 쉬는 시간 1/3 ↓ */ : 1); }
       return;
     }
     if (car.dashAt <= 0 && car.rubBack <= 0) {
