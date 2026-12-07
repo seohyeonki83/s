@@ -1,0 +1,1 @@
+C1168_R = [('for (let i = 0; i < k; i++) if (Math.random() < 2 / 3 && live(true) < 6) chBarAdd(X, e, true);', 'for (let i = 0; i < k; i++) if (Math.random() < (CHAPTER ? 1 / 6 /* c1168: 건널목마다 바리케이트 평균 1개 ↓ (양끝 0.5개씩) */ : 2 / 3) && live(true) < 6) chBarAdd(X, e, true);')]

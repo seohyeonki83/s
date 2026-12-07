@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1167</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1168</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9967,7 +9967,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           kinds.sort(() => Math.random() - 0.5); chBarRow0(X, e, kinds); }
         else { const q = Math.random(), k = s === 4 ? (q < 0.25 ? 1 : 0) : q < 0.2 ? 0 : q < 0.8 ? 1 : 2;   // 단계마다 양쪽에 하나씩 (4단계는 그대로) — 가끔 안 늘거나 둘이 는다
           const live = (barr) => X.rows[e].reduce((n, row) => n + (row || []).filter((p) => chBarLive(p) && !!p.car.barr === barr).length, 0);   /* c72 · c88: 종류별로 센다 */
-          for (let i = 0; i < k; i++) if (Math.random() < 2 / 3 && live(true) < 6) chBarAdd(X, e, true); if (Math.random() < 0.2 * 2 / 3 && live(false) < 3) chBarAdd(X, e, false); }   /* c88: 한쪽 끝에 바리케이트 6개 · 경찰차 3대까지 */   // 가끔 경찰차도 한 대
+          for (let i = 0; i < k; i++) if (Math.random() < (CHAPTER ? 1 / 6 /* c1168: 건널목마다 바리케이트 평균 1개 ↓ (양끝 0.5개씩) */ : 2 / 3) && live(true) < 6) chBarAdd(X, e, true); if (Math.random() < 0.2 * 2 / 3 && live(false) < 3) chBarAdd(X, e, false); }   /* c88: 한쪽 끝에 바리케이트 6개 · 경찰차 3대까지 */   // 가끔 경찰차도 한 대
       }
       const r2 = Math.random();                // 수비대: 말한 수에서 한두 명씩 다르게 — 1단계 경찰 4 · 2단계 경찰 +2 · 3단계 군인 +3 저격수 +1 · 4단계 군인 +2 저격수 +1 · 그 뒤로 군인 +3씩
       const add = s === 1 ? (CHAPTER ? { police: 2, sg: 1 } /* c1017: 수상함 — 진압 로봇 1 */ : { police: 2 }) : s === 2 ? { police: N(2, 4) } : CHAPTER && !CH_RUN && s > CH_MIXL ? { soldier: 2, sniper: 1 } : { soldier: 2 }; if (CHAPTER && CH_RUN && deaths >= (CH_DIF === 'h' ? CH_AL_AT[1] : CH_DIF === 'n' ? CH_AL_AT[2] : (CH_AL_AT[2] + CH_AL_AT[3]) / 2)) add.sniper = 1;   /* c988: 증원에 로봇 1 — 어려움 경계 · 보통 비상 · 쉬움 비상~팬데믹 사이 */   /* c581: 수상함 경찰 2 · 경계 경찰 2~4 · 그 뒤 군인 2씩 · 터렛 다음 단계부터 군인 2 + 사각 1 */
