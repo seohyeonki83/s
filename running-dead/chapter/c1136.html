@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1135</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1136</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8376,7 +8376,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chGasSp = (g, sp) => g.space === sp || linked(g.space, sp);   // 같은 공간 · 문으로 이어진 공간
   function chGasAt(x, z, sp) {                 // 그 자리의 피해 배수 (가스 밖 = 1) — 바깥 겹부터 1/4 · 2/4 · 3/4 · 가운데 4/4
     let k = 1;
-    for (const g of chGases) { const d = Math.hypot(x - g.x, z - g.z); if (d >= g.R || !chGasSp(g, sp)) continue; const m = 1 + (g.M - 1) * (4 - Math.min(3, Math.floor(d / g.R * 4))) / 4; if (m > k) k = m; }
+    for (const g of chGases) { const d = Math.hypot(x - g.x, z - g.z); if (d >= g.R || !chGasSp(g, sp)) continue; const m = 1 + (g.M - 1) * (0.5 + 0.5 * (3 - Math.min(3, Math.floor(d / g.R * 4))) / 3) /* c1136: 바깥 겹 50% → 67% → 83% → 가운데 100% (전 25 · 50 · 75 · 100) */; if (m > k) k = m; }
     return k;
   }
   const chGasK = (v) => !chGases.length || !v ? 1 : v.kind === 'obj' ? (v.car ? chGasAt(v.car.x, v.car.z, null) : 1) : v.drone ? chGasAt(v.x, v.z, null) : v.foot ? chGasAt(v.foot.x, v.foot.z, v.space || null) : 1;
