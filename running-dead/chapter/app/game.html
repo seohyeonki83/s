@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1184</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1185</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9289,6 +9289,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         `<div class="ic" style="margin-top:4px">${ITEM[k].icon}</div><div class="nm" style="margin-top:8px">${ITEM[k].name}</div><div class="ds" style="margin-top:8px">${max ? '최대 강화' : '강화'}</div>` +
         `<div class="vl">${S[0]} ${max ? S[1](n) : S[1](n) + ' → ' + S[1](n + 1)}</div></div>`; }).join('');
     ov.querySelector('.ok').classList.remove('ready');
+    if (CHAPTER) { bk.style.position = 'absolute'; bk.style.margin = '0'; bk.style.left = '50%'; bk.style.transform = 'translateX(-50%)'; const o = ov.getBoundingClientRect(), r = box.getBoundingClientRect(); bk.style.top = (r.bottom - o.top + 16) + 'px'; }   /* c1185: 뒤로 버튼은 카드 아래 고정 자리 (카드를 밀어 올리지 않게) */
     chFitNames(ov);
   }
   function chFitNames(ov) { for (const e of ov.querySelectorAll('.card .nm')) { e.style.whiteSpace = 'nowrap'; let f = 15; while (e.scrollWidth > e.clientWidth + 1 && f > 11) e.style.fontSize = (--f) + 'px'; } }   // c278: 긴 이름은 글자를 줄여 한 줄로
@@ -9306,7 +9307,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chPickLow(ov) {                     // c1179: 레벨업 카드를 확인 버튼 바로 위에 붙인다 (손가락 닿기 쉽게) — 설명은 카드 위
     const ok = ov.querySelector('.okBtn'), sub = ov.querySelector('.sub'); if (!ok || !sub) return;
     const H = ov.getBoundingClientRect().bottom, top = ok.getBoundingClientRect().top;
-    ov.style.paddingBottom = Math.max(24, H - top + 144 /* c1180: 확인 버튼과 여유 */) + 'px'; sub.style.marginBottom = 'auto';
+    ov.style.paddingBottom = Math.max(24, H - top + 144 /* c1180: 확인 버튼과 여유 */) + 'px'; sub.style.marginBottom = 'auto'; const det = ov.querySelector('.det'), cards = ov.querySelector('.cards'); if (det) { det.style.marginTop = 'auto'; det.style.marginBottom = 'auto'; } if (cards) cards.style.marginTop = 'auto';   /* c1185: 설명은 남은 칸 가운데 · 카드는 늘 같은 자리 */
   }
   function chLevelUp() {
     let pool = chUpPool().concat(Array(chWupW()).fill('__w')   /* c224: 25% 더 줄임 */   /* c189: 25% 줄임 (몫 2배 → 1.5배) */);   /* c161: 2배 */ const keys = [];   // c125
