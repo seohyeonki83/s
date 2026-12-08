@@ -1,0 +1,1 @@
+C1194_R = [('function chDispReset() { chDispT = -1; chDispStage = 0;', 'function chDispReset() { chDispT = -1; chDispStage = 0; chRbT = 0; chRbOn = false; chRb10 = false; chRb20 = false; /* c1194: 군사 로봇 출동 기록도 판마다 처음부터 */')]
