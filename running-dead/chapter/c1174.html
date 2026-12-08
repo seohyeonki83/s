@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1173</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1174</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3361,7 +3361,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     enterNormal(c);
     if (CHAPTER && c.police && !c.aimGun) chGunShape(c, c.sniper ? 'sniper' : c.soldier ? 'rifle' : 'pistol');   /* c583: 경찰 권총 · 군인 소총 · 저격수 저격총 */
     if (robo) chMakeRobot(c); if (chSfTag) c.sfw = chSfTag;   // c505
-    if (CHAPTER && c.maxHp > 0) { const yk = (!c.police && !c.robot && (c.vig || c.guard || c.attacker) ? 1.03 : 0.97 * 1.05 /* c1173: 나머지 5% ↑ */) /* c1172: 노랑 · 빨강 · 주황 3% ↑ · 나머지 3% ↓ */; c.maxHp *= CH_SK * CH_E7H * 0.97 * yk; c.hp *= CH_SK * CH_E7H * 0.97 * yk; }   /* c1171: 적 체력 3% ↓ */   // c505: 스테이지 강화   /* c555: × CH_E7 */
+    if (CHAPTER && c.maxHp > 0) { const yk = (!c.police && !c.robot && (c.vig || c.guard || c.attacker) ? 1.03 * 1.05 /* c1174: 노랑 · 빨강 · 주황 5% 더 */ : 0.97 * 1.05 /* c1173: 나머지 5% ↑ */) /* c1172: 노랑 · 빨강 · 주황 3% ↑ · 나머지 3% ↓ */; c.maxHp *= CH_SK * CH_E7H * 0.97 * yk; c.hp *= CH_SK * CH_E7H * 0.97 * yk; }   /* c1171: 적 체력 3% ↓ */   // c505: 스테이지 강화   /* c555: × CH_E7 */
     return c;
   }
 
@@ -4782,7 +4782,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && a && v && (v === me || isZombie(v)) && !a.mad && !isZombie(a) && (a.sniper || (a.police && !a.sg && !a.military) || (a.robot && !a.gtCar && !a.sg) || (a.vig && !a.boss))) dmg *= 0.97;   /* c904: 저격수 · 경찰 · 사각 로봇 · 터렛 · 빨강 3% */
     if (CHAPTER && a && v && (v === me || isZombie(v)) && !isZombie(a) && !a.mad && !(a.kind === 'citizen' && !a.police && !a.boss && !a.vig && (a.guard || a.attacker)) && !(a.police && !a.sg && !a.military && !a.robot && !a.turret)) dmg *= 0.95;   /* c897: 노랑 · 주황 · 일반 경찰 빼고 적 공격 5% ↓ */
     if (CHAPTER && a && v && (v === me || isZombie(v)) && !isZombie(a) && !a.mad && a.kind !== 'tank' && !a.bBoss && !a.gtCar) dmg *= 1.05;   /* c976: 보스(장갑차 · 건트럭 · 기지 수호 로봇) 빼고 적 공격 5% ↑ */
-    if (CHAPTER && a && v && (v === me || isZombie(v)) && !isZombie(a) && a !== me && !a.mad && !a.conf) dmg *= 0.97 * (a.kind === 'citizen' && !a.police && !a.robot && (a.vig || a.guard || a.attacker) ? 1.03 : 0.97 * 1.05 /* c1173 */);   /* c1172: 노랑 · 빨강 · 주황 3% ↑ · 나머지 3% ↓ */   /* c1171: 모든 적 공격 3% ↓ */
+    if (CHAPTER && a && v && (v === me || isZombie(v)) && !isZombie(a) && a !== me && !a.mad && !a.conf) dmg *= 0.97 * (a.kind === 'citizen' && !a.police && !a.robot && (a.vig || a.guard || a.attacker) ? 1.03 * 1.05 /* c1174 */ : 0.97 * 1.05 /* c1173 */);   /* c1172: 노랑 · 빨강 · 주황 3% ↑ · 나머지 3% ↓ */   /* c1171: 모든 적 공격 3% ↓ */
     if (CHAPTER && a && v && a.kind === 'citizen' && (v === me || isZombie(v)) && !a.mad && !a.conf && !a.boss && !a.bBoss && !a.gtCar && !a.sniper && (a.police || a.soldier || a.vig || a.guard || a.attacker || a.sg || a.turret || a.robot)) dmg *= 1.03;   /* c1159: 경찰 · 군인 · 빨강 · 노랑 · 주황 · 진압 로봇 · 터렛 · 사각 로봇 3% ↑ (저격수 · 보스 빼고) */
     if (CHAPTER && a && v && a.kind === 'citizen' && (v === me || isZombie(v) || v.mad) && !a.mad && !a.conf && !a.boss && !a.bBoss && !a.gtCar && !a.sg) {   /* c1123: 보스 · 진압 로봇 · 드론 빼고 */
       if ((a.police || a.soldier) && !a.sniper && !a.robot && !a.turret) dmg *= 0.95;   /* c1153: 경찰 · 군인 5% ↓ (저격수 · 로봇 · 터렛 빼고) */

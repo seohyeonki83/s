@@ -1,0 +1,1 @@
+C1174_R = [('(c.vig || c.guard || c.attacker) ? 1.03 : 0.97 * 1.05', '(c.vig || c.guard || c.attacker) ? 1.03 * 1.05 /* c1174: 노랑 · 빨강 · 주황 5% 더 */ : 0.97 * 1.05'), ('(a.vig || a.guard || a.attacker) ? 1.03 : 0.97 * 1.05', '(a.vig || a.guard || a.attacker) ? 1.03 * 1.05 /* c1174 */ : 0.97 * 1.05')]
