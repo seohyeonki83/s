@@ -1,0 +1,88 @@
+    const gsOpen = (w, html, fn) => {   /* c1198: 특성만 (성장은 따로 탭) — 스크롤 없이 한 화면 */
+      openSheet(`<div class="gs trv">${html}</div>`, fn);
+      if (sheet) sheet.querySelectorAll('.gs .tt[data-sel]').forEach((r) => { r.onclick = (e) => { if (e.target.closest('button') || trSel === r.dataset.sel) return; trSel = r.dataset.sel; trSheet(); }; }); };   /* c1000: 줄(버튼 말고)을 누르면 그 특성 설명 */
+    /* ── c1198: 성장 = 위 레벨 보상 라인 (세로 · 밀어서 본다) + 아래 능력치 3줄 (4번에 +1 · 셋 다 차면 레벨 +1) ── */
+    const GV_LH = 36, GV_PB = 34, GV_PT = 50;   // 레벨 한 칸 높이 · 맨 아래 · 맨 위 여백
+    let gvB = 0, gvN = 27, upBusy = false, upTok = 0, gvClaimT = 0;
+    const dotSet = (sel, on) => { const b = ov.querySelector(sel); if (!b) return; const d = b.querySelector('.dot'); if (on && !d) b.insertAdjacentHTML('beforeend', '<span class="bd2 dot"></span>'); else if (!on && d) d.remove(); };
+    const tabDots = () => { dotSet('.bt .ugb[data-ug]', chLvPend() > 0); dotSet('.bt .trb', chTrCan()); dotSet('.bt .ehb', chEuCan() > 0); dotSet('.bt .eqb', chWpCanMg()); };   // 아래 탭 빨간 점 (판을 다시 그리지 않고)
+    const topSync = () => { const q = (s2, v) => { const e = ov.querySelector(s2); if (e) e.textContent = v; }; q('.top .gnw span', CH_SV.genes); q('.top .gmw b', CH_SV.gem || 0); };
+    const gvNext = (lv) => (Math.floor(lv / CH_LV_RW) + 1) * CH_LV_RW;   // 다음 보상 레벨
+    const gvRange = (lv) => [Math.max(0, (Math.floor((CH_SV.lvR || 0) / 9) - 3) * 9), (Math.floor(lv / 9) + 3) * 9];   // 그리는 범위 — 받은 곳 아래 27레벨부터 · 지금보다 19 ~ 27레벨 위까지
+    const gvY = (L) => GV_PB + (L - gvB) * GV_LH;   // 레벨 L의 높이 (바닥에서)
+    const gvRwH = (L, s = 20) => { const rw = chLvRw(L), G = rw.card ? CH_GR[rw.card[0]] : null;
+      return [rw.gem && [CH_GEM_I(s), rw.gem], rw.genes && [CH_GENE_I(s), rw.genes], rw.enh && [chEnhImg('taser', s), rw.enh], rw.card && [chCardI(rw.card[0], s), `<em style="color:${G.col}">${G.nm}</em>×${rw.card[1]}`]].filter(Boolean).map(([i, n]) => `<span class="ri">${i}<b>${n}</b></span>`).join(''); };
+    const gvCard = (L, lv) => { const sp = chLvSp(L), got = L <= (CH_SV.lvR || 0), nx = !got && L === gvNext(lv);
+      return `<div class="rc${sp ? ' sp' : ''}${got ? ' got' : ''}${nx ? ' nx' : ''}" data-rw="${L}" style="bottom:${gvY(L) - (sp ? 30 : 26)}px">${sp ? '<em class="tg">스페셜</em>' : ''}<div class="rh"><b>Lv.${L}</b><small>${got ? '받음' : L > lv ? (L - lv) + '레벨 남음' : '도달!'}</small></div><div class="rr">${gvRwH(L)}</div><i class="ck">✓</i></div>`; };
+    const gvTrack = (lv) => { const G = gvRange(lv); gvB = G[0]; gvN = G[1]; const b0 = gvB ? 0 : GV_PB; let h = `<div class="rl" style="bottom:${b0}px;height:${gvY(gvN) - b0 + 24}px"></div><div class="rf" style="bottom:${b0}px;height:${gvY(lv) - b0}px"></div>`;
+      for (let L = gvB; L <= gvN; L++) { h += `<div class="tk${L <= lv ? ' on' : ''}${L === lv ? ' cur' : ''}${L && L % CH_LV_RW === 0 ? (chLvSp(L) ? ' sp' : ' rw') : ''}" data-l="${L}" style="bottom:${gvY(L)}px"><span>${L}</span><i></i></div>`; if (L && L % CH_LV_RW === 0) h += gvCard(L, lv); }
+      return `<div class="gvi" style="height:${gvY(gvN) + GV_PT}px">${h}<div class="mk" style="bottom:${gvY(lv)}px"><i></i></div></div>`; };
+    const gvHead = (lv) => { const nx = gvNext(lv), d = lv % CH_LV_RW;
+      return `<div class="lvb"><small>성장 레벨</small><b class="lvn">${lv}</b></div><button class="nxb${chLvSp(nx) ? ' sp' : ''}" data-nx="1"><span class="nt"><small>다음 보상</small><b>Lv.${nx}</b><span class="pg">${Array.from({ length: CH_LV_RW }, (_, i) => `<i${i < d ? ' class="on"' : ''}></i>`).join('')}</span></span><span class="nr">${gvRwH(nx)}</span></button>`; };
+    const gvRows = (pop, fx) => { const R0 = chUpRound(), c = chUpCost();
+      const row = (k, ic, nm) => { const v = CH_SV.up[k] || 0, lvN = Math.floor(v / CH_UP_N), lock = lvN > R0, mx = fx === 'mx3', f = pop === k || lock || mx ? CH_UP_N : v % CH_UP_N;
+        return `<div class="ug${pop === k ? ' pop' : ''}${lock ? ' lk' : ''}${fx ? ' ' + fx : ''}" data-row="${k}"><div class="ic">${ic}</div><div class="tx"><div class="n1">${nm}</div><div class="gw"><div class="g4">${Array.from({ length: CH_UP_N }, (_, i) => `<i${i < f ? ' class="on"' : ''}></i>`).join('')}</div><span class="ge${pop === k ? ' gon' : ''}">${CH_TP_I(20)}</span></div></div><div class="pc">${lvN}${pop === k ? '<b class="ufl">+1</b>' : ''}</div>` +
+          (mx || lock ? `<button class="ub mxl" disabled data-why="${mx ? '레벨 업!' : '다른 능력치를 채우면 다시 열립니다'}">MAX</button>` : `<button class="ub" data-up="${k}" ${CH_SV.genes < c || upBusy ? 'disabled' : ''}>+ ${CH_GENE_I(14)}${c}</button>`) + `</div>`; };
+      return row('hp', '❤️', '내 체력') + row('ahp', '🧟', '동료 체력') + row('atk', '⚔️', '공격력'); };
+    const gvFollow = (smooth, L = chUpRound(), at = 0.7) => { const T = sheet && sheet.querySelector('.gvt'); if (!T) return; const top = Math.max(0, Math.min(T.scrollHeight - T.clientHeight, T.scrollHeight - gvY(L) - T.clientHeight * at));   // 그 레벨이 라인 창의 at 높이에 오게
+      if (smooth && T.scrollTo) T.scrollTo({ top, behavior: 'smooth' }); else T.scrollTop = top; };
+    const gvCards = (lv) => { const T = sheet && sheet.querySelector('.gvt'); if (!T) return; const nx = gvNext(lv), R = CH_SV.lvR || 0;   // 보상 카드 글 · 다음 목표 표시 고치기
+      for (const c of T.querySelectorAll('.rc')) { const L = +c.dataset.rw, got = L <= R, s2 = c.querySelector('.rh small'); c.classList.toggle('nx', !got && L === nx); if (got) c.classList.add('got'); if (s2) s2.textContent = got ? '받음' : L > lv ? (L - lv) + '레벨 남음' : '도달!'; } };
+    const gvSync = () => { const T = sheet && mode === 'ug' ? sheet.querySelector('.gvt') : null; if (!T) return; const lv = chUpRound(), G = gvRange(lv); if (G[0] === gvB && G[1] === gvN) { gvCards(lv); return; }   // 범위가 바뀌면 라인을 다시 그린다 (보던 자리 그대로)
+      const m0 = T.querySelector('.mk'), y0 = m0 ? m0.getBoundingClientRect().top : 0; T.innerHTML = gvTrack(lv); const m1 = T.querySelector('.mk'); if (m0 && m1) T.scrollTop += m1.getBoundingClientRect().top - y0; };
+    const gvFx = (cls, x, y, html) => { const f = document.createElement('div'); f.className = 'gvfx ' + cls; if (html) f.innerHTML = html; Object.assign(f.style, { position: 'fixed', left: x + 'px', top: y + 'px', zIndex: 3000, pointerEvents: 'none' }); document.body.appendChild(f); return f; };
+    const gvEnd = (A, f, fn) => { if (A) A.onfinish = () => { f.remove(); if (fn) fn(); }; else { f.remove(); if (fn) fn(); } };
+    const gvCtr = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const gvStars = (cx, cy, n, R, cols) => { for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n + Math.random() * 0.6, d = R * (0.5 + Math.random() * 0.6), z = 8 + Math.random() * 10, f = gvFx('st', cx - z / 2, cy - z / 2); f.style.width = f.style.height = z + 'px'; f.style.background = cols[i % cols.length];   // 네 갈래 반짝이가 사방으로
+      gvEnd(f.animate && f.animate([{ transform: 'translate(0,0) scale(.2) rotate(0deg)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(1) rotate(160deg)`, opacity: 1, offset: 0.55 }, { transform: `translate(${Math.cos(a) * d * 1.2}px,${Math.sin(a) * d * 1.2 + 14}px) scale(0) rotate(300deg)`, opacity: 0 }], { duration: 560 + Math.random() * 320, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' }), f); } };
+    const gvRing = (cx, cy, z, col) => { const f = gvFx('rg', cx - z / 2, cy - z / 2); f.style.width = f.style.height = z + 'px'; if (col) f.style.borderColor = col; gvEnd(f.animate && f.animate([{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1)', opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' }), f); };
+    const gvNum = (el, get) => { if (!el) return; const from = parseInt(el.textContent, 10) || 0, t0 = performance.now(); const st2 = (t) => { if (!el.isConnected) return; const p = Math.min(1, (t - t0) / 380), to = get(); el.textContent = p < 1 ? Math.round(from + (to - from) * p) : to; if (p < 1) requestAnimationFrame(st2); }; requestAnimationFrame(st2); };   // 숫자가 주르륵 오른다 (끝은 늘 지금 값)
+    const gvBump = (el) => { if (!el) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+    const gvFly = (from, items) => {   // 보상 아이콘이 팡 튀어나왔다가 제 자리 (위 재화 칸 · 아래 탭)로 날아간다 — 닿을 때 숫자가 오른다
+      const P = gvCtr(from), x0 = P[0], y0 = P[1], DST = { gem: '.top .gmw', genes: '.top .gnw', enh: '.bt .ehb', card: '.bt .eqb' }, hit = {}, SUM = {}; let i = 0;
+      for (const it of items) SUM[it[2]] = (SUM[it[2]] || 0) + it[1];
+      const land = (ty, dst) => { if (hit[ty] || !dst.isConnected) return; hit[ty] = 1; gvBump(dst);
+        if (ty === 'gem') gvNum(dst.querySelector('b'), () => CH_SV.gem || 0); else if (ty === 'genes') gvNum(dst.querySelector('span'), () => CH_SV.genes);
+        else { tabDots(); const Q = gvCtr(dst), f = gvFx('pl', Q[0], Q[1] - 34, '+' + SUM[ty]); gvEnd(f.animate && f.animate([{ transform: 'translate(-50%,8px) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-4px) scale(1.15)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%,-8px) scale(1)', opacity: 1, offset: 0.7 }, { transform: 'translate(-50%,-26px) scale(1)', opacity: 0 }], { duration: 950, easing: 'ease-out', fill: 'forwards' }), f); } };
+      for (const it of items) { const ic = it[0], n = it[1], ty = it[2], dst = ov.querySelector(DST[ty] || DST.genes); if (!dst) continue; const Q = gvCtr(dst.querySelector('.i') || dst.querySelector('svg, img') || dst), K = ty === 'gem' || ty === 'genes' ? (n >= 20 ? 6 : 4) : 1;
+        for (let j = 0; j < K; j++, i++) { const rx = (Math.random() * 2 - 1) * 54, ry = -16 - Math.random() * 46, f = gvFx('ic', x0 - 15, y0 - 15, ic);
+          gvEnd(f.animate && f.animate([{ transform: 'translate(0,0) scale(.3)', opacity: 0, easing: 'cubic-bezier(.2,1.4,.4,1)' }, { transform: `translate(${rx}px,${ry}px) scale(1.2)`, opacity: 1, offset: 0.24, easing: 'ease-in-out' }, { transform: `translate(${rx}px,${ry + 5}px) scale(1)`, opacity: 1, offset: 0.42, easing: 'cubic-bezier(.5,0,.8,.4)' }, { transform: `translate(${Q[0] - x0}px,${Q[1] - y0}px) scale(.55)`, opacity: 1 }], { duration: 860, delay: i * 45, fill: 'both' }), f, () => land(ty, dst)); } } };
+    const gvClaim = () => {   // 도달한 보상 하나 받기 — 카드가 팡 터지고 아이콘이 날아간다 (밀린 게 있으면 이어서 하나씩)
+      const T = sheet && mode === 'ug' ? sheet.querySelector('.gvt') : null; if (!T || chLvPend() <= 0) return;
+      const L = gvNext(CH_SV.lvR || 0), sp = chLvSp(L), rc = T.querySelector(`.rc[data-rw="${L}"]`); CH_SV.lvR = L; const got = shGive(chLvRw(L));   // shGive가 저장까지 한다
+      dotSet('.bt .ugb[data-ug]', chLvPend() > 0);
+      if (rc) { const a = T.getBoundingClientRect(), r = rc.getBoundingClientRect(); if (r.top < a.top + 16 || r.bottom > a.bottom - 16) gvFollow(false, L, 0.5);   // 안 보이면 그 카드로
+        const C = gvCtr(rc), s2 = rc.querySelector('.rh small'); if (s2) s2.textContent = '받음'; rc.classList.remove('nx');
+        if (rc.animate) rc.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.14)', filter: 'brightness(2)', offset: 0.28 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 420, easing: 'ease-out' });
+        gvRing(C[0], C[1], sp ? 300 : 220, sp ? '#ffd34d' : '#bfeeff'); if (sp) setTimeout(() => gvRing(C[0], C[1], 380, '#fff4c2'), 130);
+        gvStars(C[0], C[1], sp ? 18 : 10, sp ? 110 : 78, sp ? ['#ffd34d', '#fff', '#ffb02e'] : ['#7fe3ff', '#fff', '#bfeeff']);
+        gvFly(rc.querySelector('.rr') || rc, got); setTimeout(() => { if (rc.isConnected) rc.classList.add('got'); }, 420); }
+      else { topSync(); tabDots(); }
+      const more = chLvPend() > 0, sh0 = sheet; if (more) gvFollow(true, L + CH_LV_RW, 0.5);
+      clearTimeout(gvClaimT); gvClaimT = setTimeout(() => { if (sheet !== sh0 || mode !== 'ug') return; if (chLvPend() > 0) gvClaim(); else { gvSync(); gvFollow(true); } }, more ? 430 : 800); };
+    const gvRise = (L) => {   // 레벨 업 — 라인의 표시가 한 칸 오르고 (보상까지 1/3) · 반짝이 · 레벨 업 글자 → 보상 자리면 받는다
+      const T = sheet && sheet.querySelector('.gvt'), mk = T && T.querySelector('.mk'), rf = T && T.querySelector('.rf'), H = sheet && sheet.querySelector('.gvh'), V = sheet && sheet.querySelector('.gv'); if (!mk || !rf) return; const sh0 = sheet, orb = mk.querySelector('i');
+      { const a = T.getBoundingClientRect(), r = orb.getBoundingClientRect(); if (r.top < a.top + 40 || r.bottom > a.bottom - 8) gvFollow(false, L - 1); }   // 딴 데를 보고 있었으면 지금 자리로
+      mk.style.bottom = gvY(L) + 'px'; rf.style.height = (gvY(L) - (gvB ? 0 : GV_PB)) + 'px';
+      if (H) { H.innerHTML = gvHead(L); const n = H.querySelector('.lvn'); if (n && n.animate) n.animate([{ transform: 'scale(1)', color: '#fff' }, { transform: 'scale(1.9)', color: '#ffe27a', offset: 0.3 }, { transform: 'scale(1)', color: '#fff' }], { duration: 620, easing: 'cubic-bezier(.2,1.6,.4,1)' });
+        const p = H.querySelectorAll('.pg i.on'), p1 = p[p.length - 1]; if (p1 && p1.animate) p1.animate([{ transform: 'scaleY(2.6)', filter: 'brightness(2.2)' }, { transform: 'none', filter: 'none' }], { duration: 380, easing: 'ease-out' }); }
+      if (V) { const W = sheet.querySelector('.gvw'), b = document.createElement('div'); b.className = 'lub'; b.innerHTML = `<b>레벨 업!</b><span>Lv.${L}</span>`; b.style.top = (W ? W.offsetTop + W.offsetHeight * 0.28 : 120) + 'px'; V.appendChild(b);
+        const A = b.animate && b.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.18)', opacity: 1, offset: 0.2 }, { transform: 'scale(1)', opacity: 1, offset: 0.32 }, { transform: 'scale(1)', opacity: 1, offset: 0.72 }, { transform: 'translateY(-18px) scale(1.04)', opacity: 0 }], { duration: 1150, easing: 'ease-out', fill: 'forwards' }); if (A) A.onfinish = () => b.remove(); else b.remove(); }
+      { let n = 0; const iv = setInterval(() => { if (!orb.isConnected || ++n > 4) { clearInterval(iv); return; } const C = gvCtr(orb); gvStars(C[0], C[1], 4, 30, ['#fff', '#ffe27a', '#7fe3ff']); }, 130); }   // 오르는 길에 반짝이
+      setTimeout(() => { if (sheet !== sh0 || mode !== 'ug' || !T.isConnected) return; for (const t of T.querySelectorAll('.tk.cur')) t.classList.remove('cur'); const tk = T.querySelector(`.tk[data-l="${L}"]`); if (tk) tk.classList.add('on', 'cur');
+        const C = gvCtr(orb); gvRing(C[0], C[1], 120, '#ffe27a'); gvStars(C[0], C[1], 10, 54, ['#fff', '#ffe27a', '#7fe3ff']); gvCards(L);
+        if (chLvPend() > 0) gvClaim(); else { gvSync(); gvFollow(true); } }, 640); };
+    const gvPress = (k) => {   // 능력치 한 번 찍기
+      if (upBusy || !sheet) return; const c = chUpCost(), r0 = chUpRound(); if (CH_SV.genes < c || chUpLv(k) > r0) return;
+      const v0 = CH_SV.up[k] || 0; CH_SV.genes -= c; CH_SV.up[k] = v0 + 1; chSave(); topSync();
+      const full = (v0 + 1) % CH_UP_N === 0, lvl = full && chUpRound() > r0, U = sheet.querySelector('.gvu'), tok = ++upTok, sh0 = sheet, live = () => sheet === sh0 && mode === 'ug' && U.isConnected; if (!U) return;
+      if (!full) { U.innerHTML = gvRows(); const c1 = U.querySelectorAll(`.ug[data-row="${k}"] .g4 i`)[v0 % CH_UP_N]; if (c1 && c1.animate) c1.animate([{ transform: 'scaleY(2.4)', filter: 'brightness(2.4)' }, { transform: 'none', filter: 'none' }], { duration: 240, easing: 'ease-out' }); return; }   // 방금 찬 칸이 톡
+      if (!lvl) { U.innerHTML = gvRows(k); chTpFly(sheet); dotSet('.bt .trb', chTrCan()); setTimeout(() => { if (live() && tok === upTok) U.innerHTML = gvRows(); }, 900); return; }   // 능력치 +1 — 특성 포인트가 날아간다 · 이 줄은 MAX로 잠긴다
+      upBusy = true; U.innerHTML = gvRows(k, 'mx3'); chTpFly(sheet); dotSet('.bt .trb', chTrCan());   // 셋 다 MAX — 세 줄이 금빛으로 번쩍 → 레벨 업
+      setTimeout(() => { if (live()) gvRise(r0 + 1); }, 520);
+      setTimeout(() => { upBusy = false; if (live()) U.innerHTML = gvRows(null, 'unl'); }, 1080); };
+    const upSheet = () => {   /* c1198 */
+      upBusy = false; upTok++; clearTimeout(gvClaimT); const lv = chUpRound();
+      openSheet(`<div class="gv"><div class="gvh">${gvHead(lv)}</div><div class="gvw"><div class="gvt">${gvTrack(lv)}</div></div><div class="gvu">${gvRows()}</div></div>`, (b) => { if (b.dataset.up) gvPress(b.dataset.up); else if (b.dataset.nx) gvFollow(true); });
+      if (!sheet) return; const pend = chLvPend() > 0; if (pend) gvFollow(false, gvNext(CH_SV.lvR || 0), 0.5); else gvFollow(false);
+      if (pend) { const sh0 = sheet; gvClaimT = setTimeout(() => { if (sheet === sh0 && mode === 'ug') gvClaim(); }, 550); } };   // 밀린 보상은 열자마자 차례로 받는다

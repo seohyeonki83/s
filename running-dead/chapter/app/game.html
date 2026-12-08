@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1197</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1198</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -455,6 +455,7 @@
     if (!o.t1041) { o.tr = {}; o.t1041 = 1; }   /* c1041: 특성 2칸 개편 — 특성만 리셋 (포인트는 전부 돌려받는다) */   /* c668: 특성 30칸 개편 — 특성만 리셋 (포인트는 전부 돌려받는다) */
     if (!o.t655) { o.tr = {}; o.t655 = 1; }   /* c655: 특성만 리셋 (유전자 · 성장 · 클리어 기록은 그대로) */
     if (!o.v6) { o = { genes: 0, clr: {}, sub: {}, up: { hp: 0, ahp: 0, atk: 0 }, tr: {}, seen: {}, tut: false, mig: 1, v2: 1, v3: 1, v4: 1, v5: 1, u2: 1, u3: 1, t655: 1, t668: 1, t670: 1, v6: 1 }; }   /* c843: 무기 뽑기 개편 — 저장 전부 초기화 */
+    if (!o.u4) { o.up = Object.assign({ hp: 0, ahp: 0, atk: 0 }, o.up || {}); for (const k of ['hp', 'ahp', 'atk']) { const v = o.up[k] || 0; o.genes = (o.genes || 0) + (v % 10) * 10; o.up[k] = Math.floor(v / 10) * 4; } o.u4 = 1; }   /* c1198: 성장 개편 (4칸에 +1) — 성장 수치는 그대로 · 채우다 만 칸은 유전자로 돌려준다 (한 칸 10) */
     o.gem = o.gem || 0; o.wp = o.wp || {};   /* c843: 보석 · 무기 보관함 (무기마다 등급별 개수) */
     o.enh = Object.assign({ awaken: 0, mutate: 0, taser: 0, cash: 0, bomb: 0, fury: 0 /* c1018 */, gas: 0 /* c1088 */ }, o.enh || {});   /* c672: 무기 강화제 보유량 */ o.eu = o.eu || {};   /* c673: 강화제 강화 단계 */
     try { localStorage.removeItem('rd_genes'); } catch (e) {} return o; })();
@@ -466,12 +467,20 @@
     document.addEventListener('visibilitychange', chVerCheck); window.addEventListener('pageshow', chVerCheck);
   }
   chSave();
-  const CH_UP_COST = 20;   /* c615: 10 → 20 */
-  const chUpCost = (k) => CH_UP_COST;   /* c601: 다시 10 고정 (몰빵은 라운드 잠금으로 막는다) */
+  const CH_UP_COST = 50 /* c1198: 한 번 50 (+ 레벨) */, CH_UP_N = 4 /* c1198: 4번 찍으면 +1 */;   /* c615: 10 → 20 */
+  const chUpCost = (k) => CH_UP_COST + chUpRound();   /* c1198: 레벨 (= 셋 다 채운 횟수)이 오를 때마다 +1 (50 · 51 · 52 …) */   /* c601: 다시 10 고정 (몰빵은 라운드 잠금으로 막는다) */
   const chUpRound = () => Math.min(chUpLv('hp'), chUpLv('ahp'), chUpLv('atk'));   // c601: 지금 라운드 = 가장 낮은 능력 숫자 — 이보다 앞선 능력은 MAX로 잠김   // c600: 그 능력이 1 오를 때마다 한 칸 비용 +1 (10 · 11 · 12 …)
   const CH_UP_K = 0.01;   /* c615: +1 = +1% */
-  const chUpLv = (k) => Math.floor((CH_SV.up[k] || 0) / 10);   // c592: 채운 게이지 수 (표시 = 100 + 이것)
+  const chUpLv = (k) => Math.floor((CH_SV.up[k] || 0) / CH_UP_N);   /* c1198: 4칸 */   // c592: 채운 게이지 수 (표시 = 100 + 이것)
   const CH_UPK = { hp: 1 + CH_UP_K * chUpLv('hp'), ahp: 1 + CH_UP_K * chUpLv('ahp'), atk: 1 + CH_UP_K * chUpLv('atk') };
+  // ── c1198: 성장 레벨 보상 — 3레벨마다 하나 · 9레벨마다 스페셜 (보석은 스페셜에만) · 27레벨에 한 바퀴 · 81레벨마다 전설 무기
+  const CH_LV_RW = 3;
+  const chLvSp = (L) => L % 9 === 0;
+  const chLvRw = (L) => { const c = Math.min(6, Math.floor((L - 1) / 27)), e = 20 + 5 * c /* 바퀴마다 강화제 +5 (최대 50) */, g = Math.round(3 * (CH_UP_COST + L) / 10) * 10 /* 그 레벨에서 세 번 찍을 만큼 */;
+    return [{ enh: e }, { genes: g }, { gem: 10, enh: 2 * e }, { card: [0, 3] }, { enh: e }, { gem: 10, card: [0, 5] }, { genes: g }, { card: [0, 3] }, L % 81 === 0 ? { gem: 30, enh: 3 * e, card: [2, 1] } : { gem: 20, enh: 3 * e, card: [1, 1] }][(L / CH_LV_RW - 1) % 9]; };
+  const chLvPend = () => Math.max(0, Math.floor(chUpRound() / CH_LV_RW) - Math.floor((CH_SV.lvR || 0) / CH_LV_RW));   // 도달했는데 아직 안 받은 보상 수
+  const chTrCan = () => CH_TR_ON.some((k) => chTrG(k) < CH_TR_MAX && chTpLeft() >= chTrCost(chTrG(k)));   // 지금 찍을 수 있는 특성이 있다
+  const chCardI = (g, w = 20) => { const G = CH_GR[g] || CH_GR[0]; return `<svg viewBox="0 0 24 24" width="${w}" height="${w}" style="display:block;flex:none"><rect x="3.5" y="1.5" width="17" height="21" rx="3.5" fill="${G.bg}" stroke="${G.col}" stroke-width="2.2"/><path d="M9.1 9.3a2.9 2.9 0 1 1 4.7 2.3c-1 .8-1.8 1.4-1.8 2.7" fill="none" stroke="${G.col}" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="18" r="1.4" fill="${G.col}"/></svg>`; };   // 무작위 무기 카드 (등급 색)
   // ── c592: 특성 — 게이지 1개 = 특성 포인트 1 · 단계마다 비용 2배 (1 · 2 · 4 …) · 최대 10단계
   const CH_TR_ON = ['start', 'str', 'amp', 'luck', 'gear' /* c1089: 시작 장비 */];   /* c836: 무기 해금 삭제 */   /* c835: 행운 */   /* c618: 특성은 이 4개뿐 — 나머지(옛 특성)는 0으로 본다 */
   const chTrG = (k) => CH_TR_ON.includes(k) ? Math.min(20, (CH_SV.tr || {})[k] || 0) : 0;   /* c1041: 게이지 칸 수 (0 ~ 20) — 2칸 = 한 단계 */
@@ -908,6 +917,144 @@
 #outg .gs .tr2 .tt{cursor:pointer;box-sizing:border-box;min-width:0}#outg .gs .tr2 .tt .tx{min-width:0}#outg .gs .tub{flex:none;background:#7a35d0;color:#fff;border:0}#outg .gs .tub:disabled{background:#3a4250;color:#8a93a3}#outg .gs .tub.mxl{background:#3a3220;color:#ffd34d;border:1px solid #8a6a1e}#outg .gs .ub{min-width:72px;justify-content:center;box-sizing:border-box}#outg .gs .tr2 .tl{margin-bottom:0}
 /* c1000: 특성 · 성장 제목 — 가운데 · 크게 · 양옆 선 */
 #outg .gs .gsl{font:900 17px/1 system-ui;color:#e8ecf2;letter-spacing:1px;margin:0 0 8px;display:flex;align-items:center;gap:10px}#outg .gs .gsl::before,#outg .gs .gsl::after{content:"";flex:1;height:2px;border-radius:1px;background:linear-gradient(90deg,transparent,#c79bff)}#outg .gs .gsl::after{background:linear-gradient(90deg,#c79bff,transparent)}#outg .gs .gsu>.gsl::before{background:linear-gradient(90deg,transparent,#4fc3f7)}#outg .gs .gsu>.gsl::after{background:linear-gradient(90deg,#4fc3f7,transparent)}#outg .gs .gsu{margin-top:6px;padding-top:0;border-top:0}#outg .bd.full .sh:has(.gs){padding-top:calc(58px + env(safe-area-inset-top,0px))}
+/* c1198: 아래 탭 5개 — 그림 위 · 글자 아래 */
+#outg .bt{gap:4px;padding-left:5px;padding-right:5px}
+#outg .bt .ugb,#outg .bt .ugb.ehb{flex:1 1 0!important;width:auto!important;min-width:0;max-width:104px;flex-direction:column;gap:1px!important;padding:5px 0;font-size:12.5px!important;line-height:1.15;letter-spacing:-.3px;border-radius:14px;white-space:nowrap}
+#outg .bt .ugb .i{font-size:19px;height:22px;display:flex;align-items:center;justify-content:center}
+#outg .bt .ugb.ehb .i img,#outg .bt .ugb.ehb .i svg{width:20px!important;height:20px!important}
+#outg .bt .ugb.trb .i svg{filter:brightness(0) invert(1)}
+#outg .bt .ugb.bump{animation:tabbump .45s ease-out}
+@keyframes tabbump{0%{transform:scale(1)}35%{transform:scale(1.16);filter:brightness(1.5)}100%{transform:scale(1)}}
+#outg[data-m=ug] .top .gmw{display:flex}
+#outg .top .gnw.bump,#outg .top .gmw.bump{animation:gpbump .45s ease-out}
+@keyframes gpbump{0%{transform:scale(1)}35%{transform:scale(1.28);filter:brightness(1.6)}100%{transform:scale(1)}}
+/* c1198: 성장 — 위 = 레벨 보상 라인 · 아래 = 능력치 3줄 */
+#outg .bd.full .sh:has(.gv){padding:calc(58px + env(safe-area-inset-top,0px)) 12px 8px}
+#outg .gv{position:relative;display:flex;flex-direction:column;height:100%;min-height:0}
+#outg .gvh{flex:none;display:flex;align-items:stretch;gap:8px;margin-bottom:8px}
+#outg .gvh .lvb{flex:none;min-width:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px;border-radius:14px;background:linear-gradient(160deg,#17364c,#101a26);border:2px solid #2f6f95;box-sizing:border-box}
+#outg .gvh .lvb small{font:800 11px system-ui;color:#8fd0f0;letter-spacing:.5px}
+#outg .gvh .lvb b{display:block;font:900 28px/1.1 system-ui;color:#fff;text-shadow:0 0 12px rgba(127,227,255,.55)}
+#outg .gvh .nxb{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;border-radius:14px;background:#1b222d;border:2px solid #2a3442;text-align:left;box-sizing:border-box}
+#outg .gvh .nxb.sp{background:linear-gradient(160deg,#33260c,#1b1509);border-color:#8a6a1e}
+#outg .gvh .nt{flex:none;display:flex;flex-direction:column;gap:2px}
+#outg .gvh .nt small{font:800 11px system-ui;color:#8fa0b8}
+#outg .gvh .nt b{font:900 17px/1.1 system-ui;color:#fff}
+#outg .gvh .nxb.sp .nt b{color:#ffe27a}
+#outg .gvh .pg{display:flex;gap:3px;margin-top:3px}
+#outg .gvh .pg i{width:20px;height:6px;border-radius:3px;background:#0d1118;box-shadow:inset 0 0 0 1px #2f3a4a}
+#outg .gvh .pg i.on{background:linear-gradient(90deg,#4fc3f7,#7fe3ff);box-shadow:0 0 6px rgba(127,227,255,.7)}
+#outg .gvh .nr{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:3px 9px;min-width:0}
+#outg .gv .ri{display:inline-flex;align-items:center;gap:3px;font:900 14.5px system-ui;color:#fff;white-space:nowrap}
+#outg .gv .ri b{font:900 14.5px system-ui}
+#outg .gv .ri em{font-style:normal}
+#outg .gvw{flex:1 1 0;min-height:120px;position:relative;display:flex;border-radius:14px;overflow:hidden;border:2px solid #232d3b;background:linear-gradient(#0f141c,#131a24)}
+#outg .gvw::before,#outg .gvw::after{content:"";position:absolute;left:0;right:0;height:24px;z-index:4;pointer-events:none}
+#outg .gvw::before{top:0;background:linear-gradient(#0f141c,rgba(15,20,28,0))}
+#outg .gvw::after{bottom:0;background:linear-gradient(rgba(19,26,36,0),#131a24)}
+#outg .gvt{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+#outg .gvt::-webkit-scrollbar{display:none}
+#outg .gvi{position:relative;width:100%}
+#outg .gvi .rl,#outg .gvi .rf{position:absolute;left:44px;width:10px;border-radius:5px}
+#outg .gvi .rl{background:#0a0e14;box-shadow:inset 0 0 0 1px #2a3442}
+#outg .gvi .rf{background:linear-gradient(0deg,#2f9fe0,#7fe3ff);box-shadow:0 0 10px rgba(127,227,255,.75);transition:height .6s cubic-bezier(.3,.1,.2,1)}
+#outg .gvi .tk{position:absolute;left:0;right:0;height:0}
+#outg .gvi .tk span{position:absolute;left:0;width:34px;top:-8px;text-align:right;font:800 12px/16px system-ui;color:#566273}
+#outg .gvi .tk i{position:absolute;left:45px;top:-4px;width:8px;height:8px;border-radius:50%;background:#1b2330;box-shadow:0 0 0 1.5px #3a4658}
+#outg .gvi .tk.on span{color:#bfe9ff}
+#outg .gvi .tk.on i{background:#fff;box-shadow:0 0 0 1.5px #7fe3ff,0 0 6px #7fe3ff}
+#outg .gvi .tk.rw span,#outg .gvi .tk.sp span{font-weight:900;font-size:13px;color:#93a6bd}
+#outg .gvi .tk.rw i,#outg .gvi .tk.sp i{left:42px;top:-7px;width:14px;height:14px;border-radius:4px;transform:rotate(45deg);background:#1b2330;box-shadow:0 0 0 2px #4a6a8a}
+#outg .gvi .tk.sp i{box-shadow:0 0 0 2px #c98a1a}
+#outg .gvi .tk.rw.on i{background:#7fe3ff;box-shadow:0 0 0 2px #fff,0 0 10px #7fe3ff}
+#outg .gvi .tk.sp.on i{background:#ffd34d;box-shadow:0 0 0 2px #fff,0 0 12px #ffb02e}
+#outg .gvi .tk.on.rw span,#outg .gvi .tk.on.sp span{color:#bfe9ff}
+#outg .gvi .tk.cur span{left:1px;width:34px;top:-10px;text-align:center;border-radius:10px;background:#7fe3ff;color:#06222f;font:900 13px/20px system-ui;box-shadow:0 0 10px rgba(127,227,255,.7)}
+#outg .gvi .rc{position:absolute;left:74px;right:8px;height:52px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;border-radius:14px;background:linear-gradient(160deg,#202a38,#18202b);border:2px solid #33445a}
+#outg .gvi .rc::before{content:"";position:absolute;left:-18px;top:50%;width:16px;height:3px;margin-top:-1.5px;background:#33445a;border-radius:2px}
+#outg .gvi .rc .rh{flex:none;display:flex;flex-direction:column;gap:3px}
+#outg .gvi .rc .rh b{font:900 16px/1 system-ui;color:#fff}
+#outg .gvi .rc .rh small{font:800 11px/1 system-ui;color:#8fa0b8;white-space:nowrap}
+#outg .gvi .rc .rr{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:2px 9px;min-width:0}
+#outg .gvi .rc .tg{position:absolute;left:10px;top:-9px;padding:2px 7px;border-radius:7px;background:linear-gradient(#ffe27a,#ffb02e);color:#3a2400;font:900 10px/13px system-ui;font-style:normal;letter-spacing:.5px;box-shadow:0 2px 4px rgba(0,0,0,.45)}
+#outg .gvi .rc .ck{display:none;position:absolute;right:-6px;top:-8px;width:22px;height:22px;border-radius:50%;background:#2fbf6f;color:#fff;font:900 14px/22px system-ui;font-style:normal;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+#outg .gvi .rc.sp{height:60px;background:linear-gradient(160deg,#3d2c0c,#1e1708);border-color:#ffb02e;box-shadow:0 0 12px rgba(255,176,46,.28)}
+#outg .gvi .rc.sp::before{background:#c98a1a}
+#outg .gvi .rc.sp .rh b{color:#ffe27a}
+#outg .gvi .rc.nx{border-color:#7fe3ff;box-shadow:0 0 0 2px rgba(127,227,255,.22),0 0 16px rgba(127,227,255,.45);animation:rcnx 1.6s ease-in-out infinite}
+#outg .gvi .rc.nx::before{background:#7fe3ff}
+#outg .gvi .rc.nx .rh small{color:#7fe3ff}
+#outg .gvi .rc.sp.nx{border-color:#ffd34d;box-shadow:0 0 0 2px rgba(255,211,77,.25),0 0 18px rgba(255,190,60,.55)}
+#outg .gvi .rc.sp.nx .rh small{color:#ffd34d}
+#outg .gvi .rc.got{box-shadow:none;animation:none;border-color:#2a3442;background:#161c25}
+#outg .gvi .rc.got>*:not(.ck){opacity:.42;filter:saturate(.5)}
+#outg .gvi .rc.got::before{background:#2a3442}
+#outg .gvi .rc.got .ck{display:block}
+@keyframes rcnx{0%,100%{transform:scale(1)}50%{transform:scale(1.022)}}
+#outg .gvi .mk{position:absolute;left:49px;width:0;height:0;z-index:3;transition:bottom .6s cubic-bezier(.3,.1,.2,1)}
+#outg .gvi .mk i{position:absolute;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9f5ff 35%,#3fb8f0 72%,#1c7fc0);box-shadow:0 0 0 3px rgba(255,255,255,.92),0 0 16px 4px rgba(127,227,255,.9);animation:mkpulse 1.4s ease-in-out infinite}
+@keyframes mkpulse{0%,100%{box-shadow:0 0 0 3px rgba(255,255,255,.92),0 0 12px 2px rgba(127,227,255,.7)}50%{box-shadow:0 0 0 3px rgba(255,255,255,.92),0 0 22px 8px rgba(127,227,255,.95)}}
+#outg .gv .lub{position:absolute;left:0;right:0;z-index:8;display:flex;flex-direction:column;align-items:center;pointer-events:none;padding:26px 0 24px;background:radial-gradient(ellipse 62% 50% at 50% 50%,rgba(6,8,12,.9),rgba(6,8,12,.55) 55%,rgba(6,8,12,0) 100%)}
+#outg .gv .lub b{font:900 42px/1 system-ui;letter-spacing:2px;color:#fff4c2;-webkit-text-stroke:2px #7a4a00;paint-order:stroke fill;text-shadow:0 0 22px rgba(255,200,60,.95),0 4px 0 #5a3500}
+#outg .gv .lub span{margin-top:8px;padding:3px 16px;border-radius:14px;background:rgba(10,14,20,.86);border:2px solid #ffd34d;font:900 18px system-ui;color:#ffe27a}
+#outg .gvu{flex:none;margin-top:8px}
+#outg .gvu .ug{padding:6px 10px;margin-bottom:5px;gap:10px;border-radius:12px}
+#outg .gvu .ug:last-child{margin-bottom:0}
+#outg .gvu .ug .ic{width:36px;height:36px;border-radius:10px;font-size:19px}
+#outg .gvu .ug .n1{font-size:15px}
+#outg .gvu .ug .gw{margin-top:5px}
+#outg .gvu .ug .pc{font-size:19px;min-width:30px}
+#outg .gvu .ub,#outg .gvu .ug .ub.mxl{min-width:78px;justify-content:center;box-sizing:border-box;padding:9px 10px;font-size:13.5px}
+#outg .gvu .g4{flex:1;display:flex;gap:3px}
+#outg .gvu .g4 i{flex:1;height:10px;border-radius:4px;background:#0d1118;box-shadow:inset 0 0 0 1px #2f3a4a}
+#outg .gvu .g4 i.on{background:linear-gradient(90deg,#4fc3f7,#7fe3ff);box-shadow:0 0 7px rgba(127,227,255,.65)}
+#outg .gvu .ug.lk .g4 i{background:linear-gradient(90deg,#ffd34d,#ffb020);box-shadow:0 0 7px rgba(255,200,60,.55)}
+#outg .gvu .ug.pop .g4 i{background:#fff;box-shadow:0 0 12px #7fe3ff}
+#outg .gvu .ug.mx3{border-color:#ffd34d;background-color:#2c2410;background-image:linear-gradient(105deg,rgba(255,255,255,0) 35%,rgba(255,244,190,.5) 50%,rgba(255,255,255,0) 65%);background-size:260% 100%;background-repeat:no-repeat;box-shadow:0 0 18px rgba(255,211,77,.6);animation:ugmx .62s ease-out both}
+#outg .gvu .ug.mx3:nth-child(2){animation-delay:.07s}
+#outg .gvu .ug.mx3:nth-child(3){animation-delay:.14s}
+#outg .gvu .ug.mx3 .g4 i{background:linear-gradient(90deg,#ffe27a,#ffb020);box-shadow:0 0 9px rgba(255,200,60,.8)}
+#outg .gvu .ug.mx3 .pc{color:#ffe27a;text-shadow:0 0 10px rgba(255,200,60,.8)}
+@keyframes ugmx{0%{background-position:130% 0;transform:scale(1)}30%{transform:scale(1.03)}100%{background-position:-60% 0;transform:scale(1)}}
+.gvfx{will-change:transform,opacity}
+.gvfx.st{clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.gvfx.rg{box-sizing:border-box;border-radius:50%;border:4px solid #ffe27a;box-shadow:0 0 18px rgba(255,211,77,.8),inset 0 0 12px rgba(255,211,77,.6)}
+.gvfx.ic img,.gvfx.ic svg{display:block;filter:drop-shadow(0 0 6px rgba(255,255,255,.8))}
+.gvfx.pl{font:900 16px system-ui;color:#ffe27a;text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.9);white-space:nowrap}
+/* c1198: 특성 = 따로 탭 — 밀지 않고 한 화면에 길게 */
+#outg .gs.trv{height:100%;min-height:0}
+#outg .gs.trv .tr2 .ds2{display:grid;flex:1 0 auto;min-height:0;box-sizing:border-box;padding:14px 46px 12px 14px;margin-bottom:8px;border-radius:14px}
+#outg .gs.trv .tr2 .ds2 .dsc,#outg .gs.trv .tr2 .ds2 .dsz{grid-area:1/1;min-width:0}
+#outg .gs.trv .tr2 .ds2 .dsz{visibility:hidden;pointer-events:none}
+#outg .gs.trv .tr2 .ds2 .tx{font:700 15px/1.45 system-ui}
+#outg .gs.trv .tr2 .ds2 .de{margin-top:8px;font:700 14.5px/1.6 system-ui}
+#outg .gs.trv .tr2 .ds2 .mg{top:10px;right:10px;width:30px;height:30px}
+#outg .gs.trv .tr2 .tl{flex:0 1 468px;display:flex;flex-direction:column;gap:6px;margin:0}
+#outg .gs.trv .tr2 .tt{flex:1 1 0;min-height:38px;padding:0 12px;gap:12px;border-radius:14px}
+#outg .gs.trv .tr2 .tt .ic{width:46px;height:46px;border-radius:12px;font-size:25px}
+#outg .gs.trv .tr2 .tt .hd2{font-size:17px}
+#outg .gs.trv .tr2 .tt .hd2 b{font-size:15px}
+#outg .gs.trv .tr2 .tg30{margin-top:8px!important;gap:4px!important}
+#outg .gs.trv .tr2 .tg30 i{height:12px!important}
+#outg .gs.trv .tub{min-width:86px;height:44px;font-size:15px;border-radius:12px}
+@media (max-height:720px){#outg .gs.trv .tr2 .ds2{padding:10px 44px 10px 12px;margin-bottom:6px}#outg .gs.trv .tr2 .ds2 .tx{font:700 14px/1.4 system-ui}#outg .gs.trv .tr2 .ds2 .de{margin-top:5px;font:700 13.5px/1.5 system-ui}#outg .gs.trv .tr2 .ds2 .de+div{gap:6px 4px!important;margin-top:6px!important}#outg .gs.trv .tr2 .ds2 button[data-gx]{width:34px!important;height:34px!important}#outg .gs.trv .tr2 .ds2 button[data-gi]{width:26px!important;height:26px!important}#outg .gs.trv .tr2 .tl{gap:5px}#outg .gs.trv .tr2 .tt{padding:0 10px;gap:10px;border-radius:12px}#outg .gs.trv .tr2 .tt .ic{width:30px;height:30px;border-radius:9px;font-size:17px}#outg .gs.trv .tr2 .tt .hd2{font-size:14.5px}#outg .gs.trv .tr2 .tt .hd2 b{font-size:13.5px}#outg .gs.trv .tr2 .tg30{margin-top:3px!important;gap:3px!important}#outg .gs.trv .tr2 .tg30 i{height:8px!important}#outg .gs.trv .tub{min-width:76px;height:32px;font-size:13.5px}
+#outg .gvh{margin-bottom:6px}#outg .gvh .lvb{padding:4px 12px}#outg .gvh .lvb b{font-size:24px}#outg .gvu{margin-top:6px}#outg .gvu .ug{padding:4px 10px;margin-bottom:4px}#outg .gvu .ug .ic{width:32px;height:32px;font-size:17px}#outg .gvu .ub,#outg .gvu .ug .ub.mxl{padding:7px 10px}}
+/* c1198: 뽑기 버튼 2개 (1번 · 5번) · 25장 펼치기 */
+#outg .gc2 .gcb.g2{display:flex;gap:8px}
+#outg .gc2 .gcb.g2 .gci{top:-13px;right:-4px}
+#outg .gc2 .gcb.g2 .pull{flex:1 1 0;min-width:0;width:auto;gap:8px;font-size:19px;padding:9px 4px!important}
+#outg .gc2 .gcb.g2 .pull .pt small{display:block;margin-top:3px;font:800 12px system-ui;color:#ecdcff}
+#outg .gc2 .gcb.g2 .pull .cost{padding:4px 8px;gap:4px;font-size:15px}
+#outg .gc2 .gcb.g2 .pull.x5{background:linear-gradient(180deg,#ff8ad8,#c63fd6);box-shadow:0 5px 0 #7a1f8e,0 0 18px rgba(255,122,217,.5)}
+#outg .gc2 .gcb.g2 .pull.x5:active{box-shadow:0 2px 0 #7a1f8e}
+#outg .gc2 .gcb.g2 .pull.x5 .pt small{color:#ffe6f7}
+#outg .gcx .g5.g25{max-width:352px;gap:5px}
+#outg .gcx .g5.g25 .c5{box-sizing:border-box;width:64px;padding:4px 0;border-radius:11px;gap:1px}
+#outg .gcx .g5.g25 .rg5{font-size:11px;letter-spacing:1px}
+#outg .gcx .g5.g25 .rn5{font-size:9.5px}
+#outg .gcx .exw{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px;max-width:352px}
+#outg .gcx .exw .ex5{margin-top:0;padding:5px 12px 5px 8px;gap:5px}
+#outg .gcx .exw .ex5 b{font-size:17px;margin-left:0}
 `;
     document.head.appendChild(st);
     const pre = { hide: anim && !anim.t ? anim.n + anim.d : null, tut: !!(anim && anim.t), lock: null };   // c532: 연출 전 모습 (방금 깬 칸은 아직 빈칸 · 열릴 스테이지는 아직 잠김)
@@ -948,7 +1095,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         const ok = okN(n);
         h += `<div class="nd ${ok ? '' : 'lk'} ${n === curN ? 'cur' : ''} ${['e', 'n', 'h'].some((q) => cleared(n + q)) ? 'dn' : ''}${n === selN ? ' seln' : ''}" data-st="${n}" style="left:${x}%;top:${y}%"><div class="nm">${!ok ? '<span class="lkI">🔒 </span>' : ''}${CH_STG_INFO[n].nm}</div><div class="cbx">${['e', 'n', 'h'].map((q) => `<span class="cw"><i class="cb ${cleared(n + q) ? 'on' : ''}${ok && !chUnlocked(n, q) ? ' lkd' : ''}${n === selN && q === selD ? ' sel' : ''}" data-cb="${n + q}"></i><span class="dd">${CH_DIA(!!CH_SV.sub[n + q + '0'], 12)}${CH_DIA(!!CH_SV.sub[n + q + '1'], 12)}</span></span>`).join('')}</div></div>`;   /* c678: 동그라미 = 난이도 탭 버튼 */
       });
-      h += `</div></div><div class="pn"></div><div class="gof"></div></div><div class="bt"><button class="ugb${mode === 'ug' ? ' on' : ''}" data-ug="1"><span class="i">💪</span>성장${CH_TR_ON.some((k) => chTrG(k) < CH_TR_MAX && chTpLeft() >= chTrCost(chTrG(k))) ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb ehb${mode === 'ehs' ? ' on' : ''}" data-ehs="1"><span class="i">${chEnhImg('taser', 20)}</span>무기 강화${chEuCan() > 0 ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb eqb${mode === 'eqs' ? ' on' : ''}" data-eqs="1"><span class="i">${CH_GEM_I(20)}</span>뽑기${chWpCanMg() ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb shb${mode === 'shop' ? ' on' : ''}" data-shop="1"><span class="i">🏪</span>상점${shDot() ? `<span class="bd2 dot"></span>` : ''}</button></div>`;   /* c1041: 상점 탭 (아직 빈 화면) */   /* c990: 특성 탭은 성장 화면 안으로 */   /* c750: 장비 탭 */   /* c678: 아래 탭은 늘 나와 있다 */
+      h += `</div></div><div class="pn"></div><div class="gof"></div></div><div class="bt"><button class="ugb${mode === 'ug' ? ' on' : ''}" data-ug="1"><span class="i">💪</span>성장${chLvPend() > 0 ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb trb${mode === 'trs' ? ' on' : ''}" data-trs="1"><span class="i">${CH_TP_I(20)}</span>특성${chTrCan() ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb ehb${mode === 'ehs' ? ' on' : ''}" data-ehs="1"><span class="i">${chEnhImg('taser', 20)}</span>무기 강화${chEuCan() > 0 ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb eqb${mode === 'eqs' ? ' on' : ''}" data-eqs="1"><span class="i">${CH_GEM_I(20)}</span>뽑기${chWpCanMg() ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb shb${mode === 'shop' ? ' on' : ''}" data-shop="1"><span class="i">🏪</span>상점${shDot() ? `<span class="bd2 dot"></span>` : ''}</button></div>`;   /* c1041: 상점 탭 (아직 빈 화면) */   /* c990: 특성 탭은 성장 화면 안으로 */   /* c750: 장비 탭 */   /* c678: 아래 탭은 늘 나와 있다 */
       ov.innerHTML = h;
       if (mode !== 'set' /* c990: 성장은 덮는 판 */) stagePanel(); else fitMap();   // 성장 · 설정은 부른 쪽이 곧바로 다시 그린다
       const m = ov.querySelector('.map'), nd = ov.querySelector(selN ? `.nd[data-st="${selN}"]` : '.nd[data-tn]'); if (m && nd && keep === undefined) requestAnimationFrame(() => { m.scrollLeft = Math.max(0, nd.offsetLeft + nd.offsetParent.offsetLeft - m.clientWidth / 2); }); else if (m && keep !== undefined) m.scrollLeft = keep;
@@ -1010,7 +1157,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         if (b.dataset.go === 't') { ov.remove(); tut(); return; }
         CH_UPK.hp = 1 + CH_UP_K * chUpLv('hp'); CH_UPK.ahp = 1 + CH_UP_K * chUpLv('ahp'); CH_UPK.atk = 1 + CH_UP_K * chUpLv('atk');   /* c592 */ if (chEn() < CH_EN_RUN) return; CH_SV.en -= CH_EN_RUN; /* c1053 */ CH_SV.last = selN + selD; chSave();   /* c678: 마지막에 한 곳 — 다음에 지도를 열면 여기부터 */ ov.remove(); go(selN, selD); };
       { const F = ov.querySelector('.gof'), g = P.querySelector('.gor') || P.querySelector('.go'); if (F) { F.innerHTML = ''; if (g) F.appendChild(g); F.onclick = P.onclick; } } };   /* c689: 시작하기 = 지도 위에 떠 있는 버튼 */
-    const tabOn = () => { ov.dataset.m = mode || 'map';   /* c1043 */ for (const b of ov.querySelectorAll('.bt .ugb')) b.classList.toggle('on', !!((b.dataset.ug && mode === 'ug') || (b.dataset.trs && mode === 'trs') || (b.dataset.ehs && mode === 'ehs') || (b.dataset.eqs && mode === 'eqs') || (b.dataset.shop && mode === 'shop'))); const t = ov.querySelector('.top .tb'); if (t) t.classList.toggle('on', mode === 'set'); };
+    const tabOn = () => { ov.dataset.m = mode || 'map';   /* c1043 */ tabDots();   /* c1198 */ for (const b of ov.querySelectorAll('.bt .ugb')) b.classList.toggle('on', !!((b.dataset.ug && mode === 'ug') || (b.dataset.trs && mode === 'trs') || (b.dataset.ehs && mode === 'ehs') || (b.dataset.eqs && mode === 'eqs') || (b.dataset.shop && mode === 'shop'))); const t = ov.querySelector('.top .tb'); if (t) t.classList.toggle('on', mode === 'set'); };
     const setMode = (m) => {                   // 탭을 누르면 그 화면으로 바로 넘어가고, 같은 탭을 한 번 더 누르면 닫힌다 (닫히면 지도 아래 칸은 다시 스테이지 설명)
       mode = m && m !== mode ? m : null; closeSheet(); tabOn();
       if (mode === 'ug') upSheet(); else if (mode === 'trs') trSheet(); else if (mode === 'ehs') ehSheet(); else if (mode === 'eqs') eqSheet(); else if (mode === 'shop') shopSheet() /* c1074 */; else if (mode === 'set') setSheet(); else stagePanel(); fitMap(); };
@@ -1045,11 +1192,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const shGive = (rw) => {   // 보상을 넣고 팝업에 쓸 [아이콘, 수] 목록을 돌려준다
       const L = []; CH_SV.enh = CH_SV.enh || {};
       if (rw.tk) { CH_SV.tk = (CH_SV.tk || 0) + rw.tk; L.push([CH_TK_I(34), rw.tk]); }
-      if (rw.gem) { CH_SV.gem = (CH_SV.gem || 0) + rw.gem; L.push([CH_GEM_I(30), rw.gem]); }
-      if (rw.genes) { CH_SV.genes += rw.genes; L.push([CH_GENE_I(30), rw.genes]); }
+      if (rw.gem) { CH_SV.gem = (CH_SV.gem || 0) + rw.gem; L.push([CH_GEM_I(30), rw.gem, 'gem']); }
+      if (rw.genes) { CH_SV.genes += rw.genes; L.push([CH_GENE_I(30), rw.genes, 'genes']); }
       if (rw.en) { chEn(); CH_SV.en += rw.en; L.push([CH_EN_I(30), rw.en]); }
-      if (rw.enh) { const got = {}; for (let i = 0; i < rw.enh; i++) { const k = CH_EU_TABS[Math.floor(Math.random() * CH_EU_TABS.length)]; got[k] = (got[k] || 0) + 1; } for (const k in got) { CH_SV.enh[k] = (CH_SV.enh[k] || 0) + got[k]; L.push([chEnhImg(k, 30), got[k]]); } }
-      if (rw.card) { const [g, n] = rw.card, got = {}; for (let i = 0; i < n; i++) { const k = CH_WP_K[Math.floor(Math.random() * CH_WP_K.length)]; chWpPut(k, g); got[k] = (got[k] || 0) + 1; } for (const k in got) L.push([chWpImg(k, g, 34), got[k]]); }
+      if (rw.enh) { const got = {}; for (let i = 0; i < rw.enh; i++) { const k = CH_EU_TABS[Math.floor(Math.random() * CH_EU_TABS.length)]; got[k] = (got[k] || 0) + 1; } for (const k in got) { CH_SV.enh[k] = (CH_SV.enh[k] || 0) + got[k]; L.push([chEnhImg(k, 30), got[k], 'enh']); } }
+      if (rw.card) { const [g, n] = rw.card, got = {}; for (let i = 0; i < n; i++) { const k = CH_WP_K[Math.floor(Math.random() * CH_WP_K.length)]; chWpPut(k, g); got[k] = (got[k] || 0) + 1; } for (const k in got) L.push([chWpImg(k, g, 34), got[k], 'card']); }
       chSave(); return L; };
     const shIcons = (rw, s = 18) => [rw.tk && [CH_TK_I(s + 2), rw.tk], rw.gem && [CH_GEM_I(s), rw.gem], rw.genes && [CH_GENE_I(s), rw.genes], rw.en && [CH_EN_I(s), rw.en], rw.enh && [chEnhImg('taser', s), rw.enh], rw.card && [null, rw.card[1]]].filter(Boolean).map(([i, n]) => i === null ? `<span class="ri rtx" style="white-space:nowrap"><b style="color:${(CH_GR[rw.card[0]] || CH_GR[2]).col}">${(CH_GR[rw.card[0]] || CH_GR[2]).nm} 무기 ${n}개</b></span>` /* c1101: 테이저 그림 대신 글로 (무작위 무기라서) */ : `<span class="ri">${i}<b>${n}</b></span>`).join('');
     const shDot = () => { const S = shS(); return !S.day.free || !!(shMc() && S.mcC !== shDay()) || !!(S.life && S.lfC !== shDay()) || !!(S.lto && S.lto.until > Date.now()); };   /* c1079: 상점 탭 빨간 점 — 무료 보석 · 카드 보석을 아직 안 받았거나 기간 한정이 떠 있다 */
@@ -1145,8 +1292,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           `<div class="wg${hot ? ' nw' : ''}"><div class="wgb"><i style="width:${pc.toFixed(1)}%;background:${G.col}"></i></div></div><div class="wgl">${a.map((n, i) => n ? `<span><em style="color:${CH_GR[i].col}">${CH_GR[i].nm}</em> ${i < 4 ? `<b${n >= CH_MG[i] ? ' class="ok"' : ''}>${n}</b><small>/${CH_MG[i]}</small>` : n}</span>` : '').join('')}</div></div>` +
           `<button class="mg" data-mg="${k}" ${mg < 0 ? 'disabled data-why="카드가 부족합니다"' : ''}>합성</button></div>`; };
       openSheet(`<div class="gc2"><div class="gcs">${CH_WP_K.map(row).join('')}</div>` +
-        `<div class="gcb"><button class="gci" data-gci="1" aria-label="뽑기 정보">${CH_MIS_MAG0}</button><button class="pull" data-pull="1" ${!CH_GC_FREE && (CH_SV.gem || 0) < CH_GC_COST ? 'disabled data-why="보석이 부족합니다"' : ''}><span class="pt"><span>뽑기</span><small>무기 ${CH_GC_N} · <span class="ei">${CH_EU_TABS.map((k) => chEnhImg(k, 13)).join('')}</span> 강화제 1~5</small></span><span class="cost">${CH_GEM_I(18)}${CH_GC_FREE ? `<s>${CH_GC_COST}</s><b>무료</b>` : `<b>${CH_GC_COST}</b>`}</span></button></div></div>`,
-        (b) => { if (b.dataset.gci) { gcInfo(); return; } if (b.dataset.pull) { gcPull(); return; } if (b.dataset.sp) { gcPull(b.dataset.sp); return; }
+        `<div class="gcb g2"><button class="gci" data-gci="1" aria-label="뽑기 정보">${CH_MIS_MAG0}</button>${[1, 5].map((n) => `<button class="pull${n > 1 ? ' x5' : ''}" data-pull="${n}" ${!CH_GC_FREE && (CH_SV.gem || 0) < CH_GC_COST * n ? 'disabled data-why="보석이 부족합니다"' : ''}><span class="pt"><span>뽑기${n > 1 ? ' ×' + n : ''}</span><small>무기 ${CH_GC_N * n}장</small></span><span class="cost">${CH_GEM_I(18)}${CH_GC_FREE ? `<s>${CH_GC_COST * n}</s><b>무료</b>` : `<b>${CH_GC_COST * n}</b>`}</span></button>`).join('')}</div></div>`,   /* c1198: 5배 뽑기 */
+        (b) => { if (b.dataset.gci) { gcInfo(); return; } if (b.dataset.pull) { gcPull(b.dataset.pull === '5' ? 'n5' : 'n'); return; } if (b.dataset.sp) { gcPull(b.dataset.sp); return; }
           if (b.dataset.mg) { const k = b.dataset.mg, i = chMergeAt(k); if (i < 0) return; const a = chWpA(k); a[i] -= CH_MG[i]; a[i + 1]++; chSave(); gcMergePop(k, i, () => { { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } eqSheet(k, i + 1); gcMergeFx(k, i + 1); }); } });
     };
     const gcMergePop = (k, g0, done) => {   /* c1055: 합성 — 카드가 흔들리다 번쩍, 다음 등급으로 */
@@ -1168,15 +1315,15 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         `<div class="gh">합성</div><table class="gt">${[0, 1, 2, 3].map((i) => `<tr><td>${gr(i)} ${CH_MG[i]}장</td><td>→</td><td>${gr(i + 1)} 1장</td></tr>`).join('')}</table>`);
       o.querySelector('.bx').classList.add('gi2'); };
     const gcPull = (kind = 'n') => {   /* c843 · c847: 5개 — 캡슐이 흔들리다(가장 좋은 등급 색으로 물듦) 펑 · 빛줄기 속에 카드 5장이 차례로 */
-      if (gcBusy) return; const sp = kind !== 'n', lim = kind[0] === 'l', spN = sp ? +kind.slice(1) : 0, cost = sp ? CH_SP_COST[spN] : CH_GC_FREE ? 0 : CH_GC_COST; if ((CH_SV.gem || 0) < cost) return; gcBusy = true; CH_SV.gem -= cost;   /* c1078: 보석만 */
+      if (gcBusy) return; const x5 = kind === 'n5' ? 5 : 1 /* c1198: 5배 뽑기 */, sp = kind !== 'n' && kind !== 'n5', lim = kind[0] === 'l', spN = sp ? +kind.slice(1) : 0, cost = sp ? CH_SP_COST[spN] : CH_GC_FREE ? 0 : CH_GC_COST * x5; if ((CH_SV.gem || 0) < cost) return; gcBusy = true; CH_SV.gem -= cost;   /* c1078: 보석만 */
       const before = Object.fromEntries(CH_WP_K.map((k) => [k, chWpGr(k)])), got = [];
-      for (let n = 0; n < (sp ? spN : CH_GC_N); n++) { const P = sp ? CH_SP_P : CH_GC_P; let r = Math.random() * 100, gr = 0; for (let i = 0; i < 5; i++) { if (r < P[i]) { gr = i; break; } r -= P[i]; } if (sp) { CH_SV.spN = (CH_SV.spN || 0) + 1; CH_SV.spM = (CH_SV.spM || 0) + 1; if (gr < 2 && CH_SV.spM >= CH_SP_PITY) gr = 2; if (gr >= 2) CH_SV.spM = 0; }   /* c1082: 50회 안에 전설 확정 · 10회 보장 없음 */   /* c1078: 천장 — 누적 10회마다 전설 이상 · 50회 안에 신화 (스페셜 · 한정 공유) */ const KS = lim ? chLimK() : CH_WP_K, k = KS[Math.floor(Math.random() * KS.length)]; chWpPut(k, gr); got.push([k, gr]);   /* c1078: 한정 = 픽업 2종 */   /* c1040: 뽑은 등급 카드 1장 + 자동 합성 */ }
-      const ek = CH_EU_TABS[Math.floor(Math.random() * CH_EU_TABS.length)], en = sp ? 0 : 1 + Math.floor(Math.random() * 5); CH_SV.enh = CH_SV.enh || {}; CH_SV.enh[ek] = (CH_SV.enh[ek] || 0) + en;   /* c1078: 스페셜은 덤 강화제 없음 */   /* c877: 덤 강화제 */
+      for (let n = 0; n < (sp ? spN : CH_GC_N * x5); n++) { const P = sp ? CH_SP_P : CH_GC_P; let r = Math.random() * 100, gr = 0; for (let i = 0; i < 5; i++) { if (r < P[i]) { gr = i; break; } r -= P[i]; } if (sp) { CH_SV.spN = (CH_SV.spN || 0) + 1; CH_SV.spM = (CH_SV.spM || 0) + 1; if (gr < 2 && CH_SV.spM >= CH_SP_PITY) gr = 2; if (gr >= 2) CH_SV.spM = 0; }   /* c1082: 50회 안에 전설 확정 · 10회 보장 없음 */   /* c1078: 천장 — 누적 10회마다 전설 이상 · 50회 안에 신화 (스페셜 · 한정 공유) */ const KS = lim ? chLimK() : CH_WP_K, k = KS[Math.floor(Math.random() * KS.length)]; chWpPut(k, gr); got.push([k, gr]);   /* c1078: 한정 = 픽업 2종 */   /* c1040: 뽑은 등급 카드 1장 + 자동 합성 */ }
+      const ek = CH_EU_TABS[Math.floor(Math.random() * CH_EU_TABS.length)], en = sp ? 0 : 1 + Math.floor(Math.random() * 5); CH_SV.enh = CH_SV.enh || {}; CH_SV.enh[ek] = (CH_SV.enh[ek] || 0) + en; const eg = { [ek]: en }; for (let i = 1; i < x5; i++) { const k2 = CH_EU_TABS[Math.floor(Math.random() * CH_EU_TABS.length)], n2 = 1 + Math.floor(Math.random() * 5); CH_SV.enh[k2] = (CH_SV.enh[k2] || 0) + n2; eg[k2] = (eg[k2] || 0) + n2; }   /* c1198: 5배 = 덤 강화제도 5번 */   /* c1078: 스페셜은 덤 강화제 없음 */   /* c877: 덤 강화제 */
       chSave(); const best = Math.max(...got.map(([, g]) => g)), G = CH_GR[best], up = got.map(([k, g]) => g > before[k] && g === chWpGr(k));
       const x = document.createElement('div'); x.className = 'gcx'; x.style.setProperty('--c', G.col);
-      x.innerHTML = `<div class="ry"></div>${sp ? `<div class="cap chs2">${spChest(lim ? 'l' : 's', 210)}</div>` : '<div class="cap"><i></i></div>'}<div class="fl"></div><div class="rv"><div class="g5${got.length > 5 ? ' g10' : ''}">${got.map(([k, g], i) => `<div class="c5${g >= 2 ? ' hi' : ''}" style="--c:${CH_GR[g].col}">${chWpImg(k, g, got.length > 5 ? 52 : 74)}<div class="rg5">${CH_GR[g].nm}</div><div class="rn5">${CH_ENH[k].wp}</div>${up[i] ? '<div class="nw5">등급 상승!</div>' : ''}</div>`).join('')}</div>${en ? `<div class="ex5">${chEnhImg(ek, 34)}<span>${CH_ENH[ek].nm}</span><b>+${en}</b></div>` : ''}<div class="tp">탭해서 닫기</div></div>`;
+      x.innerHTML = `<div class="ry"></div>${sp ? `<div class="cap chs2">${spChest(lim ? 'l' : 's', 210)}</div>` : '<div class="cap"><i></i></div>'}<div class="fl"></div><div class="rv"><div class="g5${got.length > 10 ? ' g10 g25' : got.length > 5 ? ' g10' : ''}">${got.map(([k, g], i) => `<div class="c5${g >= 2 ? ' hi' : ''}" style="--c:${CH_GR[g].col}">${chWpImg(k, g, got.length > 10 ? 46 : got.length > 5 ? 52 : 74)}<div class="rg5">${CH_GR[g].nm}</div><div class="rn5">${CH_ENH[k].wp}</div>${up[i] ? '<div class="nw5">등급 상승!</div>' : ''}</div>`).join('')}</div>${x5 > 1 ? `<div class="exw">${CH_EU_TABS.filter((k) => eg[k]).map((k) => `<div class="ex5">${chEnhImg(k, 26)}<b>+${eg[k]}</b></div>`).join('')}</div>` : en ? `<div class="ex5">${chEnhImg(ek, 34)}<span>${CH_ENH[ek].nm}</span><b>+${en}</b></div>` : ''}<div class="tp">탭해서 닫기</div></div>`;
       ov.appendChild(x); const cap = x.querySelector('.cap'), fl = x.querySelector('.fl'), rv = x.querySelector('.rv'), ry = x.querySelector('.ry');
-      const GK = 2 / 3 /* c1070: 뽑기 연출 시간 2/3 */, an = (el, k2, o) => el.animate ? el.animate(k2, Object.assign({}, o, { duration: o.duration * GK, delay: (o.delay || 0) * GK })) : null, tint = best ? G.col : '#ffffff';
+      const CD = got.length > 10 ? 50 : 120 /* c1198: 25장은 빠르게 */, GK = 2 / 3 /* c1070: 뽑기 연출 시간 2/3 */, an = (el, k2, o) => el.animate ? el.animate(k2, Object.assign({}, o, { duration: o.duration * GK, delay: (o.delay || 0) * GK })) : null, tint = best ? G.col : '#ffffff';
       an(cap, [{ transform: 'scale(0)' }, { transform: 'scale(1.15)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
       let ry0 = null;
       if (sp) {   /* c1081: 상자 — 뒤에서 빛줄기가 돌고 · 반짝이가 빨려 들고 · 닫혀 있던 뚜껑이 끝에 들썩 열리며 빛이 터진다 */
@@ -1195,36 +1342,110 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           const NB = best >= 3 ? 34 : 22;
           for (let i = 0; i < NB; i++) { const q = document.createElement('i'); q.className = 'bst'; const a = Math.PI * 2 * i / NB + Math.random() * 0.3, d = 110 + Math.random() * 130, z = 9 + Math.random() * 12; q.style.cssText = `width:${z}px;height:${z}px;background:${i % 3 ? G.col : '#fff'}`; x.appendChild(q);
             const Q = an(q, [{ transform: 'translate(-50%,-50%) scale(0.2)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px),calc(-50% + ${Math.sin(a) * d}px)) scale(1) rotate(180deg)`, opacity: 1, offset: 0.55 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d * 1.25}px),calc(-50% + ${Math.sin(a) * d * 1.25 + 36}px)) scale(0) rotate(320deg)`, opacity: 0 }], { duration: 1300 + Math.random() * 700, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' }); if (Q) Q.onfinish = () => q.remove(); else q.remove(); } }
-        { const e5 = rv.querySelector('.ex5'); if (e5) an(e5, [{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 380, delay: 120 * got.length + 80, easing: 'ease-out', fill: 'backwards' }); }   /* c877 */
-        rv.querySelectorAll('.c5').forEach((c, i) => an(c, [{ transform: 'scale(0.2) rotate(-20deg)', opacity: 0 }, { transform: 'scale(1.15) rotate(3deg)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 480, delay: 120 * i, easing: 'cubic-bezier(.2,1.5,.4,1)', fill: 'backwards' }));
-        setTimeout(() => { x.onpointerdown = (e) => { e.stopPropagation(); x.remove(); gcBusy = false; const sc = mode === 'shop' && sheet ? ((sheet.querySelector('.sh') || {}).scrollTop || 0) : 0; { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } if (mode === 'eqs') eqSheet(got); else if (mode === 'shop') shopSheet(sc); /* c1080 */ }; }, (120 * got.length + 350) * GK); };
+        { const e5 = rv.querySelector('.exw') || rv.querySelector('.ex5'); if (e5) an(e5, [{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 380, delay: CD * got.length + 80, easing: 'ease-out', fill: 'backwards' }); }   /* c877 */
+        rv.querySelectorAll('.c5').forEach((c, i) => an(c, [{ transform: 'scale(0.2) rotate(-20deg)', opacity: 0 }, { transform: 'scale(1.15) rotate(3deg)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 480, delay: CD * i, easing: 'cubic-bezier(.2,1.5,.4,1)', fill: 'backwards' }));
+        setTimeout(() => { x.onpointerdown = (e) => { e.stopPropagation(); x.remove(); gcBusy = false; const sc = mode === 'shop' && sheet ? ((sheet.querySelector('.sh') || {}).scrollTop || 0) : 0; { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } if (mode === 'eqs') eqSheet(got); else if (mode === 'shop') shopSheet(sc); /* c1080 */ }; }, (CD * got.length + 350) * GK); };
       if (sh) sh.onfinish = reveal; else reveal();
     };
     const markSel = () => { const k = selN ? selN + selD : 't'; for (const c of ov.querySelectorAll('.cb')) c.classList.toggle('sel', c.dataset.cb === k); for (const x of ov.querySelectorAll('.nd')) x.classList.toggle('seln', selN ? +x.dataset.st === selN : !!x.dataset.tn); };
     const pick = (n, d) => { selN = n; selD = n ? (d || defD(n)) : null; mode = null; closeSheet(); tabOn(); markSel(); stagePanel(); };   // 지도에서 스테이지 · 난이도를 골랐다 → 아래 칸에 그 설명
     const chTpFly = (sh) => {   // c679: 게이지 끝 특성 아이콘이 위 재화 줄 '특성 포인트'로 날아가 박히고, 그때 숫자가 오른다
       const from = sh && sh.querySelector('.ug.pop .ge'), pill = ov.querySelector('.top .tpw'), num = pill && pill.querySelector('.tpn'); if (!from || !pill) return;
-      const n1 = chTpLeft(); if (num) num.textContent = n1 - 1;
+      const n1 = chTpLeft(); if (num) num.textContent = Math.max(0, n1 - 1);
       const to = pill.querySelector('svg') || pill, a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), f = document.createElement('div'); f.className = 'tpfly'; f.innerHTML = CH_TP_I(26);
       Object.assign(f.style, { position: 'fixed', left: a.left + a.width / 2 - 13 + 'px', top: a.top + a.height / 2 - 13 + 'px', zIndex: 3000, pointerEvents: 'none' }); document.body.appendChild(f); from.style.visibility = 'hidden';
       const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
       const an = f.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * 0.45}px,${dy * 0.45 + 60}px) scale(1.8)`, opacity: 1, offset: 0.45 }, { transform: `translate(${dx}px,${dy}px) scale(0.7)`, opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' });
       an.onfinish = () => { f.remove(); if (!pill.isConnected) return; if (num) num.textContent = chTpLeft(); pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); };
     };
-    const gsH = {};   /* c990: 성장 + 특성 한 판 — [글, 누르면] */
-    const gsOpen = (w, html, fn, only) => { gsH[w] = [html, fn]; if (only) return; if (w === 'u') trSheet(null, false, false, 1); else upSheet(null, false, 1);
-      openSheet(`<div class="gs"><div class="gsl">특성</div>${gsH.t[0]}<div class="gsu"><div class="gsl">성장</div>${gsH.u[0]}</div></div>`, (b) => (b.closest('.gsu') ? gsH.u : gsH.t)[1](b));
+    const gsOpen = (w, html, fn) => {   /* c1198: 특성만 (성장은 따로 탭) — 스크롤 없이 한 화면 */
+      openSheet(`<div class="gs trv">${html}</div>`, fn);
       if (sheet) sheet.querySelectorAll('.gs .tt[data-sel]').forEach((r) => { r.onclick = (e) => { if (e.target.closest('button') || trSel === r.dataset.sel) return; trSel = r.dataset.sel; trSheet(); }; }); };   /* c1000: 줄(버튼 말고)을 누르면 그 특성 설명 */
-    const upSheet = (pop, unl, only) => {   // c601: 라운드 — 한 능력 게이지를 채우면 +1 · MAX로 잠김 · 셋 다 채우면 한 번에 풀린다
-      const R0 = chUpRound();
-      const row = (k, ic, nm) => { const v = CH_SV.up[k] || 0, lvN = Math.floor(v / 10), lock = lvN > R0, f = pop === k || lock ? 10 : v % 10;
-        return `<div class="ug${pop === k ? ' pop' : ''}${lock ? ' lk' : ''}${unl ? ' unl' : ''}" data-row="${k}"><div class="ic">${ic}</div><div class="tx"><div class="n1">${nm}</div><div class="gw"><div class="gg"><i style="width:${f * 10}%"></i></div><span class="ge${pop === k ? ' gon' : ''}">${CH_TP_I(20)}</span></div></div><div class="pc">${lvN}${pop === k ? '<b class="ufl">+1</b>' : ''}</div>` +
-          (lock && pop !== k ? `<button class="ub mxl" disabled data-why="다른 능력치를 채우면 다시 열립니다">MAX</button>` : `<button class="ub" data-up="${k}" ${CH_SV.genes < chUpCost(k) || lock ? 'disabled' : ''}>+ ${CH_GENE_I(14)}${chUpCost(k)}</button>`) + `</div>`; };
-      const waitN = ['hp', 'ahp', 'atk'].filter((k) => chUpLv(k) <= R0).length;
-      gsOpen('u', row('hp', '❤️', '내 체력') + row('ahp', '🧟', '동료 체력') + row('atk', '⚔️', '공격력'),   /* c678: 제목 · 재화 표시 · 아래 안내 글 없음 (재화는 맨 위에만) */
-        (b) => { if (b.dataset.up && CH_SV.genes >= chUpCost(b.dataset.up)) { const k = b.dataset.up; if (chUpLv(k) > chUpRound()) return; const r0 = chUpRound(), v0 = CH_SV.up[k] || 0; CH_SV.genes -= chUpCost(k); CH_SV.up[k] = Math.min(10 * (Math.floor(v0 / 10) + 1), v0 + 2); chSave();   /* c618: 한 번에 2칸 (게이지 끝은 넘지 않는다) */ { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); }   /* c567: 지도는 보던 자리 그대로 */
-          const full = Math.floor(CH_SV.up[k] / 10) > Math.floor(v0 / 10), opened = full && chUpRound() > r0; upSheet(full ? k : null); if (full) { chTpFly(sheet); const sh0 = sheet; setTimeout(() => { if (sheet === sh0 && sheet && sheet.querySelector('.ug.pop')) upSheet(null, opened); }, 1000); } } }, only);
-    };
+    /* ── c1198: 성장 = 위 레벨 보상 라인 (세로 · 밀어서 본다) + 아래 능력치 3줄 (4번에 +1 · 셋 다 차면 레벨 +1) ── */
+    const GV_LH = 36, GV_PB = 34, GV_PT = 50;   // 레벨 한 칸 높이 · 맨 아래 · 맨 위 여백
+    let gvB = 0, gvN = 27, upBusy = false, upTok = 0, gvClaimT = 0;
+    const dotSet = (sel, on) => { const b = ov.querySelector(sel); if (!b) return; const d = b.querySelector('.dot'); if (on && !d) b.insertAdjacentHTML('beforeend', '<span class="bd2 dot"></span>'); else if (!on && d) d.remove(); };
+    const tabDots = () => { dotSet('.bt .ugb[data-ug]', chLvPend() > 0); dotSet('.bt .trb', chTrCan()); dotSet('.bt .ehb', chEuCan() > 0); dotSet('.bt .eqb', chWpCanMg()); };   // 아래 탭 빨간 점 (판을 다시 그리지 않고)
+    const topSync = () => { const q = (s2, v) => { const e = ov.querySelector(s2); if (e) e.textContent = v; }; q('.top .gnw span', CH_SV.genes); q('.top .gmw b', CH_SV.gem || 0); };
+    const gvNext = (lv) => (Math.floor(lv / CH_LV_RW) + 1) * CH_LV_RW;   // 다음 보상 레벨
+    const gvRange = (lv) => [Math.max(0, (Math.floor((CH_SV.lvR || 0) / 9) - 3) * 9), (Math.floor(lv / 9) + 3) * 9];   // 그리는 범위 — 받은 곳 아래 27레벨부터 · 지금보다 19 ~ 27레벨 위까지
+    const gvY = (L) => GV_PB + (L - gvB) * GV_LH;   // 레벨 L의 높이 (바닥에서)
+    const gvRwH = (L, s = 20) => { const rw = chLvRw(L), G = rw.card ? CH_GR[rw.card[0]] : null;
+      return [rw.gem && [CH_GEM_I(s), rw.gem], rw.genes && [CH_GENE_I(s), rw.genes], rw.enh && [chEnhImg('taser', s), rw.enh], rw.card && [chCardI(rw.card[0], s), `<em style="color:${G.col}">${G.nm}</em>×${rw.card[1]}`]].filter(Boolean).map(([i, n]) => `<span class="ri">${i}<b>${n}</b></span>`).join(''); };
+    const gvCard = (L, lv) => { const sp = chLvSp(L), got = L <= (CH_SV.lvR || 0), nx = !got && L === gvNext(lv);
+      return `<div class="rc${sp ? ' sp' : ''}${got ? ' got' : ''}${nx ? ' nx' : ''}" data-rw="${L}" style="bottom:${gvY(L) - (sp ? 30 : 26)}px">${sp ? '<em class="tg">스페셜</em>' : ''}<div class="rh"><b>Lv.${L}</b><small>${got ? '받음' : L > lv ? (L - lv) + '레벨 남음' : '도달!'}</small></div><div class="rr">${gvRwH(L)}</div><i class="ck">✓</i></div>`; };
+    const gvTrack = (lv) => { const G = gvRange(lv); gvB = G[0]; gvN = G[1]; const b0 = gvB ? 0 : GV_PB; let h = `<div class="rl" style="bottom:${b0}px;height:${gvY(gvN) - b0 + 24}px"></div><div class="rf" style="bottom:${b0}px;height:${gvY(lv) - b0}px"></div>`;
+      for (let L = gvB; L <= gvN; L++) { h += `<div class="tk${L <= lv ? ' on' : ''}${L === lv ? ' cur' : ''}${L && L % CH_LV_RW === 0 ? (chLvSp(L) ? ' sp' : ' rw') : ''}" data-l="${L}" style="bottom:${gvY(L)}px"><span>${L}</span><i></i></div>`; if (L && L % CH_LV_RW === 0) h += gvCard(L, lv); }
+      return `<div class="gvi" style="height:${gvY(gvN) + GV_PT}px">${h}<div class="mk" style="bottom:${gvY(lv)}px"><i></i></div></div>`; };
+    const gvHead = (lv) => { const nx = gvNext(lv), d = lv % CH_LV_RW;
+      return `<div class="lvb"><small>성장 레벨</small><b class="lvn">${lv}</b></div><button class="nxb${chLvSp(nx) ? ' sp' : ''}" data-nx="1"><span class="nt"><small>다음 보상</small><b>Lv.${nx}</b><span class="pg">${Array.from({ length: CH_LV_RW }, (_, i) => `<i${i < d ? ' class="on"' : ''}></i>`).join('')}</span></span><span class="nr">${gvRwH(nx)}</span></button>`; };
+    const gvRows = (pop, fx) => { const R0 = chUpRound(), c = chUpCost();
+      const row = (k, ic, nm) => { const v = CH_SV.up[k] || 0, lvN = Math.floor(v / CH_UP_N), lock = lvN > R0, mx = fx === 'mx3', f = pop === k || lock || mx ? CH_UP_N : v % CH_UP_N;
+        return `<div class="ug${pop === k ? ' pop' : ''}${lock ? ' lk' : ''}${fx ? ' ' + fx : ''}" data-row="${k}"><div class="ic">${ic}</div><div class="tx"><div class="n1">${nm}</div><div class="gw"><div class="g4">${Array.from({ length: CH_UP_N }, (_, i) => `<i${i < f ? ' class="on"' : ''}></i>`).join('')}</div><span class="ge${pop === k ? ' gon' : ''}">${CH_TP_I(20)}</span></div></div><div class="pc">${lvN}${pop === k ? '<b class="ufl">+1</b>' : ''}</div>` +
+          (mx || lock ? `<button class="ub mxl" disabled data-why="${mx ? '레벨 업!' : '다른 능력치를 채우면 다시 열립니다'}">MAX</button>` : `<button class="ub" data-up="${k}" ${CH_SV.genes < c || upBusy ? 'disabled' : ''}>+ ${CH_GENE_I(14)}${c}</button>`) + `</div>`; };
+      return row('hp', '❤️', '내 체력') + row('ahp', '🧟', '동료 체력') + row('atk', '⚔️', '공격력'); };
+    const gvFollow = (smooth, L = chUpRound(), at = 0.7) => { const T = sheet && sheet.querySelector('.gvt'); if (!T) return; const top = Math.max(0, Math.min(T.scrollHeight - T.clientHeight, T.scrollHeight - gvY(L) - T.clientHeight * at));   // 그 레벨이 라인 창의 at 높이에 오게
+      if (smooth && T.scrollTo) T.scrollTo({ top, behavior: 'smooth' }); else T.scrollTop = top; };
+    const gvCards = (lv) => { const T = sheet && sheet.querySelector('.gvt'); if (!T) return; const nx = gvNext(lv), R = CH_SV.lvR || 0;   // 보상 카드 글 · 다음 목표 표시 고치기
+      for (const c of T.querySelectorAll('.rc')) { const L = +c.dataset.rw, got = L <= R, s2 = c.querySelector('.rh small'); c.classList.toggle('nx', !got && L === nx); if (got) c.classList.add('got'); if (s2) s2.textContent = got ? '받음' : L > lv ? (L - lv) + '레벨 남음' : '도달!'; } };
+    const gvSync = () => { const T = sheet && mode === 'ug' ? sheet.querySelector('.gvt') : null; if (!T) return; const lv = chUpRound(), G = gvRange(lv); if (G[0] === gvB && G[1] === gvN) { gvCards(lv); return; }   // 범위가 바뀌면 라인을 다시 그린다 (보던 자리 그대로)
+      const m0 = T.querySelector('.mk'), y0 = m0 ? m0.getBoundingClientRect().top : 0; T.innerHTML = gvTrack(lv); const m1 = T.querySelector('.mk'); if (m0 && m1) T.scrollTop += m1.getBoundingClientRect().top - y0; };
+    const gvFx = (cls, x, y, html) => { const f = document.createElement('div'); f.className = 'gvfx ' + cls; if (html) f.innerHTML = html; Object.assign(f.style, { position: 'fixed', left: x + 'px', top: y + 'px', zIndex: 3000, pointerEvents: 'none' }); document.body.appendChild(f); return f; };
+    const gvEnd = (A, f, fn) => { if (A) A.onfinish = () => { f.remove(); if (fn) fn(); }; else { f.remove(); if (fn) fn(); } };
+    const gvCtr = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const gvStars = (cx, cy, n, R, cols) => { for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n + Math.random() * 0.6, d = R * (0.5 + Math.random() * 0.6), z = 8 + Math.random() * 10, f = gvFx('st', cx - z / 2, cy - z / 2); f.style.width = f.style.height = z + 'px'; f.style.background = cols[i % cols.length];   // 네 갈래 반짝이가 사방으로
+      gvEnd(f.animate && f.animate([{ transform: 'translate(0,0) scale(.2) rotate(0deg)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(1) rotate(160deg)`, opacity: 1, offset: 0.55 }, { transform: `translate(${Math.cos(a) * d * 1.2}px,${Math.sin(a) * d * 1.2 + 14}px) scale(0) rotate(300deg)`, opacity: 0 }], { duration: 560 + Math.random() * 320, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' }), f); } };
+    const gvRing = (cx, cy, z, col) => { const f = gvFx('rg', cx - z / 2, cy - z / 2); f.style.width = f.style.height = z + 'px'; if (col) f.style.borderColor = col; gvEnd(f.animate && f.animate([{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1)', opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' }), f); };
+    const gvNum = (el, get) => { if (!el) return; const from = parseInt(el.textContent, 10) || 0, t0 = performance.now(); const st2 = (t) => { if (!el.isConnected) return; const p = Math.min(1, (t - t0) / 380), to = get(); el.textContent = p < 1 ? Math.round(from + (to - from) * p) : to; if (p < 1) requestAnimationFrame(st2); }; requestAnimationFrame(st2); };   // 숫자가 주르륵 오른다 (끝은 늘 지금 값)
+    const gvBump = (el) => { if (!el) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+    const gvFly = (from, items) => {   // 보상 아이콘이 팡 튀어나왔다가 제 자리 (위 재화 칸 · 아래 탭)로 날아간다 — 닿을 때 숫자가 오른다
+      const P = gvCtr(from), x0 = P[0], y0 = P[1], DST = { gem: '.top .gmw', genes: '.top .gnw', enh: '.bt .ehb', card: '.bt .eqb' }, hit = {}, SUM = {}; let i = 0;
+      for (const it of items) SUM[it[2]] = (SUM[it[2]] || 0) + it[1];
+      const land = (ty, dst) => { if (hit[ty] || !dst.isConnected) return; hit[ty] = 1; gvBump(dst);
+        if (ty === 'gem') gvNum(dst.querySelector('b'), () => CH_SV.gem || 0); else if (ty === 'genes') gvNum(dst.querySelector('span'), () => CH_SV.genes);
+        else { tabDots(); const Q = gvCtr(dst), f = gvFx('pl', Q[0], Q[1] - 34, '+' + SUM[ty]); gvEnd(f.animate && f.animate([{ transform: 'translate(-50%,8px) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-4px) scale(1.15)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%,-8px) scale(1)', opacity: 1, offset: 0.7 }, { transform: 'translate(-50%,-26px) scale(1)', opacity: 0 }], { duration: 950, easing: 'ease-out', fill: 'forwards' }), f); } };
+      for (const it of items) { const ic = it[0], n = it[1], ty = it[2], dst = ov.querySelector(DST[ty] || DST.genes); if (!dst) continue; const Q = gvCtr(dst.querySelector('.i') || dst.querySelector('svg, img') || dst), K = ty === 'gem' || ty === 'genes' ? (n >= 20 ? 6 : 4) : 1;
+        for (let j = 0; j < K; j++, i++) { const rx = (Math.random() * 2 - 1) * 54, ry = -16 - Math.random() * 46, f = gvFx('ic', x0 - 15, y0 - 15, ic);
+          gvEnd(f.animate && f.animate([{ transform: 'translate(0,0) scale(.3)', opacity: 0, easing: 'cubic-bezier(.2,1.4,.4,1)' }, { transform: `translate(${rx}px,${ry}px) scale(1.2)`, opacity: 1, offset: 0.24, easing: 'ease-in-out' }, { transform: `translate(${rx}px,${ry + 5}px) scale(1)`, opacity: 1, offset: 0.42, easing: 'cubic-bezier(.5,0,.8,.4)' }, { transform: `translate(${Q[0] - x0}px,${Q[1] - y0}px) scale(.55)`, opacity: 1 }], { duration: 860, delay: i * 45, fill: 'both' }), f, () => land(ty, dst)); } } };
+    const gvClaim = () => {   // 도달한 보상 하나 받기 — 카드가 팡 터지고 아이콘이 날아간다 (밀린 게 있으면 이어서 하나씩)
+      const T = sheet && mode === 'ug' ? sheet.querySelector('.gvt') : null; if (!T || chLvPend() <= 0) return;
+      const L = gvNext(CH_SV.lvR || 0), sp = chLvSp(L), rc = T.querySelector(`.rc[data-rw="${L}"]`); CH_SV.lvR = L; const got = shGive(chLvRw(L));   // shGive가 저장까지 한다
+      dotSet('.bt .ugb[data-ug]', chLvPend() > 0);
+      if (rc) { const a = T.getBoundingClientRect(), r = rc.getBoundingClientRect(); if (r.top < a.top + 16 || r.bottom > a.bottom - 16) gvFollow(false, L, 0.5);   // 안 보이면 그 카드로
+        const C = gvCtr(rc), s2 = rc.querySelector('.rh small'); if (s2) s2.textContent = '받음'; rc.classList.remove('nx');
+        if (rc.animate) rc.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.14)', filter: 'brightness(2)', offset: 0.28 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 420, easing: 'ease-out' });
+        gvRing(C[0], C[1], sp ? 300 : 220, sp ? '#ffd34d' : '#bfeeff'); if (sp) setTimeout(() => gvRing(C[0], C[1], 380, '#fff4c2'), 130);
+        gvStars(C[0], C[1], sp ? 18 : 10, sp ? 110 : 78, sp ? ['#ffd34d', '#fff', '#ffb02e'] : ['#7fe3ff', '#fff', '#bfeeff']);
+        gvFly(rc.querySelector('.rr') || rc, got); setTimeout(() => { if (rc.isConnected) rc.classList.add('got'); }, 420); }
+      else { topSync(); tabDots(); }
+      const more = chLvPend() > 0, sh0 = sheet; if (more) gvFollow(true, L + CH_LV_RW, 0.5);
+      clearTimeout(gvClaimT); gvClaimT = setTimeout(() => { if (sheet !== sh0 || mode !== 'ug') return; if (chLvPend() > 0) gvClaim(); else { gvSync(); gvFollow(true); } }, more ? 430 : 800); };
+    const gvRise = (L) => {   // 레벨 업 — 라인의 표시가 한 칸 오르고 (보상까지 1/3) · 반짝이 · 레벨 업 글자 → 보상 자리면 받는다
+      const T = sheet && sheet.querySelector('.gvt'), mk = T && T.querySelector('.mk'), rf = T && T.querySelector('.rf'), H = sheet && sheet.querySelector('.gvh'), V = sheet && sheet.querySelector('.gv'); if (!mk || !rf) return; const sh0 = sheet, orb = mk.querySelector('i');
+      { const a = T.getBoundingClientRect(), r = orb.getBoundingClientRect(); if (r.top < a.top + 40 || r.bottom > a.bottom - 8) gvFollow(false, L - 1); }   // 딴 데를 보고 있었으면 지금 자리로
+      mk.style.bottom = gvY(L) + 'px'; rf.style.height = (gvY(L) - (gvB ? 0 : GV_PB)) + 'px';
+      if (H) { H.innerHTML = gvHead(L); const n = H.querySelector('.lvn'); if (n && n.animate) n.animate([{ transform: 'scale(1)', color: '#fff' }, { transform: 'scale(1.9)', color: '#ffe27a', offset: 0.3 }, { transform: 'scale(1)', color: '#fff' }], { duration: 620, easing: 'cubic-bezier(.2,1.6,.4,1)' });
+        const p = H.querySelectorAll('.pg i.on'), p1 = p[p.length - 1]; if (p1 && p1.animate) p1.animate([{ transform: 'scaleY(2.6)', filter: 'brightness(2.2)' }, { transform: 'none', filter: 'none' }], { duration: 380, easing: 'ease-out' }); }
+      if (V) { const W = sheet.querySelector('.gvw'), b = document.createElement('div'); b.className = 'lub'; b.innerHTML = `<b>레벨 업!</b><span>Lv.${L}</span>`; b.style.top = (W ? W.offsetTop + W.offsetHeight * 0.28 : 120) + 'px'; V.appendChild(b);
+        const A = b.animate && b.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.18)', opacity: 1, offset: 0.2 }, { transform: 'scale(1)', opacity: 1, offset: 0.32 }, { transform: 'scale(1)', opacity: 1, offset: 0.72 }, { transform: 'translateY(-18px) scale(1.04)', opacity: 0 }], { duration: 1150, easing: 'ease-out', fill: 'forwards' }); if (A) A.onfinish = () => b.remove(); else b.remove(); }
+      { let n = 0; const iv = setInterval(() => { if (!orb.isConnected || ++n > 4) { clearInterval(iv); return; } const C = gvCtr(orb); gvStars(C[0], C[1], 4, 30, ['#fff', '#ffe27a', '#7fe3ff']); }, 130); }   // 오르는 길에 반짝이
+      setTimeout(() => { if (sheet !== sh0 || mode !== 'ug' || !T.isConnected) return; for (const t of T.querySelectorAll('.tk.cur')) t.classList.remove('cur'); const tk = T.querySelector(`.tk[data-l="${L}"]`); if (tk) tk.classList.add('on', 'cur');
+        const C = gvCtr(orb); gvRing(C[0], C[1], 120, '#ffe27a'); gvStars(C[0], C[1], 10, 54, ['#fff', '#ffe27a', '#7fe3ff']); gvCards(L);
+        if (chLvPend() > 0) gvClaim(); else { gvSync(); gvFollow(true); } }, 640); };
+    const gvPress = (k) => {   // 능력치 한 번 찍기
+      if (upBusy || !sheet) return; const c = chUpCost(), r0 = chUpRound(); if (CH_SV.genes < c || chUpLv(k) > r0) return;
+      const v0 = CH_SV.up[k] || 0; CH_SV.genes -= c; CH_SV.up[k] = v0 + 1; chSave(); topSync();
+      const full = (v0 + 1) % CH_UP_N === 0, lvl = full && chUpRound() > r0, U = sheet.querySelector('.gvu'), tok = ++upTok, sh0 = sheet, live = () => sheet === sh0 && mode === 'ug' && U.isConnected; if (!U) return;
+      if (!full) { U.innerHTML = gvRows(); const c1 = U.querySelectorAll(`.ug[data-row="${k}"] .g4 i`)[v0 % CH_UP_N]; if (c1 && c1.animate) c1.animate([{ transform: 'scaleY(2.4)', filter: 'brightness(2.4)' }, { transform: 'none', filter: 'none' }], { duration: 240, easing: 'ease-out' }); return; }   // 방금 찬 칸이 톡
+      if (!lvl) { U.innerHTML = gvRows(k); chTpFly(sheet); dotSet('.bt .trb', chTrCan()); setTimeout(() => { if (live() && tok === upTok) U.innerHTML = gvRows(); }, 900); return; }   // 능력치 +1 — 특성 포인트가 날아간다 · 이 줄은 MAX로 잠긴다
+      upBusy = true; U.innerHTML = gvRows(k, 'mx3'); chTpFly(sheet); dotSet('.bt .trb', chTrCan());   // 셋 다 MAX — 세 줄이 금빛으로 번쩍 → 레벨 업
+      setTimeout(() => { if (live()) gvRise(r0 + 1); }, 520);
+      setTimeout(() => { upBusy = false; if (live()) U.innerHTML = gvRows(null, 'unl'); }, 1080); };
+    const upSheet = () => {   /* c1198 */
+      upBusy = false; upTok++; clearTimeout(gvClaimT); const lv = chUpRound();
+      openSheet(`<div class="gv"><div class="gvh">${gvHead(lv)}</div><div class="gvw"><div class="gvt">${gvTrack(lv)}</div></div><div class="gvu">${gvRows()}</div></div>`, (b) => { if (b.dataset.up) gvPress(b.dataset.up); else if (b.dataset.nx) gvFollow(true); });
+      if (!sheet) return; const pend = chLvPend() > 0; if (pend) gvFollow(false, gvNext(CH_SV.lvR || 0), 0.5); else gvFollow(false);
+      if (pend) { const sh0 = sheet; gvClaimT = setTimeout(() => { if (sheet === sh0 && mode === 'ug') gvClaim(); }, 550); } };   // 밀린 보상은 열자마자 차례로 받는다
     const chWpnCap = (L) => 2 + Math.min(6, L) + (L >= 8 ? 1 : 0) + (L >= 10 ? 1 : 0);
   const chWpnStars = (L, mx) => { const a = chWpnCap(Math.floor(L / 3)), b = mx ? a : chWpnCap(Math.floor((L + 1) / 3));   /* c668: L = 게이지 칸 수 */   // c646: 무기 강화 단계 10칸 — 열린 칸 ★ · 다음 강화로 열리는 칸 테두리 · 나머지 자물쇠
     return '<div style="margin:10px 0 2px;font:800 12px system-ui;color:#9aa6b8">판 안에서 무기를 강화할 수 있는 단계 <b style="color:#ffd34d">' + a + ' / 10</b></div><div style="display:flex;gap:4px;flex-wrap:nowrap">' +
@@ -1261,7 +1482,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const de = D.k === 'gear' ? gearDe(S) : D.k === 'wpn' ? `<div class="wi">${['cash', 'taser', 'bomb', 'awaken', 'mutate', 'fury', 'gas'].map((k) => `<span>${chWpnI(k, 30)}</span>`).join('')}</div>` + chWpnStars(L, mx) : `<div class="de"><div><span>현재</span>${T.v(S)}</div>${S < 10 ? `<div><span>다음</span>${T.v(S + 1)}</div>` : ''}</div>`;
       const lv = lvOpen ? `<div class="lvp"><div class="lst">${Array.from({ length: 10 }, (_, i) => `<div class="${i + 1 === S ? 'cur' : ''}"><span>${i + 1}단계</span>${T.v(i + 1)}</div>`).join('')}</div><button class="cl" data-lvx="1">닫기</button></div>` : '';
       const row = (d) => { const l = chTrG(d.k), sl = Math.floor(l / 2); return `<div class="tt${d.k === D.k ? ' on' : ''}" data-sel="${d.k}"><span class="ic">${d.ic}</span><span class="tx"><span class="hd2"><span>${d.nm}</span><b>${l >= CH_TR_MAX ? 'MAX' : sl + '/10단계' /* c992: 다시 한 줄씩이라 '단계' 되살림 */}</b></span>${g30(l)}</span>${l >= CH_TR_MAX ? `<button class="ub tub mxl" disabled data-why="이미 최대 단계입니다">MAX</button>` : `<button class="ub tub" data-tr="${d.k}" ${tp < chTrCost(l) ? 'disabled data-why="특성 포인트가 부족합니다"' : ''}>+ ${CH_TP_I(14)}${chTrCost(l)}</button>`}</div>`; };   /* c1000: 줄마다 강화 버튼 */
-      gsOpen('t', `<div class="tr2"><div class="ds2"><div class="tx">${T.ds}</div>${de}<button class="mg" data-lv="1">${CH_MIS_MAG0}</button></div><div class="tl">${CH_TRD.map(row).join('')}</div>` +
+      gsOpen('t', `<div class="tr2"><div class="ds2"><div class="dsc"><div class="tx">${T.ds}</div>${de}</div><div class="dsz" aria-hidden="true"><div class="tx">${CH_TR2.gear.ds}</div>${gearDe(chTrStep('gear'))}</div><button class="mg" data-lv="1">${CH_MIS_MAG0}</button></div><div class="tl">${CH_TRD.map(row).join('')}</div>` +
         ''   /* c1000: 큰 강화 버튼 없앰 — 줄마다 버튼 */ + lv + `</div>`,
         (b) => { if (b.dataset.gi) { const q = CH_GEAR.find((g) => g[0] === b.dataset.gi); swPop(`<div class="t" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="26" height="26">${q[2]}</svg>${q[1]}</div><div style="font:700 15px/1.55 system-ui;color:#d9e1ec;word-break:keep-all;text-align:left;margin:4px 2px 10px">${CH_GEAR_DS[q[0]]}</div>`); return; }   /* c1090 */ if (b.dataset.gx) { const k = b.dataset.gx, S = chTrStep('gear'), X = chGearX(), i = X.indexOf(k); if (i >= 0) X.splice(i, 1); else if (X.length < S) X.push(k); else { chTip(b, S ? '단계를 올리면 더 뺄 수 있습니다' : '1단계부터 고를 수 있습니다'); return; } CH_SV.gx = X; chSave(); trSheet(); return; }   /* c1089 */ if (b.dataset.lv) { trSheet(null, false, true); return; } if (b.dataset.lvx) { trSheet(); return; } if (b.dataset.sel) { trSel = b.dataset.sel; trSheet(); return; }
           const k = b.dataset.tr; if (!k) return; const l = chTrG(k); if (l >= CH_TR_MAX || chTpLeft() < chTrCost(l)) return; trSel = k;   /* c1000: 올린 특성이 설명에 */   /* c836: 포인트 필요 (c835 되돌림) */ CH_SV.tr[k] = l + 1; chSave(); { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); } trSheet(k, (l + 1) % 2 === 0); }, only);
@@ -1298,7 +1519,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         { ds: '산성이 묻은 적을 덮치면 더 많이 회복합니다.', v: (L) => L ? `회복 +${chP(L, 20, 100)}%` : '추가 회복 없음' }],
       awaken: inj4('내가'), mutate: inj4('동료가'),
       fury: [{ ds: '분노 바이러스를 더 자주 쓸 수 있습니다.', v: (L) => `쿨타임 -${5 * L}%` },   /* c1018 */
-        { ds: '분노가 더 오래갑니다.', v: (L) => `지속 ${chEuF(5 + 0.5 * L)}초` },   /* c1025 */
+        { ds: '분노가 더 오래갑니다.', v: (L) => `지속 +${chEuF(0.5 * L)}초` },   /* c1198: 기본 3초 (판 안 강화로 6초까지) + 여기서 +0.5초씩 */   /* c1025 */
         { ds: '분노 중에 적을 때리면 체력을 회복합니다.', v: (L) => L ? `한 대마다 최대 체력의 ${chEuF(0.5 + 1.5 * (L - 1) / 9)}%` : '흡혈 없음' },
         { ds: '분노 중의 공격이 확률로 2배 피해를 줍니다.', v: (L) => L ? `치명타 ${chEuF(5 + 15 * (L - 1) / 9)}%` : '치명타 없음' }],
       gas: [{ ds: '가스가 짙어져 적이 더 큰 피해를 입습니다.', v: (L) => `피해 ×${chEuF(2 + 0.3 * L)}` },   /* c1109: 가운데 → 중심부 */   /* c1088 */
