@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1195</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1196</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9395,8 +9395,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (an >= 10 && !chRb10) { chRb10 = true; chRoboOut(1); }   // c1181: 10마리 처음 모이면 1대
     if (an >= 20 && !chRb20) { chRb20 = true; chRoboOut(2); }   // c1181: 20마리 처음 모이면 2대
     if (an < 30) return;
-    const cd = an >= 40 ? 20 : 25;   // c1170: 40마리 이상이면 20초 (c1169: 15초)
-    if (!chRbOn) { chRbOn = true; chRbT = 0; }
+    const cd = an >= 40 ? 18 : 23;   /* c1196: 23초 · 40마리 이상 18초 */   // c1170: 40마리 이상이면 20초 (c1169: 15초)
+    if (!chRbOn) { chRbOn = true; chRbT = cd; chRoboOut(2); return; }   /* c1196: 30마리 처음 되면 2대 · 그 뒤 루프는 1대 */
     if (chRbT > cd) chRbT = cd;
     if ((chRbT -= dt) > 0) return;
     chRbT = cd; chRoboOut(1);
