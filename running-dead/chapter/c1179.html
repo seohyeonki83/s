@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1178</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1179</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7104,7 +7104,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     ov.innerHTML = `<div class="hd">LEVEL UP!</div><div class="sub">Lv ${level} → Lv ${level + 1} · 능력 하나를 고르세요</div><div class="det"></div><div class="cards">`   /* c1178: 설명 칸을 카드 위로 */ +
       keys.map((k) => `<div class="card${k === 'brain' ? ' special' : ''}" data-k="${k}">${k === 'brain' ? '<div class="star">★</div>' : ''}<div class="ic">${ABIL[k].icon}</div><div class="nm">${ABIL[k].name}</div><div class="ds">${ABIL[k].desc}</div></div>`).join('') +
       `</div><button class="ok okBtn">확인</button>`;   /* c274: 설명 칸 · c1178: 카드 위로 옮김 */
-    stage.appendChild(ov); if (CHAPTER) chFitNames(ov);
+    stage.appendChild(ov); if (CHAPTER) chFitNames(ov); if (CHAPTER) chPickLow(ov);   /* c1179 */
     let chosen = null;
     const block = (e) => { e.stopPropagation(); e.preventDefault(); };
     ov.addEventListener('pointermove', block); ov.addEventListener('pointerup', block);
@@ -9266,6 +9266,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chSfHud();
     chSfEl.style.animation = 'none'; chSfEl.offsetWidth; chSfEl.style.animation = (chSf.n >= chBossN() - 1 ? 'sfpopb' : 'sfpop') + ' 1.9s ease-in-out, sfplate 1.9s ease-in-out';   /* c126: 보스 글자는 커서 덜 키운다 */
   }
+  function chPickLow(ov) {                     // c1179: 레벨업 카드를 확인 버튼 바로 위에 붙인다 (손가락 닿기 쉽게) — 설명은 카드 위
+    const ok = ov.querySelector('.okBtn'), sub = ov.querySelector('.sub'); if (!ok || !sub) return;
+    const H = ov.getBoundingClientRect().bottom, top = ok.getBoundingClientRect().top;
+    ov.style.paddingBottom = Math.max(24, H - top + 14) + 'px'; sub.style.marginBottom = 'auto';
+  }
   function chLevelUp() {
     let pool = chUpPool().concat(Array(chWupW()).fill('__w')   /* c224: 25% 더 줄임 */   /* c189: 25% 줄임 (몫 2배 → 1.5배) */);   /* c161: 2배 */ const keys = [];   // c125
     while (keys.length < 3 && pool.length) { const k = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; keys.push(k); if (k === '__w') pool = pool.filter((q) => q !== '__w'); }   // 랜덤 3장 — 무기 강화 카드는 한 장만
@@ -9280,7 +9285,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           `<div class="ic" style="margin-top:4px">${ITEM[k].icon}</div><div class="nm" style="margin-top:8px">${ITEM[k].name}</div><div class="ds" style="margin-top:8px">${CH_BRIEF[k]}</div>` +
           `<div class="vl">${S[0]} ${has ? S[1](n) + ' → ' + S[1](n + 1) : S[1](0)}</div></div>`; }).join('') +
       `</div><button class="ok okBtn">확인</button>`;   /* c274: 설명 칸 · c1178: 카드 위로 옮김 */
-    stage.appendChild(ov); if (CHAPTER) chFitNames(ov);
+    stage.appendChild(ov); if (CHAPTER) chFitNames(ov); if (CHAPTER) chPickLow(ov);   /* c1179 */
     let chosen = null;
     const block = (e) => { e.stopPropagation(); e.preventDefault(); };
     ov.addEventListener('pointermove', block); ov.addEventListener('pointerup', block);
