@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1200</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1201</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9635,10 +9635,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const CH_DISP_N = [[2, 2], [2, 3], [3, 3], [3, 4], [4, 5]] /* c896: 비상 3 고정 · c894: 2 · 2~3 · 2~3 · 3~4 · 4~5 (전: 2 · 2~3 · 3~4 · 4 · 5~6) */, CH_DISP_T = [40, 32, 31, 30, 30];   /* c1159: c1156 되돌림 */   /* c892: 수상함 40 · 경계 32 · 비상 31 · 팬데믹 30 · 그 뒤 30 · c891: 40 · 30 · 30 · 27 */   /* c717 */   /* c715: 수상함 35 · 경계 30초 */   // c248: 경보 단계별 출동 인원 (최소, 최대) · 간격(초)   // 경보 단계별 출동 인원 (최소, 최대)
   let chDispT = -1, chDispStage = 0;
   const CH_TWICE = new Set(['mart', 'hospital', 'bank', 'library']);   // c48: 두 번 출동 — c54: 문이 부서졌을 때 · 그 뒤 안에 있던 사람이 한 명이라도 감염됐을 때
-  let chRbT = 0, chRbOn = false, chRb10 = false, chRb20 = false, chDieN = 0 /* c1199: 이번 판에 죽은 (부활한) 횟수 */;   /* c1169 */
-  function chRoboDisp(dt) {                   // c1169: 동료 30마리 이상이면 군사 로봇 1대 출동 — 30마리 되는 순간 바로 · 그 뒤 25초마다 · 30 아래면 쿨타임 멈춤 (보통 · 어려움)
+  let chRbT = 0, chRbOn = false, chRb20 = false /* c1201: chRb10 (10마리 출동) 없앰 */, chDieN = 0 /* c1199: 이번 판에 죽은 (부활한) 횟수 */;   /* c1169 */
+  function chRoboDisp(dt) {                   /* c1201: 지금 같이 있는 동료 수로 — 20마리 처음 되면 2대 · 30마리 처음 되면 2대 · 그 뒤 23초 (40마리 이상 18초)마다 1대 · 30 아래면 쿨타임 멈춤 (쉬움 · 보통 · 어려움). 10마리 출동은 없앰 */   // c1169
     const an = chMisAllyN(); if (!isZombie(me)) return;
-    if (an >= 10 && !chRb10) { chRb10 = true; chRoboOut(1); }   // c1181: 10마리 처음 모이면 1대
     if (an >= 20 && !chRb20) { chRb20 = true; chRoboOut(2); }   // c1181: 20마리 처음 모이면 2대
     if (an < 30) return;
     const cd = an >= 40 ? 18 : 23;   /* c1196: 23초 · 40마리 이상 18초 */   // c1170: 40마리 이상이면 20초 (c1169: 15초)
@@ -9653,7 +9652,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     c.calls.push(site.clone()); c.met = true; c.disp = true; }
   }
   function chDispCop(c) { }   /* c895: c893 되돌림 — 사건 경찰은 보통 경찰과 같다 (420 · 18 · 거리는 샷건 경찰로 옮김) */
-  function chDispReset() { chDispT = -1; chDispStage = 0; chRbT = 0; chRbOn = false; chRb10 = false; chRb20 = false; chDieN = 0; chChestN = 0; chMisInit(); chMisQ.length = 0;   /* c1199: 서브 미션에 쓰는 기록 (죽은 횟수 · 부순 상자 · 달성 표시)도 판마다 처음부터 */ /* c1194: 군사 로봇 출동 기록도 판마다 처음부터 */ for (const B of buildings) { B.called = 0; B.firstSpot = null; B.lost = false; B.gate = null; } }
+  function chDispReset() { chDispT = -1; chDispStage = 0; chRbT = 0; chRbOn = false; chRb20 = false; chDieN = 0; chChestN = 0; chMisInit(); chMisQ.length = 0;   /* c1199: 서브 미션에 쓰는 기록 (죽은 횟수 · 부순 상자 · 달성 표시)도 판마다 처음부터 */ /* c1194: 군사 로봇 출동 기록도 판마다 처음부터 */ for (const B of buildings) { B.called = 0; B.firstSpot = null; B.lost = false; B.gate = null; } }
   function chGuardCar(B) {                     // 사수 경찰차 1대 (경찰 2~3명) — 그 구역 바깥 라인 중 안 보이는 곳에서 나와 부서진 문 앞으로
     const L = B.gate, tx = L.cx + L.nx * 2.6, tz = L.cz + L.nz * 2.6, zi = B.zone >= 0 ? B.zone : chZoneAt(tx, tz);
     let p = chEdgeSpot(zi); for (let t = 0; t < 20 && B.firstSpot && Math.hypot(p.x - B.firstSpot.x, p.z - B.firstSpot.z) < 15; t++) p = chEdgeSpot(zi);   // 두 번째 차는 다른 자리에서
