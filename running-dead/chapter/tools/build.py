@@ -2954,6 +2954,8 @@ from c1202_patch import C1202_R
 R += C1202_R
 from c1203_patch import C1203_R
 R += C1203_R
+from c1204_patch import C1204_R
+R += C1204_R
 for e in R:
     a, b, n = (e + (1,))[:3]
     assert s.count(a) == n, (s.count(a), n, a[:70])
