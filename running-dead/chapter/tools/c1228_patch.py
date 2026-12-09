@@ -1,0 +1,1 @@
+C1228_R = [('const cd = an >= 40 ? 18 : 23;', 'const cd = an >= 40 ? 12 /* c1228: 40마리 이상 12초 */ : 23;'), ('chRbT = cd; chRoboOut(1);', 'chRbT = cd; chRoboOut(an >= 50 ? 2 : 1) /* c1228: 50마리 이상 2대 */;')]
