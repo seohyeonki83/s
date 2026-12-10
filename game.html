@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1230</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1231</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -535,7 +535,7 @@
     cash:   { nm: '현금', wp: '현금', col: '#3fbf6a', hi: '#a8ecc0', hex: 0x3fbf6a,   /* c675: 녹색 */ box: ['#474c55', '#282b31', '#9aa1ad'], bits: [0x474c55, 0x282b31, 0x58c878, 0x9aa1ad] },
     bomb:   { nm: '폭발 가루', wp: '산성 자폭 스위치', col: '#a4abb5', hi: '#dfe3e8', hex: 0xa4abb5,   /* c729: 밝은 회색 (c675 짙은 회색 #4a4f58) */ box: ['#c6cad0', '#8d939b', '#f4f5f7'], bits: [0xc6cad0, 0x8d939b, 0x2b2f36, 0xffb020] },
     fury:   { nm: '바이러스 원액', wp: '분노 바이러스', col: '#ff2b3b', hi: '#ffb0b6', hex: 0xff2b3b,   /* c1018: 빨강 */ box: ['#e0313f', '#9c1622', '#ffc2c7'], bits: [0xe0313f, 0x9c1622, 0xffffff, 0x3a3f47] },
-    gas:    { nm: '가스통', wp: '부패가스', col: '#a8703a', hi: '#e2c298', hex: 0xa8703a,   /* c1088: 갈색 */ box: ['#8a5a2e', '#55371a', '#d9b98a'], bits: [0x8a5a2e, 0x55371a, 0xffffff, 0x3a3f47] },
+    gas:    { nm: '가스통', wp: '재생가스' /* c1231 */, col: '#a8703a', hi: '#e2c298', hex: 0xa8703a,   /* c1088: 갈색 */ box: ['#8a5a2e', '#55371a', '#d9b98a'], bits: [0x8a5a2e, 0x55371a, 0xffffff, 0x3a3f47] },
   };
   function chEnhPic(g, k, cx, cy, u, cross) {   // 안쪽 그림 — (cx, cy) 가운데, 반 크기 u. cross = 약품 박스 · 구급차의 십자 (각성 · 변이)
     g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
@@ -652,7 +652,7 @@
     ['parasite', '분열세포', '<path d="M12 7.2C10.6 5.2 8.6 4.4 7 4.4 3.9 4.4 1.8 7.6 1.8 12s2.1 7.6 5.2 7.6c1.6 0 3.6-.8 5-2.8 1.4 2 3.4 2.8 5 2.8 3.1 0 5.2-3.2 5.2-7.6S20.1 4.4 17 4.4c-1.6 0-3.6.8-5 2.8z" fill="#9dff6a" fill-opacity="0.92" stroke="#1f6a17" stroke-width="1.3"/><path d="M12 7.6v8.8" stroke="#1f6a17" stroke-width="1" stroke-dasharray="1.6 1.2"/><circle cx="7.2" cy="12" r="2.4" fill="#3fbf2a"/><circle cx="16.8" cy="12" r="2.4" fill="#3fbf2a"/><circle cx="6.5" cy="11.3" r="0.8" fill="#e4ffd6"/><circle cx="16.1" cy="11.3" r="0.8" fill="#e4ffd6"/>'],
     ['linger', '잔류제', '<path d="M6 2.5h12M6 21.5h12" stroke="#cfd6e3" stroke-width="2" stroke-linecap="round"/><path d="M7.5 3.5h9c0 4.2-3 5.8-3 8.5s3 4.3 3 8.5h-9c0-4.2 3-5.8 3-8.5s-3-4.3-3-8.5z" fill="#2d3a2a" stroke="#cfd6e3" stroke-width="1.3"/><path d="M9.6 6h4.8c-.4 1.6-1.5 2.6-2.4 3.6-.9-1-2-2-2.4-3.6zM8.9 19.5c.4-2.2 1.9-3.3 3.1-4.4 1.2 1.1 2.7 2.2 3.1 4.4z" fill="#9be35a"/>'],
   ];
-  const CH_GEAR_DS = {"book": "내가 사용하는 모든 무기의 쿨타임이 감소합니다.", "bag": "사용할 수 있는 무기가 하나 늘어납니다.", "rage": "30초마다 동료 한 명의 공격 속도가 상승합니다.", "crowbar": "나와 동료들이 문, 벽, 금고, 차 등의 사물을 더 잘 부숩니다.", "vest": "총격 등의 원거리 피해가 줄어들고, 총격에 의해 뒤로 쉽게 밀리지 않습니다.", "shoes": "나와 동료들의 이동속도 증가", "catalyst": "동료와 내가 변이됐을 때 공격력과 체력이 상승합니다.", "blood": "내 최대 체력 증가", "revive": "체력이 가득 찬 채로 되살아납니다. 다시 쓰려면 재사용까지 2분이 걸립니다. 강화하면 되살아날 때 내 주변에 좀비가 함께 나타나고, 잠시 동안 피해를 입지 않습니다.", "teeth": "인간을 덮쳐 감염시키는 시간이 줄고 체력 회복량이 늘어납니다.", "acid": "동료들이 죽을 때 폭파하며 데미지를 입히고, 산성피에 묻은 적은 지속 데미지를 입습니다.", "acidp": "산성 폭발과 산성 자폭 스위치가 주는 지속 피해가 강해집니다.", "parasite": "인간이 좀비가 될 때 20% 확률로 작은 좀비가 만들어집니다. 작은 좀비는 3분의 1의 능력치를 가집니다.", "linger": "테이저건, 현금, 부패가스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다."};   // c1090: 장비 설명 (로비 돋보기)
+  const CH_GEAR_DS = {"book": "내가 사용하는 모든 무기의 쿨타임이 감소합니다.", "bag": "사용할 수 있는 무기가 하나 늘어납니다.", "rage": "30초마다 동료 한 명의 공격 속도가 상승합니다.", "crowbar": "나와 동료들이 문, 벽, 금고, 차 등의 사물을 더 잘 부숩니다.", "vest": "총격 등의 원거리 피해가 줄어들고, 총격에 의해 뒤로 쉽게 밀리지 않습니다.", "shoes": "나와 동료들의 이동속도 증가", "catalyst": "동료와 내가 변이됐을 때 공격력과 체력이 상승합니다.", "blood": "내 최대 체력 증가", "revive": "체력이 가득 찬 채로 되살아납니다. 다시 쓰려면 재사용까지 2분이 걸립니다. 강화하면 되살아날 때 내 주변에 좀비가 함께 나타나고, 잠시 동안 피해를 입지 않습니다.", "teeth": "인간을 덮쳐 감염시키는 시간이 줄고 체력 회복량이 늘어납니다.", "acid": "동료들이 죽을 때 폭파하며 데미지를 입히고, 산성피에 묻은 적은 지속 데미지를 입습니다.", "acidp": "산성 폭발과 산성 자폭 스위치가 주는 지속 피해가 강해집니다.", "parasite": "인간이 좀비가 될 때 20% 확률로 작은 좀비가 만들어집니다. 작은 좀비는 3분의 1의 능력치를 가집니다.", "linger": "테이저건, 현금, 재생가스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다."};   // c1090: 장비 설명 (로비 돋보기)
   const chWpnI = (k, px) => { let b = CH_WPN_SVG[k];    /* 테이저 — 지속력을 찍기 전에는 흰색 */ return `<svg viewBox="0 0 24 24" width="${px}" height="${px}" style="display:block;flex:none">${b}</svg>`; };
   const CH_EU_TABS = ['cash', 'taser', 'bomb', 'awaken', 'mutate', 'fury' /* c1018 */, 'gas' /* c1088 */];
   const chEuInj = (k, who) => [
@@ -666,7 +666,7 @@
     bomb: [{ id: 'bomb_dur', nm: '쿨타임' /* c1111: 산성 지속 ↔ 쿨타임 자리 바꿈 (id는 그대로 — 저장 호환) */ }, { id: 'bomb_stk', nm: '끈적임' }, { id: 'bomb_baby', nm: '새끼 번식' }, { id: 'bomb_heal', nm: '포식' }],
     mutate: chEu4('mutate'), awaken: chEu4('awaken'),
     fury: [{ id: 'fury_cd', nm: '쿨타임' }, { id: 'fury_dur', nm: '지속시간' }, { id: 'fury_ls', nm: '흡혈' }, { id: 'fury_crit', nm: '치명타' }],   /* c1018 */
-    gas: [{ id: 'gas_dmg', nm: '보호' /* c1206: 농도 (적 피해 배수) → 보호 (가스 안의 나 · 동료가 받는 피해 ÷) — id는 그대로 (저장 호환) */ }, { id: 'gas_rng', nm: '범위' }, { id: 'gas_conf', nm: '혼란' }, { id: 'gas_rot', nm: '부패 좀비' }],   /* c1088 */
+    gas: [{ id: 'gas_dmg', nm: '힐링' /* c1231: 재생가스 — 고급 힐링 · 전설 지속시간 · 신화 피해 증가 · 초월 혼란 (id는 칸 자리 그대로 — 저장 호환) */ /* c1206: 농도 (적 피해 배수) → 보호 (가스 안의 나 · 동료가 받는 피해 ÷) — id는 그대로 (저장 호환) */ }, { id: 'gas_rng', nm: '지속시간' }, { id: 'gas_conf', nm: '피해 증가' }, { id: 'gas_rot', nm: '혼란' }],   /* c1088 */
   };
   const chEuOpen = (k, i) => chWpGr(k) >= i + 1;   /* c843: 그 능력치가 열렸나 */
   const chEuCan = () => CH_EU_TABS.reduce((n, k) => n + CH_EU[k].filter((u, i) => chEuOpen(k, i) && chEu(u.id) < 10 && ((CH_SV.enh || {})[k] || 0) >= chEuCost(chEu(u.id))).length, 0);   /* c843: 열린 것만 */   // 지금 찍을 수 있는 강화 수
@@ -1584,10 +1584,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         { ds: '분노가 더 오래갑니다.', v: (L) => `지속 +${chEuF(0.5 * L)}초` },   /* c1198: 기본 3초 (판 안 강화로 6초까지) + 여기서 +0.5초씩 */   /* c1025 */
         { ds: '분노 중에 적을 때리면 체력을 회복합니다.', v: (L) => L ? `한 대마다 최대 체력의 ${chEuF(0.5 + 1.5 * (L - 1) / 9)}%` : '흡혈 없음' },
         { ds: '분노 중의 공격이 확률로 2배 피해를 줍니다.', v: (L) => L ? `치명타 ${chEuF(5 + 15 * (L - 1) / 9)}%` : '치명타 없음' }],
-      gas: [{ ds: '가스 안에 있는 나와 동료들이 피해를 덜 받습니다.', v: (L) => L ? `받는 피해 ÷${chEuF(1 + 0.2 * L)}` : '피해 감소 없음' }   /* c1206 */,   /* c1109: 가운데 → 중심부 */   /* c1088 */
-        { ds: '가스가 더 넓게 퍼집니다.', v: (L) => `범위 ${chEuF(SIGHT * 0.7 * (0.88 + 0.062 * L))}칸` }   /* c1207 */,
-        { ds: '가스 안의 적들이 일정 확률로 혼란에 빠져 서로 공격합니다.', v: (L) => L ? `혼란 확률 ${chEuF(5 + 15 * (L - 1) / 9)}%` : '혼란 없음' },
-        { ds: '가스 안에서 감염된 인간이 확률로 가스를 쏘는 부패 좀비가 됩니다.', v: (L) => L ? `부패 좀비 확률 ${chEuF(5 + 15 * (L - 1) / 9)}%` : '부패 좀비 없음' }],
+      gas: [{ ds: '가스 안에 있는 나와 동료들이 체력을 회복합니다.', v: (L) => L ? `초당 최대 체력의 ${chEuF(2 + 3 * (L - 1) / 9)}%` : '힐링 없음' } /* c1231 */   /* c1206 */,   /* c1109: 가운데 → 중심부 */   /* c1088 */
+        { ds: '가스가 더 오래 남습니다.', v: (L) => `지속 ${chEuF(4 + 0.4 * L)}초` } /* c1231 */   /* c1207 */,
+        { ds: '가스 안의 적들이 더 많은 피해를 입습니다.', v: (L) => L ? `적이 받는 피해 ×${chEuF(1 + 0.1 * L)}` : '피해 증가 없음' }, /* c1231 */
+        { ds: '가스 안의 인간들이 일정 확률로 혼란에 빠져 서로 공격합니다. 가스를 벗어나기 전까지 풀리지 않습니다. 기계는 걸리지 않습니다.', v: (L) => L ? `혼란 확률 ${chEuF(5 + 15 * (L - 1) / 9)}%` : '혼란 없음' }] /* c1231 */,
     };
     const CH_WP_BASE = { taser: '판 안: 감전 2초 · 강화하면 감전 인원 증가', cash: '판 안: 유혹 3초 → 6초 · 사거리 증가', bomb: '판 안: 산성 3초 · 강화하면 범위 증가', mutate: '판 안: 강화하면 변이 시간 증가', awaken: '판 안: 강화하면 최대 각성 시간 증가', fury: '판 안: 공격 · 이동 · 덮치기 속도 1.5배 → 3배 · 지속 3초 → 6초', gas: '판 안: 가스 안의 적이 받는 피해 1.5배 → 3배 · 지속 4초 → 10초' };
     const chEuNew0 = (L, a, b) => (L ? a + (b - a) * (L - 1) / 9 : 0);
@@ -4741,6 +4741,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       car.g.visible = vis; if (vis && car.loot) car.seenQ = true;   // c80
       car.g.position.set(car.x, 0.05, car.z);
       car.g.rotation.y = -car.h;
+      if (car.tkPh === 'rest' && car.brJx !== undefined) { car.g.position.x += car.brJx; car.g.position.z += car.brJz; car.g.position.y += car.brJy; car.g.rotation.y += car.brJr; }   // c1231: 숨 고르기 떨림 (보이기만)
     }
   }
   // ── 미니맵 (v123) — 스타크래프트처럼: 못 가 본 곳 = 까맣게, 가 본 곳 = 흐린 회색(건물도 보임), 지금 좀비 시야 안 = 밝게. 경찰서는 늘 보라, 나는 빨간 점 ──
@@ -7220,7 +7221,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     mutate: { max: 1, reload: 35, icon: IC.mutate, name: '변이 주사', col: '#b05cff' },   // v275: 가장 가까운 동료 하나가 체력 가득 + 변이 (갑옷 · 히드라 랜덤) — v299: 23초 + 장비 강화마다 4초
     bomb: { max: 1, reload: 40, icon: IC.bomb, name: '산성 자폭 스위치',   /* c260 */ col: '#5fcf3a' },     // v275: 적에게 가장 많이 둘러싸인 동료가 터지며 산성 덩어리
     fury: { max: 1, reload: 48, icon: IC.fury, name: '분노 바이러스', col: '#ff3030' },   // c1018: 나 혼자 — 공격 속도 · 이동 속도 1.5~2.5배 (쿨타임 = 자폭 + 10초)
-    gas: { max: 1, reload: 37.5 * 1.3, icon: IC.gas, name: '부패가스', col: '#b98045' },   // c1088: 내가 선 자리에 가스 — 가스 안의 적은 맞는 피해가 커진다 (쿨타임 = 현금 48.75초)
+    gas: { max: 1, reload: 37.5 * 1.3, icon: IC.gas, name: '재생가스' /* c1231 */, col: '#b98045' },   // c1088: 내가 선 자리에 가스 — 가스 안의 적은 맞는 피해가 커진다 (쿨타임 = 현금 48.75초)
     crowbar: { icon: IC.crowbar, name: '단단한 주먹', passive: true },   /* c367: 이름 */     // v275: 내가 건물·사물에 입히는 피해 +25%
     book: { icon: IC.book, name: '백과사전', passive: true },      // v286: 권총 대신 — 사용 도구 쿨타임 7% 줄임 (장비 강화마다 3%씩 더)
     stim: { icon: IC.stim, name: '스팀팩', passive: true },
@@ -8719,12 +8720,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   //   산성 · 폭발 · 감전 피해는 그대로. 판 안 강화 = 배수 ×1.5 → ×3 + 지속 4 → 10초 (잔류제가 더 늘린다) · 고급 = 가스 안의 나 · 동료가 받는 피해 ÷1 → ÷3 (c1206 — 전: 배수 ×2 → ×5) · 전설 = 범위 (내 인지거리 70% × 0.88 → 1.5 — c1207: 처음 10% ↑) · 신화 = 혼란 · 초월 = 부패 좀비
   const chGases = [], chGasBuf = [], chConfL = [], chConfBuf = [], chDzL = [];
   const CH_GAS_COL = [0x8a5a2e, 0x6e4a26, 0xa9783f];
-  const chGasDur = (n = lvW('gas')) => 4 + 0.6 * Math.max(0, Math.min(10, n));
-  const chGasR = () => ((me && me.sense) || SIGHT) * 0.7 * (0.88 + 0.062 * chEu('gas_rng'));   /* c1207: 처음 범위 10% ↑ (0.8 → 0.88) · 10단계 1.5 그대로 */
-  const chGasM = (n = lvW('gas')) => 1.5 + 0.15 * Math.max(0, Math.min(10, n));   /* c1206: 판 안 강화 ×1.5 → ×3 (전: 무기 강화 고급 ×2 → ×5) */
-  const chGasProt = () => 1 + 0.2 * chEu('gas_dmg');   // c1206: 무기 강화 고급 = 가스 안의 나 · 동료가 받는 피해 ÷1 → ÷3 (단계마다 0.2씩)
+  const chGasDur = (L = chEu('gas_rng')) => 4 + 0.4 * L;   /* c1231: 재생가스 — 지속은 무기 강화(전설)만: 4 → 8초 */
+  const chGasR = (n = lvW('gas'), s = (me && me.sense) || SIGHT) => s * 0.7 * 0.88 * (0.8 + 0.12 * Math.max(0, Math.min(10, n)));   /* c1231: 판 안 범위 — c1230 처음 범위의 80% → 10단계 2배 */   /* c1207: 처음 범위 10% ↑ (0.8 → 0.88) · 10단계 1.5 그대로 */
+  const chGasM = (L = chEu('gas_conf')) => 1 + 0.1 * L;   /* c1231: 무기 강화(신화) — 적이 받는 피해 ×1 → ×2 */   /* c1206: 판 안 강화 ×1.5 → ×3 (전: 무기 강화 고급 ×2 → ×5) */
+  const chGasRed = (n = lvW('gas')) => 0.25 + 0.045 * Math.max(0, Math.min(10, n)), chGasProt = () => 1 / (1 - chGasRed());   /* c1231: 판 안 보호 — 나 · 동료가 받는 피해 25 → 70% ↓ */ const chGasHeal = () => chEuNew('gas_dmg', 0.02, 0.05);   /* c1231: 무기 강화(고급) 힐링 — 초당 최대 체력 2 → 5% */   // c1206: 무기 강화 고급 = 가스 안의 나 · 동료가 받는 피해 ÷1 → ÷3 (단계마다 0.2씩)
   const chGasProtK = (v) => CHAPTER && chGases.length && v && isZombie(v) && chInGas(v) ? chGasProt() : 1;   // 그 몸이 지금 받는 피해를 나눌 값 (가스 밖 · 적 = 1)
-  const chGasConfP = () => chEuNew('gas_conf', 0.05, 0.20), chGasRotP = () => chEuNew('gas_rot', 0.05, 0.20);
+  const chGasConfP = () => chEuNew('gas_rot', 0.05, 0.20), chGasRotP = () => 0;   /* c1231: 혼란 = 초월 칸 · 부패 좀비 없앰 */
   const chGasGeo = new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2);
   const chGasTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d'), C = 128;   // 깔린 면적 — 한 톤 (겹 · 선 · 테두리 없음 — 피해 배수의 네 겹은 화면에 안 그린다). 가장자리만 살짝 풀린다
     const q = g.createRadialGradient(C, C, 0, C, C, 127); q.addColorStop(0, 'rgba(116, 72, 32, 0.36)'); q.addColorStop(0.9, 'rgba(116, 72, 32, 0.36)'); q.addColorStop(1, 'rgba(116, 72, 32, 0)'); g.fillStyle = q; g.fillRect(0, 0, 256, 256);
@@ -8736,12 +8737,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const chGasSp = (g, sp) => g.space === sp || linked(g.space, sp);   // 같은 공간 · 문으로 이어진 공간
   function chGasAt(x, z, sp) {                 // 그 자리의 피해 배수 (가스 밖 = 1) — 바깥 겹부터 1/4 · 2/4 · 3/4 · 가운데 4/4
-    let k = 1;
+    let k = 0;   /* c1231: 가스 밖 = 0 (배수가 1이어도 가스 안을 알게) */
     for (const g of chGases) { const d = Math.hypot(x - g.x, z - g.z); if (d >= g.R || !chGasSp(g, sp)) continue; const m = g.M /* c1175: 가스 안 어디든 똑같이 (겹 없앰) */ /* c1136: 바깥 겹 50% → 67% → 83% → 가운데 100% (전 25 · 50 · 75 · 100) */; if (m > k) k = m; }
     return k;
   }
-  const chGasK = (v) => !chGases.length || !v ? 1 : v.kind === 'obj' ? (v.car ? chGasAt(v.car.x, v.car.z, null) : 1) : v.drone ? chGasAt(v.x, v.z, null) : v.foot ? chGasAt(v.foot.x, v.foot.z, v.space || null) : 1;
-  const chInGas = (v) => chGasK(v) > 1;
+  const chGasRaw = (v) => !chGases.length || !v ? 0 : v.kind === 'obj' ? (v.car ? chGasAt(v.car.x, v.car.z, null) : 0) : v.drone ? chGasAt(v.x, v.z, null) : v.foot ? chGasAt(v.foot.x, v.foot.z, v.space || null) : 0;
+  const chGasK = (v) => Math.max(1, chGasRaw(v));
+  const chInGas = (v) => chGasRaw(v) > 0;
   function chGasWisp(x, z, top) {              // 피어오르는 가스 한 줌 (top = 몸 위로 옅게)
     const f = puff(x, 0.25, z, CH_GAS_COL[Math.floor(Math.random() * 3)], rand(0.8, 1.2), rand(2.0, 2.9), rand(1.3, 1.9), rand(-0.3, 0.3), rand(0.12, 0.35), rand(-0.3, 0.3), top ? rand(0.1, 0.16) : rand(0.3, 0.42));
     f.s.renderOrder = top ? 4.5 : -0.43; return f;
@@ -8770,6 +8772,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (chGasConfP() > 0 && (g.cf -= dt) <= 0) { g.cf += 2; chGasConf(g); }
     }
     if (chConfL.length) chConfTick(dt);
+    const hl = chGases.length ? chGasHeal() : 0;   // c1231: 힐링 — 가스 안의 나 · 동료
+    if (hl > 0) for (const z of bodies) if (isZombie(z) && z.hp > 0 && z.hp < z.maxHp && chInGas(z)) z.hp = Math.min(z.maxHp, z.hp + z.maxHp * hl * dt);
   }
   function chGasClear() {                      // 새 판
     for (const g of chGases) chGasDrop(g); chGases.length = 0;
@@ -8784,8 +8788,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   // ── 신화: 혼란 — 가스 안의 적이 확률(5 → 20%)로 제 편을 친다. 뿌릴 때 한 번 + 2초마다 · 가스를 벗어나면 바로 풀린다 (다시 들어오면 또 판정) · 현금에 홀린 적 · 보스 · 터렛은 안 걸린다
   const chConfLive = (t) => t.kind === 'citizen' && t.hp > 0 && t.state !== 'held' && !t.sleep && bodies.includes(t);
   function chConfCan(c) {
-    if (c.drone) return !c.dead && !c.conf && !c.mad && !c.ride && !c.cvy && !(c.lureT > 0);
-    return c.kind === 'citizen' && !c.conf && c.maxHp > 0 && (c.hp > 0 || !!c.police) && !c.bBoss && !c.turret && !c.gtCar && !c.fixed && !c.sleep && c.state !== 'held' && c.state !== 'lured' && !c.lureAlert && !(c.madIn > 0);
+    if (c.drone) return false;   // c1231: 혼란은 생명체만 (기계류 안 걸림)
+    return c.kind === 'citizen' && !c.robot && !c.conf && c.maxHp > 0 && (c.hp > 0 || !!c.police) && !c.bBoss && !c.turret && !c.gtCar && !c.fixed && !c.sleep && c.state !== 'held' && c.state !== 'lured' && !c.lureAlert && !(c.madIn > 0);
   }
   function chGasConf(g) {                      // 가스 안의 적마다 따로 굴린다
     const p = chGasConfP(); if (!p) return;
@@ -9498,7 +9502,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   // ── c25 · c27: 레벨업 = 도구·장비 14종 가운데 랜덤 3장 중 하나를 고른다 — 없는 것이면 새로 얻고, 가진 것이면 강화 +1 ──
   const CH_SHORT = {                          // 카드 한 줄에 쓰는 짧은 수치 — [이름표, n단계 값]
-    gas: ['피해', (n) => `×${chEuF(chGasM(n))} · ${chEuF(chGasDur(n))}초`],   /* c1206: 배수도 판 안에서 큰다 */   /* c1088 */ fury: ['속도', (n) => `×${chEuF(chFuryK(n))} · ${chEuF(chFuryDur(n))}초`],   /* c1018 */ bomb: ['범위', (n) => `${chEuF(2.5 + 0.25 * n + 0.085 * chTrait('bomb'))}칸`], mutate: ['변이', (n) => `${chEuF(chMutT10(n))}초`], taser: ['', (n) => `${chEuF(1 + 0.5 * n)}명`], awaken: ['최대', (n) => `${chEuF(chMutT10(n))}초`], cash: ['거리', (n) => `${(chCashR(n)).toFixed(1)}칸 · ${chEuF(3 + 0.3 * Math.min(10, n) + 0.6 * chEu('cash_str'))}초`],   /* c673: 판 안에서 크는 한 가지만 */
+    gas: ['보호', (n) => `${chEuF(chGasRed(n) * 100)}% · ${chEuF(chGasR(n, SIGHT))}칸`],   /* c1231 */   /* c1206: 배수도 판 안에서 큰다 */   /* c1088 */ fury: ['속도', (n) => `×${chEuF(chFuryK(n))} · ${chEuF(chFuryDur(n))}초`],   /* c1018 */ bomb: ['범위', (n) => `${chEuF(2.5 + 0.25 * n + 0.085 * chTrait('bomb'))}칸`], mutate: ['변이', (n) => `${chEuF(chMutT10(n))}초`], taser: ['', (n) => `${chEuF(1 + 0.5 * n)}명`], awaken: ['최대', (n) => `${chEuF(chMutT10(n))}초`], cash: ['거리', (n) => `${(chCashR(n)).toFixed(1)}칸 · ${chEuF(3 + 0.3 * Math.min(10, n) + 0.6 * chEu('cash_str'))}초`],   /* c673: 판 안에서 크는 한 가지만 */
     book: ['쿨타임', (n) => `-${5 + 9 * n}%`], bag: ['무기', (n) => `${Math.min(5, 2 + n)}칸`], rage: ['공속', (n) => `+${chEuF(10 + 18 * n)}%`], crowbar: ['건물', (n) => `+${chEuF(15 + 27 * n)}%`], absorb: ['흡수', (n) => `${2 + 2.5 * n}`], vest: ['총격', (n) => `-${10 * (1 + n)}%`]   /* c278: 카드는 총격만 (밀림은 설명 칸에) */,
     shoes: ['이동', (n) => `+${chEuF(5 + 9 * n)}%`], parasite: ['확률', (n) => `${chEuF(20 + 6 * n)}%`], teeth: ['감염', (n) => `${Math.round(100 + 100 / 6 * (1 + n))}%`], acid: ['확률', (n) => `${30 + 10 * n}%`], acidp: ['도트', (n) => `+${1 + n}`], linger: ['지속', (n) => `+${chEuF(5 + 9 * n)}%`],   /* c420 */   /* c224 */ catalyst: ['변이', (n) => `+${chEuF(5 + 9 * n)}%`], blood: ['체력', (n) => `+${chEuF(12 + 17.6 * n)}%`], revive: { get 0() { return chHas('revive') ? '좀비' : '쿨타임'; }, 1: (n) => { const L = Math.round(n * 6 / 5); return chHas('revive') ? `${L >= 1 ? L + 2 : 0}마리` : '2분'; } },   /* c1009: 쿨타임 고정 — 강화는 좀비 수 (새 카드 '쿨타임 50초' · 강화 카드 '좀비 0마리 → 3마리') */
   };
@@ -9526,14 +9530,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       acid: ['동료가 죽으면서 폭발', '동료들이 전사할 때 폭발하며 산성피를 뿌립니다.', '동료들이 죽을 때 폭파하며 데미지를 입히고, 산성피에 묻은 적은 지속 데미지를 입습니다.', (n) => `터질 확률 ${chEuF(30 + 10 * (n))}% · 폭파 데미지 ${Math.round(3 + 7 * (n) / 5) * HPK}`],
       acidp: ['산성 도트 데미지 증가', '산성 피해를 입은 적이 더 강한 지속 데미지를 입습니다.', '산성 폭발과 산성 자폭 스위치가 주는 지속 피해가 강해집니다.', (n) => `산성 도트 +${chEuF(1 + (n))}`],
       parasite: ['감염 시 작은 좀비 추가', '인간이 좀비가 될 때 20% 확률로 작은 좀비가 만들어집니다.', '인간이 좀비가 될 때 20% 확률로 작은 좀비가 만들어집니다. 작은 좀비는 3분의 1의 능력치를 가집니다.', (n) => `확률 ${chEuF(20 + 6 * (n))}%`],
-      linger: ['지속 시간 증가', '테이저건, 현금, 부패가스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', '테이저건, 현금, 부패가스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', (n) => `감전·산성·유혹·가스 시간 +${chEuF(5 + 9 * (n))}%`],
+      linger: ['지속 시간 증가', '테이저건, 현금, 재생가스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', '테이저건, 현금, 재생가스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', (n) => `감전·산성·유혹·가스 시간 +${chEuF(5 + 9 * (n))}%`],
       cash: ['적들의 정신을 흔듭니다.', '인간들이 돈에 현혹되어 달려듭니다.', '인간들이 돈에 현혹되어 달려듭니다. 훈련된 인간은 유혹에 강합니다.', (n) => `알아채는 거리 ${chEuF(chCashR(Math.min(10, n)))}칸 · 유혹 ${chEuF(3 + 0.3 * Math.min(10, n) + 0.6 * chEu('cash_str'))}초`],
       taser: ['적을 감전시킵니다.', '대상을 일정시간 감전시켜 못 움직이게 합니다.', '대상을 일정시간 감전시켜 못 움직이게 합니다. 장탄 3발.', (n) => `${chEuF(1 + 0.5 * Math.round(Math.min(10, n)))}명 감전` /* c1108: 효과와 같이 0.5명 단위 */],
       bomb: ['동료 하나가 자폭합니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', (n) => `폭발 범위 ${chEuF(2.5 + 0.25 * Math.min(10, n) + 0.085 * chTrait('bomb'))}칸 · 산성 ${chEuF(4 + 0.6 * Math.min(10, n))}초`],   /* c1111 */
       awaken: ['내가 변이합니다.', '충전한 시간만큼 내가 변이하며 체력을 회복합니다. 가득 충전하는데 40초가 걸립니다.', '충전한 시간만큼 내가 변이하며 체력을 회복합니다. 가득 충전하는데 40초가 걸립니다.', (n) => `최대 변이 시간 ${chEuF(chMutT10(n))}초`],
       mutate: ['동료 하나를 변이시킵니다.', '동료 하나가 일정 시간 변이합니다.', '동료 하나가 일정 시간 변이합니다.', (n) => `변이 시간 ${chEuF(chMutT10(n))}초`],
       fury: ['내가 분노합니다.', '잠시 동안 나의 모든 속도가 빨라집니다.', '잠시 동안 나의 모든 속도가 빨라집니다.', (n) => `공격·이동 속도 ×${chEuF(chFuryK(n))} · ${chEuF(chFuryDur(n))}초`   /* c1022: 판 안에서 크는 것만 (지속 · 쿨타임은 기본 수치 칸) */],   /* c1018 */
-      gas: ['부패가스를 뿌립니다.', '가스 안의 적들이 더 많은 피해를 입습니다.', '내가 선 자리에 가스가 퍼집니다. 가스 안의 적은 어디에 있든 때리는 공격에 똑같이 더 큰 피해를 입습니다. 산성 · 폭발 · 감전 피해는 그대로입니다.', (n) => `적이 받는 피해 ×${chEuF(chGasM(n))} · 지속 ${chEuF(chGasDur(n))}초`]   /* c1206: 배수도 판 안에서 큰다 (한 줄에 들어가게 '가스' 뺌) */,   /* c1088 */
+      gas: ['재생가스를 뿌립니다.', '가스 안의 나와 동료들이 피해를 덜 받습니다.', '내가 선 자리에 가스가 퍼집니다. 가스 안의 나와 동료들은 받는 피해가 줄어듭니다. 강화하면 더 많이 줄고 가스가 더 넓게 퍼집니다.', (n) => `받는 피해 ${chEuF(chGasRed(n) * 100)}% ↓ · 범위 ${chEuF(chGasR(n, SIGHT))}칸`] /* c1231 */   /* c1206: 배수도 판 안에서 큰다 (한 줄에 들어가게 '가스' 뺌) */,   /* c1088 */
     };
     for (const k of Object.keys(T)) { const [c, g, d, v] = T[k]; CH_BRIEF[k] = c; ITEM_TEXT[k] = [g]; if (typeof d === 'function') Object.defineProperty(CH_DETAIL, k, { get: d, configurable: true, enumerable: true }); else CH_DETAIL[k] = d; CH_STAT[k] = ITEM[k] && ITEM[k].passive && typeof v === 'function' ? (n) => chHalfTxt(v(n)) : v; }   /* c791 */
     for (const k of ['taser', 'cash', 'bomb', 'mutate', 'awaken', 'fury', 'gas']) { const f = CH_STAT[k]; if (typeof f === 'function') CH_STAT[k] = (n) => f(Math.min(10, n * 10 / 8)); }   /* c1108: 무기 설명 — 8단계를 10단계 값으로 */
@@ -10757,7 +10761,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const p = teamSpot(seg), h = Math.atan2(me.foot.z - p.z, me.foot.x - p.x);
     addCar(p.x, p.z, h, null, 0, ['tank']);
     const car = cars[cars.length - 1], K = car.g.children;
-    car.squad = null; car.tank = true; car.state = 'tank'; car.kw = CH_TK_K; car.kl = CH_TK_KL; car.massK = 4; car.hpK = 10 * 0.95 * 3 * 0.9 * 1.5 * 0.9 * 1.1 * 0.95 * 0.75; if (CHAPTER && kind === 'gtruck') { car.gt = true; car.massK = 1; car.hpK *= 0.6 /* c1154: 2대라 체력 60% */ * 0.8 * 0.8 * 0.75 * 0.85 * 0.8 * 0.8   /* c632: 20% 더 */ * 1.2 /* c1129: 건트럭 체력 20% ↑ */ * (2 / 3) /* c1204: 건트럭 체력 3분의 1 줄임 */; car.kw = CH_TK_K * 0.8 * 0.9 * 0.75; car.kl = CH_TK_KL * 0.8 * 0.9 * 0.75 /* c1205: 덩치 · 충돌 4분의 1 ↓ */ /* c1129: 덩치 · 충돌 10% ↓ */; car.tint0 = CH_GT_COL; }   /* c617: 건트럭 — 체력 · 크기 = 불도저의 80% · 미는 힘 = 불도저의 절반 */ else if (CHAPTER && kind === 'tank') { car.dzl = true; car.massK = 3 /* c1193: 장갑차 미는 힘 3 */; car.hpK *= 0.8 * 0.8 * 0.75 * 0.85 * 2 * (12000 / 20323.0826) /* c753: 체력 12000 */ * 0.95 /* c965: 5% ↓ */ * (4500 / 5787.772390004061) /* c1217: 장갑차 = 불도저 2배 (9000) */ * 1.15 /* c1225: 15% ↑ */; }   /* c494 */ else if (CHAPTER) { car.dozer = true; car.massK = 2;   /* c492: 불도저 무게 반 (40 → 20) */ car.hpK *= 0.8 * 0.8 * 0.75 * 0.85 * 1.05 * 0.9 * 0.8 * (6000 / 7682.125) * 0.95 /* c965: 5% ↓ */ * (4500 / 5787.772390004061) /* c1217: 불도저 1대 4500 */ * 1.15 /* c1225: 15% ↑ */   /* c752: 체력 6000 · c751: 20% 더 · c711: 10% 깎음 */   /* c638: 5% */   /* c491: 15% 더 · c490: 25% 더 */; car.tint0 = 0xd9a21b; }   /* c454: 체력 20% 더 깎음 */   /* c438: 목표 표시가 풀려도 노랑 */   /* c436: 첫 보스 = 불도저 (체력 80%) */   /* c255: 4분의 1 줄임 */   /* c245 */   /* c230: 10% 줄임 · c232: 10% 올림 */   /* c222: 50% 올림 */   /* c185: 10% 줄임 */   /* c183: 3배 */   /* c153 */
+    car.squad = null; car.tank = true; car.state = 'tank'; car.kw = CH_TK_K; car.kl = CH_TK_KL; car.massK = 4; car.hpK = 10 * 0.95 * 3 * 0.9 * 1.5 * 0.9 * 1.1 * 0.95 * 0.75; if (CHAPTER && kind === 'gtruck') { car.gt = true; car.massK = 1; car.hpK *= 0.6 /* c1154: 2대라 체력 60% */ * 0.8 * 0.8 * 0.75 * 0.85 * 0.8 * 0.8   /* c632: 20% 더 */ * 1.2 /* c1129: 건트럭 체력 20% ↑ */ * (2 / 3) /* c1204: 건트럭 체력 3분의 1 줄임 */; car.kw = CH_TK_K * 0.8 * 0.9 * 0.75; car.kl = CH_TK_KL * 0.8 * 0.9 * 0.75 /* c1205: 덩치 · 충돌 4분의 1 ↓ */ /* c1129: 덩치 · 충돌 10% ↓ */; car.tint0 = CH_GT_COL; }   /* c617: 건트럭 — 체력 · 크기 = 불도저의 80% · 미는 힘 = 불도저의 절반 */ else if (CHAPTER && kind === 'tank') { car.dzl = true; car.massK = 3 /* c1193: 장갑차 미는 힘 3 */; car.hpK *= 0.8 * 0.8 * 0.75 * 0.85 * 2 * (12000 / 20323.0826) /* c753: 체력 12000 */ * 0.95 /* c965: 5% ↓ */ * (4500 / 5787.772390004061) /* c1217: 장갑차 = 불도저 2배 (9000) */ * 1.15 /* c1225: 15% ↑ */ * 1.35 /* c1231: 35% ↑ */; }   /* c494 */ else if (CHAPTER) { car.dozer = true; car.massK = 2;   /* c492: 불도저 무게 반 (40 → 20) */ car.hpK *= 0.8 * 0.8 * 0.75 * 0.85 * 1.05 * 0.9 * 0.8 * (6000 / 7682.125) * 0.95 /* c965: 5% ↓ */ * (4500 / 5787.772390004061) /* c1217: 불도저 1대 4500 */ * 1.15 /* c1225: 15% ↑ */ * 1.35 /* c1231: 35% ↑ */   /* c752: 체력 6000 · c751: 20% 더 · c711: 10% 깎음 */   /* c638: 5% */   /* c491: 15% 더 · c490: 25% 더 */; car.tint0 = 0xd9a21b; }   /* c454: 체력 20% 더 깎음 */   /* c438: 목표 표시가 풀려도 노랑 */   /* c436: 첫 보스 = 불도저 (체력 80%) */   /* c255: 4분의 1 줄임 */   /* c245 */   /* c230: 10% 줄임 · c232: 10% 올림 */   /* c222: 50% 올림 */   /* c185: 10% 줄임 */   /* c183: 3배 */   /* c153 */
     car.g.scale.set(CH_TK_K * (car.gt ? 0.8 * 0.9 * 0.75 /* c1205: 그림도 4분의 1 ↓ */ : 1), 1, CH_TK_K * (car.gt ? 0.8 * 0.9 * 0.75 /* c1205: 그림도 4분의 1 ↓ */ : 1));   /* c1129 */
     K[0].material.color.setHex(car.gt ? CH_GT_COL : 0x4a412a); K[0].geometry = (() => { const L = CAR_L * 0.78 * 0.85, W = CAR_W, c = 0.16, s = new THREE.Shape(); s.moveTo(-L / 2 + c, -W / 2); s.lineTo(L / 2 - c, -W / 2); s.lineTo(L / 2, -W / 2 + c); s.lineTo(L / 2, W / 2 - c); s.lineTo(L / 2 - c, W / 2); s.lineTo(-L / 2 + c, W / 2); s.lineTo(-L / 2, W / 2 - c); s.lineTo(-L / 2, -W / 2 + c); s.closePath(); return new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2); })();   /* c179: 모서리를 깎은 팔각형 */ K[1].visible = K[2].visible = K[3].visible = false;
     const tur = new THREE.Mesh(new THREE.CircleGeometry(0.27, 20).rotateX(-Math.PI / 2), carMat(0x2b2516)); tur.position.y = 0.002; tur.renderOrder = -0.44;
@@ -11332,6 +11336,21 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       f.s.renderOrder = -0.4;
     }
   }
+  function chTankBreath(car, dt) {             // c1231: 숨 고르기 — 푹 · 푹 증기를 뿜고 · 덜컹 · 부르르 (보이기만)
+    const fx = Math.cos(car.h), fz = Math.sin(car.h), rx = -fz, rz = fx, hl = CAR_L * CH_TK_KL / 2, hw = CAR_W * CH_TK_K / 2;
+    car.brT = (car.brT || 0) + dt;
+    if ((car.brP = (car.brP ?? 0.2) - dt) <= 0) {   // 푸시 — 양옆 · 뒤로 증기 한 번 크게, 몸이 덜컹
+      car.brP = rand(0.9, 1.3); car.brK = 1;
+      for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) { const sp = rand(2.5, 4.5), vx = (rx * sd - fx * 0.3) * sp + rand(-0.4, 0.4), vz = (rz * sd - fz * 0.3) * sp + rand(-0.4, 0.4); const f = puff(car.x + rx * sd * hw * 0.9 - fx * hl * 0.4, 0.45, car.z + rz * sd * hw * 0.9 - fz * hl * 0.4, i % 2 ? 0xf4f1ea : 0xd9d5cc, rand(0.5, 0.7), rand(2.4, 3.4), rand(0.5, 0.75), vx, rand(0.5, 1.2), vz, 0.9, i * 0.02); f.s.renderOrder = 5.5; }
+      const bx = car.x - fx * hl * 0.85, bz = car.z - fz * hl * 0.85;
+      for (let i = 0; i < 4; i++) { const f = puff(bx + rand(-0.2, 0.2), 0.8, bz + rand(-0.2, 0.2), Math.random() < 0.7 ? 0xf2efe6 : 0xc9c4b8, rand(0.5, 0.65), rand(2.6, 3.6), rand(0.8, 1.1), -fx * rand(1, 2) + rand(-0.4, 0.4), rand(1.8, 2.8), -fz * rand(1, 2) + rand(-0.4, 0.4), 0.9, i * 0.04); f.s.renderOrder = 5.5; }
+      dust(bx, bz, 5, 1.2);
+    }
+    car.brK = Math.max(0, (car.brK || 0) - dt * 2.2);   // 덜컹 → 잦아드는 부르르
+    const a = 0.025 + 0.06 * car.brK, w = car.brT * 47;
+    car.brJx = (Math.sin(w) * fx + Math.sin(w * 1.37) * rx) * a; car.brJz = (Math.sin(w) * fz + Math.sin(w * 1.37) * rz) * a;
+    car.brJy = Math.abs(Math.sin(car.brT * 23)) * 0.03 * car.brK; car.brJr = Math.sin(w * 0.83) * 0.012 * (0.4 + car.brK);
+  }
   function chDozerSteam(car, dt) {             // c1124: 불도저 — 스팀펑크 증기. 굴뚝에서 푹 · 푹 · 푹 (돌진 때 빠르고 굵게) · 돌진 시작에 양옆으로 증기 분사
     const ph = car.tkPh, fx = Math.cos(car.h), fz = Math.sin(car.h), rx = -fz, rz = fx, hl = CAR_L * CH_TK_KL / 2;
     if (ph === 'dash' && car.dzPh !== 'dash') {   // 돌진 시작 — 양옆 증기 분사 + 바닥 먼지
@@ -11407,6 +11426,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (q > CAR_L * CH_TK_KL / 2 + 0.6) { car.vx = dx / q * spd; car.vz = dz / q * spd; car.tkV = spd; } else { car.vx = car.vz = 0; car.tkV = 0; }
       return;
     }
+    if (car.tkPh === 'rest') { car.tkPhT -= dt; car.vx = car.vz = 0; car.tkV = 0; car.burstN = 0; car.spOn = false; chTankBreath(car, dt); if (car.tkPhT <= 0) { car.tkPh = null; car.brJx = car.brJz = car.brJr = car.brJy = 0; } return; }   // c1231: 돌진 뒤 숨 고르기 — 서서 증기 · 부르르 (콜라이더는 안 움직인다)
     // 기관포
     car.atkT -= dt;   /* c421: 산성 둔화 없음 */
     if ((car.scanT -= dt) <= 0) { car.scanT = 0.2; car.foe = chTankFoe(car); if (!car.tkSeen) chTankSeen(car); }
@@ -11422,7 +11442,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (car.tkPh === 'dash') {                 // c171 ② 돌진 (방향 고정 · 무리에 안 느려진다 — 걸음마다 속도를 다시 준다)
       car.tkM -= dt * (car.load || 0) / (CH_PUSH * chCarM(car)) * 0.5;   // c172: 앞을 막은 몸 무게만큼 기세가 깎인다
       const V = CAR_SPEED * 1.56 * Math.max(0, car.tkM);   /* c174: 30% 빠르게 */ car.tkPhT -= dt; if (car.tkLX !== undefined) car.tkLeft -= Math.hypot(car.x - car.tkLX, car.z - car.tkLZ); car.tkLX = car.x; car.tkLZ = car.z; car.rev = false; car.h = car.tkDh; car.vx = car.tkDx * V; car.vz = car.tkDz * V; car.tkV = V; car.dashT = Math.max(0, car.tkPhT);
-      if (car.tkLeft <= 0 || car.tkPhT <= -1.05 || car.tkM < 0.08) {   /* c172: 정한 거리(11.3칸)를 다 가거나 기세가 다하면 끝 (막혀 있던 시간은 안 센다 · 최대 3초) */ car.tkPh = null; car.dashT = 0; car.dashAt = rand(2, 3) /* c1193: 불도저 · 장갑차 돌진 뒤 쉬는 시간 2~3초 (c1124: 불도저 1/3 ↓) */; }
+      if (car.tkLeft <= 0 || car.tkPhT <= -1.05 || car.tkM < 0.08) {   /* c172: 정한 거리(11.3칸)를 다 가거나 기세가 다하면 끝 (막혀 있던 시간은 안 센다 · 최대 3초) */ car.tkPh = 'rest'; car.tkPhT = rand(2, 3) * 4 /* c1231: 돌진 뒤 멈춤 4배 (8~12초) — 숨 고르기 */; car.vx = car.vz = 0; car.tkV = 0; car.dashT = 0; car.dashAt = rand(2, 3) /* c1193: 불도저 · 장갑차 돌진 뒤 쉬는 시간 2~3초 (c1124: 불도저 1/3 ↓) */; }
       return;
     }
     if (car.dashAt <= 0 && car.rubBack <= 0) {
@@ -13856,7 +13876,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     else R.push([k === 'taser' || k === 'mutate' ? '쿨타임 (한 발)' : '쿨타임', s(itemReload(k))]);
     if (k === 'taser' || k === 'mutate') R.push(['장탄', itemMax(k) + '발']);
     if (k === 'fury') { R.push(['지속', s(chFuryDur())]); if (E('fury_ls')) R.push(['흡혈', '한 대마다 최대 체력의 ' + P('fury_ls', 0.5, 2) + '%']); if (E('fury_crit')) R.push(['치명타', P('fury_crit', 5, 20) + '% · 피해 2배']); }
-    if (k === 'gas') { R.push(['범위', chEuF(chGasR()) + '칸']); if (E('gas_dmg')) R.push(['보호', '나 · 동료가 받는 피해 ÷' + chEuF(chGasProt())]);   /* c1206: 피해 배수는 판 안 강화 줄로 */ if (E('gas_conf')) R.push(['혼란', P('gas_conf', 5, 20) + '%']); if (E('gas_rot')) R.push(['부패 좀비', P('gas_rot', 5, 20) + '%']); }   // c1088
+    if (k === 'gas') { R.push(['범위', chEuF(chGasR()) + '칸'], ['보호', chEuF(chGasRed() * 100) + '%'], ['지속', chEuF(chGasDur()) + '초']); if (E('gas_dmg')) R.push(['힐링', '초당 ' + chEuF(chGasHeal() * 100) + '%']); if (E('gas_conf')) R.push(['피해 증가', '×' + chEuF(chGasM())]); if (E('gas_rot')) R.push(['혼란', P('gas_rot', 5, 20) + '%']); } if (false) {   /* c1231 */   /* c1206: 피해 배수는 판 안 강화 줄로 */ if (E('gas_conf')) R.push(['혼란', P('gas_conf', 5, 20) + '%']); if (E('gas_rot')) R.push(['부패 좀비', P('gas_rot', 5, 20) + '%']); }   // c1088
     if (k === 'taser') { R.push(['감전', s(2 + 0.3 * E('taser_dur'))]); if (E('taser_aoe')) R.push(['방전', '범위 ' + chEuF(1 + 2 * (E('taser_aoe') - 1) / 9) + '칸']); if (E('taser_mal')) R.push(['오작동', Math.round(10 + 20 * (E('taser_mal') - 1) / 9) + '%']); if (E('taser_fol')) R.push(['오작동 유지', Math.round(30 + 90 * (E('taser_fol') - 1) / 9) + '초 따라옴']); }
     if (k === 'cash') { if (E('cash_str')) R.push(['추가 유혹', '+' + s(0.6 * E('cash_str'))]); if (E('cash_mach')) R.push(['기계 유혹', Math.round(30 + 70 * (E('cash_mach') - 1) / 9) + '%']); if (E('cash_spd')) R.push(['광적인 집착', '달려오는 속도 +' + 20 * E('cash_spd') + '%']); if (E('cash_boss')) R.push(['보스 유혹', Math.round(30 + 70 * (E('cash_boss') - 1) / 9) + '%']); }
     if (k === 'bomb') { R.push(['산성', s(4 + 0.6 * Math.min(10, lvW('bomb')))]);   /* c1111 */ if (E('bomb_stk')) R.push(['끈적임', P('bomb_stk', 20, 90) + '% 느려짐']); if (E('bomb_baby')) R.push(['새끼 번식', P('bomb_baby', 20, 50) + '%']); if (E('bomb_heal')) R.push(['포식', '회복 +' + Math.round(100 * chEuNew('bomb_heal', 0.2, 1.0)) + '%']); }
