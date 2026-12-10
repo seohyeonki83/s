@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1242</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1243</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8202,7 +8202,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const all = zombies.filter((z) => z !== me && isZombie(z) && !z.mad);   /* c480 */
     if (!all.length) return false;
     const al = all.filter((z) => !z.mut); if (!al.length) return false;   // c288: 변이 좀비는 자폭하지 않는다   // v521: 변이 좀비는 최후순위 — 일반 동료가 하나도 없을 때만
-    const R = (CHAPTER ? 2.5 /* c1110: 처음 2.5칸 */ : 1.7) + (CHAPTER ? 0.25 /* c1110: 2.5칸 · 끝 5칸 그대로 (c1061: 2칸 · 0.3씩) */ * Math.min(10, lvW('bomb')) : 0.5 * chLvB('bomb')) + 0.085 * chTrait('bomb');   /* c673: 1.7칸 · 0.3칸씩 · 10단계 4.7칸 */   /* c594: 20단계 */   /* c592: 자폭 스위치 폭발력 강화 */   /* c501: 1.7칸 · 0.5칸씩 · ★5 4.2칸 */   /* c483: 2칸 · 1칸씩 · ★5 7칸 */   /* c422 */   /* c139: 1.5칸에서 강화마다 +1칸 */   // c21: 자폭 범위 = 내 덮치는 거리(3.24칸), 강화마다 +20% (2배까지)   // v559: 20% 줄임 (5.4 → 4.32칸) — v556: 1.5배
+    const R = (CHAPTER ? 2.5 /* c1110: 처음 2.5칸 */ : 1.7) + (CHAPTER ? 0.35 /* c1243: 끝 5 → 6칸 (1.2배) */ /* c1110: 2.5칸 · 끝 5칸 그대로 (c1061: 2칸 · 0.3씩) */ * Math.min(10, lvW('bomb')) : 0.5 * chLvB('bomb')) + 0.085 * chTrait('bomb');   /* c673: 1.7칸 · 0.3칸씩 · 10단계 4.7칸 */   /* c594: 20단계 */   /* c592: 자폭 스위치 폭발력 강화 */   /* c501: 1.7칸 · 0.5칸씩 · ★5 4.2칸 */   /* c483: 2칸 · 1칸씩 · ★5 7칸 */   /* c422 */   /* c139: 1.5칸에서 강화마다 +1칸 */   // c21: 자폭 범위 = 내 덮치는 거리(3.24칸), 강화마다 +20% (2배까지)   // v559: 20% 줄임 (5.4 → 4.32칸) — v556: 1.5배
     if (CHAPTER) return chBombPick(al, R);   // c352
     const tier = (c) => CHAPTER ? chTier(c) : c.sniper ? 5 : c.soldier ? 4 : c.police ? 3 : c.attacker ? 2 : c.guard ? 1 : 0;
     let best = null, bT = -1, bN = -1, bD = Infinity, bS = -1, ties = [];
@@ -9416,7 +9416,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return '';   /* c919: 강화제 효과 줄 없앰 */ };
   const chTzNm = (n) => { const v = 1 + 0.5 * Math.round(n);   /* c1108 */ return v % 1 ? `${Math.floor(v)}명 + 1명(절반 시간)` : `${v}명`; };   // 테이저 명수 표시 — 0.5 = 한 명 더, 감전 시간 절반
   const CH_STAT = {                           // c21: 획득창·설명창에 나오는 수치 (n = 강화 단계)
-    bomb: (n) => `터지는 범위 ${chEuF(2.5 + 0.25 * n + 0.085 * chTrait('bomb'))}칸 · 산성 ${chEuF(4 + 0.6 * Math.min(10, n))}초`,   /* c1111 */   /* c673: 판 안에서는 범위만 큰다 (나머지는 강화제 강화 — 아래 chEuTail 줄) */
+    bomb: (n) => `터지는 범위 ${chEuF(2.5 + 0.35 * n /* c1243 */ + 0.085 * chTrait('bomb'))}칸 · 산성 ${chEuF(4 + 0.6 * Math.min(10, n))}초`,   /* c1111 */   /* c673: 판 안에서는 범위만 큰다 (나머지는 강화제 강화 — 아래 chEuTail 줄) */
     mutate: (n) => `변이 ${chEuF(chMutT10(n))}초 · 주사 3개`,   /* c673 */
     taser: (n) => `한 번에 ${chTzNm(n)} · 장탄 3`,   /* c673 */
     awaken: (n) => `최대 사용 시간 ${chEuF(chMutT10(n))}초 · 가득 차는 데 40초`,   /* c673 */
@@ -9540,7 +9540,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       linger: ['지속 시간 증가', '테이저건, 현금, 재생가스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', '테이저건, 현금, 재생가스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', (n) => `감전·산성·유혹·가스 시간 +${chEuF(5 + 9 * (n))}%`],
       cash: ['적들의 정신을 흔듭니다.', '인간들이 돈에 현혹되어 달려듭니다.', '인간들이 돈에 현혹되어 달려듭니다. 훈련된 인간은 유혹에 강합니다.', (n) => `알아채는 거리 ${chEuF(chCashR(Math.min(10, n)))}칸 · 유혹 ${chEuF(3 + 0.3 * Math.min(10, n) + 0.6 * chEu('cash_str'))}초`],
       taser: ['적을 감전시킵니다.', '대상을 일정시간 감전시켜 못 움직이게 합니다.', '대상을 일정시간 감전시켜 못 움직이게 합니다. 장탄 3발.', (n) => `${chEuF(1 + 0.5 * Math.round(Math.min(10, n)))}명 감전` /* c1108: 효과와 같이 0.5명 단위 */],
-      bomb: ['동료 하나가 자폭합니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', (n) => `폭발 범위 ${chEuF(2.5 + 0.25 * Math.min(10, n) + 0.085 * chTrait('bomb'))}칸 · 산성 ${chEuF(4 + 0.6 * Math.min(10, n))}초`],   /* c1111 */
+      bomb: ['동료 하나가 자폭합니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', (n) => `폭발 범위 ${chEuF(2.5 + 0.35 * Math.min(10, n) /* c1243 */ + 0.085 * chTrait('bomb'))}칸 · 산성 ${chEuF(4 + 0.6 * Math.min(10, n))}초`],   /* c1111 */
       awaken: ['내가 변이합니다.', '충전한 시간만큼 내가 변이하며 체력을 회복합니다. 가득 충전하는데 40초가 걸립니다.', '충전한 시간만큼 내가 변이하며 체력을 회복합니다. 가득 충전하는데 40초가 걸립니다.', (n) => `최대 변이 시간 ${chEuF(chMutT10(n))}초`],
       mutate: ['동료 하나를 변이시킵니다.', '동료 하나가 일정 시간 변이합니다.', '동료 하나가 일정 시간 변이합니다.', (n) => `변이 시간 ${chEuF(chMutT10(n))}초`],
       fury: ['내가 분노합니다.', '잠시 동안 나의 모든 속도가 빨라집니다.', '잠시 동안 나의 모든 속도가 빨라집니다.', (n) => `공격·이동 속도 ×${chEuF(chFuryK(n))} · ${chEuF(chFuryDur(n))}초`   /* c1022: 판 안에서 크는 것만 (지속 · 쿨타임은 기본 수치 칸) */],   /* c1018 */
