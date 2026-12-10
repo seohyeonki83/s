@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1241</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1242</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7579,6 +7579,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           mesh.position.set(x, 0.03, z); mesh.rotation.y = Math.random() * Math.PI; mesh.renderOrder = -0.55;
           scene.add(mesh);
           cashes.push({ x, z, space: me.space, mesh, t: CHAPTER ? chLureT() * chLingK() : Math.max(CASH_LIFE, CH_WV('cashT', lv('cash')) + 1.5), who: new Set() });   /* c420: 돈다발 = 유혹 시간(하양 기준)만큼만 있다가 바로 사라진다 */
+          cashes[cashes.length - 1].cx = me.foot.x; cashes[cashes.length - 1].cz = me.foot.z;   /* c1242: 한가운데 = 뿌린 자리 */
           fresh.push(cashes[cashes.length - 1]); if (CHAPTER) chCashThrow(cashes[cashes.length - 1], fresh.length - 1);   // c1088: 펄럭이며 떨어지는 연출
           break;
         }
@@ -7665,6 +7666,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && chBr.cash === 'dia' && c.diaF && c.maxHp > 0 && c.hp > 0 && chDiaFight(c, dt)) return;   // c427: 다이아몬드 — 근접형은 싸우는 중 (원거리는 쏘고 아래로 — 다이아몬드 쪽으로)
     const s = seeCash(c, SIGHT * cashK());
     if (!s) { enterNormal(c); return; }      // 볼 수 있는 돈다발이 없으면 유혹 끝
+    if (CHAPTER && s.k.cx !== undefined && !blocked(c.foot.x, c.foot.z, s.k.cx, s.k.cz)) {   // c1242: 돈다발에서 서지 않고 한가운데까지 — 앞사람에 막혀도 계속 밀고 들어간다 (꽉 뭉친다)
+      c.pickT = 0; const d = Math.hypot(s.k.cx - c.foot.x, s.k.cz - c.foot.z);
+      if (d < 0.1) { c.vel.set(0, 0); return; }
+      const sp = PANIC_SPEED * (c.police ? POLICE_PACE : 1) * (c.guard ? GUARD_PACE : 1) * (c.soft ? CH_SOFT_MOVE : 1) * chCashF();
+      steer(c.vel, toward(c, s.k.cx, s.k.cz, sp * Math.min(1, 0.35 + d)), ACCEL * dt); return;
+    }
     if (s.d < (CHAPTER ? 0.1 /* c1163: 현금 한가운데까지 — 완전히 뭉친다 */ : CASH_GET)) {                    // v237: 돈다발에 닿으면 1.5초 동안 가만히 서서 줍고, 그다음 돈다발이 사라진다
       c.vel.set(0, 0);
       if (!CHAPTER && (c.pickT = (c.pickT || 0) + dt) >= CASH_PICK) { c.pickT = 0; removeCash(s.k); }   // c420: 챕터 — 닿아도 돈다발은 안 사라진다 (그 자리에 서서 유혹 시간이 끝날 때까지)
