@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1261</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1262</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -612,7 +612,7 @@
   //   원래 있던 수치(유혹 · 감전 · 산성 시간 · 미는 힘 · 사거리 · 범위 공격 거리) = 0단계가 기본값, 단계마다 10분의 1씩 (chEuLin)
   //   새로 생기는 능력(기계 유혹 · 오작동 · 끈적임 · 회피) = 1단계가 최저값, 10단계가 최고값 (chEuNew). 모양은 1단계를 찍을 때만 바뀐다
   const chEu = (id) => Math.max(0, Math.min(10, (CH_SV.eu || {})[id] || 0));
-  const chEuCost = (lv) => 10 + 2 * lv;   /* c1082: 단계마다 +2 (10 · 12 · … · 28) */
+  const chEuCost = (lv) => 10 + 3 * lv;   /* c1262: 단계마다 +3 (10 · 13 · … · 37) */   /* c1082: 단계마다 +2 (10 · 12 · … · 28) */
   const chEuSpent = (k) => (CH_EU[k] || []).reduce((s, u) => { let t = 0; for (let l = 0; l < chEu(u.id); l++) t += chEuCost(l); return s + t; }, 0);   /* c1082: 그 무기에 쓴 강화제 (되돌리기) */
   const chEuLin = (id, a, b) => a + (b - a) * chEu(id) / 10;
   const chEuNew = (id, a, b) => { const L = chEu(id); return L ? a + (b - a) * (L - 1) / 9 : 0; };
