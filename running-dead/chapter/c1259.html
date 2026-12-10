@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1258</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1259</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2534,7 +2534,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   // ── c11: 인간(하양) 깔기 + 먼 사람 재우기 ──
   const CH_WAKE = 40;                         // 깨울 사람을 고를 때 쓰는 굵은 격자 한 칸 (칸)
   const CH_SLEEP = 20;                        // c54: 깨어 있던 사람은 좀비가 전부 이만큼 멀어지면 그 자리에 다시 선다 (깨어나는 거리 14보다 넉넉히)
-  function chCanSleep(b) {                    // 지금 다시 서도 되나 — 나와 얽힌 중(싸움·도망·경계·추적·출동)이면 안 된다
+  function chCanSleep(b) { if (b.mopHunt) return false;   /* c1259: 잔당은 안 잔다 */                    // 지금 다시 서도 되나 — 나와 얽힌 중(싸움·도망·경계·추적·출동)이면 안 된다
     return b.state === 'normal' && !b.sfw && !b.tkU && !b.cvy && !(b.police && !b.post) && !b.guardOf && !b.fb && !(b.infect > 0) && !(b.stunT > 0) && !(b.knockT > 0) && !(b.pushT > 0) && !b.lureAlert && !b.goo && !b.marked && !(b.home && b.back && b.goal);   // c59: 자기 건물로 돌아가는 중이면 끝까지 걸어간다 (도중에 서 버리지 않게)
   }
   function chWakeUp(b) {                      // 깨어나는 순간 — 서 있지 않고 바로 돌아다니기 시작한다 (내 눈에 들어올 땐 이미 걷는 중)
@@ -3991,7 +3991,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if ((c.tick -= dt) <= 0) { c.tick += TICK; if (!c.recall) sense(c); }   // v410: 복귀 중인 군인은 적을 무시
 
     wantV.set(0, 0);
-    if (c.state === 'alert') {
+    if (CHAPTER && c.mopHunt && isZombie(me) && c.state !== 'super') {   /* c1259: 잔당 — 경계 · 쉬기 · 순찰 · 지키기보다 먼저 나에게로 (싸움 · 유혹 · 혼란은 위에서 따로) */
+      if (c.state !== 'normal') c.state = 'normal'; toward(c, me.foot.x, me.foot.z, copSpeed(c));
+    } else if (c.state === 'alert') {
       if ((c.timer -= dt) <= 0) { if (charges(c)) enterFight(c, null); else enterPanic(c); }   // 경계가 끝나면 공격형은 패닉 대신 덤빈다
     } else if (c.state === 'panic') {
       if (c.notice > 0) c.notice -= dt;
@@ -10741,7 +10743,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (chSf.bossOut && alive && (chSf.waveT += dt) >= CH_SF_WAVE) { chSf.waveT -= CH_SF_WAVE; chSf.wn = (chSf.wn || 0) + 1; teamWait.push({ comp: CH_DIF === 'e' ? [G_] : CH_DIF === 'h' ? [G_, 'robot'] : [G_, G_] /* c821 */, t: 0, first: false, seg: teamSeg(), tk: true }); }   // 보스가 살아 있는 동안 15초마다 (c821: 쉬움 군인 1 · 보통 군인 2 · 어려움 군인 1 + 사각 1)
       if (chSf.bossOut && !alive && !chSf.won && !chRunOver && chSf.mopT !== undefined && (chSf.mopT -= dt) <= 0) { chSf.mopT = 0; chRunResult(false); }   /* c1003: 잔당 처리 — 못 하면 실패 · c1005: 시계는 아래 확인에서 남은 적이 있을 때만 켠다 */
       if (chSf.bossOut && !chSf.won && (chSf.hk = (chSf.hk || 0) - dt) <= 0) { chSf.hk = 0.5;   /* c1254: 미니맵에 해골로 나오는 적은 무조건 나에게로 (0.5초마다 내 자리) */
-        for (const b of bodies) if (b.kind === 'citizen' && (b.cvy || ((b.tkU || b.disp) && !alive))) { b.mopHunt = true; b.recall = false; b.sleep = false; b.master = null; b.noMaster = true; }
+        for (const b of bodies) if (b.kind === 'citizen' && !b.mad && (b.cvy || ((b.tkU || b.disp || b.dz) && !alive))) { b.mopHunt = true; b.recall = false; b.sleep = false; b.met = true; b.master = null; b.noMaster = true; b.post = null; b.guardOf = null; b.station = false; b.calls.length = 0; b.heading = null; }   /* c1259: 짝 스폰(dz) · 순찰 · 지키기 경찰도 */
         if (!alive) for (const c of cars) if (c.disp && !c.wreck && c.state !== 'parked') { c.calls.length = 0; c.calls.push(new THREE.Vector2(me.foot.x, me.foot.z)); }
       }
       if (chSf.bossOut && !alive && !chSf.won && (chSf.chk -= dt) <= 0) {
