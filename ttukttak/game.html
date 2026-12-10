@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="기세다">
+<meta name="apple-mobile-web-app-title" content="뚝딱 공병대">
 <meta name="theme-color" content="#16201a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>기세다 — 뚝딱공병대</title>
+<title>뚝딱 공병대</title>
 <style>
 html, body { margin: 0; height: 100%; overflow: hidden; background: #16201a; -webkit-text-size-adjust: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; }
@@ -21,7 +21,7 @@ canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; }
 <canvas id="c"></canvas>
 <script>
 const VER = 'g1';
-// 기세다 — 뚝딱공병대: 공병대가 벽과 포탑을 뚝딱 지어 위에서 몰려오는 적을 막는다. 본부(아래)가 무너지면 끝.
+// 뚝딱 공병대: 공병대가 벽과 포탑을 뚝딱 지어 위에서 몰려오는 적을 막는다. 본부(아래)가 무너지면 끝.
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const COLS = 9, ROWS = 13;
 let W, H, DPR, cell, ox, oy, topH, barH;
@@ -44,7 +44,7 @@ const ORDER = ['wall', 'gun', 'cannon'];
 let S;
 function newGame() {
   S = { grid: [], gold: 40, hp: 20, wave: 0, enemies: [], shots: [], fx: [], sel: 'wall', waveOn: false, spawnLeft: 0, spawnT: 0,
-        over: false, t: 0, msg: '', msgT: 0, path: null, best: +(localStorage.getItem('gisaeda-best') || 0) };
+        over: false, t: 0, msg: '', msgT: 0, path: null, best: +(localStorage.getItem('ttukttak-best') || 0) };
   for (let y = 0; y < ROWS; y++) { S.grid.push([]); for (let x = 0; x < COLS; x++) S.grid[y].push(null); }
   S.path = flow();
   say('빈 칸을 눌러 뚝딱! 짓고, 다음 웨이브를 누르세요');
@@ -136,7 +136,7 @@ function hurtB(x, y, n) {
 }
 function end() {
   S.over = true; S.hp = 0;
-  if (S.wave > S.best) { S.best = S.wave; localStorage.setItem('gisaeda-best', S.wave); }
+  if (S.wave > S.best) { S.best = S.wave; localStorage.setItem('ttukttak-best', S.wave); }
 }
 
 function update(dt) {
