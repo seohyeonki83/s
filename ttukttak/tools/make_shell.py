@@ -1,9 +1,9 @@
-"""기세다 — 폰 홈 화면용 껍데기(문지기 index.html · manifest · 아이콘) 만들기.  사용: python3 tools/make_shell.py
+"""뚝딱 공병대 — 폰 홈 화면용 껍데기(문지기 index.html · manifest · 아이콘) 만들기.  사용: python3 tools/make_shell.py
 게임 본체는 app/game.html 하나. 문지기는 켤 때마다 game.html을 새로 받아 온다 (러닝데드 · 더 몬스터와 같은 방식)."""
 import json, pathlib
 from PIL import Image, ImageDraw
 out = pathlib.Path(__file__).resolve().parent.parent / 'app'
-NAME = '기세다'; BG = '#16201a'
+NAME = '뚝딱 공병대'; BG = '#16201a'
 game = (out / 'game.html').read_text(encoding='utf8')
 head = game[:game.index('<title>')] + f'<title>{NAME}</title>\n<style>html, body {{ margin: 0; height: 100%; background: {BG}; }}</style>\n</head>\n<body>'
 (out / 'index.html').write_text(head + """
