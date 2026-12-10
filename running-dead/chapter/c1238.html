@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1237</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1238</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -885,7 +885,7 @@
 #outg .swp td{padding:11px 2px;text-align:center;border-bottom:1px solid #232c3a}#outg .swp td.k{text-align:left;font:800 14px system-ui;color:#cfd8e4;white-space:nowrap}#outg .swp td.k svg,#outg .swp td.k .ei{display:inline-flex;vertical-align:-3px;margin-right:4px}
 #outg .swp th.on,#outg .swp td.on{background:rgba(95,168,255,.14)}#outg .swp th.on{border-radius:10px 10px 0 0;color:#cfe0ff}#outg .swp th.on small{color:#7fc0ff}
 #outg .swp ul{margin:14px 0 4px;padding:0 0 0 18px;font:700 13px/1.5 system-ui;color:#aab6c6}#outg .swp li{margin:3px 0}#outg .swp .ei6{display:inline-flex;gap:2px;vertical-align:-3px;margin-left:5px}
-#outg .swp .cl{margin-top:14px;height:48px;border:0;border-radius:14px;background:#2a3340;color:#fff;font:900 17px system-ui}
+#outg .swp .cl{margin-top:14px;height:48px;border:0;border-radius:14px;background:#2a3340;color:#fff;font:900 17px system-ui}#outg .swp .sq{font:800 13px system-ui;color:#8fa0b8;margin:2px 0 6px}#outg .swp .sqr{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;padding:10px 8px;border-radius:12px;background:#1d2532;font:900 18px system-ui;color:#fff;margin-bottom:12px}#outg .swp .sqr span{display:inline-flex;align-items:center;gap:5px}#outg .swp .sqr small{font:800 12px system-ui;color:#8fa0b8}#outg .swp .sqr.use{color:#ffb4a8}#outg .swp .b2{display:flex;gap:8px;margin-top:4px}#outg .swp .b2 button{flex:1;height:48px;border:0;border-radius:14px;font:900 17px system-ui;color:#fff;background:#2a3340}#outg .swp .b2 .ok{background:#2f7bea}
 #outg .swp .rg{display:flex;align-items:center;justify-content:center;gap:8px;font:900 26px system-ui;color:#fff;margin:4px 0 12px}
 #outg .swp .re{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#outg .swp .re span{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 0;border-radius:12px;background:#1d2532;font:900 17px system-ui;color:#fff}
 #outg .top .gp.enw{position:relative;gap:4px}#outg .top .gp.enw .ent{position:absolute;left:0;right:0;top:100%;margin-top:3px;text-align:center;font:800 10px system-ui;color:#ffd34d;text-shadow:0 1px 2px #000}
@@ -1175,6 +1175,17 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         `<tr><td class="k">${CH_GENE_I(16)}유전자</td>${C.map((q) => `<td${on(q)}>${chSwRw(selD, q).g}</td>`).join('')}</tr>` +
         `<tr><td class="k"><span class="ei">${chEnhImg('taser', 16)}</span>강화제</td>${C.map((q) => `<td${on(q)}>${chSwRw(selD, q).e}</td>`).join('')}</tr></table>` +
         `<ul><li>서브 미션을 깨면 보상 +25%</li><li>강화제 ${CH_EU_TABS.length}종을 골고루 나눠줍니다<span class="ei6">${CH_EU_TABS.map((k) => chEnhImg(k, 22)).join('')}</span></li></ul>`); };
+    const swAsk = () => {   /* c1238: 소탕 확인창 — 얻는 것 · 쓰는 것을 보여 주고 [소탕하기]를 눌러야 소탕 */
+      const key = selN + selD; if (!cleared(key) || chEn() < CH_EN_SW) return;
+      const p = chSwPct(key), r0 = chSwRw(selD, p), Sh = CH_SV.shop, pz = !!(Sh && Sh.pass), r = pz ? { g: Math.round(r0.g * 1.5), e: Math.round(r0.e * 1.5) } : r0;
+      const gemOk = pz && (!Sh.pg || Sh.pg.d !== new Date().toDateString() || Sh.pg.n < CH_PASS_N);
+      const o = document.createElement('div'); o.className = 'swp';
+      o.innerHTML = `<div class="bx"><div class="t">소탕할까요?</div><div class="s">스테이지 ${selN} · ${CH_DIF_NM[selD]}</div>` +
+        `<div class="sq">얻는 것${pz ? ' (프리미엄 패스 +50%)' : ''}</div><div class="sqr"><span>${CH_GENE_I(20)}+${r.g}</span><span><span class="ei6">${CH_EU_TABS.map((k) => chEnhImg(k, 18)).join('')}</span>+${r.e}</span>${gemOk ? `<span>${CH_GEM_I(20)}+${CH_PASS_GEM}</span>` : ''}</div>` +
+        `<div class="sq">쓰는 것</div><div class="sqr use"><span>${CH_EN_I(20)}-${CH_EN_SW}</span><small>남은 에너지 ${chEn()} → ${chEn() - CH_EN_SW}</small></div>` +
+        `<div class="b2"><button class="no">취소</button><button class="ok">소탕하기</button></div></div>`;
+      o.onclick = (e) => { if (e.target === o || e.target.closest('.no')) { o.remove(); return; } if (e.target.closest('.ok')) { o.remove(); chSweep(); } };
+      ov.appendChild(o); const bx = o.querySelector('.bx'); if (bx.animate) bx.animate([{ transform: 'scale(.85)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 160, easing: 'cubic-bezier(.2,1.4,.4,1)' }); };
     const chSweep = () => {   /* c1041: 소탕 — 판 없이 보상만 */
       const key = selN + selD; if (!cleared(key) || chEn() < CH_EN_SW) return; const p = chSwPct(key), r0 = chSwRw(selD, p), pz = !!(CH_SV.shop && CH_SV.shop.pass), r = pz ? { g: Math.round(r0.g * 1.5), e: Math.round(r0.e * 1.5) } : r0 /* c1076: 프리미엄 패스 +50% */, K = CH_EU_TABS.slice(), got = {};
       for (const k of K) got[k] = Math.floor(r.e / K.length); for (let i = K.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [K[i], K[j]] = [K[j], K[i]]; } for (let i = 0; i < r.e % K.length; i++) got[K[i]]++;
@@ -1183,7 +1194,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       swPop(`<div class="t">소탕 완료!</div><div class="s">스테이지 ${selN} · ${CH_DIF_NM[selD]}</div><div class="rg">${CH_GENE_I(22)}<b>+${r.g}</b>${pg ? `<span style="margin-left:14px;display:inline-flex;align-items:center;gap:4px">${CH_GEM_I(22)}<b>+${pg}</b></span>` : ''}</div><div class="re">${CH_EU_TABS.map((k) => `<span>${chEnhImg(k, 30)}<b>+${got[k]}</b></span>`).join('')}</div>`);
       for (const s of ov.querySelectorAll('.swp .re span, .swp .rg')) if (s.animate) s.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: 0.7 }, { transform: 'scale(1)' }], { duration: 320, delay: 80, fill: 'backwards', easing: 'ease-out' }); };
     const stagePanel = () => { const P = ov.querySelector('.pn'); if (!P) return; P.innerHTML = `<div class="sh">${stageHtml(selN, selD)}</div>`; P.scrollTop = 0; fitMap();
-      P.onclick = (e) => { const b = e.target.closest('button'); if (b && b.dataset.swi) { swInfo(); return; } if (b && !b.disabled && b.dataset.sw) { chSweep(); return; } if (!b || b.disabled || !b.dataset.go) return;
+      P.onclick = (e) => { const b = e.target.closest('button'); if (b && b.dataset.swi) { swInfo(); return; } if (b && !b.disabled && b.dataset.sw) { swAsk(); /* c1238: 확인창부터 */ return; } if (!b || b.disabled || !b.dataset.go) return;
         if (b.dataset.go === 't') { ov.remove(); tut(); return; }
         CH_UPK.hp = 1 + CH_UP_K * chUpLv('hp'); CH_UPK.ahp = 1 + CH_UP_K * chUpLv('ahp'); CH_UPK.atk = 1 + CH_UP_K * chUpLv('atk');   /* c592 */ if (chEn() < CH_EN_RUN) return; CH_SV.en -= CH_EN_RUN; /* c1053 */ CH_SV.last = selN + selD; chSave();   /* c678: 마지막에 한 곳 — 다음에 지도를 열면 여기부터 */ ov.remove(); go(selN, selD); };
       { const F = ov.querySelector('.gof'), g = P.querySelector('.gor') || P.querySelector('.go'); if (F) { F.innerHTML = ''; if (g) F.appendChild(g); F.onclick = P.onclick; } } };   /* c689: 시작하기 = 지도 위에 떠 있는 버튼 */
