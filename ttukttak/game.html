@@ -7,270 +7,186 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="뚝딱 공병대">
-<meta name="theme-color" content="#16201a">
+<meta name="theme-color" content="#1f1f23">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>뚝딱 공병대</title>
 <style>
-html, body { margin: 0; height: 100%; overflow: hidden; background: #16201a; -webkit-text-size-adjust: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; }
+  :root {
+    --joy-fill: rgba(255, 255, 255, 0.16);
+    --joy-ring: rgba(255, 255, 255, 0.7);
+    --knob: rgba(255, 255, 255, 0.92);
+  }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #1f1f23; -webkit-text-size-adjust: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #stage { position: fixed; inset: 0; overflow: hidden; touch-action: none; }
+  #view { display: block; width: 100%; height: 100%; }
+  #joy {   /* 러닝데드와 같다 — 화면 아래 가운데 고정, 화면 아무 데나 누르고 끌면 손잡이가 그 방향으로 */
+    position: absolute; left: 50%; bottom: calc(56px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; width: 124px; height: 124px; margin-left: -62px;
+    border: 2px solid var(--joy-ring); border-radius: 50%; background: var(--joy-fill); pointer-events: none;
+    opacity: 0.55; transition: opacity 0.12s;
+  }
+  #joy.on { opacity: 1; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: var(--knob); }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<script>
-const VER = 'g1';
-// 뚝딱 공병대: 공병대가 벽과 포탑을 뚝딱 지어 위에서 몰려오는 적을 막는다. 본부(아래)가 무너지면 끝.
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-const COLS = 9, ROWS = 13;
-let W, H, DPR, cell, ox, oy, topH, barH;
-function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 3);
-  W = innerWidth; H = innerHeight;
-  cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  topH = 56; barH = 104;
-  cell = Math.floor(Math.min(W / COLS, (H - topH - barH - 12) / ROWS));
-  ox = Math.floor((W - cell * COLS) / 2); oy = topH + Math.floor((H - topH - barH - cell * ROWS) / 2);
-}
-addEventListener('resize', resize); resize();
+<div id="stage">
+  <canvas id="view"></canvas>
+  <div id="joy"><div id="knob"></div></div>
+</div>
+<script type="module">
+  import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
+  const VER = 'g2';
+  // 뚝딱 공병대 — 정사각형 맵 위에 러닝데드 캐릭터 · 이동 그대로
 
-const KINDS = {
-  wall:   { name: '벽',   cost: 4,  hp: 40, time: 0.6, color: '#8a7a62' },
-  gun:    { name: '기관총', cost: 12, hp: 30, time: 1.2, color: '#4f8fd6', range: 2.6, rate: 0.35, dmg: 4 },
-  cannon: { name: '대포',  cost: 25, hp: 40, time: 2.0, color: '#d6814f', range: 3.4, rate: 1.4, dmg: 14, splash: 0.9 },
-};
-const ORDER = ['wall', 'gun', 'cannon'];
-let S;
-function newGame() {
-  S = { grid: [], gold: 40, hp: 20, wave: 0, enemies: [], shots: [], fx: [], sel: 'wall', waveOn: false, spawnLeft: 0, spawnT: 0,
-        over: false, t: 0, msg: '', msgT: 0, path: null, best: +(localStorage.getItem('ttukttak-best') || 0) };
-  for (let y = 0; y < ROWS; y++) { S.grid.push([]); for (let x = 0; x < COLS; x++) S.grid[y].push(null); }
-  S.path = flow();
-  say('빈 칸을 눌러 뚝딱! 짓고, 다음 웨이브를 누르세요');
-}
-function say(m) { S.msg = m; S.msgT = 3; }
-const HQX = Math.floor(COLS / 2), HQY = ROWS - 1;
-function blocked(x, y, g) { const b = (g || S.grid)[y][x]; return b && b.kind === 'wall'; }
-function solid(x, y, g) { return !!(g || S.grid)[y][x]; }
-// 본부에서 거꾸로 퍼지는 거리 지도: 적은 숫자가 작아지는 쪽으로 걷는다 (건물은 못 지나감)
-function flow(g) {
-  g = g || S.grid;
-  const d = []; for (let y = 0; y < ROWS; y++) d.push(new Array(COLS).fill(Infinity));
-  const q = [[HQX, HQY]]; d[HQY][HQX] = 0;
-  while (q.length) {
-    const [x, y] = q.shift();
-    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-      const nx = x + dx, ny = y + dy;
-      if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS || d[ny][nx] !== Infinity || solid(nx, ny, g)) continue;
-      d[ny][nx] = d[y][x] + 1; q.push([nx, ny]);
-    }
-  }
-  return d;
-}
-function pathOk(d) { for (let x = 0; x < COLS; x++) if (d[0][x] !== Infinity) return true; return false; }
+  // ── 러닝데드와 같은 카메라 · 크기 · 속도 ──
+  const PITCH = 50;       // 카메라가 내려다보는 각
+  const FOV = 40;         // 세로 시야각
+  const DIST = 77.175 * 0.8 * 0.75 * 0.8 * 0.8 * 1.1;   // 카메라 ~ 나 거리
+  const FULL = window.navigator.standalone === true || window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+  const SCREEN_Y = FULL ? 0.45 : 0.40;   // 내 자리 = 화면 위에서 40% (홈 화면 앱은 45%)
+  const RADIUS = 0.5;     // 캐릭터 원 반지름
+  const SPEED_BASE = 2.45 * 0.85 * 1.2 * 1.2;
+  const MY_SPEED = SPEED_BASE * 1.44 * 1.2 * 0.9 * 0.9;
+  const ACCEL = 20;       // 가감속 (유닛/초²)
+  const JOY_R = 60;       // 조이스틱 반지름 (px)
+  const DEAD = 8;         // 누른 자리에서 이만큼(px)은 끌어야 출발
+  const BODY = 0.4 * 2 / 3 * 1.5 * 1.2;   // 내 부딪힘 반지름 (러닝데드 챕터와 같음)
+  const ME_COLOR = 0x266038, ME_RIM = 0x193f24;
 
-function tapCell(x, y) {
-  if (S.over) return;
-  if (x === HQX && y === HQY) return;
-  const b = S.grid[y][x];
-  if (b) {   // 지은 것 누르면: 포탑이면 강화, 아니면 철거(반값 돌려받음)
-    if (b.build < 1) return;
-    if (b.kind !== 'wall' && b.lv < 3) {
-      const c = Math.round(KINDS[b.kind].cost * b.lv * 0.8);
-      if (S.gold < c) return say(`강화에 ${c}원 필요`);
-      S.gold -= c; b.lv++; b.hp = b.max = Math.round(b.max * 1.3); b.build = 0; b.time = KINDS[b.kind].time;
-      fx(x, y, '뚝딱!', '#ffe27a');
-    } else {
-      S.grid[y][x] = null; S.gold += Math.floor(KINDS[b.kind].cost / 2); S.path = flow(); fx(x, y, '철거', '#ccc');
-    }
-    return;
-  }
-  if (S.enemies.some(e => (Math.round(e.x) === x && Math.round(e.y) === y) || (e.tx === x && e.ty === y))) return say('적이 있는 칸엔 못 지어요');
-  const k = KINDS[S.sel];
-  if (S.gold < k.cost) return say(`${k.name}에 ${k.cost}원 필요`);
-  S.grid[y][x] = { kind: S.sel };
-  const d = flow();
-  if (!pathOk(d) || S.enemies.some(e => d[e.ty][e.tx] === Infinity)) { S.grid[y][x] = null; return say('길을 완전히 막으면 안 돼요'); }
-  S.grid[y][x] = { kind: S.sel, hp: k.hp, max: k.hp, lv: 1, build: 0, time: k.time, cd: 0 };
-  S.gold -= k.cost; S.path = d; fx(x, y, '뚝딱!', '#ffe27a');
-}
-function fx(x, y, text, color) { S.fx.push({ x, y, text, color, t: 0 }); }
+  // ── 맵: 정사각형, 회색 격자 바닥 ──
+  const MAP = 40;         // 한 변 (칸)
+  const HALF = MAP / 2;
 
-function startWave() {
-  if (S.waveOn || S.over) return;
-  S.wave++; S.waveOn = true; S.spawnLeft = 6 + S.wave * 2; S.spawnT = 0;
-  say(`웨이브 ${S.wave}!`);
-}
-function spawn() {
-  const w = S.wave, r = Math.random();
-  const big = w >= 3 && r < 0.12 + w * 0.01, fast = !big && w >= 2 && r < 0.4;
-  const hp = Math.round((big ? 60 : fast ? 12 : 22) * Math.pow(1.17, w - 1));
-  const xs = []; for (let x = 0; x < COLS; x++) if (S.path[0][x] !== Infinity) xs.push(x);
-  const x = xs[Math.floor(Math.random() * xs.length)];
-  S.enemies.push({ x, y: -0.6, tx: x, ty: 0, hp, max: hp, sp: big ? 0.55 : fast ? 1.6 : 0.9, big, fast, gold: big ? 8 : 2, atk: 0 });
-}
-function stepEnemy(e, dt) {
-  const dx = e.tx - e.x, dy = e.ty - e.y, dist = Math.hypot(dx, dy), mv = e.sp * dt;
-  if (dist > mv) { e.x += dx / dist * mv; e.y += dy / dist * mv; return; }
-  e.x = e.tx; e.y = e.ty;
-  if (e.tx === HQX && e.ty === HQY) { S.hp -= e.big ? 3 : 1; e.dead = true; fx(HQX, HQY, '쾅!', '#ff6b5b'); if (S.hp <= 0) end(); return; }
-  // 다음 칸 고르기: 거리 지도에서 작은 쪽
-  let bx = e.tx, by = e.ty, bd = S.path[e.ty][e.tx];
-  for (const [ddx, ddy] of [[0,1],[1,0],[-1,0],[0,-1]]) {
-    const nx = e.tx + ddx, ny = e.ty + ddy;
-    if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
-    if (S.path[ny][nx] < bd) { bd = S.path[ny][nx]; bx = nx; by = ny; }
-  }
-  if (bx === e.tx && by === e.ty) {   // 갇히면 옆 건물을 부순다
-    for (const [ddx, ddy] of [[0,1],[1,0],[-1,0],[0,-1]]) {
-      const nx = e.tx + ddx, ny = e.ty + ddy, b = S.grid[ny] && S.grid[ny][nx];
-      if (b) { e.atk += dt; if (e.atk > 0.5) { e.atk = 0; hurtB(nx, ny, e.big ? 10 : 3); } return; }
-    }
-  }
-  e.tx = bx; e.ty = by;
-}
-function hurtB(x, y, n) {
-  const b = S.grid[y][x]; if (!b) return;
-  b.hp -= n; if (b.hp <= 0) { S.grid[y][x] = null; S.path = flow(); fx(x, y, '와르르', '#aaa'); }
-}
-function end() {
-  S.over = true; S.hp = 0;
-  if (S.wave > S.best) { S.best = S.wave; localStorage.setItem('ttukttak-best', S.wave); }
-}
+  const p = PITCH * Math.PI / 180;
+  const UP = new THREE.Vector3(0, Math.cos(p), -Math.sin(p));
+  const BACK = new THREE.Vector3(0, Math.sin(p), Math.cos(p));
 
-function update(dt) {
-  S.t += dt; S.msgT -= dt;
-  for (const f of S.fx) f.t += dt; S.fx = S.fx.filter(f => f.t < 0.9);
-  if (S.over) return;
-  if (S.waveOn) {
-    S.spawnT -= dt;
-    if (S.spawnLeft > 0 && S.spawnT <= 0) { spawn(); S.spawnLeft--; S.spawnT = Math.max(0.35, 1.1 - S.wave * 0.04); }
-    if (S.spawnLeft === 0 && S.enemies.length === 0) { S.waveOn = false; const bonus = 10 + S.wave * 3; S.gold += bonus; say(`웨이브 ${S.wave} 막음! 보너스 ${bonus}원`); }
-  }
-  for (const e of S.enemies) stepEnemy(e, dt);
-  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-    const b = S.grid[y][x]; if (!b) continue;
-    if (b.build < 1) { b.build = Math.min(1, b.build + dt / b.time); continue; }
-    const k = KINDS[b.kind]; if (!k.range) continue;
-    b.cd -= dt; if (b.cd > 0) continue;
-    const rg = k.range + (b.lv - 1) * 0.4;
-    let tgt = null;
-    for (const e of S.enemies) { const d = Math.hypot(e.x - x, e.y - y); if (d <= rg && (!tgt || e.y > tgt.y)) tgt = e; }
-    if (!tgt) continue;
-    b.cd = k.rate / (1 + (b.lv - 1) * 0.25);
-    S.shots.push({ x, y, ex: tgt, tx: tgt.x, ty: tgt.y, t: 0, kind: b.kind, dmg: k.dmg * (1 + (b.lv - 1) * 0.6), splash: k.splash || 0 });
-  }
-  for (const s of S.shots) {
-    s.t += dt * (s.kind === 'gun' ? 9 : 3.5);
-    if (!s.ex.dead) { s.tx = s.ex.x; s.ty = s.ex.y; }
-    if (s.t >= 1) {
-      s.done = true;
-      if (s.splash) { for (const e of S.enemies) if (Math.hypot(e.x - s.tx, e.y - s.ty) <= s.splash) e.hp -= s.dmg; S.fx.push({ x: s.tx, y: s.ty, boom: 1, t: 0 }); }
-      else if (!s.ex.dead) s.ex.hp -= s.dmg;
-    }
-  }
-  S.shots = S.shots.filter(s => !s.done);
-  for (const e of S.enemies) if (!e.dead && e.hp <= 0) { e.dead = true; S.gold += e.gold; }
-  S.enemies = S.enemies.filter(e => !e.dead);
-}
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('view');
+  const joy = document.getElementById('joy');
+  const knob = document.getElementById('knob');
 
-// ── 그리기 ──
-const px = x => ox + (x + 0.5) * cell, py = y => oy + (y + 0.5) * cell;
-function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
-function draw() {
-  ctx.fillStyle = '#16201a'; ctx.fillRect(0, 0, W, H);
-  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-    ctx.fillStyle = (x + y) % 2 ? '#2b3a2c' : '#304131'; ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setClearColor(0x3a3d42);   // 맵 밖 = 어두운 색
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 500);
+
+  function gridTexture() {   // 러닝데드 바닥과 같은 그림 — 회색 칸 + 진한 줄
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = '#999999'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#7a7a7a'; g.fillRect(0, 0, 128, 4); g.fillRect(0, 0, 4, 128);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(MAP, MAP);
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return t;
   }
-  ctx.fillStyle = 'rgba(255,80,60,.18)'; ctx.fillRect(ox, oy, cell * COLS, cell * 0.25);
-  // 본부
-  const hx = px(HQX), hy = py(HQY), c = cell;
-  ctx.fillStyle = '#c9b24a'; rr(hx - c * .42, hy - c * .3, c * .84, c * .7, 4); ctx.fill();
-  ctx.fillStyle = '#7a3b2e'; ctx.beginPath(); ctx.moveTo(hx - c * .5, hy - c * .28); ctx.lineTo(hx, hy - c * .62); ctx.lineTo(hx + c * .5, hy - c * .28); ctx.fill();
-  ctx.fillStyle = '#e44'; ctx.fillRect(hx - 1, hy - c * .9, 2, c * .35); ctx.fillRect(hx, hy - c * .9, c * .2, c * .12);
-  // 건물
-  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-    const b = S.grid[y][x]; if (!b) continue;
-    const k = KINDS[b.kind], X = px(x), Y = py(y);
-    ctx.globalAlpha = b.build < 1 ? 0.45 : 1;
-    if (b.kind === 'wall') {
-      ctx.fillStyle = k.color; rr(X - c * .45, Y - c * .45, c * .9, c * .9, 3); ctx.fill();
-      ctx.strokeStyle = '#5d523f'; ctx.lineWidth = 1.5; ctx.beginPath();
-      ctx.moveTo(X - c * .45, Y); ctx.lineTo(X + c * .45, Y); ctx.moveTo(X, Y - c * .45); ctx.lineTo(X, Y); ctx.moveTo(X - c * .2, Y); ctx.lineTo(X - c * .2, Y + c * .45); ctx.moveTo(X + c * .25, Y); ctx.lineTo(X + c * .25, Y + c * .45); ctx.stroke();
-    } else {
-      ctx.fillStyle = '#3c4048'; ctx.beginPath(); ctx.arc(X, Y, c * .4, 0, 7); ctx.fill();
-      ctx.fillStyle = k.color; ctx.beginPath(); ctx.arc(X, Y, c * (b.kind === 'cannon' ? .3 : .24), 0, 7); ctx.fill();
-      ctx.strokeStyle = '#ddd'; ctx.lineWidth = b.kind === 'cannon' ? c * .16 : c * .08; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X, Y - c * .42); ctx.stroke();
-      for (let i = 0; i < b.lv; i++) { ctx.fillStyle = '#ffe27a'; ctx.fillRect(X - c * .3 + i * c * .22, Y + c * .3, c * .14, c * .08); }
-    }
-    ctx.globalAlpha = 1;
-    if (b.build < 1) {   // 공병이 망치질 중
-      ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X, Y, c * .42, -Math.PI / 2, -Math.PI / 2 + b.build * Math.PI * 2); ctx.stroke();
-      const a = Math.sin(S.t * 18) * .6;
-      ctx.save(); ctx.translate(X + c * .28, Y - c * .25); ctx.rotate(a); ctx.fillStyle = '#a77a4a'; ctx.fillRect(-2, 0, 4, c * .3); ctx.fillStyle = '#bbb'; ctx.fillRect(-c * .12, -3, c * .24, 7); ctx.restore();
-    } else if (b.hp < b.max) { ctx.fillStyle = '#000a'; ctx.fillRect(X - c * .4, Y + c * .4, c * .8, 4); ctx.fillStyle = '#7d7'; ctx.fillRect(X - c * .4, Y + c * .4, c * .8 * b.hp / b.max, 4); }
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(MAP, MAP), new THREE.MeshBasicMaterial({ map: gridTexture() }));
+  ground.rotation.x = -Math.PI / 2;
+  scene.add(ground);
+
+  // ── 나: 러닝데드와 같은 녹색 원 · 어두운 녹색 안 테두리 · 하얀 바깥 테두리 (늘 카메라를 본다) ──
+  const circleGeo = new THREE.CircleGeometry(RADIUS, 48);
+  const mat = (color) => new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false, depthWrite: false });
+  const meMesh = new THREE.Mesh(circleGeo, mat(ME_COLOR));
+  const wr = new THREE.Mesh(new THREE.RingGeometry(RADIUS * 0.995, RADIUS * 1.16, 48), mat(0xffffff)); wr.position.z = 0.001; meMesh.add(wr);
+  const rim = new THREE.Mesh(new THREE.RingGeometry(RADIUS * 0.84, RADIUS, 48), mat(ME_RIM)); rim.position.z = 0.002; meMesh.add(rim);
+  meMesh.renderOrder = 5; wr.renderOrder = 5; rim.renderOrder = 6;
+  scene.add(meMesh);
+  const me = { foot: new THREE.Vector3(0, 0, 0), vel: new THREE.Vector2(), speed: MY_SPEED, r: BODY };
+
+  function place() {
+    camera.position.copy(me.foot).addScaledVector(UP, RADIUS).addScaledVector(BACK, DIST);
+    camera.lookAt(me.foot.clone().addScaledVector(UP, RADIUS));
+    meMesh.quaternion.copy(camera.quaternion);
+    meMesh.position.copy(me.foot).addScaledVector(UP, RADIUS);   // 원 아래 끝이 발자리에 닿게
   }
-  // 적
-  for (const e of S.enemies) {
-    const X = px(e.x), Y = py(e.y), r = c * (e.big ? .38 : e.fast ? .22 : .28);
-    ctx.fillStyle = e.big ? '#8b2a3a' : e.fast ? '#d64f8a' : '#c33'; ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(X - r * .35, Y + r * .1, r * .22, 0, 7); ctx.arc(X + r * .35, Y + r * .1, r * .22, 0, 7); ctx.fill();
-    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(X - r * .35, Y + r * .18, r * .1, 0, 7); ctx.arc(X + r * .35, Y + r * .18, r * .1, 0, 7); ctx.fill();
-    if (e.hp < e.max) { ctx.fillStyle = '#000a'; ctx.fillRect(X - r, Y - r - 6, r * 2, 3); ctx.fillStyle = '#f66'; ctx.fillRect(X - r, Y - r - 6, r * 2 * Math.max(0, e.hp) / e.max, 3); }
+
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.setViewOffset(w, h, 0, (0.5 - SCREEN_Y) * h, w, h);   // 내가 화면 위에서 40% 자리에 오게
+    camera.updateProjectionMatrix();
   }
-  for (const s of S.shots) {
-    const sx = px(s.x), sy = py(s.y), X = sx + (px(s.tx) - sx) * s.t, Y = sy + (py(s.ty) - sy) * s.t;
-    ctx.fillStyle = s.kind === 'gun' ? '#ffe27a' : '#222'; ctx.beginPath(); ctx.arc(X, Y, s.kind === 'gun' ? 2.5 : c * .12, 0, 7); ctx.fill();
+  addEventListener('resize', resize);
+
+  // ── 조이스틱 (러닝데드 v96과 같다) ──
+  let pid = null, bx = 0, by = 0;
+  const move = new THREE.Vector2();
+  function local(e) { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  let fsTried = false;
+  function tryFullscreen() {
+    if (fsTried) return;
+    fsTried = true;
+    const standalone = window.matchMedia && window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+    const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (standalone || !req || document.fullscreenElement || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) return;
+    try { const q = req.call(el, { navigationUI: 'hide' }); if (q && q.catch) q.catch(() => {}); } catch (_) {}
   }
-  for (const f of S.fx) {
-    if (f.boom) { ctx.fillStyle = `rgba(255,170,60,${.7 - f.t})`; ctx.beginPath(); ctx.arc(px(f.x), py(f.y), c * (.4 + f.t * 1.2), 0, 7); ctx.fill(); continue; }
-    ctx.globalAlpha = Math.max(0, 1 - f.t); ctx.fillStyle = f.color; ctx.font = `bold ${Math.round(c * .38)}px sans-serif`; ctx.textAlign = 'center';
-    ctx.fillText(f.text, px(f.x), py(f.y) - c * .3 - f.t * c * .6); ctx.globalAlpha = 1;
-  }
-  // 위 띠
-  ctx.fillStyle = '#0e1510'; ctx.fillRect(0, 0, W, topH);
-  ctx.textAlign = 'left'; ctx.font = 'bold 17px sans-serif'; ctx.fillStyle = '#ffe27a'; ctx.fillText(`💰 ${S.gold}`, 12, 34);
-  ctx.fillStyle = '#ff8a7a'; ctx.fillText(`🏠 ${S.hp}`, 92, 34);
-  ctx.fillStyle = '#cde'; ctx.fillText(`웨이브 ${S.wave}`, 160, 34);
-  ctx.textAlign = 'right'; ctx.font = '11px sans-serif'; ctx.fillStyle = '#7a8a7c'; ctx.fillText(`최고 ${S.best} · ${VER}`, W - 10, 34);
-  if (S.msgT > 0) { ctx.textAlign = 'center'; ctx.font = 'bold 15px sans-serif'; ctx.globalAlpha = Math.min(1, S.msgT); ctx.fillStyle = '#000a'; const tw = ctx.measureText(S.msg).width + 24; rr(W / 2 - tw / 2, topH + 6, tw, 28, 14); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(S.msg, W / 2, topH + 25); ctx.globalAlpha = 1; }
-  // 아래 버튼
-  const by = H - barH;
-  ctx.fillStyle = '#0e1510'; ctx.fillRect(0, by, W, barH);
-  buttons().forEach(b => {
-    const on = b.id === S.sel, dis = b.id === 'wave' ? S.waveOn : S.gold < KINDS[b.id].cost;
-    ctx.fillStyle = b.id === 'wave' ? (S.waveOn ? '#333' : '#c0392b') : on ? '#2f6f45' : '#222c24';
-    rr(b.x, b.y, b.w, b.h, 10); ctx.fill();
-    if (on) { ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 2; ctx.stroke(); }
-    ctx.textAlign = 'center'; ctx.fillStyle = dis && b.id !== 'wave' ? '#7a7a7a' : '#fff'; ctx.font = 'bold 15px sans-serif';
-    ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 - 2);
-    ctx.font = '12px sans-serif'; ctx.fillStyle = '#ffe27a'; ctx.fillText(b.sub, b.x + b.w / 2, b.y + b.h / 2 + 16);
+  stage.addEventListener('pointerdown', (e) => {
+    tryFullscreen();
+    if (pid !== null) return;
+    pid = e.pointerId;
+    try { stage.setPointerCapture(pid); } catch (_) {}
+    [bx, by] = local(e);
+    knob.style.transform = 'translate(0px, 0px)';
+    joy.classList.add('on');
+    move.set(0, 0);
+    e.preventDefault();
   });
-  if (S.over) {
-    ctx.fillStyle = '#000c'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center';
-    ctx.fillStyle = '#ff6b5b'; ctx.font = 'bold 34px sans-serif'; ctx.fillText('본부 함락', W / 2, H / 2 - 30);
-    ctx.fillStyle = '#fff'; ctx.font = '18px sans-serif'; ctx.fillText(`웨이브 ${S.wave}까지 버팀 · 최고 ${S.best}`, W / 2, H / 2 + 8);
-    ctx.fillStyle = '#ffe27a'; ctx.fillText('눌러서 다시', W / 2, H / 2 + 48);
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== pid) return;
+    const [x, y] = local(e);
+    const dx = x - bx, dy = y - by, len = Math.hypot(dx, dy);
+    const k = len > JOY_R ? JOY_R / len : 1;
+    knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+    if (len > DEAD) move.set(dx / len, dy / len); else move.set(0, 0);   // 방향만 본다 — 속도는 늘 같음
+  });
+  function release(e) {
+    if (e.pointerId !== pid) return;
+    pid = null;
+    joy.classList.remove('on');
+    knob.style.transform = 'translate(0px, 0px)';
+    move.set(0, 0);
   }
-}
-function buttons() {
-  const by = H - barH + 10, bh = barH - 20, bw = (W - 25) / 4;
-  return [...ORDER.map((id, i) => ({ id, x: 5 + i * (bw + 5), y: by, w: bw, h: bh, label: KINDS[id].name, sub: `${KINDS[id].cost}원` })),
-          { id: 'wave', x: 5 + 3 * (bw + 5), y: by, w: bw, h: bh, label: S.waveOn ? '진행 중' : '다음 웨이브', sub: S.waveOn ? `남은 ${S.spawnLeft + S.enemies.length}` : `▶ ${S.wave + 1}` }];
-}
-cv.addEventListener('pointerdown', ev => {
-  ev.preventDefault();
-  const x = ev.clientX, y = ev.clientY;
-  if (S.over) { if (S.t > 0) newGame(); return; }
-  for (const b of buttons()) if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) { if (b.id === 'wave') startWave(); else S.sel = b.id; return; }
-  const gx = Math.floor((x - ox) / cell), gy = Math.floor((y - oy) / cell);
-  if (gx >= 0 && gy >= 0 && gx < COLS && gy < ROWS) tapCell(gx, gy);
-});
-document.addEventListener('gesturestart', e => e.preventDefault());
-newGame();
-let last = performance.now();
-(function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); })(last);
+  stage.addEventListener('pointerup', release);
+  stage.addEventListener('pointercancel', release);
+  stage.addEventListener('lostpointercapture', release);
+  document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+  // ── 이동: 원하는 속도 쪽으로 ACCEL만큼씩 (러닝데드 steer) · 맵 밖으로는 못 나간다 ──
+  const wantV = new THREE.Vector2();
+  function steer(v, want, step) {
+    const dx = want.x - v.x, dz = want.y - v.y, d = Math.hypot(dx, dz);
+    if (d <= step) v.copy(want);
+    else { v.x += dx / d * step; v.y += dz / d * step; }
+  }
+  function step(dt) {
+    const on = pid !== null;
+    steer(me.vel, wantV.set(on ? move.x * me.speed : 0, on ? move.y * me.speed : 0), ACCEL * dt);
+    me.foot.x += me.vel.x * dt; me.foot.z += me.vel.y * dt;
+    const L = HALF - me.r;
+    if (me.foot.x < -L) { me.foot.x = -L; me.vel.x = 0; } else if (me.foot.x > L) { me.foot.x = L; me.vel.x = 0; }
+    if (me.foot.z < -L) { me.foot.z = -L; me.vel.y = 0; } else if (me.foot.z > L) { me.foot.z = L; me.vel.y = 0; }
+  }
+
+  resize(); place();
+  let last = performance.now();
+  renderer.setAnimationLoop(() => {
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+    step(dt); place();
+    renderer.render(scene, camera);
+  });
+  window.__tt = { me, move, VER };
 </script>
 </body>
 </html>
