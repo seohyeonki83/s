@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1271</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1272</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -675,6 +675,35 @@
     fury: [{ id: 'fury_cd', nm: '쿨타임' }, { id: 'fury_dur', nm: '지속시간' }, { id: 'fury_ls', nm: '흡혈' }, { id: 'fury_crit', nm: '치명타' }],   /* c1018 */
     gas: [{ id: 'gas_dmg', nm: '힐링' /* c1231: 재생가스 — 고급 힐링 · 전설 지속시간 · 신화 피해 증가 · 초월 혼란 (id는 칸 자리 그대로 — 저장 호환) */ /* c1206: 농도 (적 피해 배수) → 보호 (가스 안의 나 · 동료가 받는 피해 ÷) — id는 그대로 (저장 호환) */ }, { id: 'gas_rng', nm: '지속시간' }, { id: 'gas_conf', nm: '피해 증가' }, { id: 'gas_rot', nm: '혼란' }],   /* c1088 */
   };
+  const chP = (L, a, b) => Math.round(a + (b - a) * (L - 1) / 9);
+  const inj4 = (who) => [   /* c852: 짧게 · 내부 수치 빼기 */
+    { ds: `${who} 덩치로 변하면 앞쪽 적을 한꺼번에 때립니다.`, v: (L) => L ? `범위 공격 거리 ×${(0.2 * L).toFixed(1)}` : '범위 공격 없음' },
+    { ds: `${who} 히드라로 변하면 사거리가 늘어납니다.`, v: (L) => `사거리 +${5 * L}%` },
+    { ds: `${who} 덩치로 변하면 힘이 세집니다.`, v: (L) => `힘 +${L}` },
+    { ds: `${who} 히드라로 변하면 공격을 확률로 피합니다.`, v: (L) => L ? `회피 ${chEuF(5 + (L - 1) * 25 / 9)}%` : '회피 없음' }];
+  const CH_EU2 = {   /* c843 · c852: 무기 강화 설명 · 지금/다음 (L = 0 ~ 10) */
+    taser: [{ ds: '감전이 더 오래갑니다.', v: (L) => `감전 +${chEuF(0.3 * L)}초` },
+      { ds: '감전된 대상이 주변 적에게 피해를 줍니다.', v: (L) => L ? `범위 ${chEuF(1 + 2 * (L - 1) / 9)}칸` : '방전 없음' },
+      { ds: '감전된 기계가 오작동해 인간을 공격합니다.', v: (L) => L ? `오작동 확률 ${chP(L, 10, 30)}%` : '오작동 없음' },
+      { ds: '오작동한 기계가 나를 따릅니다.', v: (L) => L ? `${chP(L, 30, 120)}초 동안 따라옴` : '따라오지 않음' }],
+    cash: [{ ds: '유혹 시간이 늘어납니다.', v: (L) => `유혹 +${chEuF(0.6 * L)}초` },
+      { ds: '기계도 뿌린 돈에 홀립니다.', v: (L) => L ? `기계 홀릴 확률 ${chP(L, 30, 100)}%` : '기계는 홀리지 않음' },
+      { ds: '더 빠르게 달려옵니다.', v: (L) => `달려오는 속도 +${20 * L}%` },
+      { ds: '보스도 뿌린 돈에 홀립니다.', v: (L) => L ? `보스 홀릴 확률 ${chP(L, 30, 100)}%` : '보스는 홀리지 않음' }],
+    bomb: [{ ds: '쿨타임이 줄어듭니다.', v: (L) => `쿨타임 -${chEuF(1.5 * L)}%` }   /* c1211 */,   /* c1111 */
+      { ds: '산성이 묻은 적이 느려집니다.', v: (L) => L ? `${chP(L, 20, 90)}% 느려짐` : '느려지지 않음' },
+      { ds: '산성이 묻은 적이 쓰러지면 확률로 새끼 좀비가 생깁니다.', v: (L) => L ? `확률 ${chP(L, 20, 50)}%` : '생기지 않음' },
+      { ds: '산성이 묻은 적을 덮치면 더 많이 회복합니다.', v: (L) => L ? `회복 +${chP(L, 20, 100)}%` : '추가 회복 없음' }],
+    awaken: inj4('내가'), mutate: inj4('동료가'),
+    fury: [{ ds: '분노 바이러스를 더 자주 쓸 수 있습니다.', v: (L) => `쿨타임 -${2 * L}%` }   /* c1211 */,   /* c1018 */
+      { ds: '분노가 더 오래갑니다.', v: (L) => `지속 +${chEuF(0.5 * L)}초` },   /* c1198: 기본 3초 (판 안 강화로 6초까지) + 여기서 +0.5초씩 */   /* c1025 */
+      { ds: '분노 중에 적을 때리면 체력을 회복합니다.', v: (L) => L ? `한 대마다 최대 체력의 ${chEuF(0.5 + 1.5 * (L - 1) / 9)}%` : '흡혈 없음' },
+      { ds: '분노 중의 공격이 확률로 2배 피해를 줍니다.', v: (L) => L ? `치명타 ${chEuF(5 + 15 * (L - 1) / 9)}%` : '치명타 없음' }],
+    gas: [{ ds: '가스 안에 있는 나와 동료들이 체력을 회복합니다.', v: (L) => L ? `초당 최대 체력의 ${chEuF(2 + 3 * (L - 1) / 9)}%` : '힐링 없음' } /* c1231 */   /* c1206 */,   /* c1109: 가운데 → 중심부 */   /* c1088 */
+      { ds: '가스가 더 오래 남습니다.', v: (L) => `지속 +${chEuF(0.2 * L)}초` } /* c1236 */ /* c1231 */   /* c1207 */,
+      { ds: '가스 안의 적들이 더 많은 피해를 입습니다.', v: (L) => L ? `적이 받는 피해 ×${chEuF(1 + 0.1 * L)}` : '피해 증가 없음' }, /* c1231 */
+      { ds: '가스 안의 인간들이 일정 확률로 혼란에 빠져 서로 공격합니다. 가스를 벗어나기 전까지 풀리지 않습니다. 기계는 걸리지 않습니다.', v: (L) => L ? `혼란 확률 ${chEuF(5 + 15 * (L - 1) / 9)}%` : '혼란 없음' }] /* c1231 */,
+  };   /* c1272: 판 안 무기 돋보기에서도 쓰려고 밖으로 */
   const chEuOpen = (k, i) => chWpGr(k) >= i + 1;   /* c843: 그 능력치가 열렸나 */
   if (!CH_SV.e1264) {   /* c1264: +5 로 — c1263 정리를 거친 세이브는 +4 로 쓴 것, 아니면 +2 로 쓴 것 */   /* c1263: 비용이 단계마다 +2 → +4 로 바뀌어서, 이미 찍은 칸은 그때 쓴 강화제로 다시 계산 — 모자라면 칸을 줄이고, 남는 건 강화제로 돌려준다 */
     const ok = !!CH_SV.e1263, old = (lv) => 10 + (ok ? 4 : 2) * lv; CH_SV.eu = CH_SV.eu || {}; CH_SV.enh = CH_SV.enh || {};
@@ -1583,35 +1612,6 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const inj = (who) => [   // c693: 각성 · 변이 주사 설명 (나 / 동료)
       { ds: `${who} 변이했을 때 더 강해집니다.`, v: (L) => `덩치 좀비 힘 +${L}<br>히드라 좀비 사거리 ×${(1 + 0.05 * L).toFixed(2)}` },
       { ds: `${who} 변이하면 특수 능력이 생깁니다.`, v: (L) => L ? `덩치 좀비 스플래시 데미지 ×${L}<br>히드라 좀비 회피 ${chEuF(5 + (L - 1) * 25 / 9)}%` : '덩치 좀비 특수 능력 없음<br>히드라 좀비 특수 능력 없음' } ];
-    const chP = (L, a, b) => Math.round(a + (b - a) * (L - 1) / 9);
-    const inj4 = (who) => [   /* c852: 짧게 · 내부 수치 빼기 */
-      { ds: `${who} 덩치로 변하면 앞쪽 적을 한꺼번에 때립니다.`, v: (L) => L ? `범위 공격 거리 ×${(0.2 * L).toFixed(1)}` : '범위 공격 없음' },
-      { ds: `${who} 히드라로 변하면 사거리가 늘어납니다.`, v: (L) => `사거리 +${5 * L}%` },
-      { ds: `${who} 덩치로 변하면 힘이 세집니다.`, v: (L) => `힘 +${L}` },
-      { ds: `${who} 히드라로 변하면 공격을 확률로 피합니다.`, v: (L) => L ? `회피 ${chEuF(5 + (L - 1) * 25 / 9)}%` : '회피 없음' }];
-    const CH_EU2 = {   /* c843 · c852: 무기 강화 설명 · 지금/다음 (L = 0 ~ 10) */
-      taser: [{ ds: '감전이 더 오래갑니다.', v: (L) => `감전 +${chEuF(0.3 * L)}초` },
-        { ds: '감전된 대상이 주변 적에게 피해를 줍니다.', v: (L) => L ? `범위 ${chEuF(1 + 2 * (L - 1) / 9)}칸` : '방전 없음' },
-        { ds: '감전된 기계가 오작동해 인간을 공격합니다.', v: (L) => L ? `오작동 확률 ${chP(L, 10, 30)}%` : '오작동 없음' },
-        { ds: '오작동한 기계가 나를 따릅니다.', v: (L) => L ? `${chP(L, 30, 120)}초 동안 따라옴` : '따라오지 않음' }],
-      cash: [{ ds: '유혹 시간이 늘어납니다.', v: (L) => `유혹 +${chEuF(0.6 * L)}초` },
-        { ds: '기계도 뿌린 돈에 홀립니다.', v: (L) => L ? `기계 홀릴 확률 ${chP(L, 30, 100)}%` : '기계는 홀리지 않음' },
-        { ds: '더 빠르게 달려옵니다.', v: (L) => `달려오는 속도 +${20 * L}%` },
-        { ds: '보스도 뿌린 돈에 홀립니다.', v: (L) => L ? `보스 홀릴 확률 ${chP(L, 30, 100)}%` : '보스는 홀리지 않음' }],
-      bomb: [{ ds: '쿨타임이 줄어듭니다.', v: (L) => `쿨타임 -${chEuF(1.5 * L)}%` }   /* c1211 */,   /* c1111 */
-        { ds: '산성이 묻은 적이 느려집니다.', v: (L) => L ? `${chP(L, 20, 90)}% 느려짐` : '느려지지 않음' },
-        { ds: '산성이 묻은 적이 쓰러지면 확률로 새끼 좀비가 생깁니다.', v: (L) => L ? `확률 ${chP(L, 20, 50)}%` : '생기지 않음' },
-        { ds: '산성이 묻은 적을 덮치면 더 많이 회복합니다.', v: (L) => L ? `회복 +${chP(L, 20, 100)}%` : '추가 회복 없음' }],
-      awaken: inj4('내가'), mutate: inj4('동료가'),
-      fury: [{ ds: '분노 바이러스를 더 자주 쓸 수 있습니다.', v: (L) => `쿨타임 -${2 * L}%` }   /* c1211 */,   /* c1018 */
-        { ds: '분노가 더 오래갑니다.', v: (L) => `지속 +${chEuF(0.5 * L)}초` },   /* c1198: 기본 3초 (판 안 강화로 6초까지) + 여기서 +0.5초씩 */   /* c1025 */
-        { ds: '분노 중에 적을 때리면 체력을 회복합니다.', v: (L) => L ? `한 대마다 최대 체력의 ${chEuF(0.5 + 1.5 * (L - 1) / 9)}%` : '흡혈 없음' },
-        { ds: '분노 중의 공격이 확률로 2배 피해를 줍니다.', v: (L) => L ? `치명타 ${chEuF(5 + 15 * (L - 1) / 9)}%` : '치명타 없음' }],
-      gas: [{ ds: '가스 안에 있는 나와 동료들이 체력을 회복합니다.', v: (L) => L ? `초당 최대 체력의 ${chEuF(2 + 3 * (L - 1) / 9)}%` : '힐링 없음' } /* c1231 */   /* c1206 */,   /* c1109: 가운데 → 중심부 */   /* c1088 */
-        { ds: '가스가 더 오래 남습니다.', v: (L) => `지속 +${chEuF(0.2 * L)}초` } /* c1236 */ /* c1231 */   /* c1207 */,
-        { ds: '가스 안의 적들이 더 많은 피해를 입습니다.', v: (L) => L ? `적이 받는 피해 ×${chEuF(1 + 0.1 * L)}` : '피해 증가 없음' }, /* c1231 */
-        { ds: '가스 안의 인간들이 일정 확률로 혼란에 빠져 서로 공격합니다. 가스를 벗어나기 전까지 풀리지 않습니다. 기계는 걸리지 않습니다.', v: (L) => L ? `혼란 확률 ${chEuF(5 + 15 * (L - 1) / 9)}%` : '혼란 없음' }] /* c1231 */,
-    };
     const CH_WP_BASE = { taser: '판 안: 감전 2초 · 강화하면 감전 인원 증가', cash: '판 안: 유혹 3초 → 6초 · 사거리 증가', bomb: '판 안: 산성 3초 · 강화하면 범위 증가', mutate: '판 안: 강화하면 변이 시간 증가', awaken: '판 안: 강화하면 최대 각성 시간 증가', fury: '판 안: 공격 · 이동 · 덮치기 속도 1.5배 → 3배 · 지속 3초 → 6초', gas: '판 안: 가스 안의 적이 받는 피해 1.5배 → 3배 · 지속 4초 → 10초' };
     const chEuNew0 = (L, a, b) => (L ? a + (b - a) * (L - 1) / 9 : 0);
     const ZM = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';   /* c853: 돋보기 */
@@ -13917,7 +13917,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chWpFix(k) {                       // c1022:
     if (ITEM[k].passive) return k === 'revive' ? [['쿨타임', '2분'], ['부활 체력', '가득']] : [];   // c1023: 장비 — 판 안에서 안 변하는 것 판 안에서 안 변하는 수치 [이름, 값] — 쿨타임 · 장탄 · 아웃게임 강화(연 것만)
     const s = (v) => chEuF(v) + '초', E = (id) => chEu(id), P = (id, a, b) => chEuF(chEuNew(id, a, b)), R = [];
-    if (k === 'awaken') R.push(['가득 충전', s(40 * (1 - bookCut()))], ['회복', '최대 체력의 최대 20%']);
+    if (k === 'awaken') R.push(['가득 충전', s(50 /* c1272: c1267 50초 */ * (1 - bookCut()))], ['회복', '최대 체력의 최대 20%']);
     else R.push([k === 'taser' || k === 'mutate' ? '쿨타임 (한 발)' : '쿨타임', s(itemReload(k))]);
     if (k === 'taser' || k === 'mutate') R.push(['장탄', itemMax(k) + '발']);
     if (k === 'fury') { R.push(['지속', s(chFuryDur())]); if (E('fury_ls')) R.push(['흡혈', '한 대마다 최대 체력의 ' + P('fury_ls', 0.5, 2) + '%']); if (E('fury_crit')) R.push(['치명타', P('fury_crit', 5, 20) + '% · 피해 2배']); }
@@ -13928,14 +13928,22 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (k === 'mutate' || k === 'awaken') { if (E(k + '_spl')) R.push(['덩치 범위 공격', '거리 ×' + (0.2 * E(k + '_spl')).toFixed(1)]); if (E(k + '_rng')) R.push(['히드라 사거리', '+' + 5 * E(k + '_rng') + '%']); if (E(k + '_pow')) R.push(['덩치 힘', '+' + E(k + '_pow')]); if (E(k + '_eva')) R.push(['히드라 회피', P(k + '_eva', 5, 30) + '%']); }
     return R;
   }
+  const CH_EU_ONLY = new Set(['추가 유혹', '기계 유혹', '광적인 집착', '보스 유혹', '방전', '오작동', '오작동 유지', '끈적임', '새끼 번식', '포식', '흡혈', '치명타', '힐링', '피해 증가', '혼란', '덩치 범위 공격', '히드라 사거리', '덩치 힘', '히드라 회피']);
+  function chWpEuBox(k, col) {   /* c1272: 판 안 무기 돋보기 — 지금 적용 중인 무기 강화 (등급마다 효과 한 줄) */
+    if (!CH_EU[k] || !CH_EU2[k]) return '';
+    const GN = ['고급', '전설', '신화', '초월'], GC = ['#4aa8ff', '#c06cff', '#ff5a5a', '#ffcc33'];
+    const rows = CH_EU[k].map((u, i) => { if (!chEuOpen(k, i)) return ''; const L = chEu(u.id);
+      return `<div style="display:flex;align-items:baseline;gap:8px;padding:3px 0"><span style="flex:none;font:800 12px/1.4 var(--font);color:${GC[i]}">${GN[i]}</span><span style="flex:1;color:#9aa6b8">${u.nm} ${L}단계</span><b style="color:#fff;font-weight:800;text-align:right">${CH_EU2[k][i].v(L)}</b></div>`; }).join('');
+    return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15);font:600 14px/1.4 var(--font)"><div style="font:800 12px/1 var(--font);color:${col};margin-bottom:5px">무기 강화</div>${rows || '<div style="color:#9aa6b8">일반 · 무기 강화 없음</div>'}</div>`;
+  }
   function chWpInfo(k) {                      // c1022: 무기 돋보기 창
     const d = ITEM[k], n = Math.min(lv(k), chLvMax(k)), mx = chLvMax(k), col = d.col || '#5fd38f';
-    const fix = chWpFix(k).map(([a, b]) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:3px 0"><span style="color:#9aa6b8">${a}</span><b style="color:#fff;font-weight:800;text-align:right">${b}</b></div>`).join('');
+    const fix = chWpFix(k).filter(([a]) => !CH_EU_ONLY.has(a) /* c1272: 무기 강화 칸으로 옮김 */).map(([a, b]) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:3px 0"><span style="color:#9aa6b8">${a}</span><b style="color:#fff;font-weight:800;text-align:right">${b}</b></div>`).join('');
     const rows = Array.from({ length: mx + 1 }, (_, i) => `<div class="${i === n ? 'on' : ''}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 0 5px;border-radius:9px;${i === n ? 'background:rgba(95,211,143,.16);box-shadow:inset 0 0 0 2px #5fd38f' : 'background:rgba(255,255,255,.05)'};${i < n ? 'opacity:.5' : ''}"><span style="flex:none;width:46px;font:800 13px/1.2 var(--font);color:${i === n ? '#5fd38f' : '#9aa6b8'}">${i ? i + '단계' : '처음'}</span><span style="font:700 14px/1.35 var(--font);color:#fff">${CH_STAT[k] ? CH_STAT[k](i) : statLine(k, i)}</span></div>`).join('');
     return `<div class="big" style="font-size:52px">${d.icon}</div><div class="t" style="margin-top:6px;font-size:21px">${d.name}</div>` +
       `<div class="ds" style="margin-top:12px;width:calc(100% - 44px);box-sizing:border-box"><div class="main" style="font-size:16px">${ITEM_TEXT[k][0]}</div>` +
       (fix ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15);font:600 14px/1.4 var(--font)"><div style="font:800 12px/1 var(--font);color:${col};margin-bottom:5px">기본 수치</div>${fix}</div>` : '') +
-      `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15)"><div style="font:800 12px/1 var(--font);color:${col};margin-bottom:7px">판 안 강화</div><div class="wlv" style="overflow-y:auto;-webkit-overflow-scrolling:touch;pointer-events:auto;touch-action:pan-y;overscroll-behavior:contain">${rows}</div></div></div>`;
+      chWpEuBox(k, col) + `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15)"><div style="font:800 12px/1 var(--font);color:${col};margin-bottom:7px">판 안 강화</div><div class="wlv" style="overflow-y:auto;-webkit-overflow-scrolling:touch;pointer-events:auto;touch-action:pan-y;overscroll-behavior:contain">${rows}</div></div></div>`;
   }
   function showInfo(kind) {                   // 패시브 배지를 누르면 → 얻을 때 봤던 설명창 그대로 (닫기)
     if (!canMenu()) return;
