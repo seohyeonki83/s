@@ -60,7 +60,7 @@
 </div>
 <script type="module">
   import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
-  const VER = 'g4';
+  const VER = 'g5';
   // 뚝딱 공병대 — 정사각형 맵 위에 러닝데드 캐릭터 · 이동 그대로
 
   // ── 러닝데드와 같은 카메라 · 크기 · 속도 ──
@@ -71,7 +71,8 @@
   const SCREEN_Y = FULL ? 0.45 : 0.40;   // 내 자리 = 화면 위에서 40% (홈 화면 앱은 45%)
   const RADIUS = 0.5;     // 캐릭터 원 반지름
   const SPEED_BASE = 2.45 * 0.85 * 1.2 * 1.2;
-  const MY_SPEED = SPEED_BASE * 1.44 * 1.2 * 0.9 * 0.9;
+  const MY_SPEED0 = SPEED_BASE * 1.44 * 1.2 * 0.9 * 0.9;   // 러닝데드 내 속도
+  const MY_SPEED = MY_SPEED0 * 0.5;                          // g5: 내 이동 속도 절반 (방패 로봇도 같음)
   const ACCEL = 20;       // 가감속 (유닛/초²)
   const JOY_R = 60;       // 조이스틱 반지름 (px)
   const DEAD = 8;         // 누른 자리에서 이만큼(px)은 끌어야 출발
@@ -86,19 +87,20 @@
   const GUN_RATE = 1;                       // 공격 속도 1 = 1초에 1발
   const EN_HP = 300, EN_ATK = 20;
   const EN_ATK_RATE = 1;                    // 적 근접 공격 1초에 1번
-  const EN_SPEED = MY_SPEED * 0.5 * 0.7;    // 내 이동 속도의 0.35 (g4: 0.5의 70%)
+  const EN_SPEED = MY_SPEED0 * 0.5 * 0.7 * 0.8;   // g5: 20% 더 느리게 (러닝데드 내 속도의 0.28 = 지금 내 속도의 0.56)
   const EN_FORCE = 2, EN_WEIGHT = 2;
-  const EN_SIZE = 0.5;                      // 내 캐릭터의 반만 한 크기
+  const EN_SIZE = 1;                        // g5: 2배 — 내 캐릭터와 같은 크기 (부딪힘 반지름도 같이)
   const EN_COLOR = 0xc8372d, EN_RIM = 0x7a1d17;
-  const MY_AGGRO = 1;                      // 어그로 거리 — 적은 (거리 ÷ 어그로)가 가장 짧은 쪽을 쫓는다
+  const MY_AGGRO = 3;                      // 어그로 힘(끌어당기는 힘) — 적은 맵의 우리 편 전부를 보고 (거리 ÷ 어그로 힘)이 가장 작은 쪽을 쫓는다 (보는 거리 제한 없음)
   // 방패 로봇: 적을 자기에게 끌어오는 탱커
-  const BOT_HP = 3000, BOT_ATK = 10, BOT_RATE = 1, BOT_AGGRO = 3;
+  const BOT_HP = 3000, BOT_ATK = 10, BOT_RATE = 1, BOT_AGGRO = 7;   // 어그로 힘 나 3 : 로봇 7 — 나(5)와 로봇(-5) 사이 적은 2까지는 로봇, 2를 넘으면 나에게 (7 ÷ 7 = 3 ÷ 3)
   const BOT_FORCE = 10, BOT_WEIGHT = 10;
   const BOT_COLOR = 0x5d7d99, BOT_RIM = 0x2c3e50;
   const BOT_LEASH = 2.2;                    // 나에게서 이만큼 넘게 떨어지면 따라온다
   // 레벨업 카드
   const UP_DMG = 25;                        // 공격력 카드 1장 = 총 데미지 +25 (기본 100의 25%)
   const UP_RATE = 0.2;                      // 공격 속도 카드 1장 = +20% (기본 1초 1발 기준)
+  const SPAWN_R = 14;                       // 적이 나오는 거리 (나에게서)
   const SPAWN_T0 = 2.0, SPAWN_MIN = 0.6;    // 적 나오는 간격 (초) — 시간이 갈수록 조금씩 짧아진다
 
   // ── 맵: 정사각형, 회색 격자 바닥 ──
@@ -167,9 +169,14 @@
       force: BOT_FORCE, weight: BOT_WEIGHT, hp: BOT_HP, maxHp: BOT_HP, cd: 0, hitT: -9, aggro: BOT_AGGRO, bot: true });
   }
   function addEnemy() {
-    const side = Math.floor(Math.random() * 4), t = (Math.random() * 2 - 1) * (HALF - 1), e0 = HALF - 0.5;   // 맵 네 변 가운데 한 곳에서
-    const x = side === 0 ? t : side === 1 ? t : side === 2 ? -e0 : e0, z = side === 0 ? -e0 : side === 1 ? e0 : t;
-    if (Math.hypot(x - me.foot.x, z - me.foot.z) < GUN_RANGE + 2) return;   // 바로 코앞엔 안 나온다
+    // 사방에서 — 나를 둘러싼 원(화면 밖) 위 아무 방향. 맵 끝에 걸려 너무 가까워지면 다른 방향으로 다시
+    let x = 0, z = 0, ok = false;
+    for (let i = 0; i < 12 && !ok; i++) {
+      const a = Math.random() * Math.PI * 2, L = HALF - 0.6;
+      x = Math.max(-L, Math.min(L, me.foot.x + Math.cos(a) * SPAWN_R)); z = Math.max(-L, Math.min(L, me.foot.z + Math.sin(a) * SPAWN_R));
+      ok = Math.hypot(x - me.foot.x, z - me.foot.z) >= GUN_RANGE + 2;
+    }
+    if (!ok) return;
     const m = new THREE.Mesh(enGeo, enMat); const r = new THREE.Mesh(enRimGeo, enRimMat); r.position.z = 0.001; m.add(r);
     m.renderOrder = 2; r.renderOrder = 3; scene.add(m);
     enemies.push({ mesh: m, foot: new THREE.Vector3(x, 0, z), vel: new THREE.Vector2(), speed: EN_SPEED, r: BODY * EN_SIZE, force: EN_FORCE, weight: EN_WEIGHT, hp: EN_HP, maxHp: EN_HP, cd: 0.3, hitT: -9 });
@@ -283,7 +290,7 @@
     spawnT -= dt;
     if (spawnT <= 0) { addEnemy(); spawnT = Math.max(SPAWN_MIN, SPAWN_T0 - clock * 0.01); }
 
-    // 적: (거리 ÷ 어그로)가 가장 짧은 쪽(나 또는 방패 로봇)을 쫓는다 · 닿으면 근접 공격
+    // 적: 맵의 우리 편 전부(나 · 방패 로봇) 가운데 (거리 ÷ 어그로 힘)이 가장 작은 쪽을 쫓는다 · 닿으면 근접 공격
     for (const e of enemies) {
       let t = me, best = Infinity;
       for (const u of [me, ...bots]) { const k = Math.hypot(u.foot.x - e.foot.x, u.foot.z - e.foot.z) / u.aggro; if (k < best) { best = k; t = u; } }
@@ -345,7 +352,7 @@
   }
   const pickEl = document.getElementById('pick'), cardsEl = document.getElementById('cards');
   const CARDS = {
-    bot:  { ic: '🛡️', nm: '방패 로봇', tx: () => `체력 ${BOT_HP} · 공격력 ${BOT_ATK}<br>적을 자기에게 끌어온다 (어그로 ${BOT_AGGRO})`, lv: () => bots.length, go: addBot },
+    bot:  { ic: '🛡️', nm: '방패 로봇', tx: () => `체력 ${BOT_HP} · 공격력 ${BOT_ATK}<br>적을 끌어당기는 힘 ${BOT_AGGRO} (나 ${MY_AGGRO})`, lv: () => bots.length, go: addBot },
     dmg:  { ic: '💥', nm: '공격력', tx: () => `총 데미지 ${me.dmg} → ${me.dmg + UP_DMG}`, lv: () => nDmg, go: () => { nDmg++; me.dmg += UP_DMG; } },
     rate: { ic: '⚡', nm: '공격 속도', tx: () => `초당 ${me.rate.toFixed(1)}발 → ${(GUN_RATE * (1 + UP_RATE * (nRate + 1))).toFixed(1)}발`, lv: () => nRate, go: () => { nRate++; me.rate = GUN_RATE * (1 + UP_RATE * nRate); } },
   };
@@ -377,7 +384,7 @@
       const a = scr(s.ax, RADIUS * 0.9, s.az), b = scr(s.bx, RADIUS * EN_SIZE, s.bz), k = 1 - (clock - s.t) / 0.12;
       fx.strokeStyle = `rgba(255, 230, 120, ${k})`; fx.lineWidth = 3; fx.beginPath(); fx.moveTo(a[0], a[1]); fx.lineTo(b[0], b[1]); fx.stroke();
     }
-    for (const e of enemies) if (e.hp < e.maxHp) bar(e, RADIUS * EN_SIZE, 26, 4, '#e84a3c');
+    for (const e of enemies) if (e.hp < e.maxHp) bar(e, RADIUS * EN_SIZE, 40, 5, '#e84a3c');
     for (const b of bots) { bar(b, RADIUS, 46, 5, '#6fc3ff'); b.body.material = clock - b.hitT < 0.08 ? botHitMat : botMat; }
     bar(me, RADIUS, 54, 7, '#4fd36a');
     meMesh.material.color.setHex(clock - me.hitT < 0.1 ? 0xff8080 : ME_COLOR);
