@@ -3,7 +3,7 @@
 import json, pathlib
 from PIL import Image, ImageDraw
 out = pathlib.Path(__file__).resolve().parent.parent / 'app'
-NAME = '뚝딱 공병대'; BG = '#16201a'
+NAME = '뚝딱 공병대'; BG = '#1f1f23'
 game = (out / 'game.html').read_text(encoding='utf8')
 head = game[:game.index('<title>')] + f'<title>{NAME}</title>\n<style>html, body {{ margin: 0; height: 100%; background: {BG}; }}</style>\n</head>\n<body>'
 (out / 'index.html').write_text(head + """
