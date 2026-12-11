@@ -30,6 +30,17 @@
   #knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: var(--knob); }
   #fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   #kills { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); left: 0; right: 0; text-align: center; font: 700 16px/1 system-ui, -apple-system, sans-serif; color: #fff; text-shadow: 0 1px 4px #000; pointer-events: none; }
+  #xp { position: absolute; top: calc(36px + env(safe-area-inset-top, 0px)); left: 50%; width: 220px; margin-left: -110px; height: 8px; border-radius: 4px; background: rgba(0, 0, 0, 0.45); overflow: hidden; pointer-events: none; }
+  #xpf { height: 100%; width: 0; background: #ffd23f; }
+  #pick { position: absolute; inset: 0; z-index: 9; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: rgba(0, 0, 0, 0.65); }
+  #pick.on { display: flex; }
+  #pick .t { font: 900 34px/1 system-ui, -apple-system, sans-serif; color: #ffd23f; text-shadow: 0 2px 10px #000; }
+  #cards { display: flex; flex-direction: column; gap: 12px; width: min(86vw, 360px); }
+  #cards button { display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-align: left; padding: 14px 16px; border: 2px solid #ffd23f; border-radius: 16px; background: #24282e; color: #fff; }
+  #cards .ic { grid-row: 1 / 3; font-size: 38px; text-align: center; }
+  #cards .nm { font: 800 19px/1.2 system-ui, -apple-system, sans-serif; }
+  #cards .nm i { font-style: normal; color: #ffd23f; font-size: 15px; }
+  #cards .tx { font: 500 13px/1.35 system-ui, -apple-system, sans-serif; color: #c8ccd2; }
   #die { position: absolute; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: rgba(0, 0, 0, 0.6); }
   #die.on { display: flex; }
   #die .t { font: 900 64px/1 system-ui, -apple-system, sans-serif; color: #ff4a3d; letter-spacing: 6px; text-shadow: 0 3px 12px #000; }
@@ -42,12 +53,14 @@
   <canvas id="view"></canvas>
   <canvas id="fx"></canvas>
   <div id="kills"></div>
+  <div id="xp"><div id="xpf"></div></div>
+  <div id="pick"><div class="t" id="pickT"></div><div id="cards"></div></div>
   <div id="joy"><div id="knob"></div></div>
   <div id="die"><div class="t">DIE</div><div class="s" id="dieS"></div><button id="again">다시 시작</button></div>
 </div>
 <script type="module">
   import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
-  const VER = 'g3';
+  const VER = 'g4';
   // 뚝딱 공병대 — 정사각형 맵 위에 러닝데드 캐릭터 · 이동 그대로
 
   // ── 러닝데드와 같은 카메라 · 크기 · 속도 ──
@@ -73,10 +86,19 @@
   const GUN_RATE = 1;                       // 공격 속도 1 = 1초에 1발
   const EN_HP = 300, EN_ATK = 20;
   const EN_ATK_RATE = 1;                    // 적 근접 공격 1초에 1번
-  const EN_SPEED = MY_SPEED * 0.5;          // 내 이동 속도의 0.5
+  const EN_SPEED = MY_SPEED * 0.5 * 0.7;    // 내 이동 속도의 0.35 (g4: 0.5의 70%)
   const EN_FORCE = 2, EN_WEIGHT = 2;
   const EN_SIZE = 0.5;                      // 내 캐릭터의 반만 한 크기
   const EN_COLOR = 0xc8372d, EN_RIM = 0x7a1d17;
+  const MY_AGGRO = 1;                      // 어그로 거리 — 적은 (거리 ÷ 어그로)가 가장 짧은 쪽을 쫓는다
+  // 방패 로봇: 적을 자기에게 끌어오는 탱커
+  const BOT_HP = 3000, BOT_ATK = 10, BOT_RATE = 1, BOT_AGGRO = 3;
+  const BOT_FORCE = 10, BOT_WEIGHT = 10;
+  const BOT_COLOR = 0x5d7d99, BOT_RIM = 0x2c3e50;
+  const BOT_LEASH = 2.2;                    // 나에게서 이만큼 넘게 떨어지면 따라온다
+  // 레벨업 카드
+  const UP_DMG = 25;                        // 공격력 카드 1장 = 총 데미지 +25 (기본 100의 25%)
+  const UP_RATE = 0.2;                      // 공격 속도 카드 1장 = +20% (기본 1초 1발 기준)
   const SPAWN_T0 = 2.0, SPAWN_MIN = 0.6;    // 적 나오는 간격 (초) — 시간이 갈수록 조금씩 짧아진다
 
   // ── 맵: 정사각형, 회색 격자 바닥 ──
@@ -123,13 +145,27 @@
   const rim = new THREE.Mesh(new THREE.RingGeometry(RADIUS * 0.84, RADIUS, 48), mat(ME_RIM)); rim.position.z = 0.002; meMesh.add(rim);
   meMesh.renderOrder = 5; wr.renderOrder = 5; rim.renderOrder = 6;
   scene.add(meMesh);
-  const me = { foot: new THREE.Vector3(0, 0, 0), vel: new THREE.Vector2(), speed: MY_SPEED, r: BODY, force: MY_FORCE, weight: MY_WEIGHT, hp: MY_HP, maxHp: MY_HP, cd: 0, hitT: -9 };
+  const me = { foot: new THREE.Vector3(0, 0, 0), vel: new THREE.Vector2(), speed: MY_SPEED, r: BODY, force: MY_FORCE, weight: MY_WEIGHT, hp: MY_HP, maxHp: MY_HP, cd: 0, hitT: -9, aggro: MY_AGGRO, dmg: GUN_DMG, rate: GUN_RATE };
 
   // ── 적: 내 반만 한 빨간 원 — 나를 쫓아와 닿으면 근접 공격 ──
   const enGeo = new THREE.CircleGeometry(RADIUS * EN_SIZE, 32);
   const enRimGeo = new THREE.RingGeometry(RADIUS * EN_SIZE * 0.8, RADIUS * EN_SIZE, 32);
   const enMat = mat(EN_COLOR), enRimMat = mat(EN_RIM);
   const enemies = [];
+  // ── 방패 로봇: 둥근 네모 (러닝데드 사각 로봇 느낌) ──
+  const rr = (h, r) => { const S = new THREE.Shape(); S.moveTo(-h + r, -h); S.lineTo(h - r, -h); S.quadraticCurveTo(h, -h, h, -h + r); S.lineTo(h, h - r); S.quadraticCurveTo(h, h, h - r, h); S.lineTo(-h + r, h); S.quadraticCurveTo(-h, h, -h, h - r); S.lineTo(-h, -h + r); S.quadraticCurveTo(-h, -h, -h + r, -h); return new THREE.ShapeGeometry(S); };
+  const botGeo = rr(RADIUS * 0.82, 0.13), botRimGeo = rr(RADIUS * 0.95, 0.16);
+  const botMat = mat(BOT_COLOR), botRimMat = mat(BOT_RIM), botEyeMat = mat(0x9fe8ff);
+  const botEyeGeo = new THREE.PlaneGeometry(RADIUS * 0.9, RADIUS * 0.18);
+  const bots = [];
+  function addBot() {
+    const a = Math.random() * Math.PI * 2;
+    const m = new THREE.Mesh(botRimGeo, botRimMat), b = new THREE.Mesh(botGeo, botMat), ey = new THREE.Mesh(botEyeGeo, botEyeMat);
+    b.position.z = 0.001; ey.position.set(0, RADIUS * 0.15, 0.002); m.add(b); m.add(ey);
+    m.renderOrder = 4; b.renderOrder = 4; ey.renderOrder = 4; scene.add(m);
+    bots.push({ mesh: m, body: b, foot: new THREE.Vector3(me.foot.x + Math.cos(a) * 1.2, 0, me.foot.z + Math.sin(a) * 1.2), vel: new THREE.Vector2(), speed: MY_SPEED, r: BODY,
+      force: BOT_FORCE, weight: BOT_WEIGHT, hp: BOT_HP, maxHp: BOT_HP, cd: 0, hitT: -9, aggro: BOT_AGGRO, bot: true });
+  }
   function addEnemy() {
     const side = Math.floor(Math.random() * 4), t = (Math.random() * 2 - 1) * (HALF - 1), e0 = HALF - 0.5;   // 맵 네 변 가운데 한 곳에서
     const x = side === 0 ? t : side === 1 ? t : side === 2 ? -e0 : e0, z = side === 0 ? -e0 : side === 1 ? e0 : t;
@@ -144,6 +180,7 @@
     camera.lookAt(me.foot.clone().addScaledVector(UP, RADIUS));
     meMesh.quaternion.copy(camera.quaternion);
     meMesh.position.copy(me.foot).addScaledVector(UP, RADIUS);   // 원 아래 끝이 발자리에 닿게
+    for (const b of bots) { b.mesh.quaternion.copy(camera.quaternion); b.mesh.position.copy(b.foot).addScaledVector(UP, RADIUS); }
     for (const e of enemies) { e.mesh.quaternion.copy(camera.quaternion); e.mesh.position.copy(e.foot).addScaledVector(UP, RADIUS * EN_SIZE); }
   }
 
@@ -175,7 +212,7 @@
   }
   stage.addEventListener('pointerdown', (e) => {
     tryFullscreen();
-    if (dead) return;
+    if (dead || picking) return;
     if (pid !== null) return;
     pid = e.pointerId;
     try { stage.setPointerCapture(pid); } catch (_) {}
@@ -203,7 +240,7 @@
   stage.addEventListener('pointerup', release);
   stage.addEventListener('pointercancel', release);
   stage.addEventListener('lostpointercapture', release);
-  document.addEventListener('touchmove', (e) => { if (!dead) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', (e) => { if (!dead && !picking) e.preventDefault(); }, { passive: false });
   document.addEventListener('gesturestart', (e) => e.preventDefault());
 
   // ── 이동: 원하는 속도 쪽으로 ACCEL만큼씩 (러닝데드 steer) · 맵 밖으로는 못 나간다 ──
@@ -246,21 +283,42 @@
     spawnT -= dt;
     if (spawnT <= 0) { addEnemy(); spawnT = Math.max(SPAWN_MIN, SPAWN_T0 - clock * 0.01); }
 
-    // 적: 나를 쫓는다 · 닿으면 근접 공격
+    // 적: (거리 ÷ 어그로)가 가장 짧은 쪽(나 또는 방패 로봇)을 쫓는다 · 닿으면 근접 공격
     for (const e of enemies) {
-      const dx = me.foot.x - e.foot.x, dz = me.foot.z - e.foot.z, d = Math.hypot(dx, dz) || 1;
-      const reach = me.r + e.r + 0.15;
+      let t = me, best = Infinity;
+      for (const u of [me, ...bots]) { const k = Math.hypot(u.foot.x - e.foot.x, u.foot.z - e.foot.z) / u.aggro; if (k < best) { best = k; t = u; } }
+      e.tgt = t;
+      const dx = t.foot.x - e.foot.x, dz = t.foot.z - e.foot.z, d = Math.hypot(dx, dz) || 1;
+      const reach = t.r + e.r + 0.15;
       steer(e.vel, wantV.set(d > reach - 0.1 ? dx / d * e.speed : 0, d > reach - 0.1 ? dz / d * e.speed : 0), ACCEL * dt);
       e.foot.x += e.vel.x * dt; e.foot.z += e.vel.y * dt;
       e.cd -= dt;
-      if (d <= reach && e.cd <= 0) { e.cd = 1 / EN_ATK_RATE; e.lungeT = clock; me.hp -= EN_ATK; me.hitT = clock; if (me.hp <= 0) { me.hp = 0; die(); } }
+      if (d <= reach && e.cd <= 0) {
+        e.cd = 1 / EN_ATK_RATE; t.hp -= EN_ATK; t.hitT = clock;
+        if (t === me && me.hp <= 0) { me.hp = 0; die(); return; }
+        if (t.bot && t.hp <= 0) t.dead = true;
+      }
+    }
+    for (let i = bots.length - 1; i >= 0; i--) if (bots[i].dead) { scene.remove(bots[i].mesh); bots.splice(i, 1); }
+
+    // 방패 로봇: 나를 따라다니다가, 곁에 온 적은 몸으로 막으며 친다
+    for (const b of bots) {
+      const dm = Math.hypot(me.foot.x - b.foot.x, me.foot.z - b.foot.z);
+      let foe = null, fd = Infinity;
+      for (const e of enemies) { const d = Math.hypot(e.foot.x - b.foot.x, e.foot.z - b.foot.z); if (d < fd) { fd = d; foe = e; } }
+      let tx = me.foot.x, tz = me.foot.z, go = dm > BOT_LEASH;
+      if (foe && fd < 3 && Math.hypot(foe.foot.x - me.foot.x, foe.foot.z - me.foot.z) < BOT_LEASH + 3) { tx = foe.foot.x; tz = foe.foot.z; go = fd > b.r + foe.r + 0.1; }
+      const dx = tx - b.foot.x, dz = tz - b.foot.z, d = Math.hypot(dx, dz) || 1;
+      steer(b.vel, wantV.set(go ? dx / d * b.speed : 0, go ? dz / d * b.speed : 0), ACCEL * dt);
+      b.foot.x += b.vel.x * dt; b.foot.z += b.vel.y * dt;
+      b.cd -= dt;
+      if (foe && fd <= b.r + foe.r + 0.15 && b.cd <= 0) { b.cd = 1 / BOT_RATE; foe.hp -= BOT_ATK; foe.hitT = clock; if (foe.hp <= 0 && !foe.dead) kill(foe); }
     }
 
     // 부딪힘 (몇 번 되풀이해서 겹침을 푼다)
-    for (let it = 0; it < 3; it++) {
-      for (let i = 0; i < enemies.length; i++) { colPair(me, enemies[i]); for (let j = i + 1; j < enemies.length; j++) colPair(enemies[i], enemies[j]); }
-    }
-    inMap(me); for (const e of enemies) inMap(e);
+    const U = [me, ...bots, ...enemies];
+    for (let it = 0; it < 3; it++) for (let i = 0; i < U.length; i++) for (let j = i + 1; j < U.length; j++) colPair(U[i], U[j]);
+    for (const u of U) inMap(u);
 
     // 내 총: 사거리 안 가장 가까운 적을 자동으로 쏜다
     me.cd -= dt;
@@ -268,15 +326,41 @@
       let tgt = null, td = GUN_RANGE + me.r;
       for (const e of enemies) { const d = Math.hypot(e.foot.x - me.foot.x, e.foot.z - me.foot.z) - e.r; if (d <= td) { td = d; tgt = e; } }
       if (tgt) {
-        me.cd = 1 / GUN_RATE;
-        tgt.hp -= GUN_DMG; tgt.hitT = clock;
+        me.cd = 1 / me.rate;
+        tgt.hp -= me.dmg; tgt.hitT = clock;
         shots.push({ ax: me.foot.x, az: me.foot.z, bx: tgt.foot.x, bz: tgt.foot.z, t: clock });
-        if (tgt.hp <= 0) { tgt.dead = true; scene.remove(tgt.mesh); kills++; }
+        if (tgt.hp <= 0 && !tgt.dead) kill(tgt);
       }
     }
     for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].dead) enemies.splice(i, 1);
     for (let i = shots.length - 1; i >= 0; i--) if (clock - shots[i].t > 0.12) shots.splice(i, 1);
   }
+
+  // ── 레벨: 잡은 수로 오른다 (러닝데드 곡선 — 5 · 7 · 9 · 10 · 12 · 14 · 16 · 18 … 점점 늘어난다) ──
+  const needXp = (L) => Math.max(1, Math.round(15 + 0.1 * (L - 1) * (L - 1) - 10 * Math.exp(-(L - 1) / 5)));
+  let level = 1, xp = 0, pendingLv = 0, picking = false, nDmg = 0, nRate = 0;
+  function kill(e) {
+    e.dead = true; scene.remove(e.mesh); kills++; xp++;
+    if (xp >= needXp(level + pendingLv)) { xp -= needXp(level + pendingLv); pendingLv++; }
+  }
+  const pickEl = document.getElementById('pick'), cardsEl = document.getElementById('cards');
+  const CARDS = {
+    bot:  { ic: '🛡️', nm: '방패 로봇', tx: () => `체력 ${BOT_HP} · 공격력 ${BOT_ATK}<br>적을 자기에게 끌어온다 (어그로 ${BOT_AGGRO})`, lv: () => bots.length, go: addBot },
+    dmg:  { ic: '💥', nm: '공격력', tx: () => `총 데미지 ${me.dmg} → ${me.dmg + UP_DMG}`, lv: () => nDmg, go: () => { nDmg++; me.dmg += UP_DMG; } },
+    rate: { ic: '⚡', nm: '공격 속도', tx: () => `초당 ${me.rate.toFixed(1)}발 → ${(GUN_RATE * (1 + UP_RATE * (nRate + 1))).toFixed(1)}발`, lv: () => nRate, go: () => { nRate++; me.rate = GUN_RATE * (1 + UP_RATE * nRate); } },
+  };
+  function openPick() {
+    picking = true; pid = null; joy.classList.remove('on'); knob.style.transform = 'translate(0px, 0px)'; move.set(0, 0);
+    document.getElementById('pickT').textContent = `레벨 업! Lv.${level + 1}`;
+    cardsEl.innerHTML = Object.entries(CARDS).map(([k, c]) => `<button data-k="${k}"><span class="ic">${c.ic}</span><span class="nm">${c.nm}${c.lv() ? ` <i>+${c.lv()}</i>` : ''}</span><span class="tx">${c.tx()}</span></button>`).join('');
+    pickEl.classList.add('on');
+  }
+  cardsEl.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-k]'); if (!b || !picking) return;
+    CARDS[b.dataset.k].go(); level++; pendingLv--;
+    pickEl.classList.remove('on'); picking = false; last = performance.now();
+  });
+  pickEl.addEventListener('pointerdown', (e) => e.stopPropagation());
 
   // ── 화면 위 그림: 체력바 · 총알 선 · 맞은 깜빡임 ──
   const vP = new THREE.Vector3();
@@ -294,25 +378,30 @@
       fx.strokeStyle = `rgba(255, 230, 120, ${k})`; fx.lineWidth = 3; fx.beginPath(); fx.moveTo(a[0], a[1]); fx.lineTo(b[0], b[1]); fx.stroke();
     }
     for (const e of enemies) if (e.hp < e.maxHp) bar(e, RADIUS * EN_SIZE, 26, 4, '#e84a3c');
+    for (const b of bots) { bar(b, RADIUS, 46, 5, '#6fc3ff'); b.body.material = clock - b.hitT < 0.08 ? botHitMat : botMat; }
     bar(me, RADIUS, 54, 7, '#4fd36a');
     meMesh.material.color.setHex(clock - me.hitT < 0.1 ? 0xff8080 : ME_COLOR);
     enMat.color.setHex(EN_COLOR);
     for (const e of enemies) if (clock - e.hitT < 0.08) { e.mesh.material = enHitMat; } else e.mesh.material = enMat;
-    killsEl.textContent = `처치 ${kills}`;
+    killsEl.textContent = `Lv.${level}  ·  처치 ${kills}`;
+    xpFill.style.width = (100 * Math.min(1, xp / needXp(level + pendingLv))) + '%';
   }
-  const enHitMat = mat(0xffffff);
+  const enHitMat = mat(0xffffff), botHitMat = mat(0xffffff);
+  const xpFill = document.getElementById('xpf');
   const killsEl = document.getElementById('kills');
 
   // ── 죽음 · 다시 시작 ──
   const dieEl = document.getElementById('die');
   function die() {
     dead = true; pid = null; joy.classList.remove('on'); knob.style.transform = 'translate(0px, 0px)'; move.set(0, 0);
-    document.getElementById('dieS').textContent = `처치 ${kills} · ${Math.floor(clock)}초 버팀`;
+    document.getElementById('dieS').textContent = `Lv.${level} · 처치 ${kills} · ${Math.floor(clock)}초 버팀`;
     dieEl.classList.add('on');
   }
   function restart() {
     for (const e of enemies) scene.remove(e.mesh);
-    enemies.length = 0; shots.length = 0;
+    for (const b of bots) scene.remove(b.mesh);
+    enemies.length = 0; shots.length = 0; bots.length = 0;
+    level = 1; xp = 0; pendingLv = 0; nDmg = 0; nRate = 0; me.dmg = GUN_DMG; me.rate = GUN_RATE;
     me.foot.set(0, 0, 0); me.vel.set(0, 0); me.hp = MY_HP; me.cd = 0; me.hitT = -9;
     clock = 0; spawnT = 1; kills = 0; dead = false;
     dieEl.classList.remove('on');
@@ -324,12 +413,12 @@
   let last = performance.now();
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (!dead) step(dt);
+    if (!dead && !picking) { step(dt); if (pendingLv > 0 && !dead) openPick(); }
     place();
     renderer.render(scene, camera);
     drawFx();
   });
-  window.__tt = { me, move, VER, enemies, get kills() { return kills; }, get dead() { return dead; }, restart };
+  window.__tt = { me, move, VER, enemies, bots, addBot, get level() { return level; }, get picking() { return picking; }, get kills() { return kills; }, get dead() { return dead; }, restart };
 </script>
 </body>
 </html>
