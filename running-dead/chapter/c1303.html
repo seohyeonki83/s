@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1302</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1303</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9505,7 +9505,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     parasite: (n) => `확률 ${chEuF(20 + 6 * n)}%`,   /* c370 */
     teeth: (n) => `감염 속도 ${Math.round(100 + 100 / 6 * (1 + n))}% · 한 번 물 때 회복 ${chEuF(10 * (1 + (1 + n) / 3))}%`,   /* c774 */   /* c224 */
     acidp: (n) => `산성 도트 +${1 + n} (1초마다)`,   /* c479 */   /* c477 */   /* c259 */
-    linger: (n) => `감전·산성·유혹·가스·분노 시간 +${chEuF(5 + 9 * n)}%`,   /* c420 */
+    linger: (n) => `감전·산성·유혹·가스·분노 시간 +${chEuF(5 + 13 * n)}%`,   /* c420 */
     acid: (n) => `터질 확률 ${30 + 10 * n}% · 터질 때 ${Math.round(3 + 7 * n / 5) * HPK} · 3초 · 1초마다 ${HPK} · 범위 = 근접 거리 x1.2`,   /* c280 */   /* c261: 겹치지 않음 */
     revive: (n) => `체력 가득으로 부활 · 쿨타임 ${Math.round(60 - 6 * n)}초`,
     catalyst: (n) => `변이 좀비 공격력·최대 체력 +${chEuF(5 + 9 * n)}%`,   /* c420 */
@@ -9537,7 +9537,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     awaken: '충전된 게이지만큼 내가 변이 좀비로 변하고, 게이지가 찬 만큼 체력을 회복합니다. 강화하면 한 번에 쓸 수 있는 시간이 늘어납니다. 괴물화와 돌연변이화는 강화제로 올립니다.',
     cash: '바닥에 돈을 뿌려 인간들이 정신 못 차리고 돈을 쫓게 만듭니다. 훈련된 인간은 유혹에 강합니다. 유혹된 인간은 맞아도 유혹 시간이 끝날 때까지 돈을 쫓습니다. 강화하면 더 먼 곳의 인간도 알아챕니다. 유혹 시간과 기계 유혹은 강화제로 올립니다.',
   });
-  function chLingK() { return CHAPTER && owned.linger ? 1.05 + 0.09 * lvE('linger') /* c776: 최대 50% */ : 1; }   // c420: 잔류제 — 적이 입은 부정적 효과(감전 · 산성 · 유혹) 시간 배율 (5%씩, 다 강화하면 30%)
+  function chLingK() { return CHAPTER && owned.linger ? 1.05 + 0.13 * lvE('linger') /* c1303: 최대 70% */ : 1; }   // c420: 잔류제 — 적이 입은 부정적 효과(감전 · 산성 · 유혹) 시간 배율 (5%씩, 다 강화하면 30%)
   function chCatB() { return CHAPTER && owned.catalyst ? 0.05 + 0.09 * lvE('catalyst') /* c776: 최대 50% */ : 0; }   // c420: 촉매제 — 변이 좀비(나 포함) 공격력·최대 체력 +5%씩
   function chItemChanged(kind) {
     if (CHAPTER && kind === 'taser') chTaserLook();   // c468
@@ -9585,7 +9585,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const CH_SHORT = {                          // 카드 한 줄에 쓰는 짧은 수치 — [이름표, n단계 값]
     gas: ['보호', (n) => `${chEuF(chGasRed(n) * 100)}% · ${chEuF(chGasR(n, SIGHT))}칸`],   /* c1231 */   /* c1206: 배수도 판 안에서 큰다 */   /* c1088 */ fury: ['속도', (n) => `×${chEuF(chFuryK(n))} · ${chEuF(chFuryDur(n))}초`],   /* c1018 */ bomb: ['범위', (n) => `${chEuF(2.5 + 0.25 * n + 0.085 * chTrait('bomb'))}칸`], mutate: ['변이', (n) => `${chEuF(chMutT10(n))}초`], taser: ['', (n) => `${chEuF(1 + 0.5 * n)}명`], awaken: ['최대', (n) => `${chEuF(chMutT10(n))}초`], cash: ['거리', (n) => `${(chCashR(n)).toFixed(1)}칸 · ${chEuF(3 + 0.3 * Math.min(10, n) + 0.6 * chEu('cash_str'))}초`],   /* c673: 판 안에서 크는 한 가지만 */
     book: ['쿨타임', (n) => `-${5 + 9 * n}%`], bag: ['무기', (n) => `${Math.min(5, 2 + n)}칸`], rage: ['공속', (n) => `+${chEuF(10 + 18 * n)}%`], crowbar: ['건물', (n) => `+${chEuF(15 + 27 * n)}%`], absorb: ['흡수', (n) => `${2 + 2.5 * n}`], vest: ['총격', (n) => `-${10 * (1 + n)}%`]   /* c278: 카드는 총격만 (밀림은 설명 칸에) */,
-    shoes: ['이동', (n) => `+${chEuF(5 + 9 * n)}%`], parasite: ['확률', (n) => `${chEuF(20 + 6 * n)}%`], teeth: ['감염', (n) => `${Math.round(100 + 100 / 6 * (1 + n))}%`], acid: ['확률', (n) => `${30 + 10 * n}%`], acidp: ['도트', (n) => `+${1 + n}`], linger: ['지속', (n) => `+${chEuF(5 + 9 * n)}%`],   /* c420 */   /* c224 */ catalyst: ['변이', (n) => `+${chEuF(5 + 9 * n)}%`], blood: ['체력', (n) => `+${chEuF(12 + 17.6 * n)}%`], revive: { get 0() { return chHas('revive') ? '좀비' : '쿨타임'; }, 1: (n) => { const L = Math.round(n * 6 / 5); return chHas('revive') ? `${L >= 1 ? L + 2 : 0}마리` : '2분'; } },   /* c1009: 쿨타임 고정 — 강화는 좀비 수 (새 카드 '쿨타임 50초' · 강화 카드 '좀비 0마리 → 3마리') */
+    shoes: ['이동', (n) => `+${chEuF(5 + 9 * n)}%`], parasite: ['확률', (n) => `${chEuF(20 + 6 * n)}%`], teeth: ['감염', (n) => `${Math.round(100 + 100 / 6 * (1 + n))}%`], acid: ['확률', (n) => `${30 + 10 * n}%`], acidp: ['도트', (n) => `+${1 + n}`], linger: ['지속', (n) => `+${chEuF(5 + 13 * n)}%`],   /* c420 */   /* c224 */ catalyst: ['변이', (n) => `+${chEuF(5 + 9 * n)}%`], blood: ['체력', (n) => `+${chEuF(12 + 17.6 * n)}%`], revive: { get 0() { return chHas('revive') ? '좀비' : '쿨타임'; }, 1: (n) => { const L = Math.round(n * 6 / 5); return chHas('revive') ? `${L >= 1 ? L + 2 : 0}마리` : '2분'; } },   /* c1009: 쿨타임 고정 — 강화는 좀비 수 (새 카드 '쿨타임 50초' · 강화 카드 '좀비 0마리 → 3마리') */
   };
   for (const k of Object.keys(CH_STAT)) if (k !== 'bag' && ITEM[k] && ITEM[k].passive) { const f = CH_STAT[k]; CH_STAT[k] = (n) => chHalfTxt(f(CHAPTER ? n * 5 / 4 /* c1276 */ : n)); }   // c504: 장비 설명 숫자도 반씩
   for (const k of Object.keys(CH_SHORT)) if (k !== 'bag' && ITEM[k] && ITEM[k].passive) { const S = CH_SHORT[k], f = S[1]; S[1] = (n) => chHalfTxt(f(CHAPTER ? n * 5 / 4 /* c1276 */ : n)); }
@@ -9611,7 +9611,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       acid: ['동료가 죽으면서 폭발', '동료들이 전사할 때 폭발하며 산성피를 뿌립니다.', '동료들이 죽을 때 폭파하며 데미지를 입히고, 산성피에 묻은 적은 지속 데미지를 입습니다.', (n) => `터질 확률 ${chEuF(30 + 10 * (n))}% · 폭파 데미지 ${Math.round(3 + 7 * (n) / 5) * HPK}`],
       acidp: ['산성 도트 데미지 증가', '산성 피해를 입은 적이 더 강한 지속 데미지를 입습니다.', '산성 폭발과 산성 자폭 스위치가 주는 지속 피해가 강해집니다.', (n) => `산성 도트 +${chEuF(1 + (n))}`],
       parasite: ['감염 시 작은 좀비 추가', '인간이 좀비가 될 때 20% 확률로 작은 좀비가 만들어집니다.', '인간이 좀비가 될 때 20% 확률로 작은 좀비가 만들어집니다. 작은 좀비는 3분의 1의 능력치를 가집니다.', (n) => `확률 ${chEuF(20 + 6 * (n))}%`],
-      linger: ['지속 시간 증가', '테이저건, 현금, 부패가스, 분노 바이러스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', '테이저건, 현금, 부패가스, 분노 바이러스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', (n) => `감전·산성·유혹·가스·분노 시간 +${chEuF(5 + 9 * (n))}%`],
+      linger: ['지속 시간 증가', '테이저건, 현금, 부패가스, 분노 바이러스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', '테이저건, 현금, 부패가스, 분노 바이러스, 산성 자폭 스위치, 산성 폭발의 효과가 더 오래 지속됩니다.', (n) => `감전·산성·유혹·가스·분노 시간 +${chEuF(5 + 13 * (n))}%`],
       cash: ['적들의 정신을 흔듭니다.', '인간들이 돈에 현혹되어 달려듭니다.', '인간들이 돈에 현혹되어 달려듭니다. 훈련된 인간은 유혹에 강합니다.', (n) => `알아채는 거리 ${chEuF(chCashR(Math.min(10, n)))}칸 · 유혹 ${chEuF(3 + 0.3 * Math.min(10, n) + 0.6 * chEu('cash_str'))}초`],
       taser: ['적을 감전시킵니다.', '대상을 일정시간 감전시켜 못 움직이게 합니다.', '대상을 일정시간 감전시켜 못 움직이게 합니다. 장탄 3발.', (n) => `${chEuF(1 + 0.5 * Math.round(Math.min(10, n)))}명 감전` /* c1108: 효과와 같이 0.5명 단위 */],
       bomb: ['동료 하나가 자폭합니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', '동료 하나가 자폭하여 지속 데미지를 입힙니다.', (n) => `폭발 범위 ${chEuF(2.5 + 0.35 * Math.min(10, n) /* c1243 */ + 0.085 * chTrait('bomb'))}칸 · 산성 ${chEuF(4 + 0.6 * Math.min(10, n))}초`],   /* c1111 */
