@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1281</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1282</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7842,6 +7842,20 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (z === me) { o.hotF = objFrame; if (CHAPTER && o.car && o.car.deco) chHotDeco = o; }   // v360: 내가 붙어서 때리는 중
     if (z.atkT <= 0) { strike(z, o); z.atkT = HIT_EVERY - (z.atkLate || 0); z.atkLate = 0; z.attacking = true; }   /* c620 */
   }
+  function chDoorStub(o) {                    // c1282: 문이 부서질 때 양옆 자투리 벽 (문 폭의 절반 이하) 도 같이 부서진다
+    const s = o.seg, B = o.B; if (!s || !B || !B.walls) return;
+    const hz = Math.abs(s[1] - s[3]) < 1e-6, k = hz ? s[1] : s[0], dw = Math.hypot(s[2] - s[0], s[3] - s[1]);
+    const iv = (q) => hz ? [Math.min(q[0], q[2]), Math.max(q[0], q[2])] : [Math.min(q[1], q[3]), Math.max(q[1], q[3])];
+    const col = (q) => hz ? Math.abs(q[1] - k) < 1e-3 && Math.abs(q[3] - k) < 1e-3 : Math.abs(q[0] - k) < 1e-3 && Math.abs(q[2] - k) < 1e-3;
+    const line = B.walls.filter((q) => q !== s && col(q)), [d0, d1] = iv(s);
+    for (const [p, dir] of [[d0, -1], [d1, 1]]) {
+      let cur = p, len = 0, ok = true; const run = [];
+      for (;;) { const nx = line.find((q) => !run.includes(q) && Math.abs((dir < 0 ? iv(q)[1] : iv(q)[0]) - cur) < 0.02); if (!nx) break;
+        if (!nx.wo || nx.wo.dead || nx.noBrk) { ok = false; break; }   // 안 부서지는 벽 (철창 곁) 에 이어진 쪽은 그대로
+        run.push(nx); const [a, b] = iv(nx); len += b - a; cur = dir < 0 ? a : b; if (len > dw / 2 + 1e-6) { ok = false; break; } }
+      if (ok && run.length) for (const q of run) if (!q.wo.dead) breakObj(q.wo);
+    }
+  }
   function breakObj(o) {
     o.dead = true;
     if (o.hpBar) o.hpBar.visible = false;
@@ -7853,7 +7867,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (!B.doors.includes(o.L)) B.doors.push(o.L);
       rebuildSight(B);   // v357
       o.mesh.visible = false; o.gap.visible = true;
-      dust(o.L.cx, o.L.cz, 18, 1.4); debris(o.L.cx, o.L.cz, 18, DOOR_BITS, 0.4, 6.5); if (CHAPTER) debris(o.L.cx, o.L.cz, 7, DOOR_BITS, 0.85, 5);   /* c822: 큰 덩어리 */   // c24: 문짝 조각
+      dust(o.L.cx, o.L.cz, 18, 1.4); debris(o.L.cx, o.L.cz, 18, DOOR_BITS, 0.4, 6.5); if (CHAPTER) debris(o.L.cx, o.L.cz, 7, DOOR_BITS, 0.85, 5);   /* c822: 큰 덩어리 */ if (CHAPTER) chDoorStub(o);   /* c1282 */   // c24: 문짝 조각
     } else if (o.type === 'table') {          // c70: 네모 사물 — 먼지와 조각을 남기고 사라진다
       const t = o.t, k = chSlabs.indexOf(t), j = t.B.fs.indexOf(t), q = objs.indexOf(o);
       if (k >= 0) chSlabs.splice(k, 1); if (j >= 0) t.B.fs.splice(j, 1); if (q >= 0) objs.splice(q, 1);
