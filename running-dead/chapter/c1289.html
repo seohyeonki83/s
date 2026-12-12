@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1288</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1289</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5082,10 +5082,17 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     ov.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); ov.remove(); if (!wasP) { paused = false; last = 0; } });
   }
   function chMisText(i) { const k = chMisKind(i), ch = chMisChest(CH_STG, CH_DIF), al = chMisAlly(CH_STG, CH_DIF), m = k === 'ally' ? `동료 ${al}마리 모으기 (${chMisAllyN()}/${al})` : k === 'chest' ? `보물상자 ${ch}개 부수기 (${Math.min(ch, chChestN)}/${ch})` : chMisTxt(CH_DIF, i) + (chMisBad(i) ? ' (실패)' : ''); return (chMis[i].done ? '✓ ' : '· ') + m; }   /* c1199: 서브 미션 하나 */   /* c635 */
+  let chMeSec = -1;   /* c1289: 내가 마지막으로 있던 단락 */
+  function chSecIdx(x, z) { for (let i = 0; i < chSecs.length; i++) { const S = chSecs[i]; if (x >= S.x0 && x <= S.x1 && z >= S.z0 && z <= S.z1) return i; } return -1; }
+  function chMopFar(e) {   /* c1289: 보스를 깬 뒤 다른 단락에 있는 적은 잔당에서 뺀다 (단락 사이 틈 · 건널목에 있으면 센다) */
+    if (!chSecs.length || !me) return false; const m = chSecIdx(me.foot.x, me.foot.z); if (m >= 0) chMeSec = m; if (chMeSec < 0) return false;
+    const p = e.foot || e; const x = p.x !== undefined ? p.x : e.x, z = p.z !== undefined ? p.z : e.z; if (x === undefined) return false;
+    const s = chSecIdx(x, z); return s >= 0 && s !== chMeSec;
+  }
   function chObjText() {
     if (CH_TYPEB) { if (!chB) return '메인 기지 점령하기'; if (!chB.entered) return '메인 기지 점령하기'; return `기지 안 적 처치 · 남은 ${chB.inside.filter((c) => c.kind === 'citizen' && chExists(c)).length}`; }   // c539
     if (!chSf.bossOut) return '보스 물리치기';
-    const n = bodies.filter((b) => b.kind === 'citizen' && (b.tkU || b.cvy || (b.disp && !chBossAlive()))).length + cars.filter((c) => c.disp && !c.wreck && c.state !== 'parked' && !chBossAlive()).length + chDrones.filter((d) => d.cvy && !d.dead).length + chTanks.filter((t) => !t.wreck).length + chCvy.filter((c) => !c.wreck && !c.crewOut).length;
+    const ba = chBossAlive(), fr = (e) => !ba && chMopFar(e), n = bodies.filter((b) => b.kind === 'citizen' && (b.tkU || b.cvy || (b.disp && !ba)) && !fr(b)).length + cars.filter((c) => c.disp && !c.wreck && c.state !== 'parked' && !ba && !fr(c)).length + chDrones.filter((d) => d.cvy && !d.dead && !fr(d)).length + chTanks.filter((t) => !t.wreck && !fr(t)).length + chCvy.filter((c) => !c.wreck && !c.crewOut && !fr(c)).length;   /* c1289: 다른 단락 적 빼고 */
     return chBossAlive() ? `보스 물리치기 · 남은 적 ${n}` : `남은 적 ${n}`;   /* c1003: 보스가 죽은 뒤엔 남은 적만 (아래에 잔당 처리 초) */
   }
   function chAlHud() {                         // c509: 5칸 게이지 — 칸마다 한 단계, 칸이 차면 그 끝 느낌표에 불
@@ -10777,7 +10784,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       }
       if (chSf.bossOut && !alive && !chSf.won && (chSf.chk -= dt) <= 0) {
         chSf.chk = 0.5;
-        if (!teamWait.some((w) => w.tk || w.boss || w.cvy) && !cars.some((c) => c.tkWave && !c.wreck && !c.crewOut && c.state !== 'parked') && !bodies.some((b) => b.kind === 'citizen' && (b.tkU || b.cvy || b.disp)) && !cars.some((c) => c.disp && !c.wreck && c.state !== 'parked')) chSf.won = true;   /* c650: 출동 경찰도 */
+        if (!teamWait.some((w) => w.tk || w.boss || w.cvy) && !cars.some((c) => c.tkWave && !c.wreck && !c.crewOut && c.state !== 'parked' && !chMopFar(c)) && !bodies.some((b) => b.kind === 'citizen' && (b.tkU || b.cvy || b.disp) && !chMopFar(b)) && !cars.some((c) => c.disp && !c.wreck && c.state !== 'parked' && !chMopFar(c))) chSf.won = true;   /* c1289: 다른 단락 잔당은 빼고 */   /* c650: 출동 경찰도 */
         if (!chSf.won && chSf.mopT === undefined) chSf.mopT = CH_MOP_T;   /* c1005: 남은 적이 있으면 그때부터 잔당 처리 시계 (없으면 바로 클리어) */
       }
     }
