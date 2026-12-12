@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1284</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1285</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7842,20 +7842,23 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (z === me) { o.hotF = objFrame; if (CHAPTER && o.car && o.car.deco) chHotDeco = o; }   // v360: 내가 붙어서 때리는 중
     if (z.atkT <= 0) { strike(z, o); z.atkT = HIT_EVERY - (z.atkLate || 0); z.atkLate = 0; z.attacking = true; }   /* c620 */
   }
-  function chDoorStub(o) {                    // c1282 · c1283: 문이 부서질 때 양옆 자투리 벽 (문 폭보다 작은 것) 도 같이 부서진다
-    const s = o.seg, B = o.B; if (!s || !B || !B.walls) return;
+  function chDoorStub(o) {   // c1282 · c1283: 문이 부서질 때 양옆 자투리 벽 (문 폭보다 작은 것) 도 같이 부서진다 · c1285: 건물 안 방 문도
+    const s = o.seg; if (!s) return;
     const hz = Math.abs(s[1] - s[3]) < 1e-6, k = hz ? s[1] : s[0], dw = Math.hypot(s[2] - s[0], s[3] - s[1]);
     const iv = (q) => hz ? [Math.min(q[0], q[2]), Math.max(q[0], q[2])] : [Math.min(q[1], q[3]), Math.max(q[1], q[3])];
     const col = (q) => hz ? Math.abs(q[1] - k) < 1e-3 && Math.abs(q[3] - k) < 1e-3 : Math.abs(q[0] - k) < 1e-3 && Math.abs(q[2] - k) < 1e-3;
-    const line = B.walls.filter((q) => q !== s && col(q)), [d0, d1] = iv(s);
+    const W = chWallObjs.filter((w) => !w.dead && w.seg !== s && col(w.seg)), G = walls.filter((q) => q !== s && col(q)), [d0, d1] = iv(s), DS = new Set(objs.filter((d) => d.type === 'door' && d.seg).map((d) => d.seg));
     for (const [p, dir] of [[d0, -1], [d1, 1]]) {
       let cur = p, len = 0, ok = true; const run = [];
-      for (;;) { const nx = line.find((q) => !run.includes(q) && Math.abs((dir < 0 ? iv(q)[1] : iv(q)[0]) - cur) < 0.02); if (!nx) break;
-        if (!nx.wo || nx.wo.dead || nx.noBrk) { ok = false; break; }   // 안 부서지는 벽 (철창 곁) 에 이어진 쪽은 그대로
-        run.push(nx); const [a, b] = iv(nx); len += b - a; cur = dir < 0 ? a : b; if (len >= dw - 1e-6) { ok = false; break; } }   /* c1283: 문 폭보다 작으면 (전: 절반 이하) */
-      if (ok && run.length) for (const q of run) if (!q.wo.dead) breakObj(q.wo);
+      for (;;) { const at = (q) => Math.abs((dir < 0 ? iv(q)[1] : iv(q)[0]) - cur) < 0.02;
+        const nx = W.find((w) => !run.includes(w) && at(w.seg));
+        if (!nx) { if (G.some((q) => at(q) && (q.noBrk || (!q.wo && !DS.has(q))))) ok = false; break; }   /* 옆이 또 문이면 거기까지 */
+        if (nx.seg.noBrk) { ok = false; break; }
+        run.push(nx); const [a, b] = iv(nx.seg); len += b - a; cur = dir < 0 ? a : b; if (len >= dw - 1e-6) { ok = false; break; } }
+      if (ok && run.length) for (const w of run) if (!w.dead) breakObj(w);
     }
   }
+
   function breakObj(o) {
     o.dead = true;
     if (o.hpBar) o.hpBar.visible = false;
