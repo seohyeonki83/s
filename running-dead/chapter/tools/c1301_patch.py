@@ -1,0 +1,1 @@
+C1301_R = [("function chHydK(z) { return CHAPTER && z ? 1 + 0.05 * chEuZ(z, '_rng') /* c844 */ : 1; }", "function chHydK(z) { return CHAPTER && z ? 0.75 /* c1301: 히드라 기본 사거리 25% ↓ (나 · 동료 · 맵 전부) */ * (1 + 0.05 * chEuZ(z, '_rng')) /* c844 */ : 1; }")]
