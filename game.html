@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1292</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1293</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2436,13 +2436,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chBarMat = flatMat(0x2a2e35);          // c53: 방 안쪽 벽 · 철창 창살 — 건물 지붕이 열렸을 때만 보인다 (chRoomDraw)
   for (const R of chRooms) {
     R.inner = [];
-    for (const [ax, az, bx, bz] of R.walls) {
+    for (const q of R.walls) { const [ax, az, bx, bz] = q;
       const P = R.parent, hz = az === bz;
       if (hz ? (Math.abs(az - P.z0) < 1e-6 || Math.abs(az - P.z1) < 1e-6) : (Math.abs(ax - P.x0) < 1e-6 || Math.abs(ax - P.x1) < 1e-6)) continue;   // 바깥벽 쪽은 건물 벽이 이미 그린다
       if (R.type !== 'jail') { R.inner.push(flat(Math.abs(bx - ax) + WALL, Math.abs(bz - az) + WALL, (ax + bx) / 2, (az + bz) / 2, wallMat, -0.505)); continue; }
       const len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 0.45));   // 철창 = 가는 가로대 + 굵은 창살 (벽과 달리 사이가 비어 보인다)
-      R.inner.push(flat(hz ? len : 0.09, hz ? 0.09 : len, (ax + bx) / 2, (az + bz) / 2, chBarMat, -0.505));
+      const n0 = R.inner.length; R.inner.push(flat(hz ? len : 0.09, hz ? 0.09 : len, (ax + bx) / 2, (az + bz) / 2, chBarMat, -0.505));
       for (let i = 0; i <= n; i++) R.inner.push(flat(0.24, 0.24, ax + (bx - ax) * i / n, az + (bz - az) * i / n, chBarMat, -0.5045));
+      q.bars = R.inner.slice(n0);   /* c1293: 이 토막의 창살 (철창 문이 부서질 때 옆 자투리도 같이 치운다) */
     }
   }
   const CH_WALL_T = { house: 3 * 0.7, labm: 3 * 0.7, labw: 3 * 0.7,   /* c332: 방 구간 사이 벽 = 집 벽 */ store: 3 * 0.7 * 1.5, bank: 4.2, fire: 4.2, mart: 4.2, hospital: 4.2, library: 4.2, conv: 4.2, gym: 4.2, police: 4.2, army: 4.2, mbase: 3 * 0.7 * 1.5 * 4, bks: 4.2, chk: 4.2 };   /* c539: 메인 기지 벽 = 창고의 4배 */   /* c213: 집 70% · 창고 집의 1.5배 · 랜드마크 집의 2배 */   // c200: 벽 체력 = 집 문의 몇 배
@@ -7875,6 +7876,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chDoorStub(o) {   // c1282 · c1283: 문이 부서질 때 양옆 자투리 벽 (문 폭보다 작은 것) 도 같이 부서진다 · c1285: 건물 안 방 문도
     const s = o.seg; if (!s) return;
+    if (o.B && o.B.type === 'jail' && o.B.walls) {   /* c1293: 철창 문이 부서지면 양옆 철창 자투리 (문 폭보다 작은 것) 도 같이 */
+      const B = o.B, h0 = Math.abs(s[1] - s[3]) < 1e-6, k0 = h0 ? s[1] : s[0], w0 = Math.hypot(s[2] - s[0], s[3] - s[1]);
+      const I = (q) => h0 ? [Math.min(q[0], q[2]), Math.max(q[0], q[2])] : [Math.min(q[1], q[3]), Math.max(q[1], q[3])], [a0, b0] = I(s);
+      for (const q of B.walls.slice()) { if (q === s || q.wo) continue; const on = h0 ? Math.abs(q[1] - k0) < 1e-3 && Math.abs(q[3] - k0) < 1e-3 : Math.abs(q[0] - k0) < 1e-3 && Math.abs(q[2] - k0) < 1e-3; if (!on) continue;
+        const [a, b] = I(q); if (!(Math.abs(b - a0) < 0.02 || Math.abs(a - b0) < 0.02) || b - a >= w0 - 1e-6) continue;
+        let i = walls.indexOf(q); if (i >= 0) walls.splice(i, 1); i = B.walls.indexOf(q); if (i >= 0) B.walls.splice(i, 1);
+        for (const m of q.bars || []) { if (m.parent) m.parent.remove(m); const j = B.inner ? B.inner.indexOf(m) : -1; if (j >= 0) B.inner.splice(j, 1); } q.bars = null; }
+    }
     const hz = Math.abs(s[1] - s[3]) < 1e-6, k = hz ? s[1] : s[0], dw = Math.hypot(s[2] - s[0], s[3] - s[1]);
     const iv = (q) => hz ? [Math.min(q[0], q[2]), Math.max(q[0], q[2])] : [Math.min(q[1], q[3]), Math.max(q[1], q[3])];
     const col = (q) => hz ? Math.abs(q[1] - k) < 1e-3 && Math.abs(q[3] - k) < 1e-3 : Math.abs(q[0] - k) < 1e-3 && Math.abs(q[2] - k) < 1e-3;
