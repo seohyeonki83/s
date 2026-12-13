@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1315</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1316</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7434,7 +7434,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const gV = (key, st) => CH_GMAX[key] * Math.max(0, Math.min(4, st)) / 4;   /* st단계(1~4) 값 */
   const gE = (k, key = k) => owned[k] ? gV(key, lv(k) + 1) : 0;   /* 지금 내 값 — 안 가졌으면 0 */
   const chStars = (n) => '★'.repeat(Math.max(0, Math.min(5, n)));   /* c468: 흰 별 5개 */   // c26: 강화 단계 = 별 (최대 5개)
-  const chStarsK = (k, n) => CHAPTER && n >= chLvMax(k) ? 'MAX' : CHAPTER && ITEM[k] && ITEM[k].passive ? `<span style="color:#ffd34d">${'★'.repeat(Math.min(4, n + 1))}</span>` /* c1313: 장비는 먹은 순간이 1단계 = ★1 (가방도) */ : CHAPTER && n > 4 ? `<span style="color:#ff3b30">${'★'.repeat(n - 4)}</span>` /* c1117: 다시 흰 ★4 · 빨간 ★4 */ : chStars(n);   /* c468: 흰 ★5 다음은 빨간 별 */   /* c422: 흰 ★6 다음은 빨간 별 */   // c283: 끝까지 강화 = 노란 MAX
+  const chStarsK = (k, n) => CHAPTER && n >= chLvMax(k) ? 'MAX' : CHAPTER && ITEM[k] && ITEM[k].passive ? (n ? `<span style="color:#ffd34d">${'★'.repeat(Math.min(3, n))}</span>` : '') /* c1316: 먹었을 때는 별 없음 · 업그레이드마다 ★1 · 3번째 = MAX */ : CHAPTER && n > 4 ? `<span style="color:#ff3b30">${'★'.repeat(n - 4)}</span>` /* c1117: 다시 흰 ★4 · 빨간 ★4 */ : chStars(n);   /* c468: 흰 ★5 다음은 빨간 별 */   /* c422: 흰 ★6 다음은 빨간 별 */   // c283: 끝까지 강화 = 노란 MAX
   const starTag = (n, k) => n ? ` <span style="color:#ffd34d;letter-spacing:-1px">${k ? chStarsK(k, n) : chStars(n)}</span>` : '';
   const lvText = (kind) => { const n = lv(kind); if (!CHAPTER) return `지금 (강화 ${n}단계): ${statLine(kind, n)}<br>다음 강화: ${statLine(kind, n + 1)}`; const max = n >= chLvMax(kind); return `지금: ${statLine(kind, n)}` + (max ? '' : `<br>다음: ${statLine(kind, n + 1)}`) + chEuTail(kind); };   /* c698 */
   let level = 0, xp = 0, pendingLv = 0, lvOpen = false, hasVest = false, vestEl = null, victoryOn = false;
@@ -14086,7 +14086,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (!el) continue;
       if (CHAPTER) n = lv(kd[els.indexOf(el)]);   // c19: 아이템마다 자기 강화 단계
       let t = el.querySelector(':scope > .upn');
-      if (!n && !(CHAPTER && el.classList.contains('pbadge')) /* c1313: 장비는 1단계부터 ★ */) { if (t) t.remove(); continue; }
+      if (!n /* c1316: 먹기만 한 장비는 별 없음 */) { if (t) t.remove(); continue; }
       if (!t) { t = document.createElement('span'); t.className = 'upn'; el.appendChild(t); }
       if (CHAPTER) t.style.fontSize = el.classList.contains('pbadge') ? '9px' : '';   /* c26: 배지는 작아서 별도 작게 (5개가 한 줄에 들어가게) */ const st = CHAPTER ? (n >= chLvMax(kd[els.indexOf(el)]) ? '<span style="color:#ffd34d;font-weight:900;letter-spacing:0">MAX</span>' : chStarsK(kd[els.indexOf(el)], n)) :   /* c422 */   /* c283 */ Array.from({ length: Math.ceil(n / 3) }, (_, i) => '★'.repeat(Math.min(3, n - i * 3))).reverse().join('<br>');   /* c26: 강화 단계만큼 별 (최대 5개, 한 줄) */ if (t.innerHTML !== st) t.innerHTML = st;   // v535: 별 3개씩 줄 — 넘치면 위로 한 줄 더
     }
