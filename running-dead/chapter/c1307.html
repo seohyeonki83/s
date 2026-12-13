@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1306</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1307</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8730,7 +8730,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (let i = chAcidL.length - 1; i >= 0; i--) {
       const e = chAcidL[i], car = e.tank;
       const gone = car ? e.wreck : (e.kind !== 'citizen' || !bodies.includes(e));
-      for (let k = e.acid.length - 1; k >= 0; k--) if ((e.acid[k] -= dt) <= 0) e.acid.splice(k, 1);
+      for (let k = e.acid.length - 1; k >= 0; k--) if ((e.acid[k] -= dt) <= -0.05 /* c1307: 마지막 초 도트까지 (3초 = 3번) */) e.acid.splice(k, 1);
       if (!gone && e.acid.length && me && (e.bubT = (e.bubT || 0) - dt) <= 0) { e.bubT = rand(0.09, 0.19) /* c897 */; const ex = car ? e.x : e.foot.x, ez = car ? e.z : e.foot.z; if (Math.hypot(ex - me.foot.x, ez - me.foot.z) < 26) chAcidBub(ex, ez, car ? 1.6 : 0.9); }   /* c823: 부글부글 */
       if (gone || !e.acid.length) { if (e.acidS) { (e.mesh || e.g).remove(e.acidS); e.acidS = null; } e.acid.length = 0; e.acidT = 0; chAcidL.splice(i, 1); continue; }
       if ((e.acidT += dt) < CH_DOT_T) continue;
@@ -9037,7 +9037,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (!c.goo || c.kind !== 'citizen') continue;
       if (CHAPTER && c.maxHp > 0 && c.hp <= 0 && !c.robot && !c.brSplitT && c.state !== 'held') { c.brSplitT = 1; const p = 0.15 * chBrR('bomb', 'split'); if (p && Math.random() < p) { chSplitAcid(c); continue; } }   // c422: 분열 산성 (쓰러진 순간 한 번만 굴린다)
       if (CHAPTER && c.maxHp > 0 && c.hp <= 0 && !c.robot && !c.babyT && c.state !== 'held') { c.babyT = 1; if (Math.random() * 100 < chEuNew('bomb_baby', 20, 50)) chParasite(c);   /* c856: 20~50% */ }   /* c844: 새끼 번식 5~50% */
-      if ((c.gooLeft -= dt) <= 0) { if (c.gooS) { c.mesh.remove(c.gooS); c.gooS = null; } c.goo = false; continue; }   // c123: 시간이 다 되면 사라진다
+      if ((c.gooLeft -= dt) <= -0.05 /* c1307: 마지막 초 도트까지 (4초 = 4번) */) { if (c.gooS) { c.mesh.remove(c.gooS); c.gooS = null; } c.goo = false; continue; }   // c123: 시간이 다 되면 사라진다
       if ((c.smokeT -= dt) <= 0 && c.mesh.visible) {   // 묻은 데서 작은 연기
         c.smokeT = rand(0.25, 0.45);
         puff(c.foot.x + rand(-0.25, 0.25), 0.7, c.foot.z + rand(-0.15, 0.15), 0xa9c28a, 0.12, 0.42, 0.9,   /* c502: 묻은 산성 연기도 보라 */ rand(-0.1, 0.1), 0.7, rand(-0.1, 0.1), 0.55);
