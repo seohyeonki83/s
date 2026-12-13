@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1317</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1318</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -11829,7 +11829,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const car = { g, red: dm, blue: dm, x, z, vx: 0, vz: 0, h, calls: [], n: 0, squad: null, mil: false, state: 'parked', flashT: 0, sight: 0, foot: new THREE.Vector3(x, 0, z), civ: type, col, kl: T.kl, kw: T.kw, massK: T.mass, hpK: T.hp, tint0: 0xffffff };
     cars.push(car); return car;
   }
-  function chObjK(car) { return CHAPTER && !(car && (car.tank || car.cvy)) ? CH_SK : 1; }   /* c1312: 벽 · 문 · 사물 · 금고 체력 = 난이도만큼 (적 체력과 같은 방식). 보스 차량은 hpK에 이미 들어 있고, 군인차 부대(cvy)는 예전부터 빠져 있다 */
+  function chObjK(car) { return CHAPTER && !(car && (car.tank || car.cvy)) ? CH_SK * CH_ALL /* c1318: 벽 · 문 · 사물 · 금고도 전체 조정을 따른다 (적 체력과 같은 100 기준) */ : 1; }   /* c1312: 벽 · 문 · 사물 · 금고 체력 = 난이도만큼 (적 체력과 같은 방식). 보스 차량은 hpK에 이미 들어 있고, 군인차 부대(cvy)는 예전부터 빠져 있다 */
   function chCarObj(car, deco) {               // 서 있는 차를 때릴 수 있는 사물로 — 꾸밈 차는 따로 목록에 (좀비가 일부러 찾지 않으니 늘 훑지 않는다)
     const hp = MY_DAMAGE * 9.5 * (car.hpK || 1) * chObjK(car);   /* c1312 */
     car.obj = { kind: 'obj', type: 'car', car, foot: new THREE.Vector3(car.x, 0, car.z), hp, maxHp: hp, dead: false };
