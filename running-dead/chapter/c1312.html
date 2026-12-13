@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1311</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1312</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -4608,7 +4608,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         if (Math.hypot(car.vx, car.vz) < 0.05) {   // 섰다 → 경찰이 내리고 차는 그 자리에 계속 서 있다
           car.vx = car.vz = 0;
           car.state = 'parked';
-          car.obj = { kind: 'obj', type: 'car', car, foot: new THREE.Vector3(car.x, 0, car.z), hp: MY_DAMAGE * 9.5, maxHp: MY_DAMAGE * 9.5,   /* v549: 내 기본 공격 10대에 터진다 */   /* v492: 차 체력 20% 깎음 */ dead: false };   /* v315: 경찰차 20% 내림 */   // 서 있는 경찰차는 부술 수 있다 (v239)
+          car.obj = { kind: 'obj', type: 'car', car, foot: new THREE.Vector3(car.x, 0, car.z), hp: MY_DAMAGE * 9.5 * chObjK(car), maxHp: MY_DAMAGE * 9.5 * chObjK(car),   /* c1312 */   /* v549: 내 기본 공격 10대에 터진다 */   /* v492: 차 체력 20% 깎음 */ dead: false };   /* v315: 경찰차 20% 내림 */   // 서 있는 경찰차는 부술 수 있다 (v239)
           if (!CAR_TEST) { addHpBar(car.obj, hpFoeMat); objs.push(car.obj); }   // v467: 차 시험 맵 — 공격 대상 아님
           updateCarObs();                     // 길 찾기에 이 차를 넣는다
           car.red.color.setHex(0x4a3a3a);
@@ -5172,7 +5172,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && a && (a.kind === 'citizen' || a.kind === 'tank')) dmg *= 1.15 * 1.2 * 0.95 * 0.93 * 0.93;
     if (CHAPTER && a && a.kind === 'citizen') dmg *= CH_E7;   /* c555: 적 캐릭터 공격 7% 낮춤 (드론 · 차량 제외) */
     if (CHAPTER && a && a.mad && a.kind === 'drone') dmg *= CH_UPK.atk;   /* c1007: 오작동 드론 = 적 강화 대신 내 공격 성장 (배율이 딱 1인 스테이지에서도) */ else if (CHAPTER && CH_SK !== 1 && a && (a.kind === 'citizen' || a.kind === 'drone' || a.kind === 'tank')) dmg *= CH_SK;   /* c506: 보스 공격도 */   // c505: 스테이지 강화 — 적 공격력
-    if (CHAPTER && CH_SK !== 1 && (v.kind === 'obj' || v.kind === 'safe') && !(v.car && (v.car.tank || v.car.cvy))) dmg /= CH_SK;   /* c591: 보스 차량(군인차 부대)은 챕터 강화 빼기 */   // c505: 벽 · 사물 체력   /* c164: 7% 더 줄임 → 원래의 1.134배 */   /* c159: 7% 줄임 → 원래의 1.219배 */   /* c150: 장갑차도 군인과 같은 배율 */   /* c149: 전부 5% 줄임 → 사람·경찰·군인·저격수 1.311배 · 장갑차 1.0925배 */   /* c146: 사람·경찰·군인·저격수 20% 더 (합쳐서 1.38배) — 장갑차는 1.15배 그대로 */   // c143: 적(사람·경찰·군인·저격수·장갑차)의 공격력 15% 올림
+    /* c1312: 벽 · 사물도 일반 피해 그대로 — 난이도는 체력 쪽 (chObjK) */   /* c591: 보스 차량(군인차 부대)은 챕터 강화 빼기 */   // c505: 벽 · 사물 체력   /* c164: 7% 더 줄임 → 원래의 1.134배 */   /* c159: 7% 줄임 → 원래의 1.219배 */   /* c150: 장갑차도 군인과 같은 배율 */   /* c149: 전부 5% 줄임 → 사람·경찰·군인·저격수 1.311배 · 장갑차 1.0925배 */   /* c146: 사람·경찰·군인·저격수 20% 더 (합쳐서 1.38배) — 장갑차는 1.15배 그대로 */   // c143: 적(사람·경찰·군인·저격수·장갑차)의 공격력 15% 올림
     if (((TEST_MAP && !CHAPTER) && v === me) || (CH_ET && ((isZombie(v) && !v.mad) || (a && isZombie(a) && !a.mad)))) dmg = 0;   /* c465: 적 테스트 — 우리 편은 안 다치고, 우리 편 공격도 안 들어간다 */   /* c463: 적 테스트도 */   // v396: 시험 맵 — 나는 무적 (c42: 챕터는 빼고)
     if (CHAPTER && a && a.vig && isZombie(v)) chKnock(v, a.foot.x, a.foot.z, 1);   /* c1139: 빨강 몽둥이 넉백 1 */
     if (false) {   // c39: 자경단 몽둥이 — 밀림 1
@@ -7745,7 +7745,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     b.mesh.scale.setScalar(0.7 * 0.9 * 0.9 /* c787 */);        // v239: 그림만 70% (부딪힘 r 1.5는 그대로)   /* c707: 10% 더 작게 */
     const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: SAFE_Q, transparent: true, depthTest: false, depthWrite: false }));   // v271: 금고 위 큰 물음표 (금고 그림에 붙어 같이 보이고 같이 사라진다)
     q.visible = false;   // v557: 물음표 대신 보물상자 그림   // v272: 금고 위로 띄우지 않고 금고 그림에 겹쳐 덮는다
-    b.fixed = true; b.r = 1.2 * 0.9 * 0.9; b.halfH = 1.425 * 0.7 * 0.9 * 0.9;   /* c787 */   /* c707 */   /* v295: 1.5 → 1.2 (그림 2×2칸에 맞게) */ b.hp = b.maxHp = SAFE_HP;   // 부딪힘(콜라이더) 반지름도 같이 커진다 b.station = S;
+    b.fixed = true; b.r = 1.2 * 0.9 * 0.9; b.halfH = 1.425 * 0.7 * 0.9 * 0.9;   /* c787 */   /* c707 */   /* v295: 1.5 → 1.2 (그림 2×2칸에 맞게) */ b.hp = b.maxHp = SAFE_HP * chObjK();   /* c1312 */   // 부딪힘(콜라이더) 반지름도 같이 커진다 b.station = S;
     addHpBar(b, hpFoeMat);
     S.safe = b;
     if (!CHAPTER && !S.station && !S.qm) {   // c19: 챕터는 지붕 물음표 없음 (건물 아이콘이 이미 있고, 집은 열어 봐야 안다)                // v288: 일반 건물 금고 — 지붕 가운데 물음표 (경찰서 느낌표처럼, 어둠 위)
@@ -7928,7 +7928,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       o.mesh.material = lockMat; o.mesh.children[0].material = lockBarMat;   // v288: 빨갛던 문도 원래 색으로
       o.mesh.visible = true; o.dead = false; o.hp = o.maxHp = B.side || B.garage ? MY_DAMAGE * 3.5 : MY_DAMAGE * 19.5;   /* c5: 차고 문도 집 문과 같다 */   /* v549: 쪽문 4대 · 정문·잠긴 문 20대 (내 기본 공격 기준) */   /* v314: 경찰서 문 20% 내림 */   // v263: 경찰서 문 = 경찰차와 같은 체력   // 쪽문 체력 = 경찰과 같음 (v242), 경찰서 문 = 경찰의 5배
       if (CHAPTER && CH_LM.has(B.type)) o.hp = o.maxHp = o.maxHp * 1.5; if (CHAPTER && B.type === 'mbase') o.hp = o.maxHp = MY_DAMAGE * 19.5 * 4;   /* c539: 메인 기지 문 = 창고 문의 4배 */ if (CHAPTER && CH_TUTT.has(B.type)) o.hp = o.maxHp = MY_DAMAGE * 3.5 * (B.local === 907 && o.L.side === 'n' ? 5 : 1);   /* c300: 튜토리얼 문 = 집 문 · 세 번째 방 강철문 = 5배 */   /* c289: 실험실 문 = 집 문 */   // c46: 랜드마크 문 체력 1.5배
-      if (CHAPTER && B.parent) o.hp = o.maxHp = MY_DAMAGE * 3.5 * (o.L.ext || B.type === 'jail' ? 1.5 : 1);   // c53: 방문 = 집 문 · 바깥 쪽문·철창 문 = 랜드마크 문
+      if (CHAPTER && B.parent) o.hp = o.maxHp = MY_DAMAGE * 3.5 * (o.L.ext || B.type === 'jail' ? 1.5 : 1); o.hp = o.maxHp = o.maxHp * chObjK();   /* c1312: 문 체력 = 난이도만큼 (벽은 집 문 체력에서 나오므로 같이 오른다) */   // c53: 방문 = 집 문 · 바깥 쪽문·철창 문 = 랜드마크 문
       o.off = false; if (o.fill) o.fill.visible = false; o.gap.visible = false; if (o.L.see) o.L.see.visible = false;
       if (!o.hpBar) addHpBar(o, hpFoeMat);
       o.hpBar.visible = false; o.hpDisp = o.hp;
@@ -8682,8 +8682,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (o.dead || o.off || (e.T -= dt) <= 0) { chAcidObjL.splice(i, 1); continue; }
       if (me && Math.hypot(e.x - me.foot.x, e.z - me.foot.z) < 26 && (e.bt -= dt) <= 0) { e.bt = rand(0.07, 0.18) /* c897 */; chAcidBub(e.x, e.z, e.kind === 'obj' && o.car ? 1.4 : 1); }
       if ((e.t += dt) < CH_DOT_T) continue; e.t -= CH_DOT_T;
-      if (e.kind === 'safe') { if (o.inv || !(o.hp > 0)) continue; o.hp -= d / CH_SK;   /* c1007 */ if (o.hp <= 0) breakSafe(o); continue; }
-      if (!(o.hp > 0)) continue; o.hp -= d / (o.car && (o.car.tank || o.car.cvy) ? 1 : CH_SK);   /* c1007: 산성피 도트도 벽 · 사물 체력 강화를 따른다 */ if (e.num) chDotPop(e.x + 0.6, e.z, CH_ACID_DOT + chAcidB());   // 숫자는 바리케이트만 (벽 · 차 · 문 · 사물은 중립)
+      if (e.kind === 'safe') { if (o.inv || !(o.hp > 0)) continue; o.hp -= d;   /* c1312 */   /* c1007 */ if (o.hp <= 0) breakSafe(o); continue; }
+      if (!(o.hp > 0)) continue; o.hp -= d;   /* c1312 */   /* c1007: 산성피 도트도 벽 · 사물 체력 강화를 따른다 */ if (e.num) chDotPop(e.x + 0.6, e.z, CH_ACID_DOT + chAcidB());   // 숫자는 바리케이트만 (벽 · 차 · 문 · 사물은 중립)
       if (o.hp <= 0) breakObj(o); } }
   function chAcidSpread(x, zz, R, T, sp) {   /* c823: 산성피가 닿은 벽 · 문 · 차 · 바리케이트 · 사물 */
     const p = { foot: { x, z: zz }, r: BODY, space: sp };
@@ -10288,7 +10288,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       body.renderOrder = -0.45; pad.visible = false; g.add(body, pad); scene.add(g);
       cars.push({ g, red: dm, blue: dm, x, z, vx: 0, vz: 0, h, calls: [], n: 0, squad: null, mil: false, state: 'parked', flashT: 0, sight: 0, foot: new THREE.Vector3(x, 0, z), barr: true });
     } else { addCar(x, z, h, null, 0); const c = cars[cars.length - 1]; c.state = 'parked'; c.red.color.setHex(0x4a3a3a); c.blue.color.setHex(0x3a3f4a); }
-    const car = cars[cars.length - 1], hp = barr ? CH_HP_CAP * 3 : MY_DAMAGE * 9.5   /* c66: 바리케이트 = 체력바 딱 세 겹 (약 851) */;
+    const car = cars[cars.length - 1], hp = (barr ? CH_HP_CAP * 3 : MY_DAMAGE * 9.5) * chObjK() /* c1312 */   /* c66: 바리케이트 = 체력바 딱 세 겹 (약 851) */;
     car.wall = true;                          // 건널목을 막는 물건 — 달리는 경찰차·군인차는 그냥 지나간다 (자기편 길은 열어 준다)
     car.obj = { kind: 'obj', type: 'car', car, foot: new THREE.Vector3(x, 0, z), hp, maxHp: hp, dead: false };
     addHpBar(car.obj, hpFoeMat); objs.push(car.obj);
@@ -11276,7 +11276,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chWallObjReset() {                  // c200: 새 판 — 벽 체력 = 집 문 체력 × (집 3 · 랜드마크 6 · 경찰서 9 · 군부대 12)
     if (!chObjLists2.includes(chWallObjs)) chObjLists2.push(chWallObjs);
-    const hd = objs.find((o) => o.type === 'door' && o.B.type === 'house'), u = hd ? hd.maxHp : MY_DAMAGE * 3.5;
+    const hd = objs.find((o) => o.type === 'door' && o.B.type === 'house'), u = hd ? hd.maxHp : MY_DAMAGE * 3.5 * chObjK();   /* c1312 */
     for (const o of chWallObjs) if (o.seg.orig) { for (let i = 0; i < 4; i++) o.seg[i] = o.seg.orig[i]; o.seg.orig = null; chWallRedraw(o); }
     for (const o of chWallObjs) { o.dead = false; o.hp = o.maxHp = u * o.k * 0.75 * 1.2 * 1.25;   /* c214: 25% 줄임 · c229: 20% 올림 · c368: 25% 올림 (모든 맵) */ o.hpDisp = o.hp; o.hotF = undefined; if (o.hpBar) o.hpBar.visible = false; chWallWarp(o, true); }   /* c207 */
     chWallAny = -9; for (const B of chWallBs) { for (const F of Object.values(B.faces)) { F.wHit.clear(); F.wN = 0; F.meT = -9; } B.meT = -9; for (const L of B.locks) if (L.merged && L.obj) { const o = L.obj, i = walls.indexOf(o.seg), j = B.walls.indexOf(o.seg); if (i >= 0) walls.splice(i, 1); if (j >= 0) B.walls.splice(j, 1); o.off = true; o.mesh.visible = false; if (o.fill) o.fill.visible = false; } }   // c203
@@ -11373,14 +11373,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const dx = b.foot.x - car.x, dz = b.foot.z - car.z, hl = CAR_L * car.kl / 2 + b.r, hw = CAR_W * car.kw / 2 + b.r, u = dx * fx + dz * fz, v = dx * rx + dz * rz;
     if (Math.abs(u) >= hl || Math.abs(v) >= hw) return;
     if (!(b.hp > 0) || !isFinite(b.hp) || b.inv) { b.tkHp = (b.tkHp === undefined ? 600 : b.tkHp) - 400 * chDt; if (b.tkHp <= 0) breakSafe(b); return; }   // 못 부수던 것(분수·동상 …)도 1.5초면 부서진다
-    b.hp -= Math.max(300 * HPK, (b.maxHp || 100 * HPK) / 1.2) * chDt;   /* c478 */
+    b.hp -= Math.max(300 * HPK * chObjK(), (b.maxHp || 100 * HPK * chObjK()) / 1.2) * chDt;   /* c1312 */   /* c478 */
     if (b.hp <= 0) { breakSafe(b); return; }
     if (!b.fixed && u > -hl * 0.5) { const pen = Math.min(hl - u, 8 * chDt); b.foot.x += fx * pen; b.foot.z += fz * pen; }   // 앞으로 밀려간다
   }
   function chTankCar(o, T0) {                      // 장갑차에 닿은 차 — 1.5초면 부서진다
     if (!o.obj || o.obj.dead || o.wreck) return;
     const T = T0 || chTank, ds = T && T.tkPh === 'dash';   // c454: 닿은 그 보스
-    o.obj.hp -= MY_DAMAGE * 9.5 / 1.5 * chDt * (ds ? 1 + 2 * T.tkM : 1);   // c172: 돌진 중엔 기세만큼 더 세게
+    o.obj.hp -= MY_DAMAGE * 9.5 / 1.5 * chDt * (ds ? 1 + 2 * T.tkM : 1) * chObjK(o);   /* c1312 */   // c172: 돌진 중엔 기세만큼 더 세게
     if (ds) T.tkM -= 0.6 * chDt;   // c172: 차에 막히면 기세가 깎인다
     if (o.obj.hp <= 0) { o.obj.hp = 0; breakObj(o.obj); }
   }
@@ -11494,7 +11494,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
     const spd = (car.tkSeen && !car.gt   /* c621: 건트럭은 보여도 자동차 속도 그대로 */ ? CAR_SPEED * CH_TR_SPD.sedan * CH_TR_SLOW / 2 * 1.2 :   /* c183: 20% 빠르게 */ CAR_SPEED * 0.9) /* c421: 산성 둔화 없음 */ * (car.gt ? (car.tkSeen ? 0.85 * 0.8 * 0.8 * (2 / 3) * 1.1 /* c1208: 10% 빠르게 */ /* c1205: 민첩해진 대신 3분의 1 느리게 */ : 1 /* c1217: 안 들켰으면 불도저와 같은 속도 */) : car.dozer && car.tkSeen ? 0.9 /* c1217: 들킨 불도저 10% ↓ */ : 1)   /* c741: 20% 더 · c631: 20% 더 · c628: 건트럭 15% 느리게 */ * (car.goo ? chStickyK() : 1)   /* c422: 끈적 산성 */;   /* c179: 눈에 띄기 전 = 경찰차의 90% */   /* c168: 보인 뒤 속도 2배 (보통 차의 절반) */   /* c137: 눈에 띄기 전엔 보통 차 속도 */   // 보통 차(승용차)의 4분의 1
     if (car.goo && (car.gooLeft -= dt) <= 0) { car.goo = false; for (const s of car.gooS) car.g.remove(s); }   // c123
-    if (car.goo && (car.gooT += dt) >= CH_DOT_T) { car.gooT -= CH_DOT_T; const gd = (CH_GOO_DOT + chAcidB()) * CH_UPK.atk / (CH_SK !== 1 && !car.tank && !car.cvy ? CH_SK : 1);   /* c591: 차량 도트도 챕터 강화 */   /* c475 */ if (o && o.hp > gd) { o.hp -= gd; chDotPop(car.x + 0.9, car.z, CH_GOO_DOT + chAcidB(), 2.2);   /* c608 */ } }   // c259 · c265
+    if (car.goo && (car.gooT += dt) >= CH_DOT_T) { car.gooT -= CH_DOT_T; const gd = (CH_GOO_DOT + chAcidB()) * CH_UPK.atk;   /* c1312 */   /* c591: 차량 도트도 챕터 강화 */   /* c475 */ if (o && o.hp > gd) { o.hp -= gd; chDotPop(car.x + 0.9, car.z, CH_GOO_DOT + chAcidB(), 2.2);   /* c608 */ } }   // c259 · c265
     // 벽
     if (chTankWalls(car, dt)) {
       car.gtWallT = clock;   // c617
@@ -11837,8 +11837,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const car = { g, red: dm, blue: dm, x, z, vx: 0, vz: 0, h, calls: [], n: 0, squad: null, mil: false, state: 'parked', flashT: 0, sight: 0, foot: new THREE.Vector3(x, 0, z), civ: type, col, kl: T.kl, kw: T.kw, massK: T.mass, hpK: T.hp, tint0: 0xffffff };
     cars.push(car); return car;
   }
+  function chObjK(car) { return CHAPTER && !(car && (car.tank || car.cvy)) ? CH_SK : 1; }   /* c1312: 벽 · 문 · 사물 · 금고 체력 = 난이도만큼 (적 체력과 같은 방식). 보스 차량은 hpK에 이미 들어 있고, 군인차 부대(cvy)는 예전부터 빠져 있다 */
   function chCarObj(car, deco) {               // 서 있는 차를 때릴 수 있는 사물로 — 꾸밈 차는 따로 목록에 (좀비가 일부러 찾지 않으니 늘 훑지 않는다)
-    const hp = MY_DAMAGE * 9.5 * (car.hpK || 1);
+    const hp = MY_DAMAGE * 9.5 * (car.hpK || 1) * chObjK(car);   /* c1312 */
     car.obj = { kind: 'obj', type: 'car', car, foot: new THREE.Vector3(car.x, 0, car.z), hp, maxHp: hp, dead: false };
     addHpBar(car.obj, hpFoeMat); (deco ? chDecoObjs : objs).push(car.obj);
     car.g.position.set(car.x, 0.05, car.z); car.g.rotation.y = -car.h; car.g.visible = false;
@@ -12236,7 +12237,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     b.mesh.material.dispose();
     b.mesh.geometry = P.geo; b.mesh.material = new THREE.MeshBasicMaterial({ map: P.tex, color: 0xffffff, transparent: true, depthTest: false, depthWrite: false });
     b.prop = type; b.fixed = false; b.force = P.f; b.r = P.r; b.halfH = P.h / 2;
-    b.hp = b.maxHp = MY_DAMAGE * P.hits * (P.hits >= 4 ? CH_FURN_CUT : 1); b.sleep = true;   /* c77: 4대 이상짜리(옷장·사물함·냉장고·샌드백·덤벨 거치대·현금인출기·자판기)만 */
+    b.hp = b.maxHp = MY_DAMAGE * P.hits * (P.hits >= 4 ? CH_FURN_CUT : 1) * chObjK();   /* c1312 */ b.sleep = true;   /* c77: 4대 이상짜리(옷장·사물함·냉장고·샌드백·덤벨 거치대·현금인출기·자판기)만 */
     addHpBar(b, hpFoeMat);
     chProps.push(b); chFurnN[type] = (chFurnN[type] || 0) + 1;
     return b;
@@ -12245,7 +12246,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const D = CH_SLAB[type], m = new THREE.Mesh(new THREE.PlaneGeometry(D.L, D.W).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: D.tex, transparent: true, depthTest: false, depthWrite: false }));
     m.renderOrder = CH_TUT ? -0.58 : -0.6; m.position.set(x, 0.04, z);   /* c293: 튜토리얼은 하얀 바닥(-0.595) 위 */ m.rotation.y = -h; scene.add(m);   // 지붕(-0.46)·어둠(-0.52) 밑 — 지붕이 덮여 있으면 안 보이고, 시야 밖이면 어둡게 보인다
     const t = { room: S, B: S, x, z, h, L: D.L, W: D.W, m, type, mass: CH_SLAB_MASS * D.mass };
-    t.obj = { kind: 'obj', type: 'table', t, B: S, foot: new THREE.Vector3(x, 0, z), hp: CH_SLAB_HP * D.hp * (D.hp >= 1.2 ? CH_FURN_CUT : 1), maxHp: CH_SLAB_HP * D.hp * (D.hp >= 1.2 ? CH_FURN_CUT : 1), dead: false };   /* c77: 1.2배 이상짜리(책장·냉장 진열대·계산대)만 */
+    t.obj = { kind: 'obj', type: 'table', t, B: S, foot: new THREE.Vector3(x, 0, z), hp: CH_SLAB_HP * D.hp * (D.hp >= 1.2 ? CH_FURN_CUT : 1) * chObjK(), maxHp: CH_SLAB_HP * D.hp * (D.hp >= 1.2 ? CH_FURN_CUT : 1) * chObjK(),   /* c1312 */ dead: false };   /* c77: 1.2배 이상짜리(책장·냉장 진열대·계산대)만 */
     addHpBar(t.obj, hpFoeMat); objs.push(t.obj);
     chSlabs.push(t); S.fs.push(t); chFurnN[type] = (chFurnN[type] || 0) + 1;
     return t;
@@ -12524,7 +12525,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       ['soldier', -2.2, R1 - 11.0], ['police', 2.2, R1 - 11.0], ['soldier', 0.7, R1 - 11.0],
       ]) post(   /* c510: 철문 앞 저격수 1 · 군인 1 뺌 */Q, t, LX + dx, z, t === 'sniper' ? 0.4 : 0.5);
    // 저격수 2 (길목 앞 · 뒤)
-    const G = Q.locks.find((L) => L.side === 'n'); chTutGate = G.obj; chTutGateZ = G.cz; G.obj.hp = G.obj.maxHp = CH_HP_CAP * 3 * 2;   // 철망 문 체력 = 바리케이트의 2배
+    const G = Q.locks.find((L) => L.side === 'n'); chTutGate = G.obj; chTutGateZ = G.cz; G.obj.hp = G.obj.maxHp = CH_HP_CAP * 3 * 2 * chObjK();   /* c1312 */   // 철망 문 체력 = 바리케이트의 2배
     updateCarObs();
   }
   function chTutFurn() {                     // c293: 인체 실험 연구소 — 실험실(사물 절반 · 작은 실험대 하나) · 두 번째 방(긴 실험대 둘 · 의자 6) · 사람
@@ -13321,7 +13322,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chCarProp(car, b, sp) {             // 달리는 차에 받힌 (안 박힌) 사물 — 가벼운 것은 바로 부서지고, 무거운 것은 깎이면서 밀려간다
     const same = b.carC === car && clock < b.carCT; b.carC = car; b.carCT = clock + 3;
     if (same || sp < 1.5 || b.inv || b.dead || b.sleep) return;
-    b.hp -= CAR_HIT_DMG * 3 * sp / CAR_SPEED;
+    b.hp -= CAR_HIT_DMG * 3 * sp / CAR_SPEED * chObjK();   /* c1312 */
     if (b.hp <= 0 || CH_PROP[b.prop].hits <= 2) breakSafe(b); else { car.vx *= 0.85; car.vz *= 0.85; }
   }
   function chTrProps() {                       // 달리는 길거리 차와 길거리 사물 — 길거리 차는 둘레의 사람·좀비하고만 부딪힘을 재므로 사물은 여기서 따로 본다 (깨어 있는 것만)
