@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1345</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1346</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -477,10 +477,12 @@
   const CH_LV_RW = 3;
   const CH_LIM_W = ['taser', 'cash', 'bomb', 'mutate', 'awaken', 'fury', 'gas'];   /* c1320: 한계 도전 세팅 — 무기 7 · 가방 · 장비 13 · 동료 */
   const chLimMax = (k) => CH_LIM_W.includes(k) ? 9 /* 얻기 + 강화 8 */ : k === 'hyd' || k === 'arm' || k === 'ally' ? 1e9 : 4 /* 얻기 + 강화 3 */;
-  const chLimCost = (k) => k === 'hyd' || k === 'arm' ? 3 : k === 'ally' ? 1 : 2;   /* c1345: 무기 2 · 장비 2 · 히드라 3 · 덩치 3 · 일반 동료 5마리에 1 (전: 무기 3 · 히드라 · 덩치 5 · 동료 2) */
+  const chLimCost = (k) => k === 'hyd' || k === 'arm' ? 3 : 2 /* c1346: 일반 동료 5마리 1 → 2 */;   /* c1345: 무기 2 · 장비 2 · 히드라 3 · 덩치 3 · 일반 동료 5마리에 1 (전: 무기 3 · 히드라 · 덩치 5 · 동료 2) */
   const chLimSv = () => { const L = CH_SV.lim = CH_SV.lim || {}; if (!L.s) L.s = {}; L.best = L.best || 0; return L; };
   const chLimPts = () => 10 + 3 * Math.floor((CH_SV.lvR || 0) / CH_LV_RW);   /* 처음 10 · 받은 레벨 보상마다 +3 (쓰는 게 아니라 나눠 두는 것) */
   const chLimUsed = () => Object.entries(chLimSv().s).reduce((n, [k, v]) => n + (v || 0) * chLimCost(k), 0);
+  const chLimFit = () => { const S = chLimSv().s; let ch = false; const ord = ['ally', 'hyd', 'arm'].concat(Object.keys(S).filter((k) => !CH_LIM_W.includes(k) && !['ally', 'hyd', 'arm'].includes(k)), CH_LIM_W.slice().reverse());   /* c1346: 비용이 올라 저장된 세팅이 포인트를 넘으면 동료 → 변이 좀비 → 장비 → 무기 순으로 한 칸씩 뺀다 */
+    while (chLimUsed() > chLimPts()) { const k = ord.find((q) => (S[q] || 0) > 0); if (!k) break; S[k]--; if (!S[k]) delete S[k]; ch = true; } if (ch) chSave(); };
   const chLimCap = () => 5;   /* c1323: 가방 없음 — 판 안 최대 무기 칸 (기본 1 + 가방 1 + 가방 강화 3) 그대로 */   /* 무기 칸 — 판 안과 같다 (처음 1 · 가방 하나마다 +1) */
   const chLimWN = () => CH_LIM_W.filter((k) => (chLimSv().s[k] || 0) > 0).length;
   const CH_SP_I = (w = 18) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" style="vertical-align:-3px;flex:none"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#0f3a35" stroke="#4fe0c0" stroke-width="2"/><path d="M6.5 8h11M6.5 12h11M6.5 16h11" stroke="#4fe0c0" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="8" r="2" fill="#d6fff4"/><circle cx="14.5" cy="12" r="2" fill="#d6fff4"/><circle cx="9" cy="16" r="2" fill="#d6fff4"/></svg>`;   /* 세팅 포인트 — 슬라이더 세 줄 */
@@ -1271,7 +1273,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       for (const s of ov.querySelectorAll('.swp .re span, .swp .rg')) if (s.animate) s.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: 0.7 }, { transform: 'scale(1)' }], { duration: 320, delay: 80, fill: 'backwards', easing: 'ease-out' }); };
     const limOpen = () => {   /* c1320: 한계 도전 세팅 — 넣고 빼기 (빼면 포인트가 돌아온다) · 한 번 해 두면 다음에도 그대로 */
       const o = document.createElement('div'); o.className = 'lmo'; ov.appendChild(o);
-      const LS = chLimSv(), S = LS.s; if (S.bag) { delete S.bag; chSave(); }   /* c1323: 예전 세팅의 가방은 빼고 포인트를 돌려준다 */ const isW = (k) => CH_LIM_W.includes(k), isU = (k) => k === 'ally' || k === 'hyd' || k === 'arm';
+      const LS = chLimSv(), S = LS.s; if (S.bag) { delete S.bag; chSave(); } chLimFit();   /* c1323: 예전 세팅의 가방은 빼고 포인트를 돌려준다 */ const isW = (k) => CH_LIM_W.includes(k), isU = (k) => k === 'ally' || k === 'hyd' || k === 'arm';
       const NM = (k) => k === 'ally' ? '일반 동료' : k === 'hyd' ? '히드라 좀비' : k === 'arm' ? '덩치 좀비' : isW(k) ? CH_ENH[k].wp : (CH_GEAR.find((q) => q[0] === k) || [k, k])[1];
       const IC = (k) => isU(k) ? `<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="${k === 'arm' ? 10.5 : 8}" fill="${k === 'hyd' ? '#4f9a5f' : '#3b714e'}" stroke="#14261b" stroke-width="1.6"/>${k === 'hyd' ? '<circle cx="12" cy="12" r="3.3" fill="#b6f05a"/>' : k === 'ally' ? '<text x="12" y="15.6" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" font-family="system-ui">5</text>' : ''}</svg>` : isW(k) ? chWpnI(k, 26) : `<svg viewBox="0 0 24 24" width="26" height="26">${(CH_GEAR.find((q) => q[0] === k) || [0, 0, ''])[2]}</svg>`;
       const ST = (k, n) => k === 'ally' ? (n ? `${n * 5}마리 데리고 시작` : '5마리씩') : isU(k) ? (n ? `${n}마리 데리고 시작` : '1마리씩') : !n ? '없음' : n === 1 ? '획득' : isW(k) ? `강화 ${n - 1} / 8` : n >= 4 ? 'MAX' : '★'.repeat(n - 1);
@@ -5621,7 +5623,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       return { w, n: L.length, sc: G.reduce((a, g) => a + g.s, 0), g: G.map((g) => g.u), gs: G.map((g) => g.s), C, dr }; }
   }
   function chLimSetup() {
-    const LS = CH_SV.lim || (CH_SV.lim = { s: {}, best: 0 }), S = LS.s || {};
+    chLimFit(); const LS = CH_SV.lim || (CH_SV.lim = { s: {}, best: 0 }), S = LS.s || {};
     me.foot.set(0, 0, 0); me.px = 0; me.pz = 0; me.space = null;
     const give = (k, n) => { if (!n || !ITEM[k]) return; if (!chHas(k)) chGain(k); for (let i = 1; i < n; i++) { ilv[k] = lv(k) + 1; chItemChanged(k); } };
     for (const q of CH_GEAR) if (q[0] !== 'bag') give(q[0], S[q[0]]); for (const k of CH_LIM_W) give(k, S[k]);   // 가방 먼저 (무기 칸)
