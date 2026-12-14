@@ -1,0 +1,1 @@
+C1350_R = [(': (b.attacking ? DOMAIN_FIGHT : DOMAIN)) * (b.cmd ? b.cmd.mul : 1) * armyK;', ": (b.attacking ? DOMAIN_FIGHT * (CHAPTER && b.mut === 'hydra' ? 0.6 /* c1350: 히드라 공격 지배 거리 −40% (맵 · 변이 주사 상관없이 — 내 옆에 더 붙는다) */ : 1) : DOMAIN)) * (b.cmd ? b.cmd.mul : 1) * armyK;")]
