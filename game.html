@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1341</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1342</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5593,7 +5593,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return false;
   }
   // ── c1320: 한계 도전 — 원형 맵 · 웨이브 (30초마다 · 15초 지나거나 절반 잡으면 [다음 웨이브] 15초) · 보상은 누를 때 고정, 그 웨이브를 다 잡으면 들어온다 ──
-  const CH_LIM_R = 23 /* c1331: 적이 나오는 거리 — 내 둘레 이 반지름의 원 위 (끝없는 맵) */, CH_LIM_TL = 100 /* 웨이브마다 제한 시간 (c1333: 60 → 100) */, CH_LIM_CIV = 20 /* c1339: 30 → 20 */, CH_LIM_CIVT = 5, CH_LIM_OUT = 15, CH_LIM_WAIT = 20, CH_LIM_GRP = 2 /* c1336: 4 → 2그룹 */, CH_LIM_GAP = 0 /* c1339: 웨이브 전부 0초에 한 번에 (c1337: 0 · 10초) */, CH_LIM_PT = 80 /* c1333: 그룹 점수 상한 (전 100 언저리) */;   // c1331: 4그룹 (0 · 5 · 10 · 15초) · 그룹마다 100점 언저리 · 그 뒤 20초 쉼
+  const CH_LIM_R = 23 /* c1331: 적이 나오는 거리 — 내 둘레 이 반지름의 원 위 (끝없는 맵) */, CH_LIM_TL = 100 /* 웨이브마다 제한 시간 (c1333: 60 → 100) */, CH_LIM_CIV = 20 /* c1339: 30 → 20 */, CH_LIM_CIVT = 5, CH_LIM_OUT = 15, CH_LIM_WAIT = 15 /* c1342: 20 → 15 */, CH_LIM_GRP = 2 /* c1336: 4 → 2그룹 */, CH_LIM_GAP = 0 /* c1339: 웨이브 전부 0초에 한 번에 (c1337: 0 · 10초) */, CH_LIM_PT = 80 /* c1333: 그룹 점수 상한 (전 100 언저리) */;   // c1331: 4그룹 (0 · 5 · 10 · 15초) · 그룹마다 100점 언저리 · 그 뒤 20초 쉼
   let chLim = null, chLimRingM = null, chLimH = null, chLimB = null, chLimG = null, chLimDrT = {};
   const CH_LIM_RW = { gem: 3, genes: 50, enh: 10 };   // c1331: 웨이브 보상 — 셋 중 랜덤 (강화제는 무기 한 종류) · 20초 동안 3분의 1까지 준다
   const chLimRwMin = (k) => Math.round(CH_LIM_RW[k] / 3);
@@ -5685,7 +5685,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chLim.T += dt; chLim.t += dt; chLimQ(); if (chLim.civ) chLimCivTick(dt); if (chLim.bn) { const b = chLim.bn; chLim.bn = null; chLimWaveFx(b); }
     if ((chLim.ck -= dt) <= 0) { chLim.ck = 0.2; for (const w of Object.keys(chLim.lock).map(Number)) { const a = chLimAlive(w); chLim.left[w] = a; if (a === 0) chLimPay(w); } }
     { let m = Infinity; for (const k in chLim.dl) { if (chLim.dl[k] <= chLim.T) { if (chLimAlive(+k) === 0) { chLimPay(+k); continue; } chLim.to = true; chLim.tl = 0; chLimHud(); killZombie(me); return; } m = Math.min(m, chLim.dl[k]); } chLim.tl = m - chLim.T; }   /* c1331: 웨이브마다 나온 뒤 60초 안에 다 잡아야 한다 — 못 잡으면 사망 */
-    const w = chLim.w, half = (chLim.ls[w] ?? 0) <= chLim.s0[w] / 2;   /* c1331: 절반 = 점수 절반 */
+    const w = chLim.w, half = (chLim.ls[w] ?? 0) <= chLim.s0[w] * 2 / 3 + 1e-6;   /* c1342: 점수 3분의 1만 깎여도 (전: 절반) */
     if (chLim.cd < 0 && (chLim.t >= CH_LIM_OUT || half)) { chLim.cd = CH_LIM_WAIT; chLim.rk = chLimRk(); chLim.nx = chLimMake(w + 1); }   // 15초가 지났거나 절반을 잡았다 → 버튼 · 15초 뒤엔 저절로 (최저 보상)
     if (chLim.cd >= 0 && (chLim.cd -= dt) <= 0) { chLim.cd = 0; chLimSpawn(w + 1, chLimRw(true)); }
     chLimHud();
