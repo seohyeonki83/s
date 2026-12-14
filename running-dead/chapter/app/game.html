@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1338</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1339</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5593,7 +5593,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return false;
   }
   // ── c1320: 한계 도전 — 원형 맵 · 웨이브 (30초마다 · 15초 지나거나 절반 잡으면 [다음 웨이브] 15초) · 보상은 누를 때 고정, 그 웨이브를 다 잡으면 들어온다 ──
-  const CH_LIM_R = 23 /* c1331: 적이 나오는 거리 — 내 둘레 이 반지름의 원 위 (끝없는 맵) */, CH_LIM_TL = 100 /* 웨이브마다 제한 시간 (c1333: 60 → 100) */, CH_LIM_CIV = 30, CH_LIM_CIVT = 5, CH_LIM_OUT = 15, CH_LIM_WAIT = 20, CH_LIM_GRP = 2 /* c1336: 4 → 2그룹 */, CH_LIM_GAP = 10 /* c1337: 0 · 10초 */, CH_LIM_PT = 80 /* c1333: 그룹 점수 상한 (전 100 언저리) */;   // c1331: 4그룹 (0 · 5 · 10 · 15초) · 그룹마다 100점 언저리 · 그 뒤 20초 쉼
+  const CH_LIM_R = 23 /* c1331: 적이 나오는 거리 — 내 둘레 이 반지름의 원 위 (끝없는 맵) */, CH_LIM_TL = 100 /* 웨이브마다 제한 시간 (c1333: 60 → 100) */, CH_LIM_CIV = 20 /* c1339: 30 → 20 */, CH_LIM_CIVT = 5, CH_LIM_OUT = 15, CH_LIM_WAIT = 20, CH_LIM_GRP = 2 /* c1336: 4 → 2그룹 */, CH_LIM_GAP = 0 /* c1339: 웨이브 전부 0초에 한 번에 (c1337: 0 · 10초) */, CH_LIM_PT = 80 /* c1333: 그룹 점수 상한 (전 100 언저리) */;   // c1331: 4그룹 (0 · 5 · 10 · 15초) · 그룹마다 100점 언저리 · 그 뒤 20초 쉼
   let chLim = null, chLimRingM = null, chLimH = null, chLimB = null, chLimG = null, chLimDrT = {};
   const CH_LIM_RW = { gem: 3, genes: 50, enh: 10 };   // c1331: 웨이브 보상 — 셋 중 랜덤 (강화제는 무기 한 종류) · 20초 동안 3분의 1까지 준다
   const chLimRwMin = (k) => Math.round(CH_LIM_RW[k] / 3);
@@ -5630,7 +5630,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         { const k = pendingAward.lastIndexOf('mut:' + t); if (k >= 0) pendingAward.splice(k, 1); const m = chMutFoc.indexOf(c); if (m >= 0) chMutFoc.splice(m, 1); } N++; return; }
       chExact = true; const c = chPut(x, z, { x0: x - 1, z0: z - 1, x1: x + 1, z1: z + 1 }, '', null); chExact = false; c.sleep = false; c.met = true; makeZombie(c); c.sleep = false; N++; return; } };
     for (let i = 0; i < (S.hyd || 0); i++) put('hydra'); for (let i = 0; i < (S.arm || 0); i++) put('armor'); for (let i = 0; i < 5 * (S.ally || 0); i++) put(null);   /* c1335: 덩치 · 히드라 먼저 (내 바로 옆) */   // 히드라 · 덩치는 영구
-    chLim = { w: LS.best, t: 0, T: 0, cd: -1, lock: {}, n0: {}, left: {}, done: new Set(), clr: LS.best, w0: LS.best + 1, got: {}, paid: {}, disp: {} /* c1333: 이번 판에 얻은 것만 */, s0: {}, ls: {}, rk: null, dl: {}, tl: Infinity, to: false, ex: false, ck: 0, q: [], nx: null, src: null };
+    chLim = { w: LS.best, t: 0, T: 0, cd: -1, lock: {}, n0: {}, left: {}, done: new Set(), clr: LS.best, w0: LS.best + 1, got: {}, paid: {}, disp: {} /* c1333: 이번 판에 얻은 것만 */, hw: LS.best /* c1339: 위에 보이는 웨이브 (연출이 닿으면 바뀐다) */, s0: {}, ls: {}, rk: null, dl: {}, tl: Infinity, to: false, ex: false, ck: 0, q: [], nx: null, src: null };
     chLimDrT = {}; chLimHudInit(); if (!window.__rdInfo) { chLim.civ = []; chLim.civT = CH_LIM_CIVT; for (let i = 0; i < CH_LIM_CIV; i++) chLimCiv(4); chLimSpawn(LS.best + 1, chLimRw(true)); }   /* c1326: 하양 · 노랑 30명 */   // 첫 웨이브는 버튼이 없으니 최저 보상   // 첫 웨이브는 버튼이 없으니 최저 보상
     const v = document.getElementById('ver'); if (v) v.textContent = '한계 도전';
     if (window.__rdInfo) chLimInfoPost();   /* c1321 */
@@ -5665,8 +5665,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const P = chLim.nx && chLim.nx.w === w ? chLim.nx : chLimMake(w); chLim.nx = null;
     const K = CH_SK0 * (1 + (w - 1) * 0.01 / 1.02); CH_SK = K;   // 웨이브마다 +1 (1스테이지 쉬움 = 102 기준 점수)
     P.g.forEach((u, i) => { if (u.length) chLim.q.push({ at: chLim.T + i * CH_LIM_GAP, w, u, K }); });
-    const key = chLimKey(rw); chLim.lock[w] = rw; chLim.n0[w] = P.n; chLim.s0[w] = P.sc; chLim.left[w] = P.n; chLim.ls[w] = P.sc; chLim.w = w; chLim.t = 0; chLim.cd = -1; chLim.rk = null; chLim.dl[w] = chLim.T + CH_LIM_TL; chLim.got[key] = (chLim.got[key] || 0) + rw.n;
-    chLimBanner(w + ' 웨이브 시작'); chLimGot(rw); chLimQ();
+    const key = chLimKey(rw); chLim.lock[w] = rw; { const L = P.g.flat().filter((k) => k !== 'drone'), sc = L.reduce((a, k) => a + CH_LIM_SC[k], 0); chLim.n0[w] = L.length; chLim.s0[w] = sc; chLim.left[w] = L.length; chLim.ls[w] = sc; }   /* c1339: 드론은 안 센다 (못 잡아도 깬 걸로) */ chLim.w = w; chLim.t = 0; chLim.cd = -1; chLim.rk = null; /* c1339: 타임어택 없앰 */ chLim.got[key] = (chLim.got[key] || 0) + rw.n;
+    chLimWaveFx(w); chLimGot(rw); chLimQ();
   }
   function chLimGroup(e) {   // 한 그룹 — 가장자리 한쪽 (가끔 두 쪽)에서 나와 나에게로 (차 없이)
     const sk = CH_SK; CH_SK = e.K;
@@ -5679,10 +5679,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     CH_SK = sk;
   }
   function chLimQ() { for (let i = 0; i < chLim.q.length; i++) { const e = chLim.q[i]; if (e.at > chLim.T + 1e-6) continue; chLim.q.splice(i--, 1); chLimGroup(e); } }
-  const chLimAlive = (w) => { let n = 0, sc = 0; const a = (t) => { n++; sc += CH_LIM_SC[t] || 0; }; for (const b of bodies) if (b.limW === w && b.kind === 'citizen' && b.hp > 0 && !isZombie(b)) a(b.limT); for (const d of chDrones) if (d.limW === w && !d.dead) a('drone'); for (const e of chLim.q) if (e.w === w) e.u.forEach(a); chLim.ls[w] = sc; return n; };   // 아직 안 나온 그룹도 남은 수 · c1331: 남은 점수도
+  const chLimAlive = (w) => { let n = 0, sc = 0; const a = (t) => { n++; sc += CH_LIM_SC[t] || 0; }; for (const b of bodies) if (b.limW === w && b.kind === 'citizen' && b.hp > 0 && !isZombie(b)) a(b.limT); for (const e of chLim.q) if (e.w === w) e.u.forEach((t) => { if (t !== 'drone') a(t); }); chLim.ls[w] = sc; return n; };   /* c1339: 드론은 남은 수 · 제한 시간에 안 센다 */   // 아직 안 나온 그룹도 남은 수 · c1331: 남은 점수도
   function chLimTick(dt) {
     if (!chLim || chRunOver || !me || me.mode === 'dead') return;
-    chLim.T += dt; chLim.t += dt; chLimQ(); if (chLim.civ) chLimCivTick(dt); if (chLim.bn) { const b = chLim.bn; chLim.bn = null; chLimBanner(b); }
+    chLim.T += dt; chLim.t += dt; chLimQ(); if (chLim.civ) chLimCivTick(dt); if (chLim.bn) { const b = chLim.bn; chLim.bn = null; chLimWaveFx(b); }
     if ((chLim.ck -= dt) <= 0) { chLim.ck = 0.2; for (const w of Object.keys(chLim.lock).map(Number)) { const a = chLimAlive(w); chLim.left[w] = a; if (a === 0) chLimPay(w); } }
     { let m = Infinity; for (const k in chLim.dl) { if (chLim.dl[k] <= chLim.T) { if (chLimAlive(+k) === 0) { chLimPay(+k); continue; } chLim.to = true; chLim.tl = 0; chLimHud(); killZombie(me); return; } m = Math.min(m, chLim.dl[k]); } chLim.tl = m - chLim.T; }   /* c1331: 웨이브마다 나온 뒤 60초 안에 다 잡아야 한다 — 못 잡으면 사망 */
     const w = chLim.w, half = (chLim.ls[w] ?? 0) <= chLim.s0[w] / 2;   /* c1331: 절반 = 점수 절반 */
@@ -5697,7 +5697,6 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chLimPay(w) {   // 그 웨이브를 다 잡았다 — 획득해 둔 보상이 실제로 들어온다
     const r = chLim.lock[w]; delete chLim.lock[w]; chLim.done.add(w); while (chLim.done.has(chLim.clr + 1)) chLim.clr++;
     delete chLim.dl[w]; const LS = CH_SV.lim, key = chLimKey(r); if (r.k === 'gem') CH_SV.gem = (CH_SV.gem || 0) + r.n; else if (r.k === 'genes') CH_SV.genes = (CH_SV.genes || 0) + r.n; else { CH_SV.enh = CH_SV.enh || {}; CH_SV.enh[r.wp] = (CH_SV.enh[r.wp] || 0) + r.n; } chLim.paid[key] = (chLim.paid[key] || 0) + r.n; if (chLim.clr > (LS.best || 0)) LS.best = chLim.clr; chSave();
-    chLimFx(`<span style="font:900 24px system-ui;color:#7fe3ff">웨이브 ${w} 돌파</span>`, '36%', -30, '#7fe3ff');
   }
   function chLimGot(rw) { const key = chLimKey(rw), tot = rw.n, n = rw.k === 'gem' ? tot : Math.min(tot, 5); if (chLim.disp[key] === undefined) chLim.disp[key] = 0; chLimGHud(); const row = () => chLimG.querySelector('[data-k="' + key + '"]');   // 획득 — 보석이 하나씩 왼쪽 위 보석 칸으로 날아가 박힌다 (박힐 때마다 +1 · 터짐)
     const sr = stage.getBoundingClientRect(), R = chLim.src; chLim.src = null;
@@ -5721,6 +5720,17 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const e = document.createElement('div'); e.innerHTML = html; e.style.cssText = `position:absolute;left:50%;top:${top};z-index:8;pointer-events:none;display:flex;align-items:center;gap:5px;font:900 26px system-ui,sans-serif;color:${col};text-shadow:0 2px 6px rgba(0,0,0,.95);transform:translate(-50%,-50%);white-space:nowrap`; stage.appendChild(e);
     if (e.animate) e.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.25)', opacity: 1, offset: 0.18 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.55 }, { transform: `translate(-50%,calc(-50% + ${dy}px)) scale(.7)`, opacity: 0 }], { duration: 1300, easing: 'ease-out', fill: 'forwards' });
     setTimeout(() => e.remove(), 1400);
+  }
+  function chLimWaveFx(w) {   // c1339: 웨이브 시작 — 가운데 '웨이브 N' 큰 글씨가 떴다가 위쪽 웨이브 글자로 날아가 바뀐다
+    if (chLim && !chLim.T) { chLim.bn = w; return; }   // 첫 웨이브는 로딩 화면 뒤 — 판이 실제로 돌기 시작할 때
+    const sr = stage.getBoundingClientRect(), e = document.createElement('div'); e.textContent = '웨이브 ' + w;
+    e.style.cssText = 'position:absolute;left:0;top:0;z-index:9;pointer-events:none;font:900 48px/1 system-ui,sans-serif;color:#ffd34d;text-shadow:0 0 14px rgba(255,190,40,.8),0 3px 8px rgba(0,0,0,.95);white-space:nowrap;transform-origin:50% 50%'; stage.appendChild(e);
+    const ew = e.offsetWidth, eh = e.offsetHeight, cx = sr.width / 2 - ew / 2, cy = sr.height * 0.36 - eh / 2;
+    const wt = chLimH && chLimH.querySelector('.wt'), r = wt ? wt.getBoundingClientRect() : null, tx = r ? r.left - sr.left + r.width / 2 - ew / 2 : cx, ty = r ? r.top - sr.top + r.height / 2 - eh / 2 : 10, ts = r ? Math.max(0.3, r.height / eh) : 0.5;
+    const done = () => { e.remove(); if (!chLim) return; chLim.hw = Math.max(chLim.hw || 0, w); if (chLimH) { chLimH._h = ''; chLimHud(); const n = chLimH.querySelector('.wt'); if (n && n.animate) n.animate([{ transform: 'scale(1.5)', color: '#ffd34d' }, { transform: 'scale(1)', color: '#fff' }], { duration: 420, easing: 'ease-out' }); } };
+    if (!e.animate) { done(); return; }
+    const an = e.animate([{ transform: `translate(${cx}px,${cy}px) scale(.3)`, opacity: 0 }, { transform: `translate(${cx}px,${cy}px) scale(1.15)`, opacity: 1, offset: 0.16 }, { transform: `translate(${cx}px,${cy}px) scale(1)`, opacity: 1, offset: 0.55 }, { transform: `translate(${tx}px,${ty}px) scale(${ts})`, opacity: 1 }], { duration: 1500, easing: 'cubic-bezier(.5,0,.4,1)', fill: 'forwards' });
+    an.onfinish = done;
   }
   function chLimBanner(t) {   // c1326: 위쪽에 잠깐 뜨는 작은 알림 (멈추지 않는다)
     if (chLim && !chLim.T) { chLim.bn = t; return; }   // 첫 웨이브는 로딩 화면 뒤라 — 판이 실제로 돌기 시작할 때 띄운다
@@ -5752,12 +5762,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chLimHud() {
     if (!chLimH) return;
     const tl = chLim.tl, ts = Math.max(0, Math.ceil(tl - 1e-6)), hot = ts <= 10;   /* c1331: 제한 시간 게이지 — 가장 급한 웨이브 · 마지막 10초는 크게 */
-    const h = `웨이브 ${chLim.w}<div style="font:800 12px system-ui;margin-top:4px;color:#c9d3e0">최고 ${CH_SV.lim.best}</div>` + (isFinite(tl) ? `<div style="margin:6px auto 0;width:130px;height:9px;border-radius:5px;background:rgba(0,0,0,.55);overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.3)"><div style="width:${Math.max(0, Math.min(100, Math.round(tl / CH_LIM_TL * 100)))}%;height:100%;background:${hot ? '#ff4a3c' : '#ffd34d'}"></div></div><div class="tn" style="font:900 ${hot ? 44 : 14}px/1 system-ui;margin-top:${hot ? 6 : 3}px;color:${hot ? '#ff4a3c' : '#fff'}${hot ? ';text-shadow:0 0 12px rgba(255,60,40,.9),0 2px 6px rgba(0,0,0,.95)' : ''}">${ts}</div>` : '');
+    const h = `<span class="wt" style="display:inline-block">웨이브 ${chLim.hw ?? chLim.w}</span><div style="font:800 12px system-ui;margin-top:4px;color:#c9d3e0">최고 ${CH_SV.lim.best}</div>` + (isFinite(tl) ? `<div style="margin:6px auto 0;width:130px;height:9px;border-radius:5px;background:rgba(0,0,0,.55);overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.3)"><div style="width:${Math.max(0, Math.min(100, Math.round(tl / CH_LIM_TL * 100)))}%;height:100%;background:${hot ? '#ff4a3c' : '#ffd34d'}"></div></div><div class="tn" style="font:900 ${hot ? 44 : 14}px/1 system-ui;margin-top:${hot ? 6 : 3}px;color:${hot ? '#ff4a3c' : '#fff'}${hot ? ';text-shadow:0 0 12px rgba(255,60,40,.9),0 2px 6px rgba(0,0,0,.95)' : ''}">${ts}</div>` : '');
     if (h !== chLimH._h) { chLimH._h = h; chLimH.innerHTML = h; if (hot && ts !== chLimH._ts) { chLimH._ts = ts; const e = chLimH.querySelector('.tn'); if (e && e.animate) e.animate([{ transform: 'scale(1.7)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' }); } }
     const on = chLim.cd >= 0 && chLim.nx; chLimB.style.display = on ? 'block' : 'none'; if (!on) return;
     const rw = chLimRw(), n = rw.n, sec = Math.max(1, Math.ceil(chLim.cd - 1e-6)), key = chLim.w + ':' + chLimKey(rw) + ':' + n + ':' + sec; if (key === chLimB._k) return; chLimB._k = key;
     { let top = Infinity; for (const it of items) if (it.el && it.el.offsetParent) top = Math.min(top, it.el.getBoundingClientRect().top); const sr = stage.getBoundingClientRect(); chLimB.style.bottom = Math.max(256, isFinite(top) ? sr.bottom - top + 22 : 0) + 'px'; }   /* c1323: 무기가 많아 맨 위 무기 칸이 높아지면 그 위로 */
-    chLimB.innerHTML = `<button style="width:64px;height:64px;padding:0;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:radial-gradient(circle at 50% 35%,#ffc56b,#f07b12 70%);box-shadow:0 3px 0 #8a4205,0 5px 12px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.35);touch-action:manipulation">` +
+    chLimB.innerHTML = `<div style="margin-bottom:5px;text-align:center;font:900 13px/1 system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95);white-space:nowrap">다음 웨이브</div>` /* c1339 */ + `<button style="margin:0 auto;width:64px;height:64px;padding:0;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:radial-gradient(circle at 50% 35%,#ffc56b,#f07b12 70%);box-shadow:0 3px 0 #8a4205,0 5px 12px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.35);touch-action:manipulation">` +
       `<span style="font:900 15px/1 system-ui;color:#3a1a00">${sec}초</span><span class="rw" style="display:flex;align-items:center;gap:2px;font:900 15px/1 system-ui;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)">${chLimKI(chLimKey(rw), 15)}${n}</span></button>`;   /* c1324: 작은 동그라미 — 남은 초 · 보상 (출동 목록 없음) */
   }
   function chLimEnd() {   // 내가 죽으면 끝 — 기록은 웨이브를 깰 때마다 이미 저장돼 있다 · 못 깬 웨이브의 획득 보석은 여기서 빠진다
