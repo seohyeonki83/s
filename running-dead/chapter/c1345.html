@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1344</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1345</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -461,7 +461,7 @@
   const CH_LV_RW = 3;
   const CH_LIM_W = ['taser', 'cash', 'bomb', 'mutate', 'awaken', 'fury', 'gas'];   /* c1320: 한계 도전 세팅 — 무기 7 · 가방 · 장비 13 · 동료 */
   const chLimMax = (k) => CH_LIM_W.includes(k) ? 9 /* 얻기 + 강화 8 */ : k === 'hyd' || k === 'arm' || k === 'ally' ? 1e9 : 4 /* 얻기 + 강화 3 */;
-  const chLimCost = (k) => CH_LIM_W.includes(k) || k === 'bag' ? 3 : k === 'hyd' || k === 'arm' ? 5 : 2;   /* 동료는 5마리에 2 */
+  const chLimCost = (k) => k === 'hyd' || k === 'arm' ? 3 : k === 'ally' ? 1 : 2;   /* c1345: 무기 2 · 장비 2 · 히드라 3 · 덩치 3 · 일반 동료 5마리에 1 (전: 무기 3 · 히드라 · 덩치 5 · 동료 2) */
   const chLimSv = () => { const L = CH_SV.lim = CH_SV.lim || {}; if (!L.s) L.s = {}; L.best = L.best || 0; return L; };
   const chLimPts = () => 10 + 3 * Math.floor((CH_SV.lvR || 0) / CH_LV_RW);   /* 처음 10 · 받은 레벨 보상마다 +3 (쓰는 게 아니라 나눠 두는 것) */
   const chLimUsed = () => Object.entries(chLimSv().s).reduce((n, [k, v]) => n + (v || 0) * chLimCost(k), 0);
@@ -5613,7 +5613,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (t) { chExact = true; const c = chBoss({ x0: x - 1, z0: z - 1, x1: x + 1, z1: z + 1 }, t, x, z); chExact = false; c.sleep = false; c.met = true; makeZombie(c); c.sleep = false;   /* c1335: 맵에서 얻는 덩치 · 히드라와 똑같이 (수감자 → 감염 → 영구 변이 · 보석 표시) — 획득창 · 카메라는 빼고 */
         { const k = pendingAward.lastIndexOf('mut:' + t); if (k >= 0) pendingAward.splice(k, 1); const m = chMutFoc.indexOf(c); if (m >= 0) chMutFoc.splice(m, 1); } N++; return; }
       chExact = true; const c = chPut(x, z, { x0: x - 1, z0: z - 1, x1: x + 1, z1: z + 1 }, '', null); chExact = false; c.sleep = false; c.met = true; makeZombie(c); c.sleep = false; N++; return; } };
-    for (let i = 0; i < (S.hyd || 0); i++) put('hydra'); for (let i = 0; i < (S.arm || 0); i++) put('armor'); for (let i = 0; i < 5 * (1 /* c1341: 기본 동료 5마리는 세팅과 상관없이 무조건 */ + (S.ally || 0)); i++) put(null);   /* c1335: 덩치 · 히드라 먼저 (내 바로 옆) */   // 히드라 · 덩치는 영구
+    for (let i = 0; i < (S.hyd || 0); i++) put('hydra'); for (let i = 0; i < (S.arm || 0); i++) put('armor'); for (let i = 0; i < 5 * (S.ally || 0); i++) put(null);   /* c1345: 기본 동료 없음 — 세팅에서 고른 만큼만 (c1341의 기본 5마리 되돌림) */   /* c1335: 덩치 · 히드라 먼저 (내 바로 옆) */   // 히드라 · 덩치는 영구
     chLim = { w: LS.best, t: 0, T: 0, cd: -1, lock: {}, n0: {}, left: {}, done: new Set(), clr: LS.best, w0: LS.best + 1, got: {}, paid: {}, disp: {} /* c1333: 이번 판에 얻은 것만 */, hw: LS.best /* c1339: 위에 보이는 웨이브 (연출이 닿으면 바뀐다) */, s0: {}, ls: {}, rk: null, dl: {}, tl: Infinity, to: false, ex: false, ck: 0, q: [], nx: null, src: null };
     chLimDrT = {}; chLimHudInit(); if (!window.__rdInfo) { chLim.civ = []; chLim.civT = CH_LIM_CIVT; for (let i = 0; i < CH_LIM_CIV; i++) chLimCiv(4); chLimSpawn(LS.best + 1, chLimRw(true)); }   /* c1326: 하양 · 노랑 30명 */   // 첫 웨이브는 버튼이 없으니 최저 보상   // 첫 웨이브는 버튼이 없으니 최저 보상
     const v = document.getElementById('ver'); if (v) v.textContent = '한계 도전';
