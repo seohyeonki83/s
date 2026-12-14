@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1324</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1325</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5565,7 +5565,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return false;
   }
   // ── c1320: 한계 도전 — 원형 맵 · 웨이브 (30초마다 · 15초 지나거나 절반 잡으면 [다음 웨이브] 15초) · 보상은 누를 때 고정, 그 웨이브를 다 잡으면 들어온다 ──
-  const CH_LIM_R = 36.4, CH_LIM_GEM = 5, CH_LIM_WAIT = 15, CH_LIM_BUD = 50, CH_LIM_GRP = 6, CH_LIM_GAP = 5;   // 원 반지름 · 웨이브 보상 보석 · 기다림 · 웨이브 분량 (경찰 50마리) · 6그룹 · 5초마다
+  const CH_LIM_R = 36.4, CH_LIM_GEM = 5, CH_LIM_WAIT = 15, CH_LIM_BUD = 50, CH_LIM_GRP = 6, CH_LIM_GAP = 2.5;   // 원 반지름 · 웨이브 보상 보석 · 기다림 · 웨이브 분량 (경찰 50마리) · 6그룹 · 2.5초마다 (15초 안에 다 나온다)
   let chLim = null, chLimRingM = null, chLimH = null, chLimB = null, chLimG = null;
   const chLimMin = () => Math.round(CH_LIM_GEM * 2 / 5);   // 끝까지 기다리면 5분의 2
   const chLimShow = () => { if (!chLim || chLim.cd < 0) return CH_LIM_GEM; const st = CH_LIM_GEM - chLimMin(); return Math.max(chLimMin(), CH_LIM_GEM - Math.floor((CH_LIM_WAIT - chLim.cd) * st / CH_LIM_WAIT + 1e-6)); };   // 5 → 4 → 3 → 2 (5초마다 1)
@@ -5611,7 +5611,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const m of [w, d]) { m.rotation.x = -Math.PI / 2; m.position.y = 0.12; m.renderOrder = 6; g.add(m); } scene.add(g); chLimRingM = g;
   }
   function chLimWall() { for (const b of bodies) { const x = b.foot.x, z = b.foot.z, d = Math.hypot(x, z), m = CH_LIM_R - (b.r || 0.4); if (d > m) { b.foot.x = x * m / d; b.foot.z = z * m / d; } } }
-  function chLimSpawn(w, rw) {   // 웨이브 w 부르기 — 6그룹이 5초마다 나온다 · 보상은 부르는 순간 획득 (실제로는 그 웨이브를 다 잡아야 들어온다)
+  function chLimSpawn(w, rw) {   // 웨이브 w 부르기 — 6그룹이 2.5초마다 나온다 · 보상은 부르는 순간 획득 (실제로는 그 웨이브를 다 잡아야 들어온다)
     const P = chLim.nx && chLim.nx.w === w ? chLim.nx : chLimMake(w); chLim.nx = null;
     const K = CH_SK0 * (1 + (w - 1) * 0.01 / 1.02); CH_SK = K;   // 웨이브마다 +1 (1스테이지 쉬움 = 102 기준 점수)
     P.g.forEach((u, i) => { if (u.length) chLim.q.push({ at: chLim.T + i * CH_LIM_GAP, w, u, K }); });
