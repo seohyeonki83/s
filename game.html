@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1359</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1360</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5765,7 +5765,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       stage.appendChild(chLimG); }
     chLimG._h = '';
     chLimGHud();
-    if (!chLimB) { chLimB = document.createElement('div'); chLimB.style.cssText = 'position:absolute;right:6px;top:0;width:70px;z-index:6;display:none;pointer-events:auto;touch-action:manipulation';   // 조작 버튼(조이스틱 둘레 무기 칸) 바로 위
+    if (!chLimB) { chLimB = document.createElement('div'); chLimB.style.cssText = 'position:absolute;right:6px;top:0;width:58px;z-index:6;display:none;pointer-events:auto;touch-action:manipulation';   // 조작 버튼(조이스틱 둘레 무기 칸) 바로 위
       chLimB.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!e.target.closest('button')) return; e.preventDefault(); chLimCall(); }); stage.appendChild(chLimB); }
     chLimH._h = chLimB._k = '';
   }
@@ -5776,12 +5776,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (h !== chLimH._h) { chLimH._h = h; chLimH.innerHTML = h; if (hot && ts !== chLimH._ts) { chLimH._ts = ts; const e = chLimH.querySelector('.tn'); if (e && e.animate) e.animate([{ transform: 'scale(1.7)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' }); } }
     const on = chLim.cd >= 0 && chLim.nx && !(chLim.gap > 0);   /* c1359: 2초 텀 동안은 숨김 */ chLimB.style.display = on ? 'block' : 'none'; if (!on) return;
     const rw = chLimRw(), n = rw.n, sec = Math.max(1, Math.ceil(chLim.cd - 1e-6)), full = chLimFull(), key = chLim.w + ':' + chLimKey(rw) + ':' + n + ':' + sec + ':' + full; if (key === chLimB._k) return; chLimB._k = key;
-    { const sr = stage.getBoundingClientRect(), jr = joy.getBoundingClientRect(), BW = 70, BH = 86; let y = (jr.height ? jr.top : sr.bottom - 180) - sr.top; const x0 = sr.width - 6 - BW;   /* c1359: 오른쪽 끝 · 위 = 조이스틱 윗줄 */
+    { const sr = stage.getBoundingClientRect(), jr = joy.getBoundingClientRect(), BW = 58, BH = 66; let y = (jr.height ? jr.top : sr.bottom - 180) - sr.top - 88 - BH / 2; const x0 = sr.width - 6 - BW;   /* c1360: 오른쪽 끝 · 가운데가 조이스틱 윗줄보다 88px 위 (무기 5개일 때 자리 · 무기 수와 상관없이 고정) */
       const R = []; for (const it of items) if (it.el && it.el.offsetParent) { for (const e of [it.el, ...it.el.querySelectorAll('*')]) { const r = e.getBoundingClientRect(); if (r.width) R.push([r.left - sr.left, r.top - sr.top, r.right - sr.left, r.bottom - sr.top]); } }
       for (let g = 0; g < 20; g++) { const h = R.find((r) => r[2] > x0 - 2 && r[0] < x0 + BW + 2 && r[3] > y - 2 && r[1] < y + BH + 2); if (!h) break; y = h[1] - BH - 6; }   /* 무기 칸과 겹치면 그 위로 */
       chLimB.style.top = Math.round(y) + 'px'; }
-    chLimB.innerHTML = `<div style="margin-bottom:5px;text-align:center;font:900 13px/1 system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95);white-space:nowrap">다음 웨이브</div>` /* c1339 */ + `<button style="margin:0 auto;width:64px;height:64px;padding:0;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:${full ? 'radial-gradient(circle at 50% 35%,#c9c9c9,#7d7d7d 70%)' : 'radial-gradient(circle at 50% 35%,#ffc56b,#f07b12 70%)'};box-shadow:0 3px 0 #8a4205,0 5px 12px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.35);touch-action:manipulation">` +
-      `<span style="font:900 ${full ? 13 : 15}px/1 system-ui;color:#3a1a00">${full ? '10/10' : sec + '초'}</span><span class="rw" style="display:flex;align-items:center;gap:2px;font:900 15px/1 system-ui;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)">${chLimKI(chLimKey(rw), 15)}${n}</span></button>`;   /* c1324: 작은 동그라미 — 남은 초 · 보상 (출동 목록 없음) */
+    chLimB.innerHTML = `<div style="margin-bottom:4px;text-align:center;font:900 10.5px/1 system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95);white-space:nowrap">다음 웨이브</div>` /* c1339 */ + `<button style="margin:0 auto;width:51px;height:51px;padding:0;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:${full ? 'radial-gradient(circle at 50% 35%,#c9c9c9,#7d7d7d 70%)' : 'radial-gradient(circle at 50% 35%,#ffc56b,#f07b12 70%)'};box-shadow:0 2px 0 #8a4205,0 4px 10px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.35);touch-action:manipulation">` +
+      `<span style="font:900 ${full ? 10.5 : 12}px/1 system-ui;color:#3a1a00">${full ? '10/10' : sec + '초'}</span><span class="rw" style="display:flex;align-items:center;gap:2px;font:900 12px/1 system-ui;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)">${chLimKI(chLimKey(rw), 12)}${n}</span></button>`;   /* c1360: 버튼 · 글자 · 아이콘 20% 작게 */   /* c1324: 작은 동그라미 — 남은 초 · 보상 (출동 목록 없음) */
   }
   function chLimEnd() {   // 내가 죽으면 끝 — 기록은 웨이브를 깰 때마다 이미 저장돼 있다 · 못 깬 웨이브의 획득 보석은 여기서 빠진다
     if (chRunOver) return; chRunOver = true; chSave(); if (chLimB) chLimB.style.display = 'none';
