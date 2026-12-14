@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1342</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1343</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5587,7 +5587,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chLimKI = (key, px) => key === 'gem' ? CH_GEM_I(px) : key === 'genes' ? CH_GENE_I(px) : chEnhImg(key.slice(4), px);
   const CH_LIM_SC = { orange: 5, drone: 5, red: 10, police: 15, soldier: 25, sg: 30, robot: 30, sniper: 40 };   // c1331: 적 점수
   const CH_LIM_HUM = ['orange', 'red', 'police', 'soldier', 'sniper'], CH_LIM_MAC = ['sg', 'robot', 'drone'];
-  const chLimDrone = (w) => { const b = Math.floor((w - 1) / 10); if (!chLimDrT[b]) { const a = Math.floor(Math.random() * 10); let c = Math.floor(Math.random() * 9); if (c >= a) c++; chLimDrT[b] = [a, c]; } return chLimDrT[b].includes((w - 1) % 10); };   // 드론은 웨이브 10개 중 2개에서만
+  const chLimDrone = (w) => { const b = Math.floor((w - 1) / 10); if (!chLimDrT[b]) { const o = b === 0 ? 3 : 0 /* c1343: 웨이브 1 ~ 3에는 절대 드론 없음 (4 ~ 10 중 2개) */, m = 10 - o, a = Math.floor(Math.random() * m); let c = Math.floor(Math.random() * (m - 1)); if (c >= a) c++; chLimDrT[b] = [a + o, c + o]; } return chLimDrT[b].includes((w - 1) % 10); };   // 드론은 웨이브 10개 중 2개에서만
   function chLimMakeG(T, must) {   // 그룹 하나 — 2 ~ 3종 · c1333: 80점을 넘지 않게 (안 넘는 한 채운다)
     for (let t = 0; ; t++) { const n = 2 + Math.floor(Math.random() * 2), ts = T.slice().sort(() => Math.random() - 0.5).slice(0, n);
       if (must && !ts.includes(must)) ts[0] = must;
