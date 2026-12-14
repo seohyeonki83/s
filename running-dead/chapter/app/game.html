@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1351</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1352</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1275,12 +1275,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const o = document.createElement('div'); o.className = 'lmo'; ov.appendChild(o);
       const LS = chLimSv(), S = LS.s; if (S.bag) { delete S.bag; chSave(); } chLimFit();   /* c1323: 예전 세팅의 가방은 빼고 포인트를 돌려준다 */ const isW = (k) => CH_LIM_W.includes(k), isU = (k) => k === 'ally' || k === 'hyd' || k === 'arm';
       const NM = (k) => k === 'ally' ? '일반 동료' : k === 'hyd' ? '히드라 좀비' : k === 'arm' ? '덩치 좀비' : isW(k) ? CH_ENH[k].wp : (CH_GEAR.find((q) => q[0] === k) || [k, k])[1];
-      const IC = (k) => isU(k) ? `<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="${k === 'arm' ? 10.5 : 8}" fill="${k === 'hyd' ? '#4f9a5f' : '#3b714e'}" stroke="#14261b" stroke-width="1.6"/>${k === 'hyd' ? '<circle cx="12" cy="12" r="3.3" fill="#b6f05a"/>' : k === 'ally' ? '<text x="12" y="15.6" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" font-family="system-ui">5</text>' : ''}</svg>` : isW(k) ? chWpnI(k, 26) : `<svg viewBox="0 0 24 24" width="26" height="26">${(CH_GEAR.find((q) => q[0] === k) || [0, 0, ''])[2]}</svg>`;
+      const IC = (k) => isU(k) ? `<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="${k === 'arm' ? 10.5 : 8}" fill="${k === 'hyd' ? '#4f9a5f' : '#3b714e'}" stroke="#14261b" stroke-width="1.6"/>${k === 'hyd' ? '<circle cx="12" cy="12" r="3.3" fill="#b6f05a"/>' : k === 'ally' ? '<text x="12" y="15.6" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" font-family="system-ui">5</text>' : ''}</svg>` : isW(k) ? chWpImg(k, chWpGr(k), 30) /* c1352: 지금 무기 등급 아이콘 */ : `<svg viewBox="0 0 24 24" width="26" height="26">${(CH_GEAR.find((q) => q[0] === k) || [0, 0, ''])[2]}</svg>`;
       const ST = (k, n) => k === 'ally' ? (n ? `${n * 5}마리 데리고 시작` : '5마리씩') : isU(k) ? (n ? `${n}마리 데리고 시작` : '1마리씩') : !n ? '없음' : n === 1 ? '획득' : isW(k) ? `강화 ${n - 1} / 8` : n >= 4 ? 'MAX' : '★'.repeat(n - 1);
       const can = (k, d) => { const n = S[k] || 0;
         if (d > 0) return n < chLimMax(k) && chLimUsed() + chLimCost(k) <= chLimPts() && !(isW(k) && !n && chLimWN() >= chLimCap());
         return n > 0 && !(k === 'bag' && chLimCap() - 1 < chLimWN()); };   // 가방을 빼서 무기 칸이 모자라면 못 뺀다
-      const row = (k) => { const n = S[k] || 0; return `<div class="lr${n ? ' on' : ''}"><span class="li" data-li="${k}">${IC(k)}<i class="mg"><svg viewBox="0 0 24 24" width="11" height="11"><circle cx="10" cy="10" r="6" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M14.5 14.5 20 20" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg></i></span><span class="ln" data-li="${k}">${NM(k)}${isU(k) ? ' ×' + (k === 'ally' ? 5 : 1) : ''}</span><span class="lc">${chLimCost(k)}P</span><button class="m" data-lk="${k}" data-ld="-1" ${can(k, -1) ? '' : 'disabled'}>−</button><span class="v">${k === 'ally' ? n * 5 : n}</span><button data-lk="${k}" data-ld="1" ${can(k, 1) ? '' : 'disabled'}>+</button></div>`; };
+      const row = (k) => { const n = S[k] || 0; return `<div class="lr${n ? ' on' : ''}"><span class="li" data-li="${k}">${IC(k)}<i class="mg"><svg viewBox="0 0 24 24" width="11" height="11"><circle cx="10" cy="10" r="6" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M14.5 14.5 20 20" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg></i></span><span class="ln" data-li="${k}">${isW(k) ? `<em style="display:block;font:900 11px/1.1 system-ui,sans-serif;font-style:normal;color:${CH_GR[chWpGr(k)].col}">${CH_GR[chWpGr(k)].nm}</em>` /* c1352: 등급 이름 */ : ''}${NM(k)}${isU(k) ? ' ×' + (k === 'ally' ? 5 : 1) : ''}</span><span class="lc">${chLimCost(k)}P</span><button class="m" data-lk="${k}" data-ld="-1" ${can(k, -1) ? '' : 'disabled'}>−</button><span class="v">${k === 'ally' ? n * 5 : n}</span><button data-lk="${k}" data-ld="1" ${can(k, 1) ? '' : 'disabled'}>+</button></div>`; };
       const draw = () => { const sc = o.querySelector('.ls'), top = sc ? sc.scrollTop : 0, G = CH_GEAR.map((q) => q[0]).filter((k) => k !== 'bag');
         o.innerHTML = `<div class="lh"><div class="t">한계 도전 세팅</div></div>` +   /* c1326: ✕ → 아래 뒤로 가기 */
           `<div class="lp">${CH_SP_I(22)}세팅 포인트 <b>${chLimPts() - chLimUsed()}</b><span style="color:#8fa0b8;font-size:13px">/ ${chLimPts()}</span><button class="rs" data-lr="1">초기화</button></div>` +
@@ -5605,7 +5605,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chLimKI = (key, px) => key === 'gem' ? CH_GEM_I(px) : key === 'genes' ? CH_GENE_I(px) : chEnhImg(key.slice(4), px);
   const CH_LIM_SC = { orange: 5, drone: 60 /* c1349: 20 → 60 (c1344: 5 → 20) */, red: 10, police: 15, soldier: 25, sg: 30, robot: 30, sniper: 40 };   // c1331: 적 점수
   const CH_LIM_HUM = ['orange', 'red', 'police', 'soldier', 'sniper'], CH_LIM_MAC = ['sg', 'robot', 'drone'];
-  const chLimDrone = (w) => { const b = Math.floor((w - 1) / 15); if (!chLimDrT[b]) { const o = b === 0 ? 3 : 0 /* c1343: 웨이브 1 ~ 3에는 절대 드론 없음 */; chLimDrT[b] = [o + Math.floor(Math.random() * (15 - o))]; } return chLimDrT[b].includes((w - 1) % 15); };   // c1349: 드론은 웨이브 15개 중 딱 1개에서만 (전: 10개 중 2개)
+  const chLimDrone = (w) => { const b = Math.floor((w - 1) / 15); if (!chLimDrT[b]) { const lo = Math.max(b * 15 + 1, b === 0 ? 4 : 1 /* c1343: 웨이브 1 ~ 3 없음 */, (chLim && chLim.w0 || 1) + 5 /* c1352: 이번 판 시작한 웨이브부터 5개 동안 드론 없음 */), hi = b * 15 + 15; chLimDrT[b] = lo > hi ? [] : [lo + Math.floor(Math.random() * (hi - lo + 1)) - 1 - b * 15]; } return chLimDrT[b].includes((w - 1) % 15); };   // c1349: 드론은 웨이브 15개 중 딱 1개에서만 (전: 10개 중 2개)
   function chLimMakeG(T, must) {   // 그룹 하나 — 2 ~ 3종 · c1333: 80점을 넘지 않게 (안 넘는 한 채운다)
     for (let t = 0; ; t++) { const n = 2 + Math.floor(Math.random() * 2), ts = T.slice().sort(() => Math.random() - 0.5).slice(0, n);
       if (must && !ts.includes(must)) ts[0] = must;
@@ -14261,8 +14261,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!CH_EU[k] || !CH_EU2[k]) return '';
     const GN = ['고급', '전설', '신화', '초월'], GC = ['#4aa8ff', '#c06cff', '#ff5a5a', '#ffcc33'];
     const rows = CH_EU[k].map((u, i) => { if (!chEuOpen(k, i)) return ''; const L = chEu(u.id);
-      return `<div style="display:flex;align-items:baseline;gap:8px;padding:3px 0"><span style="flex:none;font:800 12px/1.4 var(--font);color:${GC[i]}">${GN[i]}</span><span style="flex:1;color:#9aa6b8">${u.nm} ${L}단계</span><b style="color:#fff;font-weight:800;text-align:right">${CH_EU2[k][i].v(L)}</b></div>`; }).join('');
-    return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15);font:600 14px/1.4 var(--font)"><div style="font:800 12px/1 var(--font);color:${col};margin-bottom:5px">무기 강화</div>${rows || '<div style="color:#9aa6b8">일반 · 무기 강화 없음</div>'}</div>`;
+      return `<div style="display:flex;align-items:baseline;gap:8px;padding:3px 0"><span style="flex:1;color:#9aa6b8">${u.nm} ${L}단계</span><b style="color:#fff;font-weight:800;text-align:right">${CH_EU2[k][i].v(L)}</b></div>`; }).join('');
+    return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15);font:600 14px/1.4 var(--font)"><div style="font:800 12px/1 var(--font);color:${col};margin-bottom:5px">해금된 기능</div>${rows || '<div style="color:#9aa6b8">없음</div>'}</div>`;   /* c1352: 등급 이름은 빼고 해금된 기능만 나열 */
   }
   function chWpInfo(k) {                      // c1022: 무기 돋보기 창
     const d = ITEM[k], n = Math.min(lv(k), chLvMax(k)), mx = chLvMax(k), col = d.col || '#5fd38f';
