@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1361</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1362</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -726,6 +726,7 @@
     for (const k of Object.keys(CH_EU)) for (const u of CH_EU[k]) { const L = chEu(u.id); if (!L) continue; let paid = 0; for (let l = 0; l < L; l++) paid += old(l);
       let n = 0; while (n < L && paid >= chEuCost(n)) { paid -= chEuCost(n); n++; } CH_SV.eu[u.id] = n; CH_SV.enh[k] = (CH_SV.enh[k] || 0) + paid; }
     CH_SV.e1263 = CH_SV.e1264 = 1; chSave(); }
+  const chEuFree = (k) => chWpGr(k) > chEuSel(k).length && CH_EU[k].some((u, i) => !chEuSel(k).includes(i) && !chEuWhy(k, i));   /* c1362: 아직 안 고른 칸이 있다 (빨간 점) */
   const chEuCan = () => CH_EU_TABS.reduce((n, k) => n + CH_EU[k].filter((u, i) => chEuOpen(k, i) && chEu(u.id) < 10 && ((CH_SV.enh || {})[k] || 0) >= chEuCost(chEu(u.id))).length, 0);   /* c843: 열린 것만 */   // 지금 찍을 수 있는 강화 수
   const CH_TRD = [   // c668: fx(L) — L = 게이지 칸 수 (0 ~ 30). step = 3칸이 다 차야 효과가 나는 특성
     { k: 'start', ic: '🧟', nm: '시작 동료', step: true, fx: (L) => { const S = Math.floor(L / 3), n = Math.ceil(S / 2), m = S && S % 2 === 0 ? 1 : 0; return S ? '판 시작 시 ' + [n ? '일반 좀비 ' + n : '', m ? '새끼 좀비 1' : ''].filter(Boolean).join(' + ') : '없음'; } },
@@ -1201,7 +1202,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         const ok = okN(n);
         h += `<div class="nd ${ok ? '' : 'lk'} ${n === curN ? 'cur' : ''} ${['e', 'n', 'h'].some((q) => cleared(n + q)) ? 'dn' : ''}${n === selN ? ' seln' : ''}" data-st="${n}" style="left:${x}%;top:${y}%"><div class="nm">${!ok ? '<span class="lkI">🔒 </span>' : ''}${CH_STG_INFO[n].nm}</div><div class="cbx">${['e', 'n', 'h'].map((q) => `<span class="cw"><i class="cb ${cleared(n + q) ? 'on' : ''}${ok && !chUnlocked(n, q) ? ' lkd' : ''}${n === selN && q === selD ? ' sel' : ''}" data-cb="${n + q}"></i><span class="dd${dmNew.has(n + q) ? ' dnew' : ''}">${CH_DIA(!chMisNeed(n + q), 12)}</span></span>`).join('')}</div></div>`;   /* c678: 동그라미 = 난이도 탭 버튼 */
       });
-      h += `</div></div><div class="pn"></div><div class="gof"></div></div><div class="bt"><button class="ugb${mode === 'ug' ? ' on' : ''}" data-ug="1"><span class="i">💪</span>성장${chLvPend() > 0 ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb trb${mode === 'trs' ? ' on' : ''}" data-trs="1"><span class="i">${CH_TP_I(20)}</span>특성${chTrCan() ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb ehb${mode === 'ehs' ? ' on' : ''}" data-ehs="1"><span class="i">${chEnhImg('taser', 20)}</span>무기 강화${chEuCan() > 0 ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb eqb${mode === 'eqs' ? ' on' : ''}" data-eqs="1"><span class="i">${CH_GEM_I(20)}</span>뽑기${chWpCanMg() ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb shb${mode === 'shop' ? ' on' : ''}" data-shop="1"><span class="i">🏪</span>상점${shDot() ? `<span class="bd2 dot"></span>` : ''}</button></div>`;   /* c1041: 상점 탭 (아직 빈 화면) */   /* c990: 특성 탭은 성장 화면 안으로 */   /* c750: 장비 탭 */   /* c678: 아래 탭은 늘 나와 있다 */
+      h += `</div></div><div class="pn"></div><div class="gof"></div></div><div class="bt"><button class="ugb${mode === 'ug' ? ' on' : ''}" data-ug="1"><span class="i">💪</span>성장${chLvPend() > 0 ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb trb${mode === 'trs' ? ' on' : ''}" data-trs="1"><span class="i">${CH_TP_I(20)}</span>특성${chTrCan() ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb ehb${mode === 'ehs' ? ' on' : ''}" data-ehs="1"><span class="i">${chEnhImg('taser', 20)}</span>무기 강화${chEuCan() > 0 || CH_EU_TABS.some(chEuFree) ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb eqb${mode === 'eqs' ? ' on' : ''}" data-eqs="1"><span class="i">${CH_GEM_I(20)}</span>뽑기${chWpCanMg() ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb shb${mode === 'shop' ? ' on' : ''}" data-shop="1"><span class="i">🏪</span>상점${shDot() ? `<span class="bd2 dot"></span>` : ''}</button></div>`;   /* c1041: 상점 탭 (아직 빈 화면) */   /* c990: 특성 탭은 성장 화면 안으로 */   /* c750: 장비 탭 */   /* c678: 아래 탭은 늘 나와 있다 */
       ov.innerHTML = h;
       if (mode !== 'set' /* c990: 성장은 덮는 판 */) stagePanel(); else fitMap();   // 성장 · 설정은 부른 쪽이 곧바로 다시 그린다
       const m = ov.querySelector('.map'), nd = ov.querySelector(selN ? `.nd[data-st="${selN}"]` : '.nd[data-tn]'); if (m && nd && keep === undefined) requestAnimationFrame(() => { m.scrollLeft = Math.max(0, nd.offsetLeft + nd.offsetParent.offsetLeft - m.clientWidth / 2); }); else if (m && keep !== undefined) m.scrollLeft = keep;
@@ -1546,7 +1547,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const GV_LH = 36, GV_PB = 34, GV_PT = 50;   // 레벨 한 칸 높이 · 맨 아래 · 맨 위 여백
     let gvB = 0, gvN = 27, upBusy = false, upTok = 0, gvClaimT = 0;
     const dotSet = (sel, on) => { const b = ov.querySelector(sel); if (!b) return; const d = b.querySelector('.dot'); if (on && !d) b.insertAdjacentHTML('beforeend', '<span class="bd2 dot"></span>'); else if (!on && d) d.remove(); };
-    const tabDots = () => { dotSet('.bt .ugb[data-ug]', chLvPend() > 0); dotSet('.bt .trb', chTrCan()); dotSet('.bt .ehb', chEuCan() > 0); dotSet('.bt .eqb', chWpCanMg()); };   // 아래 탭 빨간 점 (판을 다시 그리지 않고)
+    const tabDots = () => { dotSet('.bt .ugb[data-ug]', chLvPend() > 0); dotSet('.bt .trb', chTrCan()); dotSet('.bt .ehb', chEuCan() > 0 || CH_EU_TABS.some(chEuFree)); dotSet('.bt .eqb', chWpCanMg()); };   // 아래 탭 빨간 점 (판을 다시 그리지 않고)
     const topSync = () => { const q = (s2, v) => { const e = ov.querySelector(s2); if (e) e.textContent = v; }; q('.top .gnw span', CH_SV.genes); q('.top .gmw b', CH_SV.gem || 0); };
     const gvNext = (lv) => (Math.floor(lv / CH_LV_RW) + 1) * CH_LV_RW;   // 다음 보상 레벨
     const gvRange = (lv) => [Math.max(0, (Math.floor((CH_SV.lvR || 0) / 9) - 3) * 9), (Math.floor(lv / 9) + 3) * 9];   // 그리는 범위 — 받은 곳 아래 27레벨부터 · 지금보다 19 ~ 27레벨 위까지
@@ -1675,6 +1676,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       }
     };
     let ehU = null;   /* c849: 무기 강화 — 고른 능력치 */
+    let ehTipK = null;   /* c1362: '능력치 하나를 선택하세요' — 고급이 되고 처음 그 무기를 열 때 딱 한 번 */
     let ehSel = 'cash';   // c673: 강화제 창 — 고른 무기
     const inj = (who) => [   // c693: 각성 · 변이 주사 설명 (나 / 동료)
       { ds: `${who} 변이했을 때 더 강해집니다.`, v: (L) => `덩치 좀비 힘 +${L}<br>히드라 좀비 사거리 ×${(1 + 0.05 * L).toFixed(2)}` },
@@ -1700,7 +1702,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const ehSheet = (pop) => {   // c693
       const have = (k) => (CH_SV.enh || {})[k] || 0;
       const bar = `<div class="ehw">${CH_EU_TABS.map((k) => `<span class="${k === ehSel ? 'on' : ''}" data-h="${k}">${chEnhImg(k, 22)}<b>${have(k)}</b></span>`).join('')}<button class="ehq" data-ehq="h">${ZM}</button></div>`;   /* c995: 돋보기 */
-      const tabs = `<div class="eht">${CH_EU_TABS.map((k) => { const n = CH_EU[k].filter((u, i) => chEuOpen(k, i) && chEu(u.id) < 10 && have(k) >= chEuCost(chEu(u.id))).length; return `<button class="${k === ehSel ? 'on' : ''}" data-ehw="${k}">${chWpnI(k, 30)}${n ? '<i></i>' : ''}</button>`; }).join('')}<button class="ehq" data-ehq="w">${ZM}</button></div>`;   /* c995: 돋보기 */
+      const tabs = `<div class="eht">${CH_EU_TABS.map((k) => { const n = CH_EU[k].filter((u, i) => chEuOpen(k, i) && chEu(u.id) < 10 && have(k) >= chEuCost(chEu(u.id))).length; return `<button class="${k === ehSel ? 'on' : ''}" data-ehw="${k}">${chWpnI(k, 30)}${n || chEuFree(k) ? '<i></i>' : ''}</button>`; }).join('')}<button class="ehq" data-ehq="w">${ZM}</button></div>`;   /* c995: 돋보기 */
       const card = (u, i) => { const on = chEuOpen(ehSel, i); if (on && !ehU) ehU = u.id; const L = chEu(u.id), mx = L >= 10, T = CH_EU2[ehSel][i], why = chEuWhy(ehSel, i);   /* c1330: 네 칸 모두 보이고, 체크한 것만 쓴다 */
         const ck = `<button class="ck${on ? ' on' : ''}" data-ck="${i}" ${why ? `disabled data-why="${why}"` : ''}><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
         return `<div class="ehc e2 ${on ? 'op' : 'lk un'}${pop === u.id ? ' pop' : ''}${ehU === u.id ? ' sel' : ''}" data-u="${u.id}" style="--gc:${CH_GR[Math.max(1, gr)].col}"><div class="h"><div class="n1"><b class="gp">${u.nm}</b><button class="zm" data-zm="${i}">${ZM}</button></div><div class="hr"><div class="lv">${on ? (mx ? 'MAX' : L + '/10') : ''}</div>${ck}</div></div>` +
@@ -1709,11 +1711,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           `</div></div>`; };
       const gr = chWpGr(ehSel), G = CH_GR[gr], head = `<div class="ehg e3" style="--c:${G.col}">${chWpImg(ehSel, gr, 34)}<div class="n">${CH_ENH[ehSel].wp}</div><div class="gs2"><b class="gr">${G.nm}</b><span class="sn">${gr ? `${gr}개 선택 가능 · <b>${chEuSel(ehSel).length} / ${gr}</b> 선택` : '고급부터 선택 가능'}</span></div></div>`;   /* c843 */
       if (ehU && !CH_EU[ehSel].some((u) => u.id === ehU)) ehU = null;   /* c849: 다른 무기로 바꾸면 그 무기의 첫 능력치 */
+      if (ehTipK && ehTipK !== ehSel) ehTipK = null; if (gr === 1 && !chEuSel(ehSel).length && !(CH_SV.esTip || {})[ehSel]) { CH_SV.esTip = CH_SV.esTip || {}; CH_SV.esTip[ehSel] = 1; chSave(); ehTipK = ehSel; }
+      const tip = ehTipK === ehSel && !chEuSel(ehSel).length ? `<div class="ehtip" style="margin:2px auto 8px;width:max-content;max-width:94%;padding:7px 16px;border-radius:999px;background:#ffd34d;color:#2a1a00;font:900 14px/1.2 system-ui;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.45)">능력치 하나를 선택하세요</div>` : '';
       const cards = CH_EU[ehSel].map(card).join(''), uL = ehU ? chEu(ehU) : 0, uC = chEuCost(uL);
       const uI = ehU ? CH_EU[ehSel].findIndex((u) => u.id === ehU) : -1, uWhy = uI >= 0 ? chEuWhy(ehSel, uI) : '';   /* c1330: 안 고른 칸을 강화하면 같이 골라진다 (칸이 남았을 때) */
       const upb = !ehU ? `<button class="up1" disabled data-why="${gr ? '강화할 능력을 고르세요' : '고급 등급부터 강화할 수 있습니다'}">강화</button>` : uWhy ? `<button class="up1" disabled data-why="${uWhy}">강화</button>` : uL >= 10 ? `<button class="up1" disabled>MAX</button>` :
         `<button class="up1" data-eu="${ehU}" ${have(ehSel) >= uC ? '' : 'disabled'}>강화 · ${chEnhImg(ehSel, 22)} ${uC}</button>`;
-      openSheet(`<div class="eh2">${head}<div class="cs">${cards}</div><div class="bt2">${bar}${tabs}<div class="ubr">${upb}<button class="rs1" data-eur="1" ${chEuSpent(ehSel) || chEuSel(ehSel).length ? '' : 'disabled data-why="초기화할 것이 없습니다"'}>초기화</button></div></div></div>`,
+      openSheet(`<div class="eh2">${head}${tip}<div class="cs">${cards}</div><div class="bt2">${bar}${tabs}<div class="ubr">${upb}<button class="rs1" data-eur="1" ${chEuSpent(ehSel) || chEuSel(ehSel).length ? '' : 'disabled data-why="초기화할 것이 없습니다"'}>초기화</button></div></div></div>`,
         (b) => { if (b.dataset.ehq) { ehInfo(b.dataset.ehq); return; } if (b.dataset.zm) { ehZoom(+b.dataset.zm); return; }
           if (b.dataset.ck) {   /* c1330: 체크 — 고르기 / 빼기 (뺄 때는 거기 쓴 강화제를 돌려받는다 · 오작동을 빼면 오작동 유지도 같이) */
             const i = +b.dataset.ck, S = chEuSel(ehSel), u = CH_EU[ehSel][i]; let r = 0;
