@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1322</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1323</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -481,7 +481,7 @@
   const chLimSv = () => { const L = CH_SV.lim = CH_SV.lim || {}; if (!L.s) L.s = {}; L.best = L.best || 0; return L; };
   const chLimPts = () => 10 + 3 * Math.floor((CH_SV.lvR || 0) / CH_LV_RW);   /* 처음 10 · 받은 레벨 보상마다 +3 (쓰는 게 아니라 나눠 두는 것) */
   const chLimUsed = () => Object.entries(chLimSv().s).reduce((n, [k, v]) => n + (v || 0) * chLimCost(k), 0);
-  const chLimCap = () => 1 + (chLimSv().s.bag || 0);   /* 무기 칸 — 판 안과 같다 (처음 1 · 가방 하나마다 +1) */
+  const chLimCap = () => 5;   /* c1323: 가방 없음 — 판 안 최대 무기 칸 (기본 1 + 가방 1 + 가방 강화 3) 그대로 */   /* 무기 칸 — 판 안과 같다 (처음 1 · 가방 하나마다 +1) */
   const chLimWN = () => CH_LIM_W.filter((k) => (chLimSv().s[k] || 0) > 0).length;
   const CH_SP_I = (w = 18) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" style="vertical-align:-3px;flex:none"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#0f3a35" stroke="#4fe0c0" stroke-width="2"/><path d="M6.5 8h11M6.5 12h11M6.5 16h11" stroke="#4fe0c0" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="8" r="2" fill="#d6fff4"/><circle cx="14.5" cy="12" r="2" fill="#d6fff4"/><circle cx="9" cy="16" r="2" fill="#d6fff4"/></svg>`;   /* 세팅 포인트 — 슬라이더 세 줄 */
   const chLvSp = (L) => L % 9 === 0 || L === 30 || L === 60;   /* c1260: 30 (고급 장비) · 60 (전설 장비)도 스페셜 */
@@ -1266,7 +1266,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       for (const s of ov.querySelectorAll('.swp .re span, .swp .rg')) if (s.animate) s.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: 0.7 }, { transform: 'scale(1)' }], { duration: 320, delay: 80, fill: 'backwards', easing: 'ease-out' }); };
     const limOpen = () => {   /* c1320: 한계 도전 세팅 — 넣고 빼기 (빼면 포인트가 돌아온다) · 한 번 해 두면 다음에도 그대로 */
       const o = document.createElement('div'); o.className = 'lmo'; ov.appendChild(o);
-      const LS = chLimSv(), S = LS.s, isW = (k) => CH_LIM_W.includes(k), isU = (k) => k === 'ally' || k === 'hyd' || k === 'arm';
+      const LS = chLimSv(), S = LS.s; if (S.bag) { delete S.bag; chSave(); }   /* c1323: 예전 세팅의 가방은 빼고 포인트를 돌려준다 */ const isW = (k) => CH_LIM_W.includes(k), isU = (k) => k === 'ally' || k === 'hyd' || k === 'arm';
       const NM = (k) => k === 'ally' ? '동료 좀비' : k === 'hyd' ? '히드라 좀비' : k === 'arm' ? '덩치 좀비' : isW(k) ? CH_ENH[k].wp : (CH_GEAR.find((q) => q[0] === k) || [k, k])[1];
       const IC = (k) => isU(k) ? `<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="${k === 'arm' ? 10.5 : 8}" fill="${k === 'hyd' ? '#4f9a5f' : '#3b714e'}" stroke="#14261b" stroke-width="1.6"/>${k === 'hyd' ? '<circle cx="12" cy="12" r="3.3" fill="#b6f05a"/>' : k === 'ally' ? '<text x="12" y="15.6" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" font-family="system-ui">5</text>' : ''}</svg>` : isW(k) ? chWpnI(k, 26) : `<svg viewBox="0 0 24 24" width="26" height="26">${(CH_GEAR.find((q) => q[0] === k) || [0, 0, ''])[2]}</svg>`;
       const ST = (k, n) => k === 'ally' ? (n ? `${n * 5}마리 데리고 시작` : '5마리씩') : isU(k) ? (n ? `${n}마리 데리고 시작` : '1마리씩') : !n ? '없음' : n === 1 ? '획득' : isW(k) ? `강화 ${n - 1} / 8` : n >= 4 ? 'MAX' : '★'.repeat(n - 1);
@@ -1279,7 +1279,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           `<div class="lp">${CH_SP_I(22)}세팅 포인트 <b>${chLimPts() - chLimUsed()}</b><span style="color:#8fa0b8;font-size:13px">/ ${chLimPts()}</span><button class="rs" data-lr="1">초기화</button></div>` +
           `<div class="ls"><div class="lg"><span>동료</span></div>${['ally', 'hyd', 'arm'].map(row).join('')}` +
           `<div class="lg"><span>무기</span><small>무기 칸 ${chLimWN()} / ${chLimCap()}</small></div>${CH_LIM_W.map(row).join('')}` +
-          `<div class="lg"><span>가방</span><small>하나마다 무기 칸 +1</small></div>${row('bag')}` +
+          
           `<div class="lg"><span>장비</span></div>${G.map(row).join('')}</div>` +
           `<div class="lf"><div class="bs">최고 기록 · 웨이브 ${LS.best}</div><button class="gs" data-lgo="1">도전 시작 · 웨이브 ${LS.best + 1}부터</button></div>`;
         const s2 = o.querySelector('.ls'); if (s2) s2.scrollTop = top; };
@@ -5602,7 +5602,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const LS = CH_SV.lim || (CH_SV.lim = { s: {}, best: 0 }), S = LS.s || {};
     me.foot.set(0, 0, 0); me.px = 0; me.pz = 0; me.space = null;
     const give = (k, n) => { if (!n || !ITEM[k]) return; if (!chHas(k)) chGain(k); for (let i = 1; i < n; i++) { ilv[k] = lv(k) + 1; chItemChanged(k); } };
-    give('bag', S.bag); for (const q of CH_GEAR) if (q[0] !== 'bag') give(q[0], S[q[0]]); for (const k of CH_LIM_W) give(k, S[k]);   // 가방 먼저 (무기 칸)
+    for (const q of CH_GEAR) if (q[0] !== 'bag') give(q[0], S[q[0]]); for (const k of CH_LIM_W) give(k, S[k]);   // 가방 먼저 (무기 칸)
     let N = 0; const put = (t) => { for (let i = 0; i < 80; i++) { const a = Math.random() * Math.PI * 2, r = 1.4 + Math.random() * (1.5 + Math.sqrt(N + 1) * 0.55), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!freeSpot(x, z, null)) continue;
       chExact = true; const c = chPut(x, z, { x0: x - 1, z0: z - 1, x1: x + 1, z1: z + 1 }, '', null); chExact = false; c.sleep = false; c.met = true; makeZombie(c); c.sleep = false; if (t) mutate(c, t); N++; return; } };
     for (let i = 0; i < 5 * (S.ally || 0); i++) put(null); for (let i = 0; i < (S.hyd || 0); i++) put('hydra'); for (let i = 0; i < (S.arm || 0); i++) put('armor');   // 히드라 · 덩치는 영구
@@ -5715,9 +5715,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (h !== chLimH._h) { chLimH._h = h; chLimH.innerHTML = h; }
     const on = chLim.cd >= 0 && chLim.nx; chLimB.style.display = on ? 'block' : 'none'; if (!on) return;
     const n = chLimShow(), sec = Math.max(1, Math.ceil(chLim.cd - 1e-6)), key = chLim.w + ':' + n + ':' + sec; if (key === chLimB._k) return; chLimB._k = key;
+    { let top = Infinity; for (const it of items) if (it.el && it.el.offsetParent) top = Math.min(top, it.el.getBoundingClientRect().top); const sr = stage.getBoundingClientRect(); chLimB.style.bottom = Math.max(256, isFinite(top) ? sr.bottom - top + 22 : 0) + 'px'; }   /* c1323: 무기가 많아 맨 위 무기 칸이 높아지면 그 위로 */
     const C = CH_LIM_ORD.filter((t) => chLim.nx.C[t]).map((t) => `<span style="display:inline-flex;align-items:center;gap:2px">${chLimIco(t, 17)}<b style="font:900 14px system-ui">×${chLim.nx.C[t]}</b></span>`).join('');
     chLimB.innerHTML = `<button style="display:flex;align-items:stretch;gap:0;padding:0;border:0;border-radius:16px;overflow:hidden;background:linear-gradient(#ffb547,#f07b12);box-shadow:0 4px 0 #8a4205,0 6px 14px rgba(0,0,0,.5);color:#2b1400;touch-action:manipulation;max-width:calc(100vw - 40px)">` +
-      `<span style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 12px"><span style="display:flex;flex-wrap:wrap;justify-content:center;gap:3px 9px">${C}</span><span style="font:900 15px/1 system-ui;color:#3a1a00">${sec}초</span></span>` +
+      `<span style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 12px"><span style="display:flex;flex-wrap:wrap;justify-content:center;gap:3px 9px;width:max-content;max-width:min(250px, 58vw)">${C}</span><span style="font:900 15px/1 system-ui;color:#3a1a00">${sec}초</span></span>` +
       `<span class="rw" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 12px;background:rgba(0,0,0,.28);color:#fff">${CH_GEM_I(24)}<b style="font:900 19px/1 system-ui">${n}</b></span></button>`;
   }
   function chLimEnd() {   // 내가 죽으면 끝 — 기록은 웨이브를 깰 때마다 이미 저장돼 있다 · 못 깬 웨이브의 획득 보석은 여기서 빠진다
@@ -9700,7 +9701,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chSlowK = (b) => Math.min(b.statT > 0 ? CH_STAT_SLOW : 1, CHAPTER && b.goo ? chStickyK() : 1);   // c479: 정전기 · 보라 산성 — 둘 중 더 느린 쪽, 모든 동작   // 끈적 산성 — 15%씩 느리게 (90%까지)
   const chLvMax = (k) => k === 'bag' ? 3 : /* c198: 빠루도 5번 (+120%) */ ITEM[k] && !ITEM[k].passive ? (k === 'taser' || k === 'cash' || k === 'bomb' || k === 'mutate' || k === 'awaken' || k === 'fury' || k === 'gas' ? (CHAPTER ? chWpnMax() : 10) : CHAPTER ? 4 /* c1275: 장비 4단계 */ : 5)   /* c618: 무기 한도 3 + 무기 해금 */   /* c485: 변이 · 각성도 10단계 */   /* c479: 자폭 스위치도 10단계 */   /* c469: 현금도 10단계 */   /* c468: 갈림길 없앰 — 테이저건 10단계 (흰 5 · 빨강 5), 나머지 무기는 정해질 때까지 ★5 */   /* c422: 갈림길이 있는 무기는 빨간 ★6까지 */ : (CHAPTER ? 3 /* c1313: 먹으면 1단계 · 3번 더 먹으면 4단계 MAX */ /* c1275: 장비 4단계 */ /* c1102: 장비 5단계 */ : 10);   /* c776: 장비 6단계 (노랑 ★3 · 빨강 ★3) */   /* c504: 장비도 10단계 (가방은 3) */   /* c139: 무기는 6번까지 강화 */   // c21: 가방은 4개가 끝 (도구 칸 5개가 다 열린다)
   const chHas = (k) => ITEM[k].passive ? !!owned[k] : items.some((x) => x.kind === k);
-  const chToolCap = () => CH_ET ? SLOT_A.length : Math.min(SLOT_A.length, 1 + (owned.bag ? 1 + lv('bag') : 0));   // c21: 쓸 수 있는 도구는 처음 1개 — 가방 하나마다 +1, 최대 5
+  const chToolCap = () => CH_ET || CH_LIM /* c1323 */ ? SLOT_A.length : Math.min(SLOT_A.length, 1 + (owned.bag ? 1 + lv('bag') : 0));   // c21: 쓸 수 있는 도구는 처음 1개 — 가방 하나마다 +1, 최대 5
   const chAccMax = () => CHAPTER ? chMutT10(lvW('awaken')) : CH_MUT_TT[chLvB('awaken')];   /* c484 */   /* c430 */   // c21: 각성 주사 — 모을 수 있는 시간(초). 가득 차는 데는 늘 40초
   function chSlots() {                        // c21: 도구는 얻은 순서대로 칸 수만큼만 켜진다 — 칸이 없으면 회색으로 붙어만 있다가, 가방을 얻으면 먼저 얻은 것부터 켜진다
     items.forEach((it, i) => {
