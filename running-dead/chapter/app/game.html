@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1334</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1335</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5626,8 +5626,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const give = (k, n) => { if (!n || !ITEM[k]) return; if (!chHas(k)) chGain(k); for (let i = 1; i < n; i++) { ilv[k] = lv(k) + 1; chItemChanged(k); } };
     for (const q of CH_GEAR) if (q[0] !== 'bag') give(q[0], S[q[0]]); for (const k of CH_LIM_W) give(k, S[k]);   // 가방 먼저 (무기 칸)
     let N = 0; const put = (t) => { for (let i = 0; i < 80; i++) { const a = Math.random() * Math.PI * 2, r = 1.4 + Math.random() * (1.5 + Math.sqrt(N + 1) * 0.55), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!freeSpot(x, z, null)) continue;
-      chExact = true; const c = chPut(x, z, { x0: x - 1, z0: z - 1, x1: x + 1, z1: z + 1 }, '', null); chExact = false; c.sleep = false; c.met = true; makeZombie(c); c.sleep = false; if (t) mutate(c, t); N++; return; } };
-    for (let i = 0; i < 5 * (S.ally || 0); i++) put(null); for (let i = 0; i < (S.hyd || 0); i++) put('hydra'); for (let i = 0; i < (S.arm || 0); i++) put('armor');   // 히드라 · 덩치는 영구
+      if (t) { chExact = true; const c = chBoss({ x0: x - 1, z0: z - 1, x1: x + 1, z1: z + 1 }, t, x, z); chExact = false; c.sleep = false; c.met = true; makeZombie(c); c.sleep = false;   /* c1335: 맵에서 얻는 덩치 · 히드라와 똑같이 (수감자 → 감염 → 영구 변이 · 보석 표시) — 획득창 · 카메라는 빼고 */
+        { const k = pendingAward.lastIndexOf('mut:' + t); if (k >= 0) pendingAward.splice(k, 1); const m = chMutFoc.indexOf(c); if (m >= 0) chMutFoc.splice(m, 1); } N++; return; }
+      chExact = true; const c = chPut(x, z, { x0: x - 1, z0: z - 1, x1: x + 1, z1: z + 1 }, '', null); chExact = false; c.sleep = false; c.met = true; makeZombie(c); c.sleep = false; N++; return; } };
+    for (let i = 0; i < (S.hyd || 0); i++) put('hydra'); for (let i = 0; i < (S.arm || 0); i++) put('armor'); for (let i = 0; i < 5 * (S.ally || 0); i++) put(null);   /* c1335: 덩치 · 히드라 먼저 (내 바로 옆) */   // 히드라 · 덩치는 영구
     chLim = { w: LS.best, t: 0, T: 0, cd: -1, lock: {}, n0: {}, left: {}, done: new Set(), clr: LS.best, w0: LS.best + 1, got: {}, paid: {}, disp: {} /* c1333: 이번 판에 얻은 것만 */, s0: {}, ls: {}, rk: null, dl: {}, tl: Infinity, to: false, ex: false, ck: 0, q: [], nx: null, src: null };
     chLimDrT = {}; chLimHudInit(); if (!window.__rdInfo) { chLim.civ = []; chLim.civT = CH_LIM_CIVT; for (let i = 0; i < CH_LIM_CIV; i++) chLimCiv(4); chLimSpawn(LS.best + 1, chLimRw(true)); }   /* c1326: 하양 · 노랑 30명 */   // 첫 웨이브는 버튼이 없으니 최저 보상   // 첫 웨이브는 버튼이 없으니 최저 보상
     const v = document.getElementById('ver'); if (v) v.textContent = '한계 도전';
@@ -14534,7 +14536,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function frame(now) {
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
     last = now;
-    if (!paused) { const t0 = performance.now(); stepWorld(dt); chPerf(now, performance.now() - t0); }
+    if (!paused && !(CH_LIM && chLdxWait) /* c1335: 한계 도전 — [침투하기]를 누를 때까지 판이 안 돈다 (동료가 먼저 흩어지지 않게) */) { const t0 = performance.now(); stepWorld(dt); chPerf(now, performance.now() - t0); }
     else if (camAnim) stepCamAnim(now);       // 멈춘 채 카메라만 움직이는 연출 (v216)
     else if (hiAnim) hiStep(now);             // 발견 강조 어둠이 짙어지는 중 (v221)
     uiTick();
