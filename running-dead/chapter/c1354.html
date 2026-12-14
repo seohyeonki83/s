@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1353</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1354</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5579,7 +5579,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return false;
   }
   // ── c1320: 한계 도전 — 원형 맵 · 웨이브 (30초마다 · 15초 지나거나 절반 잡으면 [다음 웨이브] 15초) · 보상은 누를 때 고정, 그 웨이브를 다 잡으면 들어온다 ──
-  const CH_LIM_R = 23 /* c1331: 적이 나오는 거리 — 내 둘레 이 반지름의 원 위 (끝없는 맵) */, CH_LIM_TL = 100 /* 웨이브마다 제한 시간 (c1333: 60 → 100) */, CH_LIM_CIV = 27 /* c1351: 20 → 27 (3분의 1 더) · c1339: 30 → 20 */, CH_LIM_CIVT = 3.75 /* c1351: 다시 채우는 것도 3분의 1 더 — 5초에 한 명 → 3.75초에 한 명 */, CH_LIM_OUT = 15, CH_LIM_WAIT = 15 /* c1342: 20 → 15 */, CH_LIM_GRP = 2 /* c1336: 4 → 2그룹 */, CH_LIM_GAP = 0 /* c1339: 웨이브 전부 0초에 한 번에 (c1337: 0 · 10초) */, CH_LIM_PT = 80 /* c1333: 그룹 점수 상한 (전 100 언저리) */;   // c1331: 4그룹 (0 · 5 · 10 · 15초) · 그룹마다 100점 언저리 · 그 뒤 20초 쉼
+  const CH_LIM_R = 23 /* c1331: 적이 나오는 거리 — 내 둘레 이 반지름의 원 위 (끝없는 맵) */, CH_LIM_TL = 100 /* 웨이브마다 제한 시간 (c1333: 60 → 100) */, CH_LIM_CIV = 12 /* c1354: 하양 5 + 노랑 7 (전 27명 반반 13.5 → 하양 1/3 · 노랑 1/2) */, CH_LIM_CIVN = { '': 5, guard: 7 }, CH_LIM_CIVT = 8.4 /* c1354: 다시 채우기도 같은 비율 (3.75초 × 27/12) */, CH_LIM_OUT = 15, CH_LIM_WAIT = 15 /* c1342: 20 → 15 */, CH_LIM_GRP = 2 /* c1336: 4 → 2그룹 */, CH_LIM_GAP = 0 /* c1339: 웨이브 전부 0초에 한 번에 (c1337: 0 · 10초) */, CH_LIM_PT = 80 /* c1333: 그룹 점수 상한 (전 100 언저리) */;   // c1331: 4그룹 (0 · 5 · 10 · 15초) · 그룹마다 100점 언저리 · 그 뒤 20초 쉼
   let chLim = null, chLimRingM = null, chLimH = null, chLimB = null, chLimG = null, chLimDrT = {};
   const CH_LIM_RW = { gem: 3, genes: 50, enh: 10 };   // c1331: 웨이브 보상 — 셋 중 랜덤 (강화제는 무기 한 종류) · 20초 동안 3분의 1까지 준다
   const chLimRwMin = (k) => Math.round(CH_LIM_RW[k] / 3);
@@ -5617,18 +5617,19 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       chExact = true; const c = chPut(x, z, { x0: x - 1, z0: z - 1, x1: x + 1, z1: z + 1 }, '', null); chExact = false; c.sleep = false; c.met = true; makeZombie(c); c.sleep = false; N++; return; } };
     for (let i = 0; i < (S.hyd || 0); i++) put('hydra'); for (let i = 0; i < (S.arm || 0); i++) put('armor'); for (let i = 0; i < 5 * (S.ally || 0); i++) put(null);   /* c1345: 기본 동료 없음 — 세팅에서 고른 만큼만 (c1341의 기본 5마리 되돌림) */   /* c1335: 덩치 · 히드라 먼저 (내 바로 옆) */   // 히드라 · 덩치는 영구
     chLim = { w: LS.best, t: 0, T: 0, cd: -1, lock: {}, n0: {}, left: {}, done: new Set(), clr: LS.best, w0: LS.best + 1, got: {}, paid: {}, disp: {} /* c1333: 이번 판에 얻은 것만 */, hw: LS.best /* c1339: 위에 보이는 웨이브 (연출이 닿으면 바뀐다) */, s0: {}, ls: {}, rk: null, dl: {}, tl: Infinity, to: false, ex: false, ck: 0, q: [], nx: null, src: null };
-    chLimDrT = {}; chLimHudInit(); if (!window.__rdInfo) { chLim.civ = []; chLim.civT = CH_LIM_CIVT; for (let i = 0; i < CH_LIM_CIV; i++) chLimCiv(4); chLimSpawn(LS.best + 1, chLimRw(true)); }   /* c1326: 하양 · 노랑 30명 */   // 첫 웨이브는 버튼이 없으니 최저 보상   // 첫 웨이브는 버튼이 없으니 최저 보상
+    chLimDrT = {}; chLimHudInit(); if (!window.__rdInfo) { chLim.civ = []; chLim.civT = CH_LIM_CIVT; for (const t in CH_LIM_CIVN) for (let i = 0; i < CH_LIM_CIVN[t]; i++) chLimCiv(4, t); chLimSpawn(LS.best + 1, chLimRw(true)); }   /* c1326: 하양 · 노랑 30명 */   // 첫 웨이브는 버튼이 없으니 최저 보상   // 첫 웨이브는 버튼이 없으니 최저 보상
     const v = document.getElementById('ver'); if (v) v.textContent = '한계 도전';
     if (window.__rdInfo) chLimInfoPost();   /* c1321 */
   }
-  function chLimCiv(dMe) {   // c1326: 하양 · 노랑 한 명 — 원 안 아무 데나 (나와 dMe칸 넘게 떨어진 곳) · 반반
+  function chLimCiv(dMe, ty) {   // c1354: ty = '' 하양 · 'guard' 노랑 (없으면 모자란 쪽) · c1326: 하양 · 노랑 한 명 — 원 안 아무 데나 (나와 dMe칸 넘게 떨어진 곳) · 반반
     for (let i = 0; i < 40; i++) { const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * (CH_LIM_R - 1.5), x = me.foot.x + Math.cos(a) * r, z = me.foot.z + Math.sin(a) * r;   /* c1331: 내 둘레 */
       if (r < dMe || !freeSpot(x, z, null)) continue;
-      chExact = true; const c = chPut(x, z, chRoamArea(x, z), Math.random() < 0.5 ? '' : 'guard'); chExact = false; chLim.civ.push(c); return c; }
+      if (ty === undefined) { const n = (t) => chLim.civ.filter((q) => q.limCv === t).length; ty = n('') / CH_LIM_CIVN[''] <= n('guard') / CH_LIM_CIVN.guard ? '' : 'guard'; }
+      chExact = true; const c = chPut(x, z, chRoamArea(x, z), ty); chExact = false; c.limCv = ty; chLim.civ.push(c); return c; }
     return null;
   }
   function chLimCivTick(dt) {   // c1326: 처음 30명이 최대 — 모자라면 5초에 한 명씩 (내 화면 밖에서)
-    for (const c of chLim.civ) if (c.kind === 'citizen' && !isZombie(c) && Math.hypot(c.foot.x - me.foot.x, c.foot.z - me.foot.z) > 40) { chBTgone(c); chLimCiv(12); }   /* c1331: 너무 멀어진 사람은 지우고 내 둘레에 다시 */
+    for (const c of chLim.civ) if (c.kind === 'citizen' && !isZombie(c) && Math.hypot(c.foot.x - me.foot.x, c.foot.z - me.foot.z) > 40) { chBTgone(c); chLimCiv(12, c.limCv); }   /* c1331: 너무 멀어진 사람은 지우고 내 둘레에 다시 */
     { const B = new Set(bodies); chLim.civ = chLim.civ.filter((c) => B.has(c) && c.kind === 'citizen' && !isZombie(c)); }   // 하양은 체력이 0이라 체력으로는 안 센다
     if (chLim.civ.length >= CH_LIM_CIV) { chLim.civT = CH_LIM_CIVT; return; }
     if ((chLim.civT -= dt) > 0) return; chLim.civT = CH_LIM_CIVT; chLimCiv(12);
