@@ -1,0 +1,1 @@
+C1361_R = [('const x0 = sr.width - 6 - BW;', 'const x0 = sr.width - 16 - BW; /* c1361: 오른쪽 여백 6 → 16px */'), ('position:absolute;right:6px;top:0;width:58px;', 'position:absolute;right:16px;top:0;width:58px;')]
