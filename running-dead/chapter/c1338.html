@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1337</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1338</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -4018,7 +4018,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chDownA(b) { return CHAPTER && b.kind === 'citizen' && b.maxHp > 0 && b.hp <= 0 ? 0.2 : 1; }   // c697: 체력이 다한 적 — 공격 속도 5분의 1
   function chDownK(b) { return CHAPTER && b.kind === 'citizen' && b.maxHp > 0 && b.hp <= 0 ? 0.5 : 1; }   // c418: 체력이 다한 적 — 공격 속도·이동 속도 반
   function updateCitizen(c, dt) {
-    if (CH_LIM && c.limW) { const f = chLimFast(c, c.foot.x, c.foot.z) > 1; if (c.limFv && !f) { const l = c.vel.length(), m = copSpeed(c); if (l > m) c.vel.multiplyScalar(m / l); } c.limFv = f; }   /* c1334: 빠른 구역을 벗어나는 순간 보통 속도로 (미끄러지지 않게 — 감속 없이 즉시) */
+    if (CH_LIM && c.limW) { const f = chLimFar(c, c.foot.x, c.foot.z); if (c.limFv && !f) { const l = c.vel.length(), m = copSpeed(c); if (l > m) c.vel.multiplyScalar(m / l); } c.limFv = f; }   /* c1334: 빠른 구역을 벗어나는 순간 보통 속도로 (미끄러지지 않게 — 감속 없이 즉시) */
     if (c.fb) chFightBoostTick(c, dt);   // c54
     if (c.sniper) sniperSpeed(c, dt);        // v411: 저격수 실제 이동 속도 (고립 판단)
     if (c.infect > 0 && c.state !== 'held') c.infect = Math.max(0, c.infect - INFECT_DECAY * dt);
@@ -4082,7 +4082,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
 
     wantV.set(0, 0);
     if (CHAPTER && c.mopHunt && isZombie(me) && c.state !== 'super') {   /* c1259: 잔당 — 경계 · 쉬기 · 순찰 · 지키기보다 먼저 나에게로 (싸움 · 유혹 · 혼란은 위에서 따로) */
-      if (c.state !== 'normal') c.state = 'normal'; toward(c, me.foot.x, me.foot.z, copSpeed(c) * chLimFast(c, c.foot.x, c.foot.z));
+      if (c.state !== 'normal') c.state = 'normal'; toward(c, me.foot.x, me.foot.z, chLimFar(c, c.foot.x, c.foot.z) ? me.speed : copSpeed(c));
     } else if (c.state === 'alert') {
       if ((c.timer -= dt) <= 0) { if (charges(c)) enterFight(c, null); else enterPanic(c); }   // 경계가 끝나면 공격형은 패닉 대신 덤빈다
     } else if (c.state === 'panic') {
@@ -4092,7 +4092,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     } else if (c.state === 'rest') {
       if ((c.timer -= dt) <= 0) enterNormal(c);
     } else if (CHAPTER && c.mopHunt && isZombie(me)) {   /* c1254: 미니맵 해골 적 — 배회하지 않고 나에게로 */
-      toward(c, me.foot.x, me.foot.z, copSpeed(c) * chLimFast(c, c.foot.x, c.foot.z));
+      toward(c, me.foot.x, me.foot.z, chLimFar(c, c.foot.x, c.foot.z) ? me.speed : copSpeed(c));
     } else if (c.police && c.calls.length) {                 // 경찰 출동: 배회하지 않고 들를 사건 자리 중 가장 가까운 곳으로 뛰어간다
       let k = 0, d = Infinity;
       c.calls.forEach((s, i) => { const e = Math.hypot(s.x - c.foot.x, s.y - c.foot.z); if (e < d) { d = e; k = i; } });
@@ -4117,7 +4117,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     } else if ((c.timer -= dt) <= 0) { if (CHAPTER && c.area.roam) chRoam(c); c.goal = pickGoal(c.area, c); if (CHAPTER && c.area.roam && !inArea(c)) c.back = true; }   // 일반: 서 있다가 다음 곳으로 (c55: 길거리 사람은 가끔 자리째 옮겨 간다 — 그땐 걷는 속도로)
     if (c.guard) wantV.multiplyScalar(GUARD_PACE);   // 수비형은 모든 이동이 20% 느리다 (v150)
     if (c.soft) wantV.multiplyScalar(CH_SOFT_MOVE);   // c84: 하양·노랑·주황은 모든 이동이 15% 빠르다
-    steer(c.vel, wantV, accelOf(c) * dt); if (c.limFv && c.mopHunt) c.vel.copy(wantV);   /* c1334: 빠른 구역에선 가속 없이 바로 그 속도 */
+    steer(c.vel, wantV, accelOf(c) * dt); if (c.limFv && c.mopHunt) { c.vel.copy(wantV); const l = c.vel.length(); if (l > 1e-6) c.vel.multiplyScalar(me.speed / l); }   /* c1338: 수비형 · 하양 배수 없이 딱 내 속도 */   /* c1334: 빠른 구역에선 가속 없이 바로 그 속도 */
   }
 
   // ── 싸움 ──
@@ -5596,7 +5596,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       return { u: u.sort(() => Math.random() - 0.5), s: sc }; }
   }
   const CH_LIM_FR = 2;   // c1334: 빠른 구역 = 내 시야보다 2칸 바깥부터
-  const chLimFast = (b, x, z) => CH_LIM && b.limW && me && Math.hypot(x - me.foot.x, z - me.foot.z) > me.sense + CH_LIM_FR ? 5 : 1;   // c1333: 내 시야 밖 웨이브 적은 5배 빠르게 (시야 안에 들어오면 보통)
+  const chLimFar = (b, x, z) => !!(CH_LIM && b.limW && me && Math.hypot(x - me.foot.x, z - me.foot.z) > me.sense + CH_LIM_FR);   // c1338: 내 시야 밖 웨이브 적은 내 달리기 속도와 똑같이 (운동화 · 변이까지 그대로 — 시야 안에 들어오면 보통) · c1333: 5배
   function chLimMake(w) {   // 웨이브 하나 — 4그룹 · 인간과 기계가 반드시 섞인다 · 드론은 정해진 웨이브에서만 (그땐 꼭 나온다)
     const dr = chLimDrone(w), T = CH_LIM_HUM.concat(dr ? CH_LIM_MAC : CH_LIM_MAC.filter((k) => k !== 'drone'));
     for (let t = 0; ; t++) { const di = dr ? Math.floor(Math.random() * CH_LIM_GRP) : -1, G = Array.from({ length: CH_LIM_GRP }, (_, i) => chLimMakeG(T, i === di ? 'drone' : null)), L = G.flatMap((g) => g.u);
@@ -10831,7 +10831,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       else if (dist < CH_DRONE_RANGE * 0.45) { vx = -(gx - d.x) / dist; vz = -(gz - d.z) / dist; }   // 너무 가까우면 물러선다
       else { vx = -(gz - d.z) / dist * d.side * 0.45; vz = (gx - d.x) / dist * d.side * 0.45; }   // 사거리 안 — 옆으로 천천히 돈다
       if (!t || dist > CH_DRONE_RANGE * 0.8) { const f = chDroneWay(d, gx, gz); if (f) { vx = f[0]; vz = f[1]; } }   // 다가갈 때 — 곧장 못 가면 건물을 돌아가는 길로
-      const sp = CH_DRONE_SPEED * dt * (!t || dist > CH_DRONE_RANGE * 0.8 ? chLimFast(d, d.x, d.z) : 1)   /* c1333: 다가갈 때만 */   /* c479: 둔화는 dt에 */, vl = Math.min(1, Math.hypot(vx, vz));
+      const sp = ((!t || dist > CH_DRONE_RANGE * 0.8) && chLimFar(d, d.x, d.z) ? me.speed : CH_DRONE_SPEED) * dt   /* c1338: 시야 밖에서 다가갈 때는 내 속도 */   /* c479: 둔화는 dt에 */, vl = Math.min(1, Math.hypot(vx, vz));
       if (vl > 1e-6) { const l = Math.hypot(vx, vz), nx = d.x + vx / l * sp * vl, nz = d.z + vz / l * sp * vl;
         if (chDroneFree(nx, nz)) { d.x = nx; d.z = nz; } else if (chDroneFree(nx, d.z)) d.x = nx; else if (chDroneFree(d.x, nz)) d.z = nz; else d.side = -d.side; }
       if (d.stunT <= 0) {                       // c375: 벌처럼 둥둥 — 바닥 평면에서 좌우로 작은 8자 선회 (진짜 자리 = 그림자도 같이)
