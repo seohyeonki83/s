@@ -1,0 +1,1 @@
+C1373_R = [("if (CHAPTER && c.mopHunt && isZombie(me) && c.state !== 'super') {   /* c1259:", "if (CHAPTER && c.mopHunt && isZombie(me) && c.state !== 'super' && !(c.limW && c.state !== 'normal') /* c1373: 한계 도전 적 — 경계 · 싸움 · 패닉 · 쉬기에 들어가면 일반 맵처럼 그걸 한다 (전: 바로 normal로 되돌려 계속 다가오며 쏨) */) {   /* c1259:")]
