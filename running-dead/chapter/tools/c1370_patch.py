@@ -1,0 +1,1 @@
+C1370_R = [('tip = tipN ? `<div class="ehtip" style="', 'tip = tipN ? `<style>@keyframes ehTipB{0%,100%{filter:brightness(1);box-shadow:0 3px 10px rgba(0,0,0,.45)}50%{filter:brightness(1.4);box-shadow:0 0 20px 5px rgba(255,225,100,.95)}}</style><div class="ehtip" style="animation:ehTipB .9s ease-in-out infinite; /* c1370: 밝게 깜빡 */')]
