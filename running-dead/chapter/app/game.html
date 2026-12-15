@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1368</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1369</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1676,7 +1676,6 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       }
     };
     let ehU = null;   /* c849: 무기 강화 — 고른 능력치 */
-    let ehTipK = null;   /* c1362: '능력치 하나를 선택하세요' — 고급이 되고 처음 그 무기를 열 때 딱 한 번 */
     let ehSel = 'cash';   // c673: 강화제 창 — 고른 무기
     const inj = (who) => [   // c693: 각성 · 변이 주사 설명 (나 / 동료)
       { ds: `${who} 변이했을 때 더 강해집니다.`, v: (L) => `덩치 좀비 힘 +${L}<br>히드라 좀비 사거리 ×${(1 + 0.05 * L).toFixed(2)}` },
@@ -1711,8 +1710,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           `</div></div>`; };
       const gr = chWpGr(ehSel), G = CH_GR[gr], head = `<div class="ehg e3" style="--c:${G.col}">${chWpImg(ehSel, gr, 34)}<div class="n">${CH_ENH[ehSel].wp}</div><div class="gs2"><b class="gr">${G.nm}</b><span class="sn">${gr ? `${gr}개 선택 가능 · <b>${chEuSel(ehSel).length} / ${gr}</b> 선택` : '고급부터 선택 가능'}</span></div></div>`;   /* c843 */
       if (ehU && !CH_EU[ehSel].some((u) => u.id === ehU)) ehU = null;   /* c849: 다른 무기로 바꾸면 그 무기의 첫 능력치 */
-      if (ehTipK && ehTipK !== ehSel) ehTipK = null; if (gr === 1 && !chEuSel(ehSel).length && !(CH_SV.esTip || {})[ehSel]) { CH_SV.esTip = CH_SV.esTip || {}; CH_SV.esTip[ehSel] = 1; chSave(); ehTipK = ehSel; }
-      const tip = ehTipK === ehSel && !chEuSel(ehSel).length ? `<div class="ehtip" style="margin:2px auto 8px;width:max-content;max-width:94%;padding:7px 16px;border-radius:999px;background:#ffd34d;color:#2a1a00;font:900 14px/1.2 system-ui;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.45)">능력치 하나를 선택하세요</div>` : '';
+      CH_SV.esDone = CH_SV.esDone || {}; const dn = CH_SV.esDone[ehSel] || 0; if (gr > dn && chEuSel(ehSel).length >= gr) { CH_SV.esDone[ehSel] = gr; chSave(); }   /* c1369: 등급만큼 다 골라야 끝 — 등급이 오르면 다시 (세이브에 남는다) */
+      const tipN = gr > (CH_SV.esDone[ehSel] || 0) ? gr : 0, tip = tipN ? `<div class="ehtip" style="margin:2px auto 8px;width:max-content;max-width:94%;padding:7px 16px;border-radius:999px;background:#ffd34d;color:#2a1a00;font:900 14px/1.2 system-ui;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.45)">능력치 ${tipN}개를 선택하세요</div>` : '';
       const cards = CH_EU[ehSel].map(card).join(''), uL = ehU ? chEu(ehU) : 0, uC = chEuCost(uL);
       const uI = ehU ? CH_EU[ehSel].findIndex((u) => u.id === ehU) : -1, uWhy = uI >= 0 ? chEuWhy(ehSel, uI) : '';   /* c1330: 안 고른 칸을 강화하면 같이 골라진다 (칸이 남았을 때) */
       const upb = !ehU ? `<button class="up1" disabled data-why="${gr ? '강화할 능력을 고르세요' : '고급 등급부터 강화할 수 있습니다'}">강화</button>` : uWhy ? `<button class="up1" disabled data-why="${uWhy}">강화</button>` : uL >= 10 ? `<button class="up1" disabled>MAX</button>` :
