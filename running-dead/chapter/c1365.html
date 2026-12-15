@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1364</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1365</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5583,7 +5583,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return false;
   }
   // ── c1320: 한계 도전 — 원형 맵 · 웨이브 (30초마다 · 15초 지나거나 절반 잡으면 [다음 웨이브] 15초) · 보상은 누를 때 고정, 그 웨이브를 다 잡으면 들어온다 ──
-  const CH_LIM_R = 23 /* c1331: 적이 나오는 거리 — 내 둘레 이 반지름의 원 위 (끝없는 맵) */, CH_LIM_TL = 100 /* 웨이브마다 제한 시간 (c1333: 60 → 100) */, CH_LIM_CIV = 6 /* c1355: 반으로 — 하양 2 + 노랑 4 (c1354: 하양 5 + 노랑 7) */, CH_LIM_CIVN = { '': 2, guard: 4 }, CH_LIM_CIVT = 16.8 /* c1355: 다시 채우기도 반으로 (8.4 → 16.8초에 한 명) */, CH_LIM_OUT = 15, CH_LIM_WAIT = 30 /* c1359: 30초 (c1342: 15) — 30칸으로 나눠 보상이 3분의 1까지 깎인다 */, CH_LIM_MAXW = 10 /* c1359: 동시에 최대 10웨이브 */, CH_LIM_GRP = 2 /* c1336: 4 → 2그룹 */, CH_LIM_GAP = 0 /* c1339: 웨이브 전부 0초에 한 번에 (c1337: 0 · 10초) */, CH_LIM_PT = 80 /* c1333: 그룹 점수 상한 (전 100 언저리) */;   // c1331: 4그룹 (0 · 5 · 10 · 15초) · 그룹마다 100점 언저리 · 그 뒤 20초 쉼
+  const CH_LIM_R = 23 /* c1331: 적이 나오는 거리 — 내 둘레 이 반지름의 원 위 (끝없는 맵) */, CH_LIM_TL = 100 /* 웨이브마다 제한 시간 (c1333: 60 → 100) */, CH_LIM_CIV = 6 /* c1355: 반으로 — 하양 2 + 노랑 4 (c1354: 하양 5 + 노랑 7) */, CH_LIM_CIVN = { '': 2, guard: 4 }, CH_LIM_CIVT = 16.8 /* c1355: 다시 채우기도 반으로 (8.4 → 16.8초에 한 명) */, CH_LIM_OUT = 15, CH_LIM_WAIT = 30 /* c1359: 30초 (c1342: 15) — 30칸으로 나눠 보상이 3분의 1까지 깎인다 */, CH_LIM_MAXW = 10 /* c1359: 동시에 최대 10웨이브 */, CH_LIM_GRP = 2 /* c1336: 4 → 2그룹 */, CH_LIM_GAP = 0 /* c1339: 웨이브 전부 0초에 한 번에 (c1337: 0 · 10초) */, CH_LIM_PT = 60 /* c1365: 80 → 60 (웨이브 1 = 120점) */ /* c1333: 그룹 점수 상한 (전 100 언저리) */;   // c1331: 4그룹 (0 · 5 · 10 · 15초) · 그룹마다 100점 언저리 · 그 뒤 20초 쉼
   let chLim = null, chLimRingM = null, chLimH = null, chLimB = null, chLimG = null, chLimDrT = {};
   const CH_LIM_RW = { gem: 3, genes: 50, enh: 10 };   // c1331: 웨이브 보상 — 셋 중 랜덤 (강화제는 무기 한 종류) · 20초 동안 3분의 1까지 준다
   const chLimRwMin = (k) => Math.round(CH_LIM_RW[k] / 3);
@@ -5605,7 +5605,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chLimFar = (b, x, z) => !!(CH_LIM && b.limW && me && Math.hypot(x - me.foot.x, z - me.foot.z) > me.sense + CH_LIM_FR);   // c1338: 내 시야 밖 웨이브 적은 내 달리기 속도와 똑같이 (운동화 · 변이까지 그대로 — 시야 안에 들어오면 보통) · c1333: 5배
   function chLimMake(w) {   // 웨이브 하나 — 4그룹 · 인간과 기계가 반드시 섞인다 · 드론은 정해진 웨이브에서만 (그땐 꼭 나온다)
     const dr = false /* c1358: 한계 도전에선 드론 안 나온다 (전: chLimDrone(w)) */, T = CH_LIM_HUM.concat(dr ? CH_LIM_MAC : CH_LIM_MAC.filter((k) => k !== 'drone'));
-    for (let t = 0; ; t++) { const di = dr ? Math.floor(Math.random() * CH_LIM_GRP) : -1, TP = CH_LIM_PT * CH_LIM_GRP + Math.floor((w - 1) / 2) /* c1358: 웨이브 점수 = 160 + 웨이브 2개마다 1 */, G = Array.from({ length: CH_LIM_GRP }, (_, i) => chLimMakeG(T, i === di ? 'drone' : null, Math.floor(TP / CH_LIM_GRP) + (i < TP % CH_LIM_GRP ? 1 : 0))), L = G.flatMap((g) => g.u);
+    for (let t = 0; ; t++) { const di = dr ? Math.floor(Math.random() * CH_LIM_GRP) : -1, TP = CH_LIM_PT * CH_LIM_GRP + Math.floor((w - 1) / 2) /* c1358: 웨이브 점수 = 120 (c1365, 전 160) + 웨이브 2개마다 1 */, G = Array.from({ length: CH_LIM_GRP }, (_, i) => chLimMakeG(T, i === di ? 'drone' : null, Math.floor(TP / CH_LIM_GRP) + (i < TP % CH_LIM_GRP ? 1 : 0))), L = G.flatMap((g) => g.u);
       if (t < 300 && !(L.some((k) => CH_LIM_HUM.includes(k)) && L.some((k) => CH_LIM_MAC.includes(k)))) continue;
       const C = {}; for (const k of L) C[k] = (C[k] || 0) + 1;
       return { w, n: L.length, sc: G.reduce((a, g) => a + g.s, 0), g: G.map((g) => g.u), gs: G.map((g) => g.s), C, dr }; }
