@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1381</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1382</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -478,7 +478,7 @@
   const CH_LIM_W = ['taser', 'cash', 'bomb', 'mutate', 'awaken', 'fury', 'gas'];   /* c1320: 한계 도전 세팅 — 무기 7 · 가방 · 장비 13 · 동료 */
   const CH_LIM_AN = 3;   /* c1379: 일반 동료 한 칸 = 3마리 (전 5마리) — 세팅 창 표시와 판 시작이 같이 쓴다 */
     const chLimMax = (k) => CH_LIM_W.includes(k) ? 9 /* 얻기 + 강화 8 */ : k === 'hyd' || k === 'arm' || k === 'ally' ? 1e9 : 4 /* 얻기 + 강화 3 */;
-  const chLimCost = (k, n = (chLimSv().s[k] || 0)) => k === 'hyd' || k === 'arm' ? 3 + Math.floor(n / 2) : k === 'ally' ? 1 + Math.floor(n / 2) : 2;   /* c1348: 2칸마다 +1 — 히드라 · 덩치 3 · 3 · 4 · 4 · 5 … · 동료 1 · 1 · 2 · 2 · 3 … */   /* c1347: 다음 한 칸 비용 — 히드라 · 덩치 3 · 4 · 5 … · 일반 동료 5마리 1 · 2 · 3 … (넣을 때마다 +1) · 무기 · 장비 2 */   /* c1345: 무기 2 · 장비 2 · 히드라 3 · 덩치 3 · 일반 동료 5마리에 1 (전: 무기 3 · 히드라 · 덩치 5 · 동료 2) */
+  const chLimCost = (k, n = (chLimSv().s[k] || 0)) => k === 'hyd' || k === 'arm' ? 3 + Math.floor(n / 2) : k === 'ally' ? 1 + n /* c1382: 일반 동료 한 칸마다 +1 (1 · 2 · 3 · 4 …) · 전: 2칸마다 +1 */ : 2;   /* c1348: 2칸마다 +1 — 히드라 · 덩치 3 · 3 · 4 · 4 · 5 … · 동료 1 · 1 · 2 · 2 · 3 … */   /* c1347: 다음 한 칸 비용 — 히드라 · 덩치 3 · 4 · 5 … · 일반 동료 5마리 1 · 2 · 3 … (넣을 때마다 +1) · 무기 · 장비 2 */   /* c1345: 무기 2 · 장비 2 · 히드라 3 · 덩치 3 · 일반 동료 5마리에 1 (전: 무기 3 · 히드라 · 덩치 5 · 동료 2) */
   const chLimSv = () => { const L = CH_SV.lim = CH_SV.lim || {}; if (!L.s) L.s = {}; L.best = L.best || 0; return L; };
   const chLimPts = () => 10 + 3 * Math.floor((CH_SV.lvR || 0) / CH_LV_RW);   /* 처음 10 · 받은 레벨 보상마다 +3 (쓰는 게 아니라 나눠 두는 것) */
   const chLimUsed = () => Object.entries(chLimSv().s).reduce((n, [k, v]) => { for (let i = 0; i < (v || 0); i++) n += chLimCost(k, i); return n; }, 0);   /* c1347: 칸마다 비용이 달라서 하나씩 더한다 */
