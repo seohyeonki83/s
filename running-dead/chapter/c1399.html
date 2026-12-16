@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1398</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1399</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -6260,7 +6260,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chColBig = [];
   function chColPair(a, b, dx, dz, d2, min, dt, give) {   // c620: 닿은 두 몸을 떼어 놓는다 (하는 일은 전과 같다)
     if (a.fixed && b.fixed) return;
-    if ((a.shP && !isZombie(b)) || (b.shP && !isZombie(a))) return;   /* c1387: 방패는 좀비만 막는다 */
+    if (a.shP === b || b.shP === a || (a.shP && b.shP && a.shP === b.shP) || (a.shP && b.core) || (b.shP && a.core)) return;   /* c1399: 방패는 모두와 부딪힌다 (제 몸과는 빼고) */
     if ((a.shR && b.core) || (b.shR && a.core)) return;   /* c1387: 방패 로봇은 핵에 안 걸린다 (머신에서 나와 핵 앞으로 돌아 나간다) */
     if (a.target === b || b.target === a) return;   // 덮치는 중·무는 중엔 둘이 겹친다
     if (a.mode === 'pounce' || b.mode === 'pounce' || (a.bombing && a.bombing.pounce) || (b.bombing && b.bombing.pounce)) return;   // 덮치는 동안은 아무 몸이나 통과 (c353: 자폭 덮치기도)
@@ -7540,6 +7540,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     carCollide();                             // 경찰차에 겹친 몸은 밀어낸다
     if (CHAPTER) { chSlabCollide(); chOutCars(); }   // c70: 건물 안 네모 사물 · c85: 밀린 길거리 사물은 차 밖으로
     for (const b of bodies) if (!b.fixed && !b.sleep && !(b.out && b.foot.x === b.px && b.foot.z === b.pz)) wallCollide(b);   // 벽은 마지막에 — 서로 밀다가 벽을 넘지 않게 (c85: 이번 걸음에 안 밀린 길거리 사물은 건너뛴다)
+    if (CHAPTER && chB) chTbShWall();   /* c1399: 방패까지 한 몸 — 방패가 벽에 닿으면 몸째 밀린다 */
     if (CHAPTER) for (const b of bodies) if (!b.fixed && !b.sleep && !(b.out && b.foot.x === b.px && b.foot.z === b.pz)) riverCollide(b);
     if (CH_LIM && chLim && me) chLimMove();   /* c1331: 끝없는 맵 */
     if (CHAPTER && chRobotAny) chPinTurrets();   /* c660 · c661: 터렛 붙박이 */   // c3: 강
@@ -8965,6 +8966,19 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     debris(c.foot.x + Math.cos(c.shA) * CH_TB_SH_R, c.foot.z + Math.sin(c.shA) * CH_TB_SH_R, 10, [0x86a9c6, 0x0e151c, 0xd8ecfb], 0.4, 6);
     if (!c.mad && !c.tbLdr /* c1397: 진압대 방패 로봇은 안 떨군다 */) { const pool = CH_ITEMS.filter((q) => !chFull(q)); if (pool.length) { const q = pool[Math.floor(Math.random() * pool.length)]; dropPickup(q, c.foot.x, c.foot.z, null); if (chB) chB.shDrop = q; } }
   }
+  const CH_TB_SH_WR = 0.3;                      // c1399: 방패 점이 벽에서 떨어지는 거리
+  const CH_TB_SH_EXT = (() => { let m = 0; for (let i = 0; i <= 8; i++) { const f = -CH_TB_SH_ARC + CH_TB_SH_ARC * i / 4, x = CH_TB_SH_C + Math.cos(f) * CH_TB_SH_RS, z = Math.sin(f) * CH_TB_SH_RS; m = Math.max(m, Math.hypot(x, z)); } return m; })();   // c1399: 몸 가운데 → 방패 끝 (방패까지 친 덩치)
+  function chTbShWall() {                       // c1399: 방패 위 점마다 벽을 본다 — 벽에 박히면 몸을 그만큼 밀어낸다 (벽 너머로 넘어간 점은 넘어간 만큼 + 여유)
+    for (const c of chB.sh) { if (c.kind !== 'citizen' || !(c.hp > 0)) continue;
+      const E = CH_TB_SH_EXT + CH_TB_SH_WR, L = chWcNear(c.foot.x - E, c.foot.z - E, c.foot.x + E, c.foot.z + E); if (!L.length) continue;
+      for (let it = 0; it < 2; it++) for (let i = 0; i <= 8; i++) { const f = -CH_TB_SH_ARC + CH_TB_SH_ARC * i / 4, q = chTbShPt(c, f);
+        for (const B of L) { if (q[0] < B.x0 - 1 || q[0] > B.x1 + 1 || q[1] < B.z0 - 1 || q[1] > B.z1 + 1) continue; for (const w of B.walls) {
+          const p = nearestOn(w, q[0], q[1]); let dx = q[0] - p.x, dz = q[1] - p.y, d = Math.hypot(dx, dz), push;
+          if (crosses(c.foot.x, c.foot.z, q[0], q[1], w)) { const ox = c.foot.x - p.x, oz = c.foot.z - p.y, ol = Math.hypot(ox, oz) || 1; dx = ox / ol; dz = oz / ol; push = d + CH_TB_SH_WR; }   // 넘어갔다 — 몸 쪽으로
+          else { if (d >= CH_TB_SH_WR || d < 1e-6) continue; dx /= d; dz /= d; push = CH_TB_SH_WR - d; }
+          c.foot.x += dx * push; c.foot.z += dz * push; q[0] += dx * push; q[1] += dz * push; } } }
+      chTbShPlace(c); }
+  }
   function chTbShSync() {                       // 몸 · 방패 조각이 체력 하나를 같이 쓴다 (맞은 만큼 다 같이 깎인다 · 회복은 한 번만)
     for (let i = chB.sh.length - 1; i >= 0; i--) { const c = chB.sh[i]; if (c.kind !== 'citizen') { chB.sh.splice(i, 1); continue; }
       const Gp = [c].concat(c.shParts.filter((p) => p.kind === 'citizen')); let loss = 0, gain = 0;
@@ -9105,6 +9119,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const nm = chNoMix; chNoMix = true; const c = chTbShield(x, z, null); chNoMix = nm;
     c.tbLdr = true; c.tbF = []; c.shA = Math.atan2(dz, dx); c.tbPv = { x: bx, z: bz }; c.tbSq = chB.sqN; chTbShPlace(c); return c;
   }
+  function chTbVia(c, tx, tz, sp) {             // c1399: 길은 원래대로 찾고 · 방패까지 친 덩치만큼 벽에서 밀려나며 간다 (벽 쪽으로 파고드는 몫은 버리고 바깥으로 미끄러진다)
+    toward(c, tx, tz, sp); if (c.space) return wantV;
+    const E = CH_TB_SH_EXT + 0.4, L = chWcNear(c.foot.x - E, c.foot.z - E, c.foot.x + E, c.foot.z + E); let rx = 0, rz = 0;
+    for (const B of L) { if (B.parent) continue; for (const w of B.walls) { const p = nearestOn(w, c.foot.x, c.foot.z), dx = c.foot.x - p.x, dz = c.foot.z - p.y, d = Math.hypot(dx, dz); if (d < E && d > 1e-6) { const k = (E - d) / E; rx += dx / d * k; rz += dz / d * k; } } }
+    const rl = Math.hypot(rx, rz); if (rl < 1e-6) return wantV;
+    const nx = rx / rl, nz = rz / rl, into = wantV.x * nx + wantV.y * nz; if (into < 0) { wantV.x -= nx * into; wantV.y -= nz * into; }
+    wantV.x += nx * sp * Math.min(1, rl); wantV.y += nz * sp * Math.min(1, rl); const l = Math.hypot(wantV.x, wantV.y) || 1; return wantV.set(wantV.x / l * sp, wantV.y / l * sp);
+  }
   function chTbLdTgt(c, dt) {                  // c1398: 방패 로봇 타겟 — 인지거리 안 가장 가까운 좀비 (나 포함) · 없으면 나 · 0.3초마다 다시 고른다
     const ok = (z) => z && isZombie(z) && (z === me || z.hp > 0);
     if ((c.tgT = (c.tgT || 0) - dt) <= 0 || !ok(c.tgZ)) { c.tgT = 0.3; let b = null, bd = c.sense || SENSE; for (const z of zombies) { if (!ok(z)) continue; const e = Math.hypot(z.foot.x - c.foot.x, z.foot.z - c.foot.z); if (e < bd) { bd = e; b = z; } } c.tgZ = b; }
@@ -9116,7 +9138,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!isZombie(me) || d <= R * CH_TB_LD_RG) steer(c.vel, wantV.set(0, 0), ACCEL * dt);
     else {
       let F = 0; for (const z of zombies) { if ((z.foot.x - c.foot.x) * dx + (z.foot.z - c.foot.z) * dz <= 0) continue; for (const p of c.shParts) if (p.kind === 'citizen' && Math.hypot(z.foot.x - p.foot.x, z.foot.z - p.foot.z) < p.r + (z.r || BODY) + 0.12) { F += z.force || 1; break; } }   // 방패를 미는 좀비들
-      toward(c, T.foot.x, T.foot.z, (chTbFar(c) ? me.speed * CH_TB_LD_FARS : CH_TB_LD_SPD * 0.7 /* c1398: 시야 안 — 군인 속도의 70% */) * (c.force / (c.force + F)));
+      chTbVia(c, T.foot.x, T.foot.z, (chTbFar(c) ? me.speed * CH_TB_LD_FARS : CH_TB_LD_SPD * 0.7 /* c1398: 시야 안 — 군인 속도의 70% */) * (c.force / (c.force + F)));
       steer(c.vel, wantV, ACCEL * dt);
     }
     const P = c.tbPv, L = R * CH_TB_LD_ROPE, px = P.x - c.foot.x, pz = P.z - c.foot.z, pl = Math.hypot(px, pz);   // 밧줄 — 늘어나면 곧장 당겨 온다
