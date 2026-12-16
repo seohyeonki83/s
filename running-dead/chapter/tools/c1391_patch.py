@@ -1,0 +1,1 @@
+C1391_R = [("const chGasHeal = () => chEuNew('gas_dmg', 0.02, 0.05);", "const chGasHeal = () => 0.003 * chEu('gas_dmg');   /* c1391: 단계마다 +0.3% (10단계 = 초당 3%) */"), ('초당 최대 체력의 ${chEuF(2 + 3 * (L - 1) / 9)}%', '초당 최대 체력의 ${chEuF(0.3 * L)}%')]
