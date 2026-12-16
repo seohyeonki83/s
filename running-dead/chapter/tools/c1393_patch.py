@@ -1,0 +1,1 @@
+C1393_R = [('const chTrWant = () => 2 + (Math.random() < 1 / 3 ? 1 : 0);', 'const chTrWant = () => (2 + (Math.random() < 1 / 3 ? 1 : 0)) * (CH_TYPEB ? 2 : 1);   /* c1393: 타입 B — 달리는 차 2배 (수송차 · 탄 사람도 같이 2배) */')]
