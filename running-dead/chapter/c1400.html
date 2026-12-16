@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1399</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1400</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9129,7 +9129,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chTbLdTgt(c, dt) {                  // c1398: 방패 로봇 타겟 — 인지거리 안 가장 가까운 좀비 (나 포함) · 없으면 나 · 0.3초마다 다시 고른다
     const ok = (z) => z && isZombie(z) && (z === me || z.hp > 0);
-    if ((c.tgT = (c.tgT || 0) - dt) <= 0 || !ok(c.tgZ)) { c.tgT = 0.3; let b = null, bd = c.sense || SENSE; for (const z of zombies) { if (!ok(z)) continue; const e = Math.hypot(z.foot.x - c.foot.x, z.foot.z - c.foot.z); if (e < bd) { bd = e; b = z; } } c.tgZ = b; }
+    if ((c.tgT = (c.tgT || 0) - dt) <= 0 || !ok(c.tgZ)) { let b = null, bd = c.sense || SENSE; for (const z of zombies) { if (!ok(z)) continue; const e = Math.hypot(z.foot.x - c.foot.x, z.foot.z - c.foot.z); if (e < bd) { bd = e; b = z; } } c.tgZ = b; c.tgT = b ? 2 : 0.3; }   /* c1400: 한번 정한 타겟은 2초 동안 못 바꾼다 (죽거나 좀비가 아니게 되면 바로 다시) · 못 찾았으면 0.3초마다 다시 본다 */
     return c.tgZ || me;
   }
   function chTbLdMove(c, dt) {                  // 나만 바라보고 다가온다 — 사거리에 들면 선다 (뒤로는 안 간다) · 다른 건 노리지 않는다
