@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1395</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1396</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2994,6 +2994,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const add = (n, type) => { const P = []; for (let k = 0; k < n; k++) { const p = chOutSpot(P, 1.2, 14); if (!p) continue; P.push(p); chReg(chPut(p[0], p[1], chRoamArea(p[0], p[1]), type), type); } };
     const ex = chExact; chExact = true; add(Math.round(W * (1.5 * 1.3 * 1.5 - 1)), '');   /* c1395: 하양 지금의 1.5배 더 (원래의 2.9배) */ add(Math.round(Y * (1.5 * 1.2 - 1)), 'guard');   /* c1394: 지금보다 하양 30% · 노랑 20% 더 (원래의 1.95배 · 1.8배) */ chExact = ex;
     chTbStreetN = { W, Y };
+    { const okO = (b) => b.kind === 'citizen' && b !== me && !b.space && !b.home && !b.police && !b.robot && !b.boss && !b.fixed && !b.sniper && !b.soldier && b.attacker;   /* c1396: 길거리 빨강 · 주황 3분의 1 빼기 */
+      const sh = (L) => L.sort(() => Math.random() - 0.5), R = sh(bodies.filter((b) => okO(b) && b.vig)), O = sh(bodies.filter((b) => okO(b) && !b.vig));
+      const gone = new Set([...R.slice(0, Math.round(R.length / 3)), ...O.slice(0, Math.round(O.length / 3))]);
+      for (const s of gone) { for (const o of [s.mesh, s.hpBar, s.icon, s.gauge, s.mark, s.tracer, s.tracer2]) if (o && o.parent) o.parent.remove(o); s.kind = 'gone';
+        if (chPop) for (const G of [...chPop.gangs, ...chPop.wg]) { const j = G.members ? G.members.indexOf(s) : -1; if (j >= 0) { G.members.splice(j, 1); if (G.types && G.types.length > G.members.length) G.types.splice(Math.min(j, G.types.length - 1), 1); } } }
+      if (chPop) { chPop.gangs = chPop.gangs.filter((G) => !G.members || G.members.length); chPop.wg = chPop.wg.filter((G) => !G.members || G.members.length); }
+      let w = 0; for (const b of bodies) if (!gone.has(b)) bodies[w++] = b; bodies.length = w; chTbStreetN.R = R.length; chTbStreetN.O = O.length; chTbStreetN.cut = gone.size; }
   }
   let chTbStreetN = null;
   function chWhiteY30() {                      // c1182: 맵 전체 하양의 30%를 노랑으로
@@ -8835,7 +8842,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (chBar) for (const X of chBar.X) chTbBar(X);
     const def = chTbDef(cx, cz), mk = [-1, 1].map((sg, i) => chTbMachine(cx + sg * (n > 1 ? 4.2 : 3.2), R[1] + 2.1, i));
     updateCarObs();
-    chB = { base, inside: cores, cores, cz, entered: false, inN, T: 0, lim: CH_TB_LIM[CH_DIF], zi: CH_MAP.zones.length - 1, hold: false, sqT: 0, sqN: 0, def, mk, act: false, actT: 0, sh: [], made: [], hT: 0, hP: { x: cx, z: cz + 8 } };
+    chB = { base, inside: cores, cores, cz, entered: false, inN, T: 0, lim: CH_TB_LIM[CH_DIF], zi: CH_MAP.zones.length - 1, hold: false, sqT: CH_TB_SQ_T - CH_TB_SQ_0 /* c1396: 첫 진압대 5초 뒤 */, sqN: 0, def, mk, act: false, actT: 0, sh: [], made: [], hT: 0, hP: { x: cx, z: cz + 8 } };
   }
   const chTbAlive = (c) => c.kind === 'citizen' && chExists(c);
   // ── c1387: 보스 수비 · 제작 머신 · 방패 로봇 ──
@@ -9068,7 +9075,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const [m, r] of [[fan, R], [fill, R], [ring, R2]]) { m.position.set(x, 0.06, z); m.scale.setScalar(0.05); scene.add(m); chB.fx.push({ m, r, t: 0, T: m === ring ? 0.25 : 0.4, op: m.material.opacity }); }
   }
   function chTbFxTick(dt) { for (let i = chB.fx.length - 1; i >= 0; i--) { const f = chB.fx[i]; f.t += dt; const u = Math.min(1, f.t / f.T); f.m.scale.setScalar(f.r * (0.05 + 0.95 * (1 - (1 - u) * (1 - u)))); f.m.material.opacity = f.op * (1 - u * u); if (u >= 1) { scene.remove(f.m); f.m.geometry.dispose(); f.m.material.dispose(); chB.fx.splice(i, 1); } } }
-  const CH_TB_SQ_T = 20, CH_TB_SQ_P = 60;   /* c1392: 20초 (시작부터) */   /* c1386: 진압대 — 15초마다 60점 (한계 도전 점수표) */
+  const CH_TB_SQ_T = 25, CH_TB_SQ_P = 90, CH_TB_SQ_0 = 5;   /* c1396: 25초 루프 · 90점 · 첫 팀은 시작 5초 뒤 */   /* c1392: 20초 (시작부터) */   /* c1386: 진압대 — 15초마다 60점 (한계 도전 점수표) */
   function chTbZone() {                         // c1386: 내가 있는 단락 — 건널목에 올라선 순간부터 다음(북쪽) 단락으로 친다
     const o = chClass(me.foot.x, me.foot.z, chBarTmp);
     if (o.corr >= 0 && !o.land) return CH_MAP.passes2[o.corr].za;
@@ -9080,7 +9087,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const R = CH_MAP.zones[1]; return [(R[0] + R[2]) / 2 + rand(-6, 6), R[1] + CH_MAP.ring / 2 + rand(-0.8, 0.8)];
   }
   function chTbSquad() {                        // 60점짜리 한 팀 (랜덤 조합) — 나를 쫓아온다
-    const T = CH_LIM_HUM.concat(CH_LIM_MAC.filter((k) => k !== 'drone')), G = chLimMakeG(T, null, CH_TB_SQ_P), [bx, bz] = chTbSquadAt(); chB.sqN++; chB.sqLast = { u: G.u.slice(), s: G.s, x: bx, z: bz, zi: chB.zi };
+    const T = CH_LIM_HUM.filter((k) => k !== 'orange' && k !== 'red' /* c1396 */).concat(CH_LIM_MAC.filter((k) => k !== 'drone')), G = chLimMakeG(T, null, CH_TB_SQ_P), [bx, bz] = chTbSquadAt(); chB.sqN++; teamsSpawned++; chBanner.push('tb');   /* c1396: '진압대 출동' 경고 (특공대와 같은 연출) */ chB.sqLast = { u: G.u.slice(), s: G.s, x: bx, z: bz, zi: chB.zi };
     G.u.forEach((t, i) => { let x = bx + (i - (G.u.length - 1) / 2) * 0.9, z = bz + rand(-0.5, 0.5); if (!freeSpot(x, z, null) || spaceOf(x, z)) { x = bx; z = bz; }
       const c = addCitizen(x, z, square(x, z), t === 'red' || t === 'orange' ? 'attacker' : t === 'sg' ? 'police' : t); if (t === 'red') chVig(c); else if (t === 'sg') chMakeSg(c);
       c.met = true; c.sleep = false; c.mopHunt = true; c.noMaster = true; c.master = null; c.tbSq = chB.sqN; c.tbT = t; });
@@ -10605,6 +10612,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       B.called = 1; B.gate = g || B.front; if (B.gate) chGuardCar(B);
     }
     for (const B of buildings) if (B.called === 1 && B.lost && CH_TWICE.has(B.type)) { B.called = 2; chGuardCar(B); }   // 두 번 출동하는 건물: 문이 부서진 뒤 안에 있던 사람이 한 명이라도 감염되면 한 번 더
+    if (CH_TYPEB) return;   /* c1396: 타입 B — 경보 단계 경찰 출동 없음 (진압대가 나온다) */
     if (!stars || !isZombie(me)) return;      // ② 경보 출동
     if (stars !== chDispStage) { if (!chDispStage) chDispT = 0; chDispStage = stars; }
     if (chDispT > 0) { chDispT -= dt; return; }
@@ -11506,6 +11514,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const left = Math.max(0, Math.ceil(chSfAt(chSf.n + 1) - chSf.T)), bossNext = chSf.n >= chBossN() - 1;   /* c617 */
       s = !bossNext ? (chSf.n === 0 ? '특공대 도착까지 ' : '다음 특공대 출동까지 ') + left + '초' : '<span class="bosscd"><i>!</i>보스 출동까지 ' + left + '초<i>!</i></span>';   /* c126 · c505 */
     }
+    if (CH_TYPEB && chB && !chSf.won && !chRunOver) s = (chB.sqN ? '다음 진압대 출동까지 ' : '진압대 출동까지 ') + Math.max(0, Math.ceil(CH_TB_SQ_T - chB.sqT)) + '초';   /* c1396 */
     if (CH_RUN) { chSf.cdS = s; if (chSf.shown !== '') { chSf.shown = ''; chSfEl.style.display = 'none'; } }   // c517: 본편 — 카운트다운은 목표 상자 안에
     else if (s !== chSf.shown) { chSf.shown = s; chSfEl.innerHTML = s; chSfEl.style.display = s ? 'block' : 'none'; }
     if (CH_RUN) chObjHud();
@@ -14695,11 +14704,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   let fxGapUntil = 0, fxBusyPrev = false, starsQueued = 0, lvQueued = 0, teamsSpawned = 0, teamsAnnounced = 0, squadAnim = false;
   function showSquad() {                      // v420: 군인팀 출동 알림 — 칭호 자리에 빨간 글씨
     squadAnim = true;
-    const boss = CHAPTER && chBanner.shift() === 'boss';
+    const bk = CHAPTER ? chBanner.shift() : null, boss = bk === 'boss', tbq = bk === 'tb';   /* c1396 */
     const el = document.createElement('div'); el.className = CHAPTER ? 'sqx' + (boss ? ' boss' : '') : 'rank squad';
     if (CHAPTER) {   // c533: 출동 연출 — 게임이 멈추고 화면 전체 경보 (빨간 번쩍임 · 경고 띠 · 글씨가 쾅 · 흔들림)
       if (!document.getElementById('sqxst')) { const st = document.createElement('style'); st.id = 'sqxst'; st.textContent = '.sqx{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden;font-family:system-ui,sans-serif}.sqx .fl{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,40,40,0) 30%,rgba(200,0,0,0.75) 100%)}.sqx .dk{position:absolute;inset:0;background:rgba(0,0,0,0.7)}.sqx .bd{position:absolute;left:0;right:0;top:calc(30% - 44px);height:150px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0.92) 22%,rgba(0,0,0,0.92) 78%,rgba(0,0,0,0))}.sqx .tp{position:absolute;left:-20%;right:-20%;height:34px;background:repeating-linear-gradient(-45deg,#111 0 22px,#ffcc00 22px 44px);box-shadow:0 0 18px rgba(0,0,0,0.7)}.sqx .t1{top:calc(30% - 70px);transform:rotate(-4deg)}.sqx .t2{top:calc(30% + 96px);transform:rotate(-4deg)}.sqx .tx{position:absolute;left:0;right:0;top:30%;text-align:center}.sqx .tx b{display:block;font:900 54px/1.05 system-ui,sans-serif;color:#ff3b30;letter-spacing:3px;text-shadow:0 0 22px rgba(255,40,40,0.95),0 4px 0 #3a0000,0 0 2px #fff}.sqx .tx i{display:block;margin-top:8px;font:800 17px system-ui,sans-serif;font-style:normal;color:#fff;text-shadow:0 2px 6px #000}.sqx.boss .tx b{font-size:64px;color:#ff2a2a}'; document.head.appendChild(st); }
-      el.innerHTML = `<div class="dk"></div><div class="fl"></div><div class="bd"></div><div class="tp t1"></div><div class="tp t2"></div><div class="tx"><b>${boss ? '보스 출동' : '특공대 출동'}</b><i>${boss ? (CH_RUN && CH_STG_INFO[CH_STG] ? chJosa(chBossI(CH_STG, CH_DIF)[0], '이', '가') + ' 온다' : '보스가 온다') : '특공대가 이쪽으로 온다'}</i></div>`;
+      el.innerHTML = `<div class="dk"></div><div class="fl"></div><div class="bd"></div><div class="tp t1"></div><div class="tp t2"></div><div class="tx"><b>${boss ? '보스 출동' : tbq ? '진압대 출동' : '특공대 출동'}</b><i>${tbq ? '진압대가 이쪽으로 온다' : boss ? (CH_RUN && CH_STG_INFO[CH_STG] ? chJosa(chBossI(CH_STG, CH_DIF)[0], '이', '가') + ' 온다' : '보스가 온다') : '특공대가 이쪽으로 온다'}</i></div>`;
       const wasP = paused; paused = true; stopInput(); el.dataset.wp = wasP ? '1' : '';
       const D = boss ? Math.round(2800 / 1.5) /* c1132: 보스 연출 1.5배 빠르게 */ : Math.round(2200 * 2 / 3);   /* c708: 특공대 출동 3분의 1 짧게 */
       el.querySelector('.fl').animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }, { opacity: 0.2 }, { opacity: 0 }], { duration: D, fill: 'forwards' });
