@@ -1,0 +1,1 @@
+C1394_R = [("add(Math.round(W * 0.5), ''); add(Math.round(Y * 0.5), 'guard');", "add(Math.round(W * (1.5 * 1.3 - 1)), ''); add(Math.round(Y * (1.5 * 1.2 - 1)), 'guard');   /* c1394: 지금보다 하양 30% · 노랑 20% 더 (원래의 1.95배 · 1.8배) */")]
