@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1391</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1392</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -1801,7 +1801,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chLoadShow(k) {                       // c548: 맵을 만드는 동안 — 검은 화면 + '인간 세계에 침투 중...'   /* c553: + 그 맵 이야기 · 끝나면 [침투하기] */
     if (document.getElementById('ldx')) return;
     const st = document.createElement('style'); st.textContent = '#ldx{position:fixed;inset:0;z-index:2000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;font:800 18px system-ui,-apple-system,sans-serif;color:#cfc6dd;letter-spacing:2px}#ldx i{font-style:normal;display:inline-block;width:1.6em;text-align:left}#ldx i::after{content:"";animation:ldxd 1.2s steps(4) infinite}@keyframes ldxd{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}'; st.textContent += '#ldx .st{width:min(320px,84vw);font:600 15px/1.75 system-ui,-apple-system,sans-serif;color:#e8e2f0;letter-spacing:0;text-align:left;word-break:keep-all}#ldx .lw{height:52px;display:flex;align-items:center}#ldx .gl{width:min(320px,84vw);text-align:center;letter-spacing:0;display:flex;flex-direction:column;align-items:center}#ldx .gl .bi{width:180px;height:138px;object-fit:cover;border-radius:12px;border:2px solid #3a2020;margin-top:12px}#ldx .st{text-align:center!important}#ldx .gl .k{font:900 12px system-ui,sans-serif;color:#ffd34d;letter-spacing:1px;margin-top:14px}#ldx .gl .k:first-child{margin-top:0}#ldx .gl .v{font:900 24px system-ui,sans-serif;color:#fff;margin-top:4px}#ldx .gl .m{font:800 15px/1.6 system-ui,sans-serif;color:#e8ecf2;margin-top:4px}#ldx .st{color:#a9a2b8!important;padding-top:18px;border-top:1px solid #2a2433}#ldx .go{font:900 18px system-ui,sans-serif;color:#fff;background:#7a2fb0;border:0;border-radius:14px;padding:14px 46px;letter-spacing:2px;box-shadow:0 4px 14px rgba(160,70,230,0.45);animation:ldxin 0.3s ease-out}@keyframes ldxin{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:none}}'; document.head.appendChild(st);
-    const d = document.createElement('div'); d.id = 'ldx'; d.innerHTML = (CH_LIM ? '<div class="gl"><div class="k">한계 도전' + (CH_LIM2 ? ' 2' : '') + '</div><div class="v">웨이브 ' + ((CH_SV.lim && CH_SV.lim.best || 0) + 1) + '부터 · 끝까지 버티기</div></div>' /* c1320 */ : k !== 't' && CH_STG >= 1 ? '<div class="gl"><div class="k">목표</div><div class="v">' + (CH_TB ? '핵 ' + CH_TB_CORES[CH_DIF] + '개 파괴' : chBossI(CH_STG, CH_DIF)[0] + ' 물리치기') + '</div>' + (CH_TB ? '<div class="m">제한 시간 ' + CH_TB_LIM[CH_DIF] + '초 (경계부터)</div>' : ((B) => '<img class="bi" src="' + (B[2] === 'bbot' ? CH_BBOT_IMG : CH_BOSS_IMG[B[2]] || CH_BOSS_IMG.tank) + '" alt="">')(chBossI(CH_STG, CH_DIF))) + '<div class="k">서브 미션</div>' + '<div class="m">· ' + chMisTxt(CH_DIF, 0) + '</div>' + '</div>' : '') + (CH_TB ? '<div class="st">모든 병력은 북쪽의 핵에서 나온다. 길목을 뚫고 북쪽 끝까지 올라가, 시간이 다 되기 전에 핵을 부숴라.</div>' : CH_STORY[k] && !CH_LIM ? '<div class="st">' + CH_STORY[k] + '</div>' : '') + '<div class="lw">인간 세계에 침투 중<i></i></div>';   /* c1051: 목표 · 서브 미션 → 이야기 */ document.body.appendChild(d); chLdxWait = true;
+    const d = document.createElement('div'); d.id = 'ldx'; d.innerHTML = (CH_LIM ? '<div class="gl"><div class="k">한계 도전' + (CH_LIM2 ? ' 2' : '') + '</div><div class="v">웨이브 ' + ((CH_SV.lim && CH_SV.lim.best || 0) + 1) + '부터 · 끝까지 버티기</div></div>' /* c1320 */ : k !== 't' && CH_STG >= 1 ? '<div class="gl"><div class="k">목표</div><div class="v">' + (CH_TB ? '거점 소탕' /* c1392 */ : chBossI(CH_STG, CH_DIF)[0] + ' 물리치기') + '</div>' + (CH_TB ? '<div class="m">제한 시간 ' + CH_TB_LIM[CH_DIF] + '초</div>' /* c1392: 시작부터 */ : ((B) => '<img class="bi" src="' + (B[2] === 'bbot' ? CH_BBOT_IMG : CH_BOSS_IMG[B[2]] || CH_BOSS_IMG.tank) + '" alt="">')(chBossI(CH_STG, CH_DIF))) + '<div class="k">서브 미션</div>' + '<div class="m">· ' + chMisTxt(CH_DIF, 0) + '</div>' + '</div>' : '') + (CH_TB ? '<div class="st">모든 병력은 북쪽의 핵에서 나온다. 길목을 뚫고 북쪽 끝까지 올라가, 시간이 다 되기 전에 핵을 부숴라.</div>' : CH_STORY[k] && !CH_LIM ? '<div class="st">' + CH_STORY[k] + '</div>' : '') + '<div class="lw">인간 세계에 침투 중<i></i></div>';   /* c1051: 목표 · 서브 미션 → 이야기 */ document.body.appendChild(d); chLdxWait = true;
   }
   const CH_PICK = window.__map || await new Promise((res0) => {
     const res = (v) => { chLoadShow(v === 't' ? 't' : CH_STG); setTimeout(() => res0(v), 80); };   // c548: 로딩 화면이 먼저 그려지고 나서 맵을 만든다
@@ -2988,6 +2988,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (chPop) { chPop.gangs = chPop.gangs.filter((G) => !G.members || G.members.length); chPop.wg = chPop.wg.filter((G) => !G.members || G.members.length); }
     let w = 0; for (const b of bodies) if (!gone.has(b)) bodies[w++] = b; bodies.length = w;
   }
+  function chTbStreetUp() {                    // c1392: 타입 B — 길거리 하양 · 노랑 1.5배 (다 섞고 난 수 기준 · 늘어난 몫은 혼자 다니고 다시 채워진다)
+    const ok = (b) => b.kind === 'citizen' && b !== me && !b.space && !b.home && !b.police && !b.attacker && !b.vig && !b.robot && !b.boss && !b.fixed && !b.sniper && !b.soldier;
+    const W = bodies.filter((b) => ok(b) && !b.guard).length, Y = bodies.filter((b) => ok(b) && b.guard).length;
+    const add = (n, type) => { const P = []; for (let k = 0; k < n; k++) { const p = chOutSpot(P, 1.2, 14); if (!p) continue; P.push(p); chReg(chPut(p[0], p[1], chRoamArea(p[0], p[1]), type), type); } };
+    const ex = chExact; chExact = true; add(Math.round(W * 0.5), ''); add(Math.round(Y * 0.5), 'guard'); chExact = ex;
+    chTbStreetN = { W, Y };
+  }
+  let chTbStreetN = null;
   function chWhiteY30() {                      // c1182: 맵 전체 하양의 30%를 노랑으로
     const L = bodies.filter((b) => b.kind === 'citizen' && b !== me && !b.guard && !b.attacker && !b.vig && !b.police && !b.robot && !b.boss && !b.fixed && !b.sniper && !b.soldier).sort(() => Math.random() - 0.5);
     for (const b of L.slice(0, Math.round(L.length * 0.3))) { chDemote(b, 'guard'); b.demoted = false; }
@@ -5228,7 +5236,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const s = chSecIdx(x, z); return s >= 0 && s !== chMeSec;
   }
   function chObjText() {
-    if (CH_TYPEB) return chB ? `핵 파괴 · 남은 ${chB.cores.filter(chTbAlive).length}` : '핵 파괴하기';   /* c1385 */
+    if (CH_TYPEB) return '거점 소탕';   /* c1392 */   /* c1385 */
     if (CH_TYPEB) { if (!chB) return '메인 기지 점령하기'; if (!chB.entered) return '메인 기지 점령하기'; return `기지 안 적 처치 · 남은 ${chB.inside.filter((c) => c.kind === 'citizen' && chExists(c)).length}`; }   // c539
     if (!chSf.bossOut) return '보스 물리치기';
     const ba = chBossAlive(), fr = (e) => !ba && chMopFar(e), n = bodies.filter((b) => b.kind === 'citizen' && (b.tkU || b.cvy || (b.disp && !ba)) && !fr(b)).length + cars.filter((c) => c.disp && !c.wreck && c.state !== 'parked' && !ba && !fr(c)).length + chDrones.filter((d) => d.cvy && !d.dead && !fr(d)).length + chTanks.filter((t) => !t.wreck && !fr(t)).length + chCvy.filter((c) => !c.wreck && !c.crewOut && !fr(c)).length;   /* c1289: 다른 단락 적 빼고 */
@@ -7169,7 +7177,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   //   경찰서·경찰은 START_COP_CLEAR(15칸) 안에 없어야 하고, 밖에 있는 시민(일반·수비형·공격형)은 내 인지거리 밖이면 된다
   function testPopulate() {                   // v396: 시험 맵 — 저격수 2명을 세로 가운데, 가로로 고르게 / 나는 아래 가운데
     const W = MM.x1 - MM.x0, cz = (MM.z0 + MM.z1) / 2;
-    if (CHAPTER) { chRoomDoors(); { const st = chStart(); me.foot.set(st[0], 0, st[1]); } if (CH_MAP.world) chSwG = new Map();   /* c406 */ me.space = null; if (CH_TUT) { const X = buildings.find((B) => B.type === 'box'); me.foot.set((X.x0 + X.x1) / 2, 0, (X.z0 + X.z1) / 2); me.px = me.foot.x; me.pz = me.foot.z; me.space = X; }   /* c289: 박스 한가운데서 시작 */   /* c53: 방문 반은 열어 두고, 시작 자리는 아무 구역 바깥 라인 */ chOutPlace(); if (CH_NOHUM || CH_LIM /* c1320 */) chPopReset(); else { chPopulate(); chSpotPeople(); } if (!CH_LIM) chSafes();   /* c357: 사람 없는 맵 (거점 맵 — 지금은 사물·차만) */ if (!CH_LIM) chFurnPlace(); chDispReset(); chBarReset(); if (!CH_LIM) chDecoPlace(); if (!CH_TUT && !CH_LIM /* c1320 */) { chCull15(); chOrange10(); chStreetMix(); chStreetWhite(); chMixOut(); chWhiteY30(); chColorUp(); }   /* c556 */ if (CH_TYPEB) chTbSetup();   /* c1385 */ chStartW = { x: me.foot.x, z: me.foot.z, n: 1 + Math.floor(Math.random() * 2), tries: 0 }; if (CH_RUN && !CH_LIM) { chStartAllies(); chStartGear(); /* c1089 */ } if (CH_LIM) chLimSetup();   /* c1320: 한계 도전 — 세팅한 그대로 */   /* c592: 시작 동료 */ if (!CH_LIM) chTrReset(); chSwG = null; return; }   // c1: 남서쪽 큰 구역 아래 대로에서 시작 · c11: 인간 200명
+    if (CHAPTER) { chRoomDoors(); { const st = chStart(); me.foot.set(st[0], 0, st[1]); } if (CH_MAP.world) chSwG = new Map();   /* c406 */ me.space = null; if (CH_TUT) { const X = buildings.find((B) => B.type === 'box'); me.foot.set((X.x0 + X.x1) / 2, 0, (X.z0 + X.z1) / 2); me.px = me.foot.x; me.pz = me.foot.z; me.space = X; }   /* c289: 박스 한가운데서 시작 */   /* c53: 방문 반은 열어 두고, 시작 자리는 아무 구역 바깥 라인 */ chOutPlace(); if (CH_NOHUM || CH_LIM /* c1320 */) chPopReset(); else { chPopulate(); chSpotPeople(); } if (!CH_LIM) chSafes();   /* c357: 사람 없는 맵 (거점 맵 — 지금은 사물·차만) */ if (!CH_LIM) chFurnPlace(); chDispReset(); chBarReset(); if (!CH_LIM) chDecoPlace(); if (!CH_TUT && !CH_LIM /* c1320 */) { chCull15(); chOrange10(); chStreetMix(); chStreetWhite(); chMixOut(); chWhiteY30(); chColorUp(); if (CH_TYPEB) chTbStreetUp(); }   /* c556 */ if (CH_TYPEB) chTbSetup();   /* c1385 */ chStartW = { x: me.foot.x, z: me.foot.z, n: 1 + Math.floor(Math.random() * 2), tries: 0 }; if (CH_RUN && !CH_LIM) { chStartAllies(); chStartGear(); /* c1089 */ } if (CH_LIM) chLimSetup();   /* c1320: 한계 도전 — 세팅한 그대로 */   /* c592: 시작 동료 */ if (!CH_LIM) chTrReset(); chSwG = null; return; }   // c1: 남서쪽 큰 구역 아래 대로에서 시작 · c11: 인간 200명
     me.foot.set((MM.x0 + MM.x1) / 2, 0, MM.z1 - 6); me.space = null;
     if (CAR_TEST) { carTestSetup(); return; }
     teamQueue.push(1);                        // v410: 시험 맵 — 시작하자마자 맵 가장자리에서 1팀 (군인 2 + 저격수 1)
@@ -9060,7 +9068,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const [m, r] of [[fan, R], [fill, R], [ring, R2]]) { m.position.set(x, 0.06, z); m.scale.setScalar(0.05); scene.add(m); chB.fx.push({ m, r, t: 0, T: m === ring ? 0.25 : 0.4, op: m.material.opacity }); }
   }
   function chTbFxTick(dt) { for (let i = chB.fx.length - 1; i >= 0; i--) { const f = chB.fx[i]; f.t += dt; const u = Math.min(1, f.t / f.T); f.m.scale.setScalar(f.r * (0.05 + 0.95 * (1 - (1 - u) * (1 - u)))); f.m.material.opacity = f.op * (1 - u * u); if (u >= 1) { scene.remove(f.m); f.m.geometry.dispose(); f.m.material.dispose(); chB.fx.splice(i, 1); } } }
-  const CH_TB_SQ_T = 15, CH_TB_SQ_P = 60;   /* c1386: 진압대 — 15초마다 60점 (한계 도전 점수표) */
+  const CH_TB_SQ_T = 20, CH_TB_SQ_P = 60;   /* c1392: 20초 (시작부터) */   /* c1386: 진압대 — 15초마다 60점 (한계 도전 점수표) */
   function chTbZone() {                         // c1386: 내가 있는 단락 — 건널목에 올라선 순간부터 다음(북쪽) 단락으로 친다
     const o = chClass(me.foot.x, me.foot.z, chBarTmp);
     if (o.corr >= 0 && !o.land) return CH_MAP.passes2[o.corr].za;
@@ -9082,10 +9090,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!chB) return;
     if (!chB.entered && chB.inN(me.foot.x, me.foot.z)) chB.entered = true;
     if (isZombie(me)) { chB.zi = chTbZone(); chB.hold = chB.inN(me.foot.x, me.foot.z); }   /* c1386: 보스 공간 안 = 출동 시계 전부 정지 (제한 시간 · 무기 쿨타임은 그대로 흐른다) */
-    if (chSf.on && !chSf.won && !chRunOver && !chB.hold && isZombie(me) && (chB.sqT += dt) >= CH_TB_SQ_T) { chB.sqT -= CH_TB_SQ_T; chTbSquad(); }
+    if (!chSf.won && !chRunOver && !chB.hold && isZombie(me) && (chB.sqT += dt) >= CH_TB_SQ_T) { chB.sqT -= CH_TB_SQ_T; chTbSquad(); }
     chTbBossTick(dt);   /* c1387 */
     if (!chSf.won && chB.cores.every((c) => !chTbAlive(c))) chSf.won = true;   // 핵을 다 부수면 클리어
-    if (chSf.on && !chSf.won && !chRunOver) { chB.T += dt; if (chB.T >= chB.lim) { chB.T = chB.lim; chMisHud(); chRunResult(false); } }   // 제한 시간 — 경계부터 흐른다 (A형 보스 시계와 같은 시작) · 0이면 실패
+    if (!chSf.won && !chRunOver) { chB.T += dt; /* c1392: 시작부터 */ if (chB.T >= chB.lim) { chB.T = chB.lim; chMisHud(); chRunResult(false); } }   // 제한 시간 — 경계부터 흐른다 (A형 보스 시계와 같은 시작) · 0이면 실패
   }
   function chTypeBSetup() {                     // c539: 군사기지 — 메인 기지 안 고정 병력 · 막사 · 마당 4팀 · 검문소 터렛 2기
     const T = CH_MAP.typeB, nzR = CH_MAP.zones[T.nz], inN = (x, z) => x >= nzR[0] && x <= nzR[2] && z >= nzR[1] && z <= nzR[3];
@@ -11392,7 +11400,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chMisKind(i) { return CH_TYPEB ? 'time' : chMisK(CH_STG, CH_DIF); }   /* c1385 */   // c1199: 서브 미션 하나 — 'ally' · 'chest' · 'nodie'   // c662
   const chMisBad = (i) => { const k = chMisKind(i); return !chMis[i].done && (k === 'time' ? chMisLeft(i) <= 0 : k === 'nodie' && chDieN > 0); };   // c1199: 이번 판엔 못 깬다 (한 번 죽었다 · 시간이 지났다)
   function chMisLeft(i) {                       // c662: 시간 미션 — 남은 초
-    if (CH_TYPEB) return Math.max(0, CH_TB_LIM[CH_DIF] * CH_TB_SUB - (chB ? chB.T : 0));   /* c1385: 제한 시간의 70% */
+    if (CH_TYPEB) return Math.max(0, CH_TB_LIM[CH_DIF] * CH_TB_SUB - (chB ? chB.T : 0));   /* c1392: chB.T가 시작부터 흐른다 */   /* c1385: 제한 시간의 70% */
     const lim = CH_MIS[0][1] * 60;
     return Math.max(0, lim - chRunT);
   }
@@ -11401,7 +11409,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (k === 'ally') { const N = chMisAlly(CH_STG, CH_DIF); return `${m.done ? N : Math.min(N, chMisAllyN())}/${N}`; }
     if (k === 'chest') { const ch = chMisChest(CH_STG, CH_DIF); return `${m.done ? ch : Math.min(ch, chChestN)}/${ch}`; }
     if (k === 'nodie') return chMisBad(i) ? '실패' : '안 죽기';   // c1199
-    const fmt = (v) => { const c = Math.floor(v * 100 + 1e-6); return String(Math.floor(c / 6000)).padStart(2, '0') + ':' + String(Math.floor(c / 100) % 60).padStart(2, '0') + ':' + String(c % 100).padStart(2, '0'); };   // c691: 분:초:0.01초
+    const fmt = (v) => { if (CH_TYPEB) return chTbMs(v); /* c1392: 타입 B — 분:초 */ const c = Math.floor(v * 100 + 1e-6); return String(Math.floor(c / 6000)).padStart(2, '0') + ':' + String(Math.floor(c / 100) % 60).padStart(2, '0') + ':' + String(c % 100).padStart(2, '0'); };   // c691: 분:초:0.01초
     if (m.done) { if (m.prev) return '✓'; if (m.fz === undefined) m.fz = fmt(chMisLeft(i)); return m.fz; }   // 이번 판에 해냈으면 그때 남은 초에서 멈춘다 · 이미 받은 미션은 ✓
     return fmt(chMisLeft(i));
   }
@@ -11416,17 +11424,20 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     openMenu(ov, '닫기');
   }
   const CH_MIS_MAG = '<svg viewBox="0 0 24 24" width="1em" height="1em"><circle cx="10" cy="10" r="6" fill="none" stroke="#e8eef5" stroke-width="3"/><path d="M14.5 14.5 20 20" stroke="#e8eef5" stroke-width="3.4" stroke-linecap="round"/></svg>';
+  let chTbtEl = null;   /* c1392 */
+  const chTbMs = (v) => { const s = Math.floor(v + 1e-6); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };   /* c1392: 분:초 */
   function chMisHud() {
     if (!chMisEl) {
       const st = document.createElement('style');
       st.textContent = '#lvbox{display:flex;align-items:center;gap:6px}#lvbox .bar{margin-top:0}#chmis{pointer-events:auto!important;touch-action:manipulation;position:absolute;left:max(16px, env(safe-area-inset-left, 0px));top:calc(25px + env(safe-area-inset-top, 0px));z-index:4;pointer-events:none;font:800 15px/1 system-ui,sans-serif;color:#e8ecf2;text-shadow:0 1px 3px rgba(0,0,0,0.9);display:flex;align-items:stretch;gap:7px;transform:scale(0.8);transform-origin:0 0}#chmis .mg{pointer-events:auto;flex:none;width:36px;border-radius:10px;background:rgba(22,22,28,0.85);border:1px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;font-size:22px;touch-action:manipulation}#chmis .rs{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px}#chmis .r span{font-variant-numeric:tabular-nums}#chmis .dm{flex:none;display:flex}#chmis .r{display:flex;align-items:center;gap:6px}#chmis .mi{height:15px;width:auto;flex:none;display:block}#chmis .mi.me{font-size:15px;line-height:15px;height:15px;text-shadow:none}#chmis .r.bad{color:#ff6a6a}#chmis .r.on{color:#e8ecf2}#chmis .r.on>span:last-child{text-decoration:line-through;text-decoration-thickness:2px}#chmis .r.pop .mi{animation:misdia .55s cubic-bezier(.2,1.8,.4,1)}#chmis .dm{position:relative}#chmis .r.pop.on .dm{animation:misdia .55s cubic-bezier(.2,1.8,.4,1)}#chmis .r.pop.on .dm::before,#chmis .r.pop.on .dm::after{content:\'\';position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;pointer-events:none;opacity:0}#chmis .r.pop.on .dm::before{background:radial-gradient(circle,rgba(255,240,170,1) 0,rgba(255,211,77,.85) 35%,rgba(255,211,77,0) 70%);animation:dmglow 1s ease-out}#chmis .r.pop.on .dm::after{box-shadow:0 0 0 3px #ffd34d,0 0 14px 4px rgba(255,211,77,.9);animation:dmring .9s ease-out .08s}#chmis .r.pop.on{animation:dmrow 1s ease-out}@keyframes dmrow{0%,100%{box-shadow:none}20%{box-shadow:0 0 0 2px #ffd34d,0 0 20px rgba(255,211,77,.75)}}@keyframes dmglow{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(3.2)}100%{opacity:0;transform:scale(4.5)}}@keyframes dmring{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(5)}}@keyframes misdia{0%{transform:scale(.3)}60%{transform:scale(1.9)}100%{transform:scale(1)}}#gene{top:calc(54px + env(safe-area-inset-top, 0px))!important}';
       document.head.appendChild(st);
-      chMisEl = document.createElement('div'); chMisEl.id = 'chmis'; stage.appendChild(chMisEl); chMisEl.innerHTML = '<div class="rs"><div class="r"></div>' + (CH_TYPEB ? '<div class="r tl" style="order:-1"></div>' : '') + '</div>';   /* c1385: 타입 B — 위에 제한 시간 줄 */   /* c1199: 한 줄 */   /* c691: 돋보기 없음 */   /* c662: 돋보기 + 두 줄 */
+      chMisEl = document.createElement('div'); chMisEl.id = 'chmis'; stage.appendChild(chMisEl); chMisEl.innerHTML = '<div class="rs"><div class="r"></div></div>';   /* c1392: 타입 B 제한 시간은 가운데 위로 (#chtbt) */
+      if (CH_TYPEB) { const s2 = document.createElement('style'); s2.textContent = '#chtbt{position:absolute;left:50%;top:calc(22px + env(safe-area-inset-top, 0px));transform:translateX(-50%);z-index:4;pointer-events:none;display:flex;align-items:center;gap:6px;font:800 19px/1 system-ui,sans-serif;color:#e8ecf2;text-shadow:0 1px 3px rgba(0,0,0,0.9);font-variant-numeric:tabular-nums}#chtbt.bad{color:#ff6a6a}#chtbt .me{font-size:18px;text-shadow:none}'; document.head.appendChild(s2); chTbtEl = document.createElement('div'); chTbtEl.id = 'chtbt'; stage.appendChild(chTbtEl); }   /* c1392 */   /* c1385: 타입 B — 위에 제한 시간 줄 */   /* c1199: 한 줄 */   /* c691: 돋보기 없음 */   /* c662: 돋보기 + 두 줄 */
       chMisEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); chMisInfo(); });   /* c691: 칸 어디를 눌러도 자세히 */
     }
-    if (CH_TYPEB) { const r = chMisEl.lastChild.children[1], v = chTbLeft(), c = Math.floor(v * 100 + 1e-6), t = String(Math.floor(c / 6000)).padStart(2, '0') + ':' + String(Math.floor(c / 100) % 60).padStart(2, '0') + ':' + String(c % 100).padStart(2, '0'), run = chSf.on ? '1' : '0';
-      if (r.dataset.k !== t) { r.dataset.k = t; r.innerHTML = '<span class="mi me">💀</span><span>' + t + '</span>'; r.classList.toggle('bad', v <= 30); }
-      if (r.dataset.run !== run) { r.dataset.run = run; if (run === '1') { r.classList.remove('pop'); void r.offsetWidth; r.classList.add('pop'); } } }
+    if (CH_TYPEB && chTbtEl) { const r = chTbtEl, v = chTbLeft(), t = chTbMs(v);   /* c1392: 가운데 위 · 분:초 */
+      if (r.dataset.k !== t) { r.dataset.k = t; r.innerHTML = '<span class="me">💀</span><span>' + t + '</span>'; r.classList.toggle('bad', v <= 30);
+        const o = starsEl.querySelector('.obj'), b = o && o.getBoundingClientRect(); if (b && b.height > 0) { const y = Math.round(b.bottom - stage.getBoundingClientRect().top + 5) + 'px'; if (r.style.top !== y) r.style.top = y; } } }   /* 경보 게이지 · 목표 상자 바로 아래 */
     for (let i = 0; i < 1; i++) { const r = chMisEl.lastChild.children[i], on = !!chMis[i].done, t = chMisShort(i), bad = chMisBad(i), key = (on ? 1 : 0) + (bad ? 'x' : '') + t;   /* c1199 */   /* c662 */
       if (r.dataset.k === key) continue;
       const was = r.dataset.on === '1', wasB = r.classList.contains('bad'); r.dataset.k = key; r.dataset.on = on ? '1' : '0';
@@ -14432,7 +14443,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     stage.appendChild(dim); dim.getBoundingClientRect(); dim.style.opacity = '1';
     const el = document.createElement('div');
     el.id = 'goal';
-    el.innerHTML = '<div class="g1">목표</div><div class="g2">' + (CH_TUT ? '생체 실험실을 탈출하라' : CH_TYPEB ? '핵 ' + CH_TB_CORES[CH_DIF] + '개 파괴' : CH_RUN ? (chBossI(CH_STG, CH_DIF)[0] + ' 물리치기') : '모든 경찰서를 파괴해라') + '</div>' + ''   /* c553: 이야기는 로딩 화면으로 */ + (CH_RUN ? '<div class="g4"><div class="g5" style="margin-top:0">서브 미션</div>' + '<div>· ' + chMisTxt(CH_DIF, 0) + '</div>' + '</div>' : '') + '<div class="g3">' + (CH_RUN ? [] : stations).map(() => '<span>!</span>').join('') + '</div><button class="ok okBtn">확인</button>';   // 경찰서 수만큼 느낌표 (v214), 확인 버튼 (v218)
+    el.innerHTML = '<div class="g1">목표</div><div class="g2">' + (CH_TUT ? '생체 실험실을 탈출하라' : CH_TYPEB ? '거점 소탕' /* c1392 */ : CH_RUN ? (chBossI(CH_STG, CH_DIF)[0] + ' 물리치기') : '모든 경찰서를 파괴해라') + '</div>' + ''   /* c553: 이야기는 로딩 화면으로 */ + (CH_RUN ? '<div class="g4"><div class="g5" style="margin-top:0">서브 미션</div>' + '<div>· ' + chMisTxt(CH_DIF, 0) + '</div>' + '</div>' : '') + '<div class="g3">' + (CH_RUN ? [] : stations).map(() => '<span>!</span>').join('') + '</div><button class="ok okBtn">확인</button>';   // 경찰서 수만큼 느낌표 (v214), 확인 버튼 (v218)
     stage.appendChild(el);
     el.getBoundingClientRect(); el.classList.add('on');
     const okBtn = el.querySelector('.ok');
