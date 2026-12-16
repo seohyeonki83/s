@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1397</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1398</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2839,6 +2839,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const sx = (chGunP1.x - chGunP0.x) * camera.aspect, sy = chGunP1.y - chGunP0.y;
       if (Math.abs(sx) + Math.abs(sy) > 1e-6) { b.aimGun.rotation.z = Math.atan2(sy, sx); return; }
     }
+    if (b.shR) { chMid(b, chGunP0); chGunP1.copy(chGunP0); chGunP1.x += Math.cos(b.shA); chGunP1.z += Math.sin(b.shA); chGunP0.project(camera); chGunP1.project(camera); b.aimGun.rotation.z = Math.atan2(chGunP1.y - chGunP0.y, (chGunP1.x - chGunP0.x) * camera.aspect); return; }   /* c1398: 방패 로봇 — 방패와 같은 방향을 원근 그대로 (한 몸) */
     const dx = b.shR ? Math.cos(b.shA) : b.vel.x, dz = b.shR ? Math.sin(b.shA) : b.vel.y;
     if (Math.abs(dx) + Math.abs(dz) < 1e-4) return;
     chGunQ.copy(camera.quaternion).invert(); chGunV.set(dx, 0, dz).applyQuaternion(chGunQ); b.aimGun.rotation.z = Math.atan2(chGunV.y, chGunV.x);
@@ -8851,8 +8852,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const CH_TB_DOM = DOMAIN / 3, CH_TB_DOMF = DOMAIN_FIGHT * 2 / 3;   // 핵의 지배 거리 (약 2.0) · 공격 지배 거리 (약 10.0)
   const CH_TB_MK_T = 10, CH_TB_MK_WORK = 3;   // 제작 머신 — 1대가 10초에 하나 (둘이 5초 엇갈림) · 나오기 전 3초 덜컹거린다
   const CH_TB_MIX = { e: [0, 0.25], n: [0.2, 0.25], h: [0.2, 0.25] };   // [방패 로봇, 군인] · 나머지는 군사 로봇
-  const CH_TB_SH_R = 0.5 + (1.58 - 0.5) * 0.3, CH_TB_SH_RS = 3.2, CH_TB_SH_D = 3.4, CH_TB_SH_HPK = 0.7;   /* c1397: 방패 — 몸과의 틈 70% 줄임 (가운데 0.82칸 앞) · 반지름 3.2 큰 원의 호 (전: 몸 둘레 1.58 원) · 몸에서 보면 좌우 60도씩 = 120도 */
-  const CH_TB_SH_C = CH_TB_SH_R - CH_TB_SH_RS, CH_TB_SH_ARC = (() => { const b = CH_TB_SH_C * Math.cos(Math.PI / 3), t = b + Math.sqrt(b * b - (CH_TB_SH_C * CH_TB_SH_C - CH_TB_SH_RS * CH_TB_SH_RS)); return Math.asin(t * Math.sin(Math.PI / 3) / CH_TB_SH_RS); })();   // 큰 원 중심 (몸 뒤쪽) · 큰 원에서 본 반각
+  const CH_TB_SH_R = 0.5 + (1.58 - 0.5) * 0.3 * 0.5 /* c1398: 몸과 방패 사이 틈 절반 더 */, CH_TB_SH_RS = 3.2, CH_TB_SH_D = 3.4, CH_TB_SH_HPK = 0.7 * 1.5 /* c1398: 방패 로봇 체력 1.5배 */;   /* c1397: 방패 — 몸과의 틈 70% 줄임 (가운데 0.82칸 앞) · 반지름 3.2 큰 원의 호 (전: 몸 둘레 1.58 원) · 몸에서 보면 좌우 60도씩 = 120도 */
+  const CH_TB_SH_C = CH_TB_SH_R - CH_TB_SH_RS, CH_TB_SH_ARC = (() => { const b = CH_TB_SH_C * Math.cos(Math.PI / 3), t = b + Math.sqrt(b * b - (CH_TB_SH_C * CH_TB_SH_C - CH_TB_SH_RS * CH_TB_SH_RS)); return Math.asin(Math.min(0.99, 1.5 * 1.3 /* c1398: 방패 폭 1.5배 · 그보다 1.3배 더 */ * t * Math.sin(Math.PI / 3) / CH_TB_SH_RS)); })();   // 큰 원 중심 (몸 뒤쪽) · 큰 원에서 본 반각
   const chTbShPt = (c, f) => { const lx = CH_TB_SH_C + Math.cos(f) * CH_TB_SH_RS, lz = Math.sin(f) * CH_TB_SH_RS, ca = Math.cos(c.shA), sa = Math.sin(c.shA); return [c.foot.x + lx * ca - lz * sa, c.foot.z + lx * sa + lz * ca]; };   // 방패 위 한 점 (f = 큰 원 각)   // 방패 — 몸에서 1.58칸 앞 · 좌우 약 53도 · 핵에서 3.4칸 앞에 선다 · 체력 = 바리케이드의 70%
   function chTbGuardSet(c, m) { c.master = m; c.slotA = Math.random() * Math.PI * 2; c.slotK = rand(0.6, 0.95); }
   function chTbMaster(c) {                      // 핵 호위 — 내 핵이 터지면 남은 핵 중 아무거나
@@ -8921,19 +8922,18 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     c.mesh.material.color.setHex(0x4d6478); c.baseCol = 0x4d6478;
     c.shMax = c.shHp = c.hp = c.maxHp = CH_HP_CAP * 3 * chObjK() * CH_TB_SH_HPK; if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }
     const R = CH_TB_SH_RS, A = CH_TB_SH_ARC, M = new THREE.Group(), M2 = new THREE.Group(); M2.position.x = CH_TB_SH_C; M.add(M2);   /* c1397: 큰 원의 호 — 원 중심은 몸 뒤쪽 */
-    M2.add(chTbFlat(new THREE.RingGeometry(R - 0.17, R + 0.17, 24, 1, -A - 0.01, A * 2 + 0.02).rotateX(-Math.PI / 2), 0x0e151c, 3));
-    M2.add(chTbFlat(new THREE.RingGeometry(R - 0.11, R + 0.11, 24, 1, -A + 0.02, A * 2 - 0.04).rotateX(-Math.PI / 2), 0x86a9c6, 3.01));
-    M2.add(chTbFlat(new THREE.RingGeometry(R - 0.03, R + 0.03, 24, 1, -A + 0.02, A * 2 - 0.04).rotateX(-Math.PI / 2), 0xd8ecfb, 3.02));
-    for (const a of [-A * 0.72, 0, A * 0.72]) { const r = chTbFlat(new THREE.CircleGeometry(0.055, 8).rotateX(-Math.PI / 2), 0x24323f, 3.03); r.position.set(Math.cos(a) * R, 0, -Math.sin(a) * R); M2.add(r); }
-    M.position.set(x, 0.07, z); scene.add(M); c.shM = M;
-    c.shParts = [-CH_TB_SH_ARC * 0.7, 0, CH_TB_SH_ARC * 0.7].map((off) => {   /* c1397: 큰 원의 호 위 세 점 */ const p = addCitizen(x, z, square(x, z), 'soldier');
+    M2.add(chTbFlat(new THREE.RingGeometry(R - 0.17, R + 0.17, 24, 1, -A - 0.01, A * 2 + 0.02), 0x0e151c, 3));   /* c1398: 몸 그림(총 무리) 안에 붙인다 — 같은 판 · 같은 회전 */
+    M2.add(chTbFlat(new THREE.RingGeometry(R - 0.11, R + 0.11, 24, 1, -A + 0.02, A * 2 - 0.04), 0x86a9c6, 3.01));
+    M2.add(chTbFlat(new THREE.RingGeometry(R - 0.03, R + 0.03, 24, 1, -A + 0.02, A * 2 - 0.04), 0xd8ecfb, 3.02));
+    for (const a of [-A * 0.85, -A * 0.43, 0, A * 0.43, A * 0.85]) { const r = chTbFlat(new THREE.CircleGeometry(0.055, 8), 0x24323f, 3.03); r.position.set(Math.cos(a) * R, Math.sin(a) * R, 0); M2.add(r); }
+    M.position.z = 0.02; M.scale.setScalar(1 / (c.mesh.scale.x || 1)); (c.aimGun || c.mesh).add(M); c.shM = M;   /* c1398: 몸에 붙은 한 덩어리 */
+    c.shParts = [-0.86, -0.57, -0.29, 0, 0.29, 0.57, 0.86].map((k) => k * CH_TB_SH_ARC /* c1398: 넓어진 방패 — 판정 일곱 점 */).map((off) => {   /* c1397: 큰 원의 호 위 세 점 */ const p = addCitizen(x, z, square(x, z), 'soldier');
       p.shP = c; p.shOff = off; p.robot = true; chRobotAny = true; p.noLure = true; p.fixed = true; p.met = true; p.sleep = false; p.noMaster = true; p.master = null;
       if (p.aimGun) { p.mesh.remove(p.aimGun); p.aimGun = null; } p.mesh.geometry = chREmpty; p.r = 0.5; p.hp = p.maxHp = c.maxHp; if (p.hpBar) p.hpDisp = p.hp; return p; });
     chB.sh.push(c); chTbShPlace(c); return c;
   }
   function chTbShPlace(c) {                     // 방패 조각 · 그림을 몸 앞에 맞춘다
     for (const p of c.shParts) { if (p.kind !== 'citizen') continue; const q = chTbShPt(c, p.shOff); p.foot.x = p.px = q[0]; p.foot.z = p.pz = q[1]; p.vel.set(0, 0); p.knockT = 0; p.space = c.space; }
-    if (c.shM) { c.shM.position.set(c.foot.x, 0.07, c.foot.z); c.shM.rotation.y = -c.shA; c.shM.visible = c.mesh.visible; }
   }
   function chTbHorde() {                        // 내 좀비가 가장 많이 몰린 곳 (0.4초마다 다시 센다)
     const G = new Map(); let best = null;
@@ -8961,7 +8961,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTbShPartDie(p) { const o = p.shP; chTbGone(p); if (o && o.kind === 'citizen') { o.shHp = 0; o.hp = 0; } }
   function chTbShDie(c) {                       // 방패 로봇이 터졌다 — 방패도 같이 · 무기나 장비 하나를 떨군다
     for (const p of c.shParts) if (p.kind === 'citizen') chTbGone(p);
-    if (c.shM) { scene.remove(c.shM); c.shM = null; }
+    if (c.shM) { if (c.shM.parent) c.shM.parent.remove(c.shM); c.shM = null; }
     debris(c.foot.x + Math.cos(c.shA) * CH_TB_SH_R, c.foot.z + Math.sin(c.shA) * CH_TB_SH_R, 10, [0x86a9c6, 0x0e151c, 0xd8ecfb], 0.4, 6);
     if (!c.mad && !c.tbLdr /* c1397: 진압대 방패 로봇은 안 떨군다 */) { const pool = CH_ITEMS.filter((q) => !chFull(q)); if (pool.length) { const q = pool[Math.floor(Math.random() * pool.length)]; dropPickup(q, c.foot.x, c.foot.z, null); if (chB) chB.shDrop = q; } }
   }
@@ -9097,21 +9097,26 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const c = addCitizen(x, z, square(x, z), t === 'red' || t === 'orange' ? 'attacker' : t === 'sg' ? 'police' : t); if (t === 'red') chVig(c); else if (t === 'sg') chMakeSg(c);
       c.met = true; c.sleep = false; c.noMaster = true; c.master = null; c.tbSq = chB.sqN; c.tbT = t; c.slotA = Math.random() * Math.PI * 2; c.slotK = rand(0.2, 0.75); Ld.tbF.push(c); c.tbLd = Ld; });   /* c1397: 방패 로봇 피봇을 따른다 (죽으면 자유 — 나를 쫓는다) */
   }
-  const CH_TB_LD_RG = 2, CH_TB_LD_ROPE = 4, CH_TB_LD_SPD = 2.7 * 0.93, CH_TB_LD_FAR = 1.5;   // c1397: 진압대 방패 로봇 — 사거리 = 내 공격 거리 2배 · 밧줄 = 4배 · 속도 = 군인 · 내 시야 밖이면 내 속도 1.5배
-  const CH_TB_SQ_DOM = DOMAIN / 2, CH_TB_SQ_DOMF = DOMAIN_FIGHT / 2;   //  피봇 둘레 지배 거리 = 내 지배 거리 절반 · 공격 지배 = 내 공격 지배 절반
+  const CH_TB_LD_RG = 3 /* c1398: 2 → 3 (1.5배 — 더 멀리서 대치) */, CH_TB_LD_ROPE = 2 /* c1398: 피봇 밧줄 4 → 2 */, CH_TB_LD_SPD = 2.7 * 0.93, CH_TB_LD_FAR = 1.5, CH_TB_LD_FARS = 1.4 /* c1398: 시야 밖 — 방패 로봇만 내 속도 1.4배 (진압대는 1.5배라 딱 붙어 온다) */;   // c1397: 진압대 방패 로봇 — 사거리 = 내 공격 거리 2배 · 밧줄 = 4배 · 속도 = 군인 · 내 시야 밖이면 내 속도 1.5배
+  const CH_TB_SQ_DOM = DOMAIN / 3 /* c1398: 내 지배 거리의 1/3 */, CH_TB_SQ_DOMF = CH_TB_SQ_DOM * 1.2 /* c1398: 공격 지배 = 피봇 지배 거리의 1.2배 */;   //  피봇 둘레 지배 거리 = 내 지배 거리 절반 · 공격 지배 = 내 공격 지배 절반
   const chTbFar = (b) => !!(me && Math.hypot(b.foot.x - me.foot.x, b.foot.z - me.foot.z) > (me.sense || SIGHT));
   function chTbSqLeader(bx, bz) {
     const dx = me.foot.x - bx, dz = me.foot.z - bz, l = Math.hypot(dx, dz) || 1; let x = bx + dx / l * 1.8, z = bz + dz / l * 1.8; if (!freeSpot(x, z, null) || spaceOf(x, z)) { x = bx; z = bz; }
     const nm = chNoMix; chNoMix = true; const c = chTbShield(x, z, null); chNoMix = nm;
     c.tbLdr = true; c.tbF = []; c.shA = Math.atan2(dz, dx); c.tbPv = { x: bx, z: bz }; c.tbSq = chB.sqN; chTbShPlace(c); return c;
   }
+  function chTbLdTgt(c, dt) {                  // c1398: 방패 로봇 타겟 — 인지거리 안 가장 가까운 좀비 (나 포함) · 없으면 나 · 0.3초마다 다시 고른다
+    const ok = (z) => z && isZombie(z) && (z === me || z.hp > 0);
+    if ((c.tgT = (c.tgT || 0) - dt) <= 0 || !ok(c.tgZ)) { c.tgT = 0.3; let b = null, bd = c.sense || SENSE; for (const z of zombies) { if (!ok(z)) continue; const e = Math.hypot(z.foot.x - c.foot.x, z.foot.z - c.foot.z); if (e < bd) { bd = e; b = z; } } c.tgZ = b; }
+    return c.tgZ || me;
+  }
   function chTbLdMove(c, dt) {                  // 나만 바라보고 다가온다 — 사거리에 들면 선다 (뒤로는 안 간다) · 다른 건 노리지 않는다
-    const R = chReach(me), dx = me.foot.x - c.foot.x, dz = me.foot.z - c.foot.z, d = Math.hypot(dx, dz) || 1;
+    const T = chTbLdTgt(c, dt), R = chReach(me), dx = T.foot.x - c.foot.x, dz = T.foot.z - c.foot.z, d = Math.hypot(dx, dz) || 1;   /* c1398: 인지거리 안 좀비가 있으면 그쪽부터 · 없으면 나 */
     if (isZombie(me)) { let da = Math.atan2(dz, dx) - c.shA; da = Math.atan2(Math.sin(da), Math.cos(da)); c.shA += Math.max(-3.5 * dt, Math.min(3.5 * dt, da)); }
     if (!isZombie(me) || d <= R * CH_TB_LD_RG) steer(c.vel, wantV.set(0, 0), ACCEL * dt);
     else {
       let F = 0; for (const z of zombies) { if ((z.foot.x - c.foot.x) * dx + (z.foot.z - c.foot.z) * dz <= 0) continue; for (const p of c.shParts) if (p.kind === 'citizen' && Math.hypot(z.foot.x - p.foot.x, z.foot.z - p.foot.z) < p.r + (z.r || BODY) + 0.12) { F += z.force || 1; break; } }   // 방패를 미는 좀비들
-      toward(c, me.foot.x, me.foot.z, (chTbFar(c) ? me.speed * CH_TB_LD_FAR : CH_TB_LD_SPD) * (c.force / (c.force + F)));
+      toward(c, T.foot.x, T.foot.z, (chTbFar(c) ? me.speed * CH_TB_LD_FARS : CH_TB_LD_SPD * 0.7 /* c1398: 시야 안 — 군인 속도의 70% */) * (c.force / (c.force + F)));
       steer(c.vel, wantV, ACCEL * dt);
     }
     const P = c.tbPv, L = R * CH_TB_LD_ROPE, px = P.x - c.foot.x, pz = P.z - c.foot.z, pl = Math.hypot(px, pz);   // 밧줄 — 늘어나면 곧장 당겨 온다
