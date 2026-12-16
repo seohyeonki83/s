@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1400</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1401</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9094,7 +9094,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const [m, r] of [[fan, R], [fill, R], [ring, R2]]) { m.position.set(x, 0.06, z); m.scale.setScalar(0.05); scene.add(m); chB.fx.push({ m, r, t: 0, T: m === ring ? 0.25 : 0.4, op: m.material.opacity }); }
   }
   function chTbFxTick(dt) { for (let i = chB.fx.length - 1; i >= 0; i--) { const f = chB.fx[i]; f.t += dt; const u = Math.min(1, f.t / f.T); f.m.scale.setScalar(f.r * (0.05 + 0.95 * (1 - (1 - u) * (1 - u)))); f.m.material.opacity = f.op * (1 - u * u); if (u >= 1) { scene.remove(f.m); f.m.geometry.dispose(); f.m.material.dispose(); chB.fx.splice(i, 1); } } }
-  const CH_TB_SQ_T = 40, CH_TB_SQ_P = 120, CH_TB_SQ_0 = 5;   /* c1397: 40초 · 120점 */   /* c1396: 25초 루프 · 90점 · 첫 팀은 시작 5초 뒤 */   /* c1392: 20초 (시작부터) */   /* c1386: 진압대 — 15초마다 60점 (한계 도전 점수표) */
+  const CH_TB_SQ_T = 40, CH_TB_SQ_P = 80 /* c1401: 120 → 80점 */, CH_TB_SQ_0 = 5;   /* c1397: 40초 · 120점 */   /* c1396: 25초 루프 · 90점 · 첫 팀은 시작 5초 뒤 */   /* c1392: 20초 (시작부터) */   /* c1386: 진압대 — 15초마다 60점 (한계 도전 점수표) */
   function chTbZone() {                         // c1386: 내가 있는 단락 — 건널목에 올라선 순간부터 다음(북쪽) 단락으로 친다
     const o = chClass(me.foot.x, me.foot.z, chBarTmp);
     if (o.corr >= 0 && !o.land) return CH_MAP.passes2[o.corr].za;
