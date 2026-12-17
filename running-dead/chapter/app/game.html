@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1412</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1413</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9201,9 +9201,17 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if ((c.tgT = (c.tgT || 0) - dt) <= 0 || !ok(c.tgZ)) { let b = null, bd = c.sense || SENSE; for (const z of zombies) { if (!ok(z)) continue; const e = Math.hypot(z.foot.x - c.foot.x, z.foot.z - c.foot.z); if (e < bd) { bd = e; b = z; } } c.tgZ = b; c.tgT = b ? 2 : 0.3; }   /* c1400: 한번 정한 타겟은 2초 동안 못 바꾼다 (죽거나 좀비가 아니게 되면 바로 다시) · 못 찾았으면 0.3초마다 다시 본다 */
     return c.tgZ || me;
   }
+  const CH_TB_LD_SEC = Math.PI / 4;               // c1413: 방향 점수 — 바라보는 쪽 ±45도 (90도 부채꼴) 안 좀비 수
+  function chTbLdFace(c, RG) {                  // c1413: 사거리 안 좀비들로 방향 점수를 매긴다 — 좀비 하나하나의 방향마다 ±45도 안 머릿수를 세고, 가장 많은 쪽 무리의 가운데를 본다 (거리는 안 따진다). 지금 보는 쪽보다 점수가 높아야만 돈다 (같으면 그대로 — 뒤에 하나 붙었다고 빙글빙글 안 돈다)
+    const A = []; for (const z of zombies) { if (!isZombie(z) || (z !== me && !(z.hp > 0))) continue; const x = z.foot.x - c.foot.x, y = z.foot.z - c.foot.z; if (Math.hypot(x, y) <= RG) A.push([Math.atan2(y, x), x, y]); }
+    if (!A.length) return null;
+    const sec = (a0) => { let n = 0, sx = 0, sy = 0; for (const q of A) { const e = Math.atan2(Math.sin(q[0] - a0), Math.cos(q[0] - a0)); if (Math.abs(e) <= CH_TB_LD_SEC) { n++; sx += q[1]; sy += q[2]; } } return [n, sx, sy]; };
+    let B = sec(c.shA); for (const q of A) { const S = sec(q[0]); if (S[0] > B[0]) B = S; }
+    return B[0] ? Math.atan2(B[2], B[1]) : c.shA;
+  }
   function chTbLdMove(c, dt) {                  // 나만 바라보고 다가온다 — 사거리에 들면 선다 (뒤로는 안 간다) · 다른 건 노리지 않는다
     const T = chTbLdTgt(c, dt), R = chReach(me), dx = T.foot.x - c.foot.x, dz = T.foot.z - c.foot.z, d = Math.hypot(dx, dz) || 1;   /* c1398: 인지거리 안 좀비가 있으면 그쪽부터 · 없으면 나 */
-    if (isZombie(me)) { let da = Math.atan2(dz, dx) - c.shA; da = Math.atan2(Math.sin(da), Math.cos(da)); c.shA += Math.max(-3.5 * dt, Math.min(3.5 * dt, da)); }
+    if (isZombie(me)) { const fa = chTbLdFace(c, R * CH_TB_LD_RG); let da = (fa === null ? Math.atan2(dz, dx) : fa) - c.shA; da = Math.atan2(Math.sin(da), Math.cos(da)); c.shA += Math.max(-3.5 * dt, Math.min(3.5 * dt, da)); }   /* c1413: 사거리 안에 좀비가 있으면 머릿수가 가장 많은 쪽 · 없으면 전처럼 타겟 */
     if (!isZombie(me) || d <= R * CH_TB_LD_RG) steer(c.vel, wantV.set(0, 0), ACCEL * dt);
     else {
       let F = 0; for (const z of zombies) { if ((z.foot.x - c.foot.x) * dx + (z.foot.z - c.foot.z) * dz <= 0) continue; if (chTbShQ(c, z.foot.x, z.foot.z)[2] < CH_TB_SH_TH + (z.r || BODY) + 0.12) F += z.force || 1; }   /* c1412: 방패 판 */   // 방패를 미는 좀비들
