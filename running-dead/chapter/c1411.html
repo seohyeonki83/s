@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1410</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1411</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8876,7 +8876,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const [BZ, fr] of [[cz + 4.8, 0], [cz + 4.8 + 3.4, 1]]) for (const [phi, px, pz] of fr ? [[-BA, cx - (0.3 + HL) * Math.cos(BA), BZ - (0.3 + HL) * Math.sin(BA)], [BA, cx + (0.3 + HL) * Math.cos(BA), BZ - (0.3 + HL) * Math.sin(BA)]] : [[0, cx, BZ], [-BA, cx - HL - (GP + HL) * Math.cos(BA), BZ - (GP + HL) * Math.sin(BA)], [BA, cx + HL + (GP + HL) * Math.cos(BA), BZ - (GP + HL) * Math.sin(BA)]]) {   /* c1404: 앞줄은 가운데를 빼고 남은 둘을 가운데로 붙인다 (V자) */
       const rx = Math.sin(phi), rz = Math.cos(phi), tx = Math.cos(phi), tz = -Math.sin(phi), bx = px, bz = pz, G = { tb: true, x: bx, z: bz, units: [] };
       G.car = chParked(bx, bz, Math.atan2(tz, tx), true);
-      for (const type of ['soldier', ex[k++]]) {
+      for (const type of [Math.random() < 0.5 ? 'soldier' : 'robot'] /* c1411: 바리케이드마다 1명 — 군인 또는 군사 로봇 (반반) */) {
         const c = addCitizen(bx, bz, square(bx, bz), type === 'sg' ? 'police' : type); if (type === 'sg') chMakeSg(c);
         for (let t = 0; t < 30; t++) { const b = rand(1.0, 2.0), l = rand(-1.0, 1.0), x = bx - rx * b + tx * l, z = bz - rz * b + tz * l;
           if (t < 29 && out.some((o) => Math.hypot(o.hold.x - x, o.hold.z - z) < 0.95)) continue; c.hold = { x, z }; break; }
