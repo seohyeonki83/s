@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1455</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1456</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5841,7 +5841,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       for (let g = 0; g < 20; g++) { const h = R.find((r) => r[2] > x0 - 2 && r[0] < x0 + BW + 2 && r[3] > y - 2 && r[1] < y + BH + 2); if (!h) break; y = h[1] - BH - 6; }   /* 무기 칸과 겹치면 그 위로 */
       chLimB.style.top = Math.round(y) + 'px'; }
     chLimB.innerHTML = `<div style="margin-bottom:4px;text-align:center;font:900 10.5px/1 system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95);white-space:nowrap">다음 웨이브</div>` /* c1339 */ + `<button style="margin:0 auto;width:51px;height:51px;padding:0;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:${full ? 'radial-gradient(circle at 50% 35%,#c9c9c9,#7d7d7d 70%)' : 'radial-gradient(circle at 50% 35%,#ffc56b,#f07b12 70%)'};box-shadow:0 2px 0 #8a4205,0 4px 10px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.35);touch-action:manipulation">` +
-      `<span style="font:900 ${full ? 10.5 : 12}px/1 system-ui;color:#3a1a00">${full ? '10/10' : sec + '초'}</span><span class="rw" style="display:flex;align-items:center;gap:2px;font:900 12px/1 system-ui;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)">${chLimKI(chLimKey(rw), 12)}${n}</span></button>`;   /* c1360: 버튼 · 글자 · 아이콘 20% 작게 */   /* c1324: 작은 동그라미 — 남은 초 · 보상 (출동 목록 없음) */
+      `<span style="font:900 ${full ? 10.5 : 12}px/1 system-ui;color:#3a1a00">${full ? '10/10' : sec + '초'}</span><span class="rw" style="display:flex;align-items:center;gap:2px;font:900 12px/1 system-ui;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)">${chLimKI(chLimKey(rw), 12)}${n}</span></button>`;   /* c1360: 버튼 · 글자 · 아이콘 20% 작게 */
+    { const pk = chLim.w + ':' + chLimKey(rw), o = chLimB._pn; chLimB._pn = { pk, n };   /* c1456: 한계 도전 1 — 버튼 보상이 깎이면 깎인 수만큼 '-N'이 크게 떴다가 위로 사라진다 (버튼은 1초마다 다시 그려져서 화면 위에 따로 띄운다) */
+      if (o && o.pk === pk && n < o.n && document.body.animate) { const e = chLimB.querySelector('.rw'), r = e && e.getBoundingClientRect(), sr = stage.getBoundingClientRect(); if (r && r.width) { const fl = document.createElement('b'); fl.textContent = '-' + (o.n - n); fl.style.cssText = 'position:absolute;z-index:60;left:' + Math.round(r.left - sr.left - 6) + 'px;top:' + Math.round(r.top - sr.top + r.height / 2 - 10) + 'px;font:900 19px/1 system-ui;color:#ff5a4a;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.6);white-space:nowrap;pointer-events:none;transform-origin:100% 50%'; stage.appendChild(fl);
+        fl.animate([{ transform: 'translate(-100%,4px) scale(.6)', opacity: 0 }, { transform: 'translate(-100%,0) scale(1.35)', opacity: 1, offset: 0.18 }, { transform: 'translate(-100%,-6px) scale(1)', opacity: 1, offset: 0.45 }, { transform: 'translate(-100%,-28px) scale(1)', opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = () => fl.remove(); } } }   /* c1324: 작은 동그라미 — 남은 초 · 보상 (출동 목록 없음) */
   }
   // ── c1376: 한계 도전 2 — [다음 웨이브] 대신 속도 버튼 하나 (누를 때마다 ×1 → ×2 → ×3 → ×1 · 20초 타이머가 그만큼 빨리 흐른다) · 보상 = 그 웨이브가 살아 있는 동안의 평균 속도 (최소 ~ 최대) · 다 잡는 순간의 값이 들어온다 ──
   const CH_LIM_ST = CH_LIM_WAIT / 3;   // 6.7초 = ×3에서 다음 웨이브가 오는 시간 — 이보다 짧게 산 웨이브는 모자란 시간을 ×1로 친다 (그래서 처음 값은 최소)
