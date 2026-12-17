@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1450</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1451</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -737,7 +737,7 @@
     { k: 'gear', ic: '🎒', nm: '시작 장비', step: true, fx: (L) => (Math.floor(L / 2) ? '장비 1개' : '없음') },   /* c1089 */
   ];
   const CH_DIF_NM = { e: '쉬움', n: '보통', h: '어려움' };
-  let CH_TB = !!window.__tb, CH_TBG = !!window.__tbg;   /* c1402: 타입 B 무적 테스트 (쉬움 · 나는 아무것도 안 받는다 · 시간 제한 없음) */ const CH_TB_LIM = { e: 250, n: 310, h: 410 } /* c1442: 보통 · 어려움 30초씩 더 */ /* c1439: 보통 · 어려움 1분씩 줄임 */ /* c1426: 30초씩 더 */ /* c1397: 30초씩 더 */, CH_TB_SUBT = { e: 215, n: Math.round(310 * 0.85), h: Math.round(410 * 0.85) } /* c1442: 보통 · 어려움 = 제한 시간의 85% 고정 (263.5 → 264 · 348.5 → 349) */ /* c1440: 소수점 없이 */ /* c1439: 서브 미션 = 제한 시간의 85% (212.5 · 238 · 323) */ /* c1426: 서브 미션 = 그전 제한 시간 */, CH_TB_CORES = { e: 1, n: 3, h: 4 } /* c1437: 보통 2 → 3 · 어려움 3 → 4 */;   /* c1385: 타입 B — 제한 시간 = A형 보스 시간 + 30초 · 서브 미션 70% · 핵 수 */
+  let CH_TB = !!window.__tb, CH_TBG = !!window.__tbg;   /* c1402: 타입 B 무적 테스트 (쉬움 · 나는 아무것도 안 받는다 · 시간 제한 없음) */ const CH_TB_LIM = { e: 250, n: 310, h: 410 } /* c1442: 보통 · 어려움 30초씩 더 */ /* c1439: 보통 · 어려움 1분씩 줄임 */ /* c1426: 30초씩 더 */ /* c1397: 30초씩 더 */, CH_TB_SUBT = { e: 215, n: Math.round(310 * 0.85), h: Math.round(410 * 0.85) } /* c1442: 보통 · 어려움 = 제한 시간의 85% 고정 (263.5 → 264 · 348.5 → 349) */ /* c1440: 소수점 없이 */ /* c1439: 서브 미션 = 제한 시간의 85% (212.5 · 238 · 323) */ /* c1426: 서브 미션 = 그전 제한 시간 */, CH_TB_CORES = { e: 1, n: 2, h: 3 } /* c1451: 보통 2 · 어려움 3 */ /* c1437: 보통 2 → 3 · 어려움 3 → 4 */;   /* c1385: 타입 B — 제한 시간 = A형 보스 시간 + 30초 · 서브 미션 70% · 핵 수 */
   let CH_STG = +window.__stg || 2, CH_DIF = window.__dif || 'h', CH_LIM = !!window.__lim || !!window.__lim2, CH_LIM2 = !!window.__lim2 /* c1376: 한계 도전 2 — 웨이브 속도 방식 (세팅 · 기록 · 난이도는 한계 도전과 같이 쓴다) */;   /* c1320: 한계 도전 */   // 테스트 맵 기본값 (불도저 · 어려움)
   const chUnlocked = (st, d) => (st === 1 || ['e', 'n', 'h'].some((q) => CH_SV.clr[(st - 1) + q])) && (d === 'e' || CH_SV.clr[st + (d === 'n' ? 'e' : 'n')]);
   // ── c517: 아웃게임 — 가로로 미는 지도 · 깃발 · 스테이지 상세 창 (난이도 탭 · 클리어 조건 · 보스 · 보상 · 서브 미션 · 시작하기) · 성장 · 설정 ──
@@ -8853,7 +8853,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTbCore(c) {                        // c1385: 핵 — 안 움직이는 기계 · 저격수와 같은 공격 (공격력 · 간격 · 넉백) · 사거리 1.8배
     c.core = true; c.robot = c.turret = true; chRobotAny = true; c.noLure = true; c.fixed = true; c.met = true; c.sleep = false; c.evadeR = 0; c.tick = 0;
     c.sight = SIGHT * 1.1 * 1.8; c.sense = c.sight;
-    c.hp = c.maxHp = c.maxHp * CH_TB_COREK * ({ n: 0.7, h: 0.65 }[CH_DIF] || 1); chTbBossBar(c);   /* c1445: 보통 30% · 어려움 35% 깎기 */
+    c.hp = c.maxHp = c.maxHp * CH_TB_COREK * ({ n: 0.7, h: 0.6 /* c1451: 어려움 65 → 60% */ }[CH_DIF] || 1); chTbBossBar(c);   /* c1445: 보통 30% · 어려움 35% 깎기 */
     { const K = 1.35 * 1.3 * 1.1 /* c1404: 1.1배 더 */; c.r = BODY * K; c.halfH = RADIUS * K; c.mesh.scale.setScalar(K); c.mesh.material.color.setHex(0x856843); c.baseCol = 0x856843; chAddGun(c, 0.6, 0.2, 0x1a1d21); chGunShape(c, 'tcan'); }   /* c1403: 핵 = 터렛 몸 1.3배 · 터렛 색 */
     if (c.snRim) { c.mesh.remove(c.snRim); c.snRim = null; }
   }
