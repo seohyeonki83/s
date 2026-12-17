@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1420</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1421</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8838,7 +8838,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     ov.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; try { window.name = b.dataset.a === 'again' ? (CH_TUT ? 'rd-run:t' : CH_TYPEB ? 'rd-tb:' + (CH_TBG ? 'g' : CH_DIF) : 'rd-run:' + CH_STG + ':' + CH_DIF) : chAnimKey;   /* c532: 지도로 → 체크 · 해금 연출 */ } catch (er) {} location.reload(); });
   }
   let chB = null;
-  const CH_TB_COREK = 12;   /* c1385: 핵 체력 = 저격수의 12배 */
+  const CH_TB_COREK = 24; /* c1421: 2배 */   /* c1385: 핵 체력 = 저격수의 12배 */
   function chTbCore(c) {                        // c1385: 핵 — 안 움직이는 기계 · 저격수와 같은 공격 (공격력 · 간격 · 넉백) · 사거리 1.8배
     c.core = true; c.robot = c.turret = true; chRobotAny = true; c.noLure = true; c.fixed = true; c.met = true; c.sleep = false; c.evadeR = 0; c.tick = 0;
     c.sight = SIGHT * 1.1 * 1.8; c.sense = c.sight;
@@ -8873,7 +8873,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chTbAlive = (c) => c.kind === 'citizen' && chExists(c);
   // ── c1387: 보스 수비 · 제작 머신 · 방패 로봇 ──
   const CH_TB_DOM = DOMAIN / 3, CH_TB_DOMF = DOMAIN_FIGHT * 2 / 3;   // 핵의 지배 거리 (약 2.0) · 공격 지배 거리 (약 10.0)
-  const CH_TB_MK_T = 14 /* c1404: 공장마다 14초 (둘이 엇갈려 7초에 하나) */, CH_TB_MK_WORK = 3;   // 제작 머신 — 1대가 10초에 하나 (둘이 5초 엇갈림) · 나오기 전 3초 덜컹거린다
+  const CH_TB_MK_T = 10 /* c1421: 다시 공장마다 10초 (둘이 엇갈려 5초에 하나) */, CH_TB_MK_WORK = 3;   // 제작 머신 — 1대가 10초에 하나 (둘이 5초 엇갈림) · 나오기 전 3초 덜컹거린다
   const CH_TB_MIX = { e: [0, 0.25], n: [0.2, 0.25], h: [0.2, 0.25] };   // [방패 로봇, 군인] · 나머지는 군사 로봇
   const CH_TB_SH_R = 0.5 + (1.58 - 0.5) * 0.3 * 0.5 /* c1398: 몸과 방패 사이 틈 절반 더 */, CH_TB_SH_RS = 3.2, CH_TB_SH_D = 3.4, CH_TB_SH_HPK = 0.7 * 1.5 /* c1398: 방패 로봇 체력 1.5배 */ * 0.9 /* c1416: 10% ↓ */;   /* c1397: 방패 — 몸과의 틈 70% 줄임 (가운데 0.82칸 앞) · 반지름 3.2 큰 원의 호 (전: 몸 둘레 1.58 원) · 몸에서 보면 좌우 60도씩 = 120도 */
   const CH_TB_SH_C = CH_TB_SH_R - CH_TB_SH_RS, CH_TB_SH_ARC = (() => { const b = CH_TB_SH_C * Math.cos(Math.PI / 3), t = b + Math.sqrt(b * b - (CH_TB_SH_C * CH_TB_SH_C - CH_TB_SH_RS * CH_TB_SH_RS)); return Math.asin(Math.min(0.99, 1.5 * 1.3 /* c1398: 방패 폭 1.5배 · 그보다 1.3배 더 */ * t * Math.sin(Math.PI / 3) / CH_TB_SH_RS)); })();   // 큰 원 중심 (몸 뒤쪽) · 큰 원에서 본 반각
@@ -8889,7 +8889,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const out = [], nm = chNoMix; chNoMix = true;
     const HL = CAR_L / 2 + 0.03, GP = CAR_L / 2, BA = 0.5, ex = ['robot', 'robot', 'robot', 'robot', 'sg', 'sg']; for (let i = ex.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ex[i], ex[j]] = [ex[j], ex[i]]; }
     let k = 0;
-    for (const [BZ, fr] of [[cz + 4.8, 1 /* c1417: 뒷줄도 가운데 빼고 둘을 V자로 (2 + 2) */], [cz + 4.8 + 3.4, 1]]) for (const [phi, px, pz] of fr ? [[-BA, cx - (0.3 + HL) * Math.cos(BA), BZ - (0.3 + HL) * Math.sin(BA)], [BA, cx + (0.3 + HL) * Math.cos(BA), BZ - (0.3 + HL) * Math.sin(BA)]] : [[0, cx, BZ], [-BA, cx - HL - (GP + HL) * Math.cos(BA), BZ - (GP + HL) * Math.sin(BA)], [BA, cx + HL + (GP + HL) * Math.cos(BA), BZ - (GP + HL) * Math.sin(BA)]]) {   /* c1404: 앞줄은 가운데를 빼고 남은 둘을 가운데로 붙인다 (V자) */
+    for (const [BZ, fr] of [[cz + 4.8, 0 /* c1421: 한 줄 3개만 */]]) for (const [phi, px, pz] of fr ? [[-BA, cx - (0.3 + HL) * Math.cos(BA), BZ - (0.3 + HL) * Math.sin(BA)], [BA, cx + (0.3 + HL) * Math.cos(BA), BZ - (0.3 + HL) * Math.sin(BA)]] : [[0, cx, BZ], [-BA, cx - HL - (GP + HL) * Math.cos(BA), BZ - (GP + HL) * Math.sin(BA)], [BA, cx + HL + (GP + HL) * Math.cos(BA), BZ - (GP + HL) * Math.sin(BA)]]) {   /* c1404: 앞줄은 가운데를 빼고 남은 둘을 가운데로 붙인다 (V자) */
       const rx = Math.sin(phi), rz = Math.cos(phi), tx = Math.cos(phi), tz = -Math.sin(phi), bx = px, bz = pz, G = { tb: true, x: bx, z: bz, units: [] };
       G.car = chParked(bx, bz, Math.atan2(tz, tx), true);
       for (const type of [Math.random() < 0.5 ? 'soldier' : 'robot'] /* c1411: 바리케이드마다 1명 — 군인 또는 군사 로봇 (반반) */) {
