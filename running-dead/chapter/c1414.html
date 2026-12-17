@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1413</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1414</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9159,9 +9159,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const R = CH_MAP.zones[1]; return [(R[0] + R[2]) / 2 + rand(-6, 6), R[1] + CH_MAP.ring / 2 + rand(-0.8, 0.8)];
   }
   function chTbSquad() {                        // 60점짜리 한 팀 (랜덤 조합) — 나를 쫓아온다
-    const T = CH_LIM_HUM.filter((k) => k !== 'orange' && k !== 'red' /* c1396 */).concat(CH_LIM_MAC.filter((k) => k !== 'drone')), G = chLimMakeG(T, null, CH_TB_SQ_P), [bx, bz] = chTbSquadAt(); chB.sqN++; const Ld = chTbSqLeader(bx, bz);   /* c1397: 방패 로봇 1 (0점) */ teamsSpawned++; chBanner.push('tb');   /* c1396: '진압대 출동' 경고 (특공대와 같은 연출) */ chB.sqLast = { u: G.u.slice(), s: G.s, x: bx, z: bz, zi: chB.zi };
+    const T = CH_LIM_HUM.filter((k) => k !== 'orange' && k !== 'red' /* c1396 */ && k !== 'police' /* c1414: 경찰 빼기 */).concat(CH_LIM_MAC.filter((k) => k !== 'drone' && k !== 'sg' /* c1414: 진압 로봇 빼기 */)), G = chLimMakeG(T, null, CH_TB_SQ_P), [bx, bz] = chTbSquadAt(); chB.sqN++; const Ld = chTbSqLeader(bx, bz);   /* c1397: 방패 로봇 1 (0점) */ teamsSpawned++; chBanner.push('tb');   /* c1396: '진압대 출동' 경고 (특공대와 같은 연출) */ chB.sqLast = { u: G.u.slice(), s: G.s, x: bx, z: bz, zi: chB.zi };
     G.u.forEach((t, i) => { let x = bx + (i - (G.u.length - 1) / 2) * 0.9, z = bz + rand(-0.5, 0.5); if (!freeSpot(x, z, null) || spaceOf(x, z)) { x = bx; z = bz; }
-      const c = addCitizen(x, z, square(x, z), t === 'red' || t === 'orange' ? 'attacker' : t === 'sg' ? 'police' : t); if (t === 'red') chVig(c); else if (t === 'sg') chMakeSg(c);
+      const nm = chNoMix; chNoMix = true; const c = addCitizen(x, z, square(x, z), t === 'red' || t === 'orange' ? 'attacker' : t === 'sg' ? 'police' : t); chNoMix = nm; if (t === 'red') chVig(c); else if (t === 'sg') chMakeSg(c);   /* c1414: 경찰이 진압 로봇으로 섞여 바뀌지 않게 */
       c.met = true; c.sleep = false; c.noMaster = true; c.master = null; c.tbSq = chB.sqN; c.tbT = t; c.slotA = Math.random() * Math.PI * 2; c.slotK = rand(0.2, 0.75); Ld.tbF.push(c); c.tbLd = Ld; });   /* c1397: 방패 로봇 피봇을 따른다 (죽으면 자유 — 나를 쫓는다) */
   }
   const CH_TB_LD_RG = 3 /* c1398: 2 → 3 (1.5배 — 더 멀리서 대치) */, CH_TB_LD_ROPE = 2 /* c1398: 피봇 밧줄 4 → 2 */, CH_TB_LD_SPD = 2.7 * 0.93, CH_TB_LD_FAR = 1.5, CH_TB_LD_FARS = 1.4 /* c1398: 시야 밖 — 방패 로봇만 내 속도 1.4배 (진압대는 1.5배라 딱 붙어 온다) */;   // c1397: 진압대 방패 로봇 — 사거리 = 내 공격 거리 2배 · 밧줄 = 4배 · 속도 = 군인 · 내 시야 밖이면 내 속도 1.5배
