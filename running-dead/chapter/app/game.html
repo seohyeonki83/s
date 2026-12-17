@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1416</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1417</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8889,7 +8889,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const out = [], nm = chNoMix; chNoMix = true;
     const HL = CAR_L / 2 + 0.03, GP = CAR_L / 2, BA = 0.5, ex = ['robot', 'robot', 'robot', 'robot', 'sg', 'sg']; for (let i = ex.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ex[i], ex[j]] = [ex[j], ex[i]]; }
     let k = 0;
-    for (const [BZ, fr] of [[cz + 4.8, 0], [cz + 4.8 + 3.4, 1]]) for (const [phi, px, pz] of fr ? [[-BA, cx - (0.3 + HL) * Math.cos(BA), BZ - (0.3 + HL) * Math.sin(BA)], [BA, cx + (0.3 + HL) * Math.cos(BA), BZ - (0.3 + HL) * Math.sin(BA)]] : [[0, cx, BZ], [-BA, cx - HL - (GP + HL) * Math.cos(BA), BZ - (GP + HL) * Math.sin(BA)], [BA, cx + HL + (GP + HL) * Math.cos(BA), BZ - (GP + HL) * Math.sin(BA)]]) {   /* c1404: 앞줄은 가운데를 빼고 남은 둘을 가운데로 붙인다 (V자) */
+    for (const [BZ, fr] of [[cz + 4.8, 1 /* c1417: 뒷줄도 가운데 빼고 둘을 V자로 (2 + 2) */], [cz + 4.8 + 3.4, 1]]) for (const [phi, px, pz] of fr ? [[-BA, cx - (0.3 + HL) * Math.cos(BA), BZ - (0.3 + HL) * Math.sin(BA)], [BA, cx + (0.3 + HL) * Math.cos(BA), BZ - (0.3 + HL) * Math.sin(BA)]] : [[0, cx, BZ], [-BA, cx - HL - (GP + HL) * Math.cos(BA), BZ - (GP + HL) * Math.sin(BA)], [BA, cx + HL + (GP + HL) * Math.cos(BA), BZ - (GP + HL) * Math.sin(BA)]]) {   /* c1404: 앞줄은 가운데를 빼고 남은 둘을 가운데로 붙인다 (V자) */
       const rx = Math.sin(phi), rz = Math.cos(phi), tx = Math.cos(phi), tz = -Math.sin(phi), bx = px, bz = pz, G = { tb: true, x: bx, z: bz, units: [] };
       G.car = chParked(bx, bz, Math.atan2(tz, tx), true);
       for (const type of [Math.random() < 0.5 ? 'soldier' : 'robot'] /* c1411: 바리케이드마다 1명 — 군인 또는 군사 로봇 (반반) */) {
@@ -9181,7 +9181,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       return { u: u.sort(() => Math.random() - 0.5), s: sc }; }
   }
   function chTbSquad() {                        // 60점짜리 한 팀 (랜덤 조합) — 나를 쫓아온다
-    const T = CH_LIM_HUM.filter((k) => k !== 'orange' && k !== 'red' /* c1396 */ && k !== 'police' /* c1414: 경찰 빼기 */).concat(CH_LIM_MAC.filter((k) => k !== 'drone' && k !== 'sg' /* c1414: 진압 로봇 빼기 */)), G = chTbMakeG(T, CH_TB_SQ_P), [bx, bz] = chTbSquadAt(); chB.sqN++; const Ld = chTbSqLeader(bx, bz);   /* c1397: 방패 로봇 1 (0점) */ teamsSpawned++; chBanner.push('tb');   /* c1396: '진압대 출동' 경고 (특공대와 같은 연출) */ chB.sqLast = { u: G.u.slice(), s: G.s, x: bx, z: bz, zi: chB.zi };
+    const T = CH_LIM_HUM.filter((k) => k !== 'orange' && k !== 'red' /* c1396 */ && k !== 'police' /* c1414: 경찰 빼기 */).concat(CH_LIM_MAC.filter((k) => k !== 'drone' && k !== 'sg' /* c1414: 진압 로봇 빼기 */)), G = Math.random() < 0.5 ? { u: Array(Math.floor(CH_TB_SQ_P / CH_LIM_SC.soldier)).fill('soldier'), s: Math.floor(CH_TB_SQ_P / CH_LIM_SC.soldier) * CH_LIM_SC.soldier } /* c1417: 50% — 군인으로만 채운다 */ : chTbMakeG(T, CH_TB_SQ_P), [bx, bz] = chTbSquadAt(); chB.sqN++; const Ld = chTbSqLeader(bx, bz);   /* c1397: 방패 로봇 1 (0점) */ teamsSpawned++; chBanner.push('tb');   /* c1396: '진압대 출동' 경고 (특공대와 같은 연출) */ chB.sqLast = { u: G.u.slice(), s: G.s, x: bx, z: bz, zi: chB.zi };
     G.u.forEach((t, i) => { let x = bx + (i - (G.u.length - 1) / 2) * 0.9, z = bz + rand(-0.5, 0.5); if (!freeSpot(x, z, null) || spaceOf(x, z)) { x = bx; z = bz; }
       const nm = chNoMix; chNoMix = true; const c = addCitizen(x, z, square(x, z), t === 'red' || t === 'orange' ? 'attacker' : t === 'sg' ? 'police' : t); chNoMix = nm; if (t === 'red') chVig(c); else if (t === 'sg') chMakeSg(c);   /* c1414: 경찰이 진압 로봇으로 섞여 바뀌지 않게 */
       c.met = true; c.sleep = false; c.noMaster = true; c.master = null; c.tbSq = chB.sqN; c.tbT = t; c.slotA = Math.random() * Math.PI * 2; c.slotK = rand(0.2, 0.75); Ld.tbF.push(c); c.tbLd = Ld; });   /* c1397: 방패 로봇 피봇을 따른다 (죽으면 자유 — 나를 쫓는다) */
