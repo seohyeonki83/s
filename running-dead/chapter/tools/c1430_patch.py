@@ -1,0 +1,1 @@
+C1430_R = [('const CH_DISC_N = 5, CH_DISC_P = 5, CH_DISC_O = 3;', 'const CH_DISC_N = CH_TYPEB ? 8 : 5, CH_DISC_P = CH_TYPEB ? 8 : 5, CH_DISC_O = CH_TYPEB ? 6 : 3;   /* c1430: 타입 B 8 · 8 · 6 */'), ('const CH_DISC_PR = [0.8, 0.6, 0.4, 0.2];', 'const CH_DISC_PR = CH_TYPEB ? [0.9, 0.7, 0.5, 0.3] /* c1430: 타입 B 90 → 30 */ : [0.8, 0.6, 0.4, 0.2];')]
