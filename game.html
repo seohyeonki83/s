@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1456</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1457</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -10650,11 +10650,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   let chDispT = -1, chDispStage = 0;
   const CH_TWICE = new Set(['mart', 'hospital', 'bank', 'library']);   // c48: 두 번 출동 — c54: 문이 부서졌을 때 · 그 뒤 안에 있던 사람이 한 명이라도 감염됐을 때
   let chSgDT = 24 /* c1240: 진압 로봇 출동 시계 */, chRbT = 0, chRbOn = false, chRbDec = 0 /* c1247: 이번 판에 넘은 가장 높은 10단위 */, chRb20 = false /* c1201: chRb10 (10마리 출동) 없앰 */, chDieN = 0 /* c1199: 이번 판에 죽은 (부활한) 횟수 */, chRbHM = 0, chRbHS = 0 /* c1431: 타입 B 반 출동 나머지 */;   /* c1169 */
+  const CH_TB_RB = { 2: [1, 0], 3: [2, 1], 4: [2, 3], 5: [2, 3], 6: [3, 4], 7: [5, 5] };   // c1457: 타입 B — 동료 수 10단위를 처음 넘을 때 [군사 로봇, 진압 로봇] (20은 전과 같다 · 30 · 40 · 50은 A와 같다 · 60 · 70 새로)
   function chRoboDisp(dt) {                   /* c1250: 10단위를 처음 넘는 순간 바로 — 20: 군사 1 · 진압 1 / 30: 군사 1 · 진압 1 / 40: 군사 1 · 진압 2 / 50: 군사 2 · 진압 2. 루프 = 군사·진압 중 랜덤 1대 — 30~39 20초 · 40 이상 12초 (넘는 순간 시계 처음부터 · 30 아래면 멈춤) */   // c1169
     const an = chMisAllyN(); if (!isZombie(me)) return;
-    const d = Math.min(5, Math.floor(an / 10));
+    const d = Math.min(7 /* c1457: 60 · 70까지 (A · B 둘 다) */, Math.floor(an / 10));
     if (d > chRbDec) { const p = chRbDec; chRbDec = d;
-      for (let k = Math.max(p + 1, 2); k <= d; k++) { const N = k >= 4 ? [2, 3] : [2, 1];   /* c1267: 20 · 30 = 군사 2 · 진압 1 / 40 · 50 = 군사 2 · 진압 3 */ if (CH_TYPEB) { chRbHM += N[0] / 2; chRbHS += N[1] / 2; const a = Math.floor(chRbHM + 1e-9), b = Math.floor(chRbHS + 1e-9); chRbHM -= a; chRbHS -= b; chRoboOut(a); chRoboOut(b, true); } /* c1431: 타입 B — 마리수 출동 반 (0.5대는 다음으로 넘긴다) */ else { chRoboOut(N[0]); chRoboOut(N[1], true); } }
+      for (let k = Math.max(p + 1, 2); k <= d; k++) { const N = k >= 4 ? [2, 3] : [2, 1];   /* c1267: 20 · 30 = 군사 2 · 진압 1 / 40 · 50 = 군사 2 · 진압 3 */ if (CH_TYPEB) { const T = CH_TB_RB[k]; chRoboOut(T[0]); chRoboOut(T[1], true); } /* c1457: 타입 B — 표대로 (전 c1431: 타입 A의 반 · 0.5대는 다음으로) */ else { const A = k >= 6 ? CH_TB_RB[k] : N; chRoboOut(A[0]); chRoboOut(A[1], true); } }   /* c1457: 타입 A — 20 ~ 50은 그대로 · 60 · 70은 B와 같이 */
       if (d >= 3) { chRbOn = true; chRbT = 22 /* c1268: 루프 22초 */; } }
     if (an < 30 || !chRbOn) return;
     const cd = 22;   /* c1268: 30 이상 루프 모두 22초 */
