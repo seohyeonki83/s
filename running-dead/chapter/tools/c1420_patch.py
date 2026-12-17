@@ -1,0 +1,1 @@
+C1420_R = [('      if (bd > z.r + (t.r || BODY) + (MELEE - 2 * BODY) / 3 || !chSameSp(t.space, z.space))', '      if ((CHAPTER && t.shR ? chTbShD(t, z.foot.x, z.foot.z) /* c1420: 방패 로봇은 방패 판까지 */ : bd) > z.r + (t.r || BODY) + (MELEE - 2 * BODY) / 3 || !chSameSp(t.space, z.space))')]
