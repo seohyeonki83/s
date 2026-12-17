@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1449</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1450</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8814,6 +8814,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (chRunOver) return; chRunOver = true; paused = true; stopInput(); chFirstClr = false;   /* c1079 */
     const R = []; let add = 0;
     if (CH_TUT) { if (win && !CH_SV.tut) { chAnimKey = 'rd-anim:t'; add += 500; R.push(['🎓', '튜토리얼 첫 클리어 · 💎+' + CH_GEM_TUT, 500, true]); CH_SV.gem = (CH_SV.gem || 0) + CH_GEM_TUT;   /* c1037: 보석 30 */   /* c521: 100 → 500 */ } if (win) CH_SV.tut = true; }
+    else if (CH_TYPEB && win && !CH_TBG) {   /* c1450: 타입 B도 타입 A와 같은 보상 (첫 클리어 · 서브 미션) — 기록은 타입 A 스테이지와 따로 ('tb' + 난이도) */
+      const key = 'tb' + CH_DIF;
+      if (!CH_SV.clr[key]) { chFirstClr = true; const g = CH_CLR_G[CH_DIF]; add += g; R.push(['★', '타입 B · ' + CH_DIF_NM[CH_DIF] + ' 첫 클리어 · ✦+' + CH_TP_CLR + ' · 💎+' + CH_GEM_CLR[CH_DIF], g, true]); CH_SV.gem = (CH_SV.gem || 0) + CH_GEM_CLR[CH_DIF]; CH_SV.clr[key] = 1; } else R.push(['★', '타입 B · ' + CH_DIF_NM[CH_DIF] + ' 클리어 (이미 받음)', 0, false]);
+      if (chMisLeft(0) > 0) chMis[0].done = true;
+      { const nd = chMisNeed(key); if (chMis[0].done && nd) { add += CH_SUB_G * nd; R.push([`<span style="display:inline-flex">${CH_DIA(true, 18)}</span>`, '서브 미션 · ✦+' + chTpSub(CH_STG) * nd + ' · 💎+' + CH_GEM_SUB * nd, CH_SUB_G * nd, true]); CH_SV.gem = (CH_SV.gem || 0) + CH_GEM_SUB * nd; CH_SV.sub[key + '0'] = 1; CH_SV.sub[key + '1'] = 1; } else R.push([`<span style="display:inline-flex">${CH_DIA(chMis[0].done, 18)}</span>`, '서브 미션 ' + (chMis[0].done ? '달성 (이미 받음)' : '실패'), 0, false]); }
+      (CH_SV.tbc = CH_SV.tbc || {})[CH_DIF] = 1; }
     else if (CH_TYPEB && win) { R.push(['★', (CH_TBG ? '무적 테스트 ' : '') + CH_DIF_NM[CH_DIF] + ' 클리어 (테스트 맵 · 클리어 보상 없음)', 0, false]); if (chMisLeft(0) > 0) chMis[0].done = true; R.push([`<span style="display:inline-flex">${CH_DIA(chMis[0].done, 18)}</span>`, '서브 미션 ' + (chMis[0].done ? '달성' : '실패'), 0, false]); if (!CH_TBG) (CH_SV.tbc = CH_SV.tbc || {})[CH_DIF] = 1; }   /* c1385: 타입 B 테스트 맵 */
     else if (CH_RUN && win) {
       const key = CH_STG + CH_DIF;
