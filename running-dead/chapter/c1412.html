@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1411</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1412</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5444,7 +5444,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && z.rotten && !z.mut && chRotShot(z, c, dt)) { z.engaging = c; return; }   // c1088: 부패 좀비 — 사거리 안이면 가스를 쏜다
     if (hydraMe(z, c, dt)) { z.engaging = c; return; }
     z.engaging = c;                           // 수비형은 이걸 보고 '누가 나를 노리나'를 안다
-    const d = Math.hypot(c.foot.x - z.foot.x, c.foot.z - z.foot.z);
+    const d = CHAPTER && c.shR ? chTbShD(c, z.foot.x, z.foot.z) /* c1412: 방패 판까지 */ : Math.hypot(c.foot.x - z.foot.x, c.foot.z - z.foot.z);
     if (d > ATTACK_HOLD) z.attacking = false; // 상대가 1.5칸 밖 = 공격 중 아님 (다가가는 중)
     if (d > MELEE + (c.kind === 'safe' ? c.r : CHAPTER && c.kind === 'citizen' ? Math.max(0, (c.r || 0) - BODY * CH_UK) /* c967: 맞는 쪽 콜라이더가 보통 몸보다 큰 만큼 더 닿는다 (터렛 · 저격수 · 로봇) */ : 0) || (!chSameSp(c.space, z.space) && !(c.kind === 'safe' && chSafeReach(z, c)))) { steer(z.vel, toward(z, c.foot.x, c.foot.z, z.speed), ACCEL * dt); return; }   /* c54: 방을 꽉 채운 금고는 문간에서 때린다 */   // v296: 다른 공간이면 문으로 들어가서 때린다   // 큰 금고는 겉면까지 닿으면 때린다 (v196)
     if (CHAPTER && c.kind === 'citizen' && chWallCut(z.foot.x, z.foot.z, c.foot.x, c.foot.z)) { steer(z.vel, toward(z, c.foot.x, c.foot.z, z.speed), ACCEL * dt); return; }   // c86: 바리케이트 너머 사람은 못 친다 — 계속 밀어붙이면서 (가면서 치기로) 바리케이트를 친다
@@ -7546,7 +7546,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     carCollide();                             // 경찰차에 겹친 몸은 밀어낸다
     if (CHAPTER) { chSlabCollide(); chOutCars(); }   // c70: 건물 안 네모 사물 · c85: 밀린 길거리 사물은 차 밖으로
     for (const b of bodies) if (!b.fixed && !b.sleep && !(b.out && b.foot.x === b.px && b.foot.z === b.pz)) wallCollide(b);   // 벽은 마지막에 — 서로 밀다가 벽을 넘지 않게 (c85: 이번 걸음에 안 밀린 길거리 사물은 건너뛴다)
-    if (CHAPTER && chB) chTbShWall();   /* c1399: 방패까지 한 몸 — 방패가 벽에 닿으면 몸째 밀린다 */
+    if (CHAPTER && chB) { chTbShCol(); chTbShWall(); }   /* c1412: 방패 판 콜라이더 */   /* c1399: 방패까지 한 몸 — 방패가 벽에 닿으면 몸째 밀린다 */
     if (CHAPTER) for (const b of bodies) if (!b.fixed && !b.sleep && !(b.out && b.foot.x === b.px && b.foot.z === b.pz)) riverCollide(b);
     if (CH_LIM && chLim && me) chLimMove();   /* c1331: 끝없는 맵 */
     if (CHAPTER && chRobotAny) chPinTurrets();   /* c660 · c661: 터렛 붙박이 */   // c3: 강
@@ -8959,13 +8959,32 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     M2.add(chTbFlat(new THREE.RingGeometry(R - 0.03, R + 0.03, 24, 1, -A + 0.02, A * 2 - 0.04), 0xd8ecfb, 3.02));
     for (const a of [-A * 0.85, -A * 0.43, 0, A * 0.43, A * 0.85]) { const r = chTbFlat(new THREE.CircleGeometry(0.055, 8), 0x24323f, 3.03); r.position.set(Math.cos(a) * R, Math.sin(a) * R, 0); M2.add(r); }
     M.position.z = 0.02; M.scale.setScalar(1 / (c.mesh.scale.x || 1)); (c.aimGun || c.mesh).add(M); c.shM = M;   /* c1398: 몸에 붙은 한 덩어리 */
-    c.shParts = [-0.86, -0.57, -0.29, 0, 0.29, 0.57, 0.86].map((k) => k * CH_TB_SH_ARC /* c1398: 넓어진 방패 — 판정 일곱 점 */).map((off) => {   /* c1397: 큰 원의 호 위 세 점 */ const p = addCitizen(x, z, square(x, z), 'soldier');
-      p.shP = c; p.shOff = off; p.robot = true; chRobotAny = true; p.noLure = true; p.fixed = true; p.met = true; p.sleep = false; p.noMaster = true; p.master = null;
-      if (p.aimGun) { p.mesh.remove(p.aimGun); p.aimGun = null; } p.mesh.geometry = chREmpty; p.r = 0.5; p.hp = p.maxHp = c.maxHp; if (p.hpBar) p.hpDisp = p.hp; return p; });
+    c.shParts = [];   /* c1412: 방패 조각 7개 없앰 — 방패는 휜 판 콜라이더 하나 (chTbShCol) · 맞는 건 몸 하나뿐 */
     chB.sh.push(c); chTbShPlace(c); return c;
   }
   function chTbShPlace(c) {                     // 방패 조각 · 그림을 몸 앞에 맞춘다
     for (const p of c.shParts) { if (p.kind !== 'citizen') continue; const q = chTbShPt(c, p.shOff); p.foot.x = p.px = q[0]; p.foot.z = p.pz = q[1]; p.vel.set(0, 0); p.knockT = 0; p.space = c.space; }
+  }
+  const CH_TB_SH_TH = 0.45;                      // c1412: 방패 판 두께의 반 (예전 조각 반지름 0.5쯤)
+  function chTbShQ(c, x, z) {                   // c1412: 방패 판 위에서 (x, z)에 가장 가까운 점 · 거리
+    const ox = c.foot.x + Math.cos(c.shA) * CH_TB_SH_C, oz = c.foot.z + Math.sin(c.shA) * CH_TB_SH_C;
+    let da = Math.atan2(z - oz, x - ox) - c.shA; da = Math.atan2(Math.sin(da), Math.cos(da));
+    const qa = c.shA + Math.max(-CH_TB_SH_ARC, Math.min(CH_TB_SH_ARC, da)), qx = ox + Math.cos(qa) * CH_TB_SH_RS, qz = oz + Math.sin(qa) * CH_TB_SH_RS;
+    return [qx, qz, Math.hypot(x - qx, z - qz), ox, oz];
+  }
+  function chTbShD(c, x, z) {                   // c1412: 방패 로봇까지 '몸 중심 거리'로 친 값 — 방패 판 겉면이 몸 겉면과 같다 (근접 공격 거리 판정용)
+    const d = Math.hypot(c.foot.x - x, c.foot.z - z); if (!(c.hp > 0) || !c.shM) return d;
+    const q = chTbShQ(c, x, z); return Math.min(d, Math.max(0, q[2] - CH_TB_SH_TH) + (c.r || BODY));
+  }
+  function chTbShCol() {                        // c1412: 방패 판 콜라이더 — 나 · 동료 · 적 누구든 판에 닿으면 판 밖으로 밀어낸다 (안 움직이는 것에 닿으면 방패 로봇이 밀린다)
+    for (const c of chB.sh) { if (c.kind !== 'citizen' || !(c.hp > 0) || !c.shM) continue; const E = CH_TB_SH_EXT + CH_TB_SH_TH + 1.5;
+      for (const b of bodies) { if (b === c || b.core || b.dead || b.state === 'held' || !(isZombie(b) || b.kind === 'citizen') || b.space !== c.space) continue;
+        if (Math.abs(b.foot.x - c.foot.x) > E || Math.abs(b.foot.z - c.foot.z) > E) continue;
+        const q = chTbShQ(c, b.foot.x, b.foot.z), m = (b.r || BODY) + CH_TB_SH_TH; if (q[2] >= m) continue;
+        let nx, nz; if (q[2] > 1e-4) { nx = (b.foot.x - q[0]) / q[2]; nz = (b.foot.z - q[1]) / q[2]; } else { const rx = q[0] - q[3], rz = q[1] - q[4], rl = Math.hypot(rx, rz) || 1; nx = rx / rl; nz = rz / rl; }
+        const push = m - q[2];
+        if (b.fixed || b.turret || b.tbFac) { c.foot.x -= nx * push; c.foot.z -= nz * push; continue; }
+        b.foot.x += nx * push; b.foot.z += nz * push; if (b.vel) { const vn = b.vel.x * nx + b.vel.y * nz; if (vn < 0) { b.vel.x -= vn * nx; b.vel.y -= vn * nz; } } } }
   }
   function chTbHorde() {                        // 내 좀비가 가장 많이 몰린 곳 (0.4초마다 다시 센다)
     const G = new Map(); let best = null;
@@ -8985,7 +9004,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     let da = Math.atan2(dz, dx) - c.shA; da = Math.atan2(Math.sin(da), Math.cos(da)); c.shA += Math.max(-2.2 * dt, Math.min(2.2 * dt, da));
     const ex = tx - c.foot.x, ez = tz - c.foot.z, e = Math.hypot(ex, ez);
     if (e < 0.12) { steer(c.vel, wantV.set(0, 0), ACCEL * dt); return; }
-    let F = 0; for (const z of zombies) { if ((z.foot.x - c.foot.x) * ex + (z.foot.z - c.foot.z) * ez <= 0) continue; for (const p of c.shParts) if (Math.hypot(z.foot.x - p.foot.x, z.foot.z - p.foot.z) < p.r + (z.r || BODY) + 0.12) { F += z.force || 1; break; } }   // 방패를 밀고 있는 좀비들 — 미는 힘(덩치 8)만큼만 밀고 나간다
+    let F = 0; for (const z of zombies) { if ((z.foot.x - c.foot.x) * ex + (z.foot.z - c.foot.z) * ez <= 0) continue; if (chTbShQ(c, z.foot.x, z.foot.z)[2] < CH_TB_SH_TH + (z.r || BODY) + 0.12) F += z.force || 1; }   /* c1412: 방패 판 */   // 방패를 밀고 있는 좀비들 — 미는 힘(덩치 8)만큼만 밀고 나간다
     const sp = (me && me.speed ? me.speed : MY_SPEED) / 5 * Math.min(1, e * 3) * (c.force / (c.force + F));
     steer(c.vel, wantV.set(ex / e * sp, ez / e * sp), ACCEL * dt);
   }
@@ -9024,7 +9043,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chTbMkTick(dt); chTbShSync(); chTbSkTick(dt);
   }
   // ── c1388: 핵 게이지 · 기술 (10단계 세기) ──
-  const CH_TB_SK_T = 20, CH_TB_SK = ['taser', 'meat', 'wave'];   /* c1407: 회복가스 뺌 */
+  const CH_TB_SK_T = 15 /* c1412: 20 → 15초 */, CH_TB_SK = ['taser', 'meat', 'wave'];   /* c1407: 회복가스 뺌 */
   const CH_TB_TZ_N = 6, CH_TB_TZ_T = 2;   // 테이저건 10단계 — 6명 · 2초
   const CH_TB_MEAT_T = 6;   // 고기 = 현금 10단계 — 유혹 6초 · 알아채는 거리 = 내 인지거리의 150%
   const CH_TB_HEAL = 0.02;   // 회복가스 — 초당 최대 체력의 2%
@@ -9171,7 +9190,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (isZombie(me)) { let da = Math.atan2(dz, dx) - c.shA; da = Math.atan2(Math.sin(da), Math.cos(da)); c.shA += Math.max(-3.5 * dt, Math.min(3.5 * dt, da)); }
     if (!isZombie(me) || d <= R * CH_TB_LD_RG) steer(c.vel, wantV.set(0, 0), ACCEL * dt);
     else {
-      let F = 0; for (const z of zombies) { if ((z.foot.x - c.foot.x) * dx + (z.foot.z - c.foot.z) * dz <= 0) continue; for (const p of c.shParts) if (p.kind === 'citizen' && Math.hypot(z.foot.x - p.foot.x, z.foot.z - p.foot.z) < p.r + (z.r || BODY) + 0.12) { F += z.force || 1; break; } }   // 방패를 미는 좀비들
+      let F = 0; for (const z of zombies) { if ((z.foot.x - c.foot.x) * dx + (z.foot.z - c.foot.z) * dz <= 0) continue; if (chTbShQ(c, z.foot.x, z.foot.z)[2] < CH_TB_SH_TH + (z.r || BODY) + 0.12) F += z.force || 1; }   /* c1412: 방패 판 */   // 방패를 미는 좀비들
       chTbVia(c, T.foot.x, T.foot.z, (chTbFar(c) ? me.speed * CH_TB_LD_FARS : CH_TB_LD_SPD * 0.7 /* c1398: 시야 안 — 군인 속도의 70% */) * (c.force / (c.force + F)));
       steer(c.vel, wantV, ACCEL * dt);
     }
@@ -12502,9 +12521,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chAdjBuf = [];
   function chMeAdj(z) {                        // c810: 내 공격 거리 안의 사람 — 체력이 남은 사람 먼저, 없으면 쓰러진 사람 (물리는 중인 사람 · 바리케이트 너머 · 다른 공간은 빼고)
     let best = null, bd = Infinity, dn = null, dd = Infinity;
-    for (const c of nearIn(cCells, z.foot.x, z.foot.z, MELEE + 1.2, chAdjBuf)) {
+    for (const c of nearIn(cCells, z.foot.x, z.foot.z, MELEE + 3.2 /* c1412: 방패 로봇은 몸이 판 뒤에 있다 */, chAdjBuf)) {
       if (c.kind !== 'citizen' || c.dead || (c.marked && !(c.hp > 0)) /* c1059: 찜당했어도 체력이 남아 나를 때리는 적은 친다 */ || !chSameSp(c.space, z.space) || (!(c.hp > 0) && !chDown(c))) continue;
-      const d = Math.hypot(c.foot.x - z.foot.x, c.foot.z - z.foot.z);
+      const d = CHAPTER && c.shR ? chTbShD(c, z.foot.x, z.foot.z) : Math.hypot(c.foot.x - z.foot.x, c.foot.z - z.foot.z);   /* c1412 */
       if (d > MELEE + Math.max(0, (z.r || BODY) - BODY) + Math.max(0, (c.r || BODY) - BODY) || chWallCut(z.foot.x, z.foot.z, c.foot.x, c.foot.z)) continue;
       if (c.hp > 0) { if (d < bd) { bd = d; best = c; } } else if (d < dd) { dd = d; dn = c; }
     }
@@ -12512,9 +12531,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chAdjFoe(z) {                        // 근접 거리 안에서 가장 가까운, 아직 체력이 남은 사람 (같은 공간). 3명 제한과 상관없이
     let best = null, bd = Infinity;
-    for (const c of nearIn(cCells, z.foot.x, z.foot.z, MELEE + 1.2, chAdjBuf)) {
+    for (const c of nearIn(cCells, z.foot.x, z.foot.z, MELEE + 3.2 /* c1412: 방패 로봇은 몸이 판 뒤에 있다 */, chAdjBuf)) {
       if (c.kind !== 'citizen' || !(c.hp > 0) || !chSameSp(c.space, z.space) || c.marked) continue;
-      const d = Math.hypot(c.foot.x - z.foot.x, c.foot.z - z.foot.z);
+      const d = CHAPTER && c.shR ? chTbShD(c, z.foot.x, z.foot.z) : Math.hypot(c.foot.x - z.foot.x, c.foot.z - z.foot.z);   /* c1412 */
       if (d <= MELEE + Math.max(0, (z.r || BODY) - BODY) + Math.max(0, (c.r || BODY) - BODY) && d < bd && !chWallCut(z.foot.x, z.foot.z, c.foot.x, c.foot.z)) { bd = d; best = c; }   // 바리케이트 너머는 빼고 (c205: 거리 먼저)
     }
     return best;
