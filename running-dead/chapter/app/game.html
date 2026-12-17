@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1414</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1415</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9174,8 +9174,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (X) return chBarXZ(X, -(CH_BAR_ROW0 - 1.6 - rand(0, 1.2)), rand(-(CH_BAR_HALF - 1.2), CH_BAR_HALF - 1.2));
     const R = CH_MAP.zones[1]; return [(R[0] + R[2]) / 2 + rand(-6, 6), R[1] + CH_MAP.ring / 2 + rand(-0.8, 0.8)];
   }
+  function chTbMakeG(T, P) {                    // c1415: 진압대 한 팀 — 한계 도전 그룹과 같지만 1종류만으로도 짤 수 있다 (1 ~ 3종) · 점수 상한을 넘지 않는 한 채운다
+    for (let t = 0; ; t++) { const n = 1 + Math.floor(Math.random() * 3), sh = T.slice(); for (let i = sh.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sh[i], sh[j]] = [sh[j], sh[i]]; } const ts = sh.slice(0, n);   /* 고르게 섞기 */
+      let sc = ts.reduce((a, k) => a + CH_LIM_SC[k], 0); if (sc > P && t < 500) continue;
+      const u = ts.slice(); for (;;) { const ok = ts.filter((k) => sc + CH_LIM_SC[k] <= P); if (!ok.length) break; const k = ok[Math.floor(Math.random() * ok.length)]; u.push(k); sc += CH_LIM_SC[k]; }
+      return { u: u.sort(() => Math.random() - 0.5), s: sc }; }
+  }
   function chTbSquad() {                        // 60점짜리 한 팀 (랜덤 조합) — 나를 쫓아온다
-    const T = CH_LIM_HUM.filter((k) => k !== 'orange' && k !== 'red' /* c1396 */ && k !== 'police' /* c1414: 경찰 빼기 */).concat(CH_LIM_MAC.filter((k) => k !== 'drone' && k !== 'sg' /* c1414: 진압 로봇 빼기 */)), G = chLimMakeG(T, null, CH_TB_SQ_P), [bx, bz] = chTbSquadAt(); chB.sqN++; const Ld = chTbSqLeader(bx, bz);   /* c1397: 방패 로봇 1 (0점) */ teamsSpawned++; chBanner.push('tb');   /* c1396: '진압대 출동' 경고 (특공대와 같은 연출) */ chB.sqLast = { u: G.u.slice(), s: G.s, x: bx, z: bz, zi: chB.zi };
+    const T = CH_LIM_HUM.filter((k) => k !== 'orange' && k !== 'red' /* c1396 */ && k !== 'police' /* c1414: 경찰 빼기 */).concat(CH_LIM_MAC.filter((k) => k !== 'drone' && k !== 'sg' /* c1414: 진압 로봇 빼기 */)), G = chTbMakeG(T, CH_TB_SQ_P), [bx, bz] = chTbSquadAt(); chB.sqN++; const Ld = chTbSqLeader(bx, bz);   /* c1397: 방패 로봇 1 (0점) */ teamsSpawned++; chBanner.push('tb');   /* c1396: '진압대 출동' 경고 (특공대와 같은 연출) */ chB.sqLast = { u: G.u.slice(), s: G.s, x: bx, z: bz, zi: chB.zi };
     G.u.forEach((t, i) => { let x = bx + (i - (G.u.length - 1) / 2) * 0.9, z = bz + rand(-0.5, 0.5); if (!freeSpot(x, z, null) || spaceOf(x, z)) { x = bx; z = bz; }
       const nm = chNoMix; chNoMix = true; const c = addCitizen(x, z, square(x, z), t === 'red' || t === 'orange' ? 'attacker' : t === 'sg' ? 'police' : t); chNoMix = nm; if (t === 'red') chVig(c); else if (t === 'sg') chMakeSg(c);   /* c1414: 경찰이 진압 로봇으로 섞여 바뀌지 않게 */
       c.met = true; c.sleep = false; c.noMaster = true; c.master = null; c.tbSq = chB.sqN; c.tbT = t; c.slotA = Math.random() * Math.PI * 2; c.slotK = rand(0.2, 0.75); Ld.tbF.push(c); c.tbLd = Ld; });   /* c1397: 방패 로봇 피봇을 따른다 (죽으면 자유 — 나를 쫓는다) */
