@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1426</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1427</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9086,15 +9086,16 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTbTaser(c) {                       // 테이저건 10단계 — 내 인지거리 안의 나 · 동료 6명 (가까운 순) 2초 감전
     const R = chTbSense(), L = [];
     for (const z of zombies) { if (z === me || z.mad || !(z.hp > 0) || z.tbStun > 0) continue; const d = Math.hypot(z.foot.x - c.foot.x, z.foot.z - c.foot.z); if (d <= R) L.push([d, z]); }
-    if (me && isZombie(me) && me.hp > 0 && !(me.tbStun > 0) && !CH_TBG && Math.hypot(me.foot.x - c.foot.x, me.foot.z - c.foot.z) <= R) { me.tbStun = CH_TB_TZ_T; me.tbStunFx = 0; me.vel.set(0, 0); if (me.mode === 'pounce') stopPounce(me); zaps.push({ to: me, t: 0.45, from: { x: c.foot.x, z: c.foot.z } }); chSparks(me.foot.x, me.foot.z, 8, 0.7, 0.7); c.tzMe = 1; } else c.tzMe = 0;   /* c1423: 나도 10마리 안에 센다 */   /* c1422: 나도 감전 (피해 없음 · 2초 · 동료 6명과 별도) — 전엔 나는 목록에 없어서 안 걸렸다 */
+    if (me && isZombie(me) && me.hp > 0 && !(me.tbStun > 0) && !CH_TBG && Math.hypot(me.foot.x - c.foot.x, me.foot.z - c.foot.z) <= R) { me.tbStun = CH_TB_TZ_T; me.tbEnd = clock + CH_TB_TZ_T; me.tbStunFx = 0; me.vel.set(0, 0); if (me.mode === 'pounce') stopPounce(me); zaps.push({ to: me, t: 0.45, from: { x: c.foot.x, z: c.foot.z } }); chSparks(me.foot.x, me.foot.z, 8, 0.7, 0.7); c.tzMe = 1; } else c.tzMe = 0;   /* c1423: 나도 10마리 안에 센다 */   /* c1422: 나도 감전 (피해 없음 · 2초 · 동료 6명과 별도) — 전엔 나는 목록에 없어서 안 걸렸다 */
     L.sort((a, b) => a[0] - b[0]);
-    for (const [, z] of L.slice(0, CH_TB_TZ_N - c.tzMe)) { z.tbStun = CH_TB_TZ_T; z.tbStunFx = 0; z.vel.set(0, 0); if (z.mode === 'pounce') stopPounce(z); zaps.push({ to: z, t: 0.45, from: { x: c.foot.x, z: c.foot.z } }); chSparks(z.foot.x, z.foot.z, 8, 0.7, 0.7); }
+    for (const [, z] of L.slice(0, CH_TB_TZ_N - c.tzMe)) { z.tbStun = CH_TB_TZ_T; z.tbEnd = clock + CH_TB_TZ_T; z.tbStunFx = 0; z.vel.set(0, 0); if (z.mode === 'pounce') stopPounce(z); zaps.push({ to: z, t: 0.45, from: { x: c.foot.x, z: c.foot.z } }); chSparks(z.foot.x, z.foot.z, 8, 0.7, 0.7); }
     if (!L.length) chSparks(c.foot.x, c.foot.z, 10, 1.0, 1);
     chB.tzN = Math.min(L.length, CH_TB_TZ_N - c.tzMe) + c.tzMe;
   }
   function chTbStunStep(z, dt) {                // 감전된 좀비 — 꼼짝 못 한다 (공격 쿨타임도 멈춘다)
-    z.tbStun -= dt; z.vel.set(0, 0); z.pick = null;
-    if ((z.tbStunFx -= dt) <= 0) { z.tbStunFx = 0.3; const f = puff(z.foot.x + rand(-0.25, 0.25), 0.7 + rand(-0.2, 0.3), z.foot.z + rand(-0.25, 0.25), 0xfff07a, 0.25, 0.9, 0.18, 0, 0, 0, 1); f.s.material.map = flashTex; f.peak = true; }
+    z.tbStun = z.tbEnd !== undefined ? z.tbEnd - clock /* c1427: 넉백 중에도 시계는 흐른다 — 5초 고정 */ : z.tbStun - dt; z.vel.set(0, 0); z.pick = null;
+    if (z.tbCol0 === undefined) z.tbCol0 = z.mesh.material.color.getHex();   /* c1427: 감전 연출 = 적이 감전됐을 때와 같다 (몸이 하늘색으로 깜빡) — 노란 불꽃 대신 */
+    if (z.tbStun > 0) z.mesh.material.color.setHex(Math.floor(clock * 14) % 2 ? 0xc8f0ff : z.tbCol0); else { z.mesh.material.color.setHex(z.tbCol0); z.tbCol0 = undefined; }
   }
   function chTbMeat(c) {                        // 고기 던지기 = 현금 10단계 — 남쪽 90도 부채꼴 · 내 인지거리의 2/3 ~ 1배 자리에 뼈 달린 썩은 고기 하나. 동료만 홀린다 (나는 안 홀린다)
     if (!chTbMeatTex) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
@@ -10618,8 +10619,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chRbT = cd; const m = an >= 50 ? 2 : 1; chRoboOut(m); chRoboOut(m, true);   /* c1267: 30~39 20초 1+1 · 40~49 12초 1+1 · 50 이상 12초 2+2 */
   }
   function chRoboOut(n, sg = false) {   /* c1240: sg = 진압 로봇 */                   // c1181: 군사 로봇 n대 출동 (경찰 출동과 같은 방식)
-    const site = lastIncident ? lastIncident.clone() : new THREE.Vector2(me.foot.x, me.foot.z), q = chEdgeSpot(chZoneAt(me.foot.x, me.foot.z));
-    for (let i = 0; i < n; i++) { const nm = chNoMix; chNoMix = true; const c = addCitizen(q.x + (i - (n - 1) / 2) * 0.9, q.z, null, sg ? 'police' : 'soldier'); chNoMix = nm; if (sg) chMakeSg(c); else chMakeRobot(c);
+    const site = CH_TYPEB ? new THREE.Vector2(me.foot.x, me.foot.z) /* c1427: 타입 B — 나에게로 */ : lastIncident ? lastIncident.clone() : new THREE.Vector2(me.foot.x, me.foot.z), q = CH_TYPEB && chB ? (([x, z]) => ({ x, z }))(chTbSquadAt()) /* c1427: 타입 B — 진압대처럼 내 단락 북쪽 끝에서 */ : chEdgeSpot(chZoneAt(me.foot.x, me.foot.z));
+    for (let i = 0; i < n; i++) { const nm = chNoMix; chNoMix = true; let x = q.x + (i - (n - 1) / 2) * 0.9, z = q.z; if (CH_TYPEB && (!freeSpot(x, z, null) || spaceOf(x, z))) { x = q.x; z = q.z; }   /* c1427: 진압대처럼 */ const c = addCitizen(x, z, null, sg ? 'police' : 'soldier'); chNoMix = nm; if (sg) chMakeSg(c); else chMakeRobot(c);
     c.calls.push(site.clone()); c.met = true; c.disp = true; }
   }
   function chDispCop(c) { }   /* c895: c893 되돌림 — 사건 경찰은 보통 경찰과 같다 (420 · 18 · 거리는 샷건 경찰로 옮김) */
@@ -10756,7 +10757,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chCopTick();   // c189
     if (CH_TYPEB && chB && chB.hold) return;   /* c1386: 타입 B — 보스 공간 안에선 경찰 · 로봇 출동 시계 정지 */
     if (CH_RUN && chSf.bossOut && !chBossAlive()) return;   // c650: 보스가 죽은 뒤로는 출동 없음
-    if (CH_RUN && !CH_TYPEB) chRoboDisp(dt);   /* c1423: 타입 B — 좀비 20 · 30 · 40마리 로봇 출동 없음 (경찰 출동은 그대로) */   /* c1195: 쉬움도 · c1169 */
+    if (CH_RUN && !(CH_TYPEB && chB && chB.mop)) chRoboDisp(dt);   /* c1427: 타입 B도 다시 (진압대처럼 북쪽에서 · 잔당 처리 중엔 없음) */   /* c1423: 타입 B — 좀비 20 · 30 · 40마리 로봇 출동 없음 (경찰 출동은 그대로) */   /* c1195: 쉬움도 · c1169 */
     for (const z of zombies) {                // ① 랜드마크 사수 — c247: 좀비가 그 건물(방 포함) 안에 들어오는 순간 한 번
       const S = z.space; if (!S) continue;
       const B = S.parent || S;
