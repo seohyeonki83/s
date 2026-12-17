@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1438</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1439</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -721,7 +721,7 @@
     { k: 'gear', ic: '🎒', nm: '시작 장비', step: true, fx: (L) => (Math.floor(L / 2) ? '장비 1개' : '없음') },   /* c1089 */
   ];
   const CH_DIF_NM = { e: '쉬움', n: '보통', h: '어려움' };
-  let CH_TB = !!window.__tb, CH_TBG = !!window.__tbg;   /* c1402: 타입 B 무적 테스트 (쉬움 · 나는 아무것도 안 받는다 · 시간 제한 없음) */ const CH_TB_LIM = { e: 250, n: 340, h: 440 } /* c1426: 30초씩 더 */ /* c1397: 30초씩 더 */, CH_TB_SUBT = { e: 220, n: 310, h: 410 } /* c1426: 서브 미션 = 그전 제한 시간 */, CH_TB_CORES = { e: 1, n: 3, h: 4 } /* c1437: 보통 2 → 3 · 어려움 3 → 4 */;   /* c1385: 타입 B — 제한 시간 = A형 보스 시간 + 30초 · 서브 미션 70% · 핵 수 */
+  let CH_TB = !!window.__tb, CH_TBG = !!window.__tbg;   /* c1402: 타입 B 무적 테스트 (쉬움 · 나는 아무것도 안 받는다 · 시간 제한 없음) */ const CH_TB_LIM = { e: 250, n: 280, h: 380 } /* c1439: 보통 · 어려움 1분씩 줄임 */ /* c1426: 30초씩 더 */ /* c1397: 30초씩 더 */, CH_TB_SUBT = { e: 250 * 0.85, n: 280 * 0.85, h: 380 * 0.85 } /* c1439: 서브 미션 = 제한 시간의 85% (212.5 · 238 · 323) */ /* c1426: 서브 미션 = 그전 제한 시간 */, CH_TB_CORES = { e: 1, n: 3, h: 4 } /* c1437: 보통 2 → 3 · 어려움 3 → 4 */;   /* c1385: 타입 B — 제한 시간 = A형 보스 시간 + 30초 · 서브 미션 70% · 핵 수 */
   let CH_STG = +window.__stg || 2, CH_DIF = window.__dif || 'h', CH_LIM = !!window.__lim || !!window.__lim2, CH_LIM2 = !!window.__lim2 /* c1376: 한계 도전 2 — 웨이브 속도 방식 (세팅 · 기록 · 난이도는 한계 도전과 같이 쓴다) */;   /* c1320: 한계 도전 */   // 테스트 맵 기본값 (불도저 · 어려움)
   const chUnlocked = (st, d) => (st === 1 || ['e', 'n', 'h'].some((q) => CH_SV.clr[(st - 1) + q])) && (d === 'e' || CH_SV.clr[st + (d === 'n' ? 'e' : 'n')]);
   // ── c517: 아웃게임 — 가로로 미는 지도 · 깃발 · 스테이지 상세 창 (난이도 탭 · 클리어 조건 · 보스 · 보상 · 서브 미션 · 시작하기) · 성장 · 설정 ──
@@ -9108,7 +9108,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       g.fillStyle = '#5f7a2c'; g.beginPath(); g.ellipse(38, 88, 20, 14, -0.4, 0, 6.3); g.fill(); g.fillStyle = '#8fae3a'; for (const [px, py, pr] of [[30, 84, 5], [48, 94, 4], [60, 66, 5], [40, 64, 3]]) { g.beginPath(); g.arc(px, py, pr, 0, 6.3); g.fill(); }
       g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.ellipse(62, 60, 12, 6, -0.6, 0, 6.3); g.fill();
       chTbMeatTex = new THREE.CanvasTexture(cv); chTbMeatTex.colorSpace = THREE.SRGBColorSpace; }
-    const S = chTbSense(), a = Math.PI / 2 + rand(-Math.PI / 4, Math.PI / 4), r = S * rand(2 / 3, 1), x = c.foot.x + Math.cos(a) * r, z = c.foot.z + Math.sin(a) * r;
+    const S = chTbSense(), B = chB.base, Bm = 0.8, inB = (x, z) => x >= B.x0 + Bm && x <= B.x1 - Bm && z >= B.z0 + Bm && z <= B.z1 - Bm; let x = c.foot.x, z = c.foot.z;   /* c1439: 보스 공간 밖(맵 밖)으로 안 나가게 — 안에 들어올 때까지 다시 뽑고, 그래도 밖이면 안쪽으로 */
+    for (let t = 0; t < 20; t++) { const a = Math.PI / 2 + rand(-Math.PI / 4, Math.PI / 4), r = S * rand(2 / 3, 1); x = c.foot.x + Math.cos(a) * r; z = c.foot.z + Math.sin(a) * r; if (inB(x, z)) break; }
+    x = Math.max(B.x0 + Bm, Math.min(B.x1 - Bm, x)); z = Math.max(B.z0 + Bm, Math.min(B.z1 - Bm, z));
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: chTbMeatTex, transparent: true, depthTest: false, depthWrite: false })); s.renderOrder = UI - 1; s.scale.set(1.9 * 1.3, 1.9 * 1.3, 1) /* c1404: 고기 1.3배 */; s.position.set(c.foot.x, 1.2, c.foot.z); scene.add(s);
     const zone = chTbFlat(new THREE.RingGeometry(0.985, 1, 64).rotateX(-Math.PI / 2), 0x9bd34a, -0.44, 0.55), R = S * 1.5; zone.scale.setScalar(R); zone.visible = false;   /* c1404: 범위 선 안 보임 */ zone.position.set(x, 0.04, z); scene.add(zone);
     const M = { x, z, x0: c.foot.x, z0: c.foot.z, s, zone, R, t: CH_TB_MEAT_T, fly: 0, T: 0.7, fx: 0, n: 0 };
