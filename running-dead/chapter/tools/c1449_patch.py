@@ -1,0 +1,1 @@
+C1449_R = [('(crowd.get(b) || 0) < CROWD_MAX)) { bd = d; best = b; }', '(crowd.get(b) || 0) < CROWD_MAX || (CHAPTER && (b.core || b.tbFac)) /* c1449: 핵 · 공장은 보스 차량처럼 붙는 수 제한 없음 */)) { bd = d; best = b; }')]
