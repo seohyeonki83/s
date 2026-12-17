@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1432</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1433</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2785,6 +2785,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chRobotDie(c) {                     // c436: 로봇 — 차처럼 터지고 사라진다 (경험치 1)
     if (CHAPTER && c.shP) { chTbShPartDie(c); return; } if (CHAPTER && c.shR) chTbShDie(c); if (CHAPTER && c.tbFac) chTbFacDie(c);   /* c1403 */
+    if (CHAPTER && CH_TYPEB && c.sg && !c.tbFac && !c.mad && !c.sgDrop) { const ok = (k) => ITEM[k] && !chFull(k), W = CH_WPN5.filter(ok), G = CH_ITEMS.filter((k) => !CH_WPN5.includes(k) && ok(k)), P = Math.random() < 0.5 ? (W.length ? W : G) : (G.length ? G : W); if (P.length) { const k = P[Math.floor(Math.random() * P.length)]; c.sgDrop = k; dropPickup(k, c.foot.x, c.foot.z, spaceOf(c.foot.x, c.foot.z) || c.space || null); } }   /* c1433: 타입 B 진압 로봇이 터지면 무기 또는 장비 하나 (반반 · 끝까지 찬 건 빼고) */
     if (CHAPTER && c.goo && !c.gooBoom && !c.mad) { c.gooBoom = 1; chGooBoom(c); }   /* c1389: 산성 묻은 기계가 터질 때도 */   /* c1387: 방패와 몸은 같이 터진다 */
     boom(c.foot.x, c.foot.z); dust(c.foot.x, c.foot.z, 12, 1.6); debris(c.foot.x, c.foot.z, 12, [0x785c31, 0x2a2f35, 0x151515], 0.35, 6); if (CHAPTER) { chSparks(c.foot.x, c.foot.z, 14, 0.7, c.turret ? 1.3 : 1); chShake('s', c.foot.x, c.foot.z); if (c.turret && !c.gtCar) { chWreck(c.foot.x, c.foot.z, (c.r || 0.6) * 0.8); chCrackle(c.foot.x, c.foot.z, 0.7); }   /* c829: 고정 터렛만 잔해 + 정전기 (사각 로봇은 스파크만) */ }   /* c822: 기계 — 전기 스파크 · 작게 흔들림 */
     for (const z of bodies) { if (z.target === c) { z.target = null; if (z.mode === 'pounce' || z.mode === 'bite') z.mode = 'free'; } if (z.foe === c) z.foe = null; if (z.engaging === c) z.engaging = null; }
