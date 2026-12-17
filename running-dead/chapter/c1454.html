@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1453</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1454</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9267,7 +9267,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (isZombie(me)) { chB.zi = chTbZone(); chB.hold = chB.inN(me.foot.x, me.foot.z); }   /* c1386: 보스 공간 안 = 출동 시계 전부 정지 (제한 시간 · 무기 쿨타임은 그대로 흐른다) */
     if (!chSf.won && !chRunOver && !chB.hold && !chB.mop /* c1425: 잔당 처리 중엔 진압대 없음 */ && isZombie(me) && (chB.sqT += dt) >= CH_TB_SQ_T) { chB.sqT -= CH_TB_SQ_T; chTbSquad(); }
     chTbBossTick(dt);   /* c1387 */
-    if (!chSf.won && !chRunOver && chB.cores.every((c) => !chTbAlive(c))) {   /* c1425: 핵을 다 부수면 잔당 처리 (타입 A와 같은 40초) — 잔당 = 공장 · 공장에서 나온 애들. 없으면 바로 클리어 */
+    if (!chSf.won && !chRunOver && chB.cores.every((c) => !chTbAlive(c))) {
+      if (!chB.cDone) { chB.cDone = true; if (chMisLeft(0) > 0) chMis[0].done = true; }   /* c1454: 핵을 다 부순 순간 — 해골 시계 끝 · 서브 미션(시간) 성공 판정 */   /* c1425: 핵을 다 부수면 잔당 처리 (타입 A와 같은 40초) — 잔당 = 공장 · 공장에서 나온 애들. 없으면 바로 클리어 */
       const rem = bodies.filter((b) => (b.tbFac || b.tbMade) && chTbAlive(b));
       if (!rem.length) chSf.won = true;
       else {
@@ -11587,7 +11588,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chMisKind(i) { return CH_TYPEB ? 'time' : chMisK(CH_STG, CH_DIF); }   /* c1385 */   // c1199: 서브 미션 하나 — 'ally' · 'chest' · 'nodie'   // c662
   const chMisBad = (i) => { const k = chMisKind(i); return !chMis[i].done && (k === 'time' ? chMisLeft(i) <= 0 : k === 'nodie' && chDieN > 0); };   // c1199: 이번 판엔 못 깬다 (한 번 죽었다 · 시간이 지났다)
   function chMisLeft(i) {                       // c662: 시간 미션 — 남은 초
-    if (CH_TYPEB) return Math.max(0, CH_TB_SUBT[CH_DIF] - (chB ? chB.T + (chB.mopE || 0) /* c1426: 잔당 처리 시간도 센다 */ : 0));   /* c1392: chB.T가 시작부터 흐른다 */   /* c1385: 제한 시간의 70% */
+    if (CH_TYPEB) return Math.max(0, CH_TB_SUBT[CH_DIF] - (chB ? chB.T /* c1454: 핵을 다 부순 순간 정해진다 — 잔당 처리 시간은 안 센다 (전 c1426: 셌다) · 잔당 처리를 못 하면 판 실패라 서브 미션도 못 받는다 */ : 0));   /* c1392: chB.T가 시작부터 흐른다 */   /* c1385: 제한 시간의 70% */
     const lim = CH_MIS[0][1] * 60;
     return Math.max(0, lim - chRunT);
   }
@@ -11622,6 +11623,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (CH_TYPEB) { const s2 = document.createElement('style'); s2.textContent = '#chtbt{position:absolute;left:50%;top:calc(22px + env(safe-area-inset-top, 0px));transform:translateX(-50%);z-index:4;pointer-events:none;display:flex;align-items:center;gap:6px;font:800 19px/1 system-ui,sans-serif;color:#e8ecf2;text-shadow:0 1px 3px rgba(0,0,0,0.9);font-variant-numeric:tabular-nums}#chtbt.bad{color:#ff6a6a}#chtbt.hot{font-size:34px;color:#ff2424;text-shadow:0 0 12px rgba(255,20,0,0.95),0 2px 4px #000}#chtbt.hot .me{font-size:30px}#chtbt.hot .n{display:inline-block;animation:tbpop 0.5s cubic-bezier(.2,1.6,.4,1)}@keyframes tbpop{0%{transform:scale(1.9);color:#fff;text-shadow:0 0 26px #ff2a00,0 0 50px #ff2a00}45%{transform:scale(0.9)}100%{transform:scale(1)}}#chtbt .me{font-size:18px;text-shadow:none}'; document.head.appendChild(s2); chTbtEl = document.createElement('div'); chTbtEl.id = 'chtbt'; stage.appendChild(chTbtEl); }   /* c1392 */   /* c1385: 타입 B — 위에 제한 시간 줄 */   /* c1199: 한 줄 */   /* c691: 돋보기 없음 */   /* c662: 돋보기 + 두 줄 */
       chMisEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); chMisInfo(); });   /* c691: 칸 어디를 눌러도 자세히 */
     }
+    if (CH_TYPEB && chTbtEl) { const h = !!(chB && chB.cDone); if ((chTbtEl.style.display === 'none') !== h) chTbtEl.style.display = h ? 'none' : ''; }   /* c1454: 핵을 다 부수면 해골 시계는 사라진다 (잔당 처리는 '잔당 처리 N초'만) */
     if (CH_TYPEB && chTbtEl) { const r = chTbtEl, v = chTbLeft(), t = chTbMs(v);   /* c1392: 가운데 위 · 분:초 */
       if (r.dataset.k !== t) { r.dataset.k = t; r.innerHTML = '<span class="me">💀</span><span class="n">' + t + '</span>'; r.classList.toggle('bad', v <= 30); r.classList.toggle('hot', v <= 15);   /* c1424: 15초부터 빨갛고 크게 — 초마다 팡 */
         const o = starsEl.querySelector('.obj'), b = o && o.getBoundingClientRect(); if (b && b.height > 0) { const y = Math.round(b.bottom - stage.getBoundingClientRect().top + 5) + 'px'; if (r.style.top !== y) r.style.top = y; } } }   /* 경보 게이지 · 목표 상자 바로 아래 */
