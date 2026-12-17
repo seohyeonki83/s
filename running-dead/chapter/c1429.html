@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1428</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1429</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -4096,6 +4096,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       c.sense = c.baseSense * (1 + (DROP_SENSE - 1) * c.dropT / DROP_SENSE_T);
     }
     if (c.state === 'held') { c.vel.set(0, 0); return; }   // 물리는 중엔 꼼짝 못 한다
+    if (CHAPTER && c.tbFac) c.stunT = 0;   /* c1429: 공장 = 사물 — 감전 없음 (전기 폭탄 등) */
     if (c.stunT > 0) { c.stunT -= dt; c.vel.set(0, 0); return; }
     if (CHAPTER && c.shP) { c.vel.set(0, 0); return; }   /* c1387: 방패 조각 */
     if (CHAPTER && c.tbFac) { c.vel.set(0, 0); if (c.tbSg) chTbFacSg(c, dt); return; }   /* c1422: 공장 위 진압 무기가 쏜다 */   /* c1403: 공장 — 안 움직이고 공격 없음 */
@@ -5295,7 +5296,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && a && v && (v === me || isZombie(v)) && !a.mad && a.police && !a.sg && !a.military && !a.robot && !a.turret) dmg *= 1.05 * 1.15;   /* c979: 15% 더 · c977: 일반 경찰 공격 5% ↑ */
     if (CHAPTER && v === me && a && a.sniper) { chShake('n'); const dx = me.foot.x - a.foot.x, dz = me.foot.z - a.foot.z, l = Math.hypot(dx, dz) || 1; if (chShA >= 0.6) { chShX = dx / l; chShZ = dz / l; chShP = 0; } }   /* c831: 저격 — 맞은 방향으로 일자 흔들림 · c822 */
     if (CHAPTER && v && v.mut === 'hydra' && isZombie(v) && a && !isZombie(a) && Math.random() < chEuNew((v === me ? 'awaken' : 'mutate') + '_eva', 0.05, 0.30) /* c844 */   /* c673: 돌연변이화 — 히드라 회피 5% ~ 30% */) { v.missAt = clock; chMissPop(v); return; }   /* c595: 돌연변이 — 히드라 회피 */
-    let chGk = 1; if (CHAPTER && chGases.length && a && v && !chTzHit && (isZombie(a) || a.mad) && !isZombie(v) && !v.mad && (v.kind === 'citizen' || v.kind === 'drone' || (v.kind === 'obj' && v.car && (v.car.tank || v.car.cvy)))) { chGk = chGasK(v); if (chGk > 1) { dmg *= chGk; if (!v.dead && (v.kind !== 'citizen' || v.hp > 0)) chGasHitFx(v); } }   // c1088: 부패가스 — 가스 안의 적은 맞는 공격에 더 큰 피해 (감전 피해 빼고 · 산성 · 폭발은 여기를 안 지난다)
+    let chGk = 1; if (CHAPTER && chGases.length && a && v && !chTzHit && (isZombie(a) || a.mad) && !isZombie(v) && !v.mad && (v.kind === 'citizen' || v.kind === 'drone' || (v.kind === 'obj' && v.car && (v.car.tank || v.car.cvy))) && !(CHAPTER && v.tbFac) /* c1429: 공장 = 사물 */) { chGk = chGasK(v); if (chGk > 1) { dmg *= chGk; if (!v.dead && (v.kind !== 'citizen' || v.hp > 0)) chGasHitFx(v); } }   // c1088: 부패가스 — 가스 안의 적은 맞는 공격에 더 큰 피해 (감전 피해 빼고 · 산성 · 폭발은 여기를 안 지난다)
     if (CHAPTER && chGases.length && v && isZombie(v)) { const gp = chGasProtK(v); if (gp > 1) dmg /= gp; }   // c1206: 부패가스 고급 — 가스 안의 나 · 동료는 받는 피해 ÷1 → ÷3
     if (a && a.bBoss) dmg *= 2;   // c539: 기지 수호 로봇 공격 2배
     if (CHAPTER && v && v.kind === 'citizen' && a && isZombie(a)) { v.flT = clock; if (!v.boss && !v.bBoss && !(v.knockT > 0) && v.vel) v.vel.set(0, 0); }   /* c845: 맞는 순간 가던 속도도 끊음 */   // c526: 우리한테 맞으면 움찔 — 제 발로 가는 이동만 0에서 0.15초 동안 회복
@@ -5303,7 +5304,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && a && (a === me || a.kind === 'ally') && (!a.splashing || a === me)) dmg *= a === me ? 1.15 * 0.9 * 0.8 * 1.1 * 1.03 : 1.15 * 1.1 * 1.07 * 1.03 * 1.03 * 1.05 * 1.03 * 1.02 /* c906: 동료 2% · c889: 동료 3% · c887: 동료 5% · c820: 동료 3% */ * (a.mut && a.mutPerm /* c1267: 주사 변이는 안 깎인다 */ ? 1 : 1.05 * 1.05 * 0.9 * 1.04 * 1.07 /* c789: 7% (c788 5%) */)   /* c641: 4% · c639: 10% 줄임 · c633: 5% 더 · c629: 일반 동료 5% */;   /* c243 → c244: 나·동료 3% 올림 */   /* c231: 나 10% 줄임 · c233: 20% 더 · c240: 나 10% 올림 (c242: 동료는 되돌림) */   /* c162: 동료 7% 더 */   /* c160: 동료만 10% 더 */   // c135: 나와 동료 공격력 15% 올림 (덩치의 범위 공격은 본 공격에서 이미 올랐다)
     if (CHAPTER && a && a.mini) dmg /= 3;
     if (CHAPTER && a === me && !a.splashing && !chTzHit && v && v.kind === 'citizen' && !v.robot && v.hp > 0 && chTrait('leech') && me.hp > 0) me.hp = Math.min(me.maxHp, me.hp + me.maxHp * 0.0005 * chTrait('leech'));   /* c594: 20단계 */   /* c592: 흡혈 — 사람을 때릴 때마다 (한 번에 한 번) */   // c370: 작은 좀비 공격력 1/3
-    if (CHAPTER && a === me && chFuryT > 0 && !a.splashing && !chTzHit && v && (v.kind === 'citizen' || v.kind === 'drone' || (v.kind === 'obj' && chMach(v)) /* c1328: 보스 차량 · 군 차량도 적 */) && !v.dead && v.hp > 0) {   // c1018: 분노 — 흡혈 · 치명타
+    if (CHAPTER && a === me && chFuryT > 0 && !a.splashing && !chTzHit && v && (v.kind === 'citizen' && !(CHAPTER && v.tbFac) /* c1429: 공장 = 사물 — 분노 흡혈 · 치명타 없음 */ || v.kind === 'drone' || (v.kind === 'obj' && chMach(v)) /* c1328: 보스 차량 · 군 차량도 적 */) && !v.dead && v.hp > 0) {   // c1018: 분노 — 흡혈 · 치명타
       const pc = chEuNew('fury_crit', 0.05, 0.20); if (pc && Math.random() < pc) { dmg *= 2; chCritFx(v); }
       const ls = chEuNew('fury_ls', 0.005, 0.02); if (ls && me.hp > 0) me.hp = Math.min(me.maxHp, me.hp + me.maxHp * ls);
     }
@@ -5321,14 +5322,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (a && a.stim) dmg *= a.stimK || 1.5;
     if (CHAPTER && a && (a === me || a.kind === 'ally') && owned.crowbar && chMach(v) && !v.tbFac /* c1428: 공장은 건물 (아래 건물 보너스) */) dmg *= 1 + gE('crowbar', 'crowbarM') / 100;   /* c1326: 단단한 주먹 — 기계류 적 (로봇 · 진압 로봇 · 터렛 · 드론 · 보스 차량 · 군 차량)에 추가 피해 */
     if (CHAPTER && v.kind === 'drone') { chDroneDmg(v, dmg); return; }   // c374: 드론 (히드라 토사물만 닿는다)   // v369 · v370: 스팀팩 (강화마다 +10%p)
-    if ((v.kind === 'obj' || v.kind === 'safe') && !(CHAPTER && chMach(v)) /* c1328: 보스 차량 · 군 차량은 기계 적 — 덩치의 사물 1.5배 없음 */ && a.mut === 'armor') dmg *= CHAPTER ? 1.5 : 2;   /* c451: 1.5배 */   /* c450: 2 → 1.4배 (30% 줄임) */   /* c241: 3 → 2배 */   // v550: 덩치만 사물(문·차·금고)에 3배   // v378: 금고도   // v344: 2 → 4배   // v295: 덩치 — 문·경찰차 피해 2배
+    if ((((v.kind === 'obj' || v.kind === 'safe') && !(CHAPTER && chMach(v))) || (CHAPTER && v.tbFac) /* c1429: 공장 = 사물 — 덩치 1.5배 */) /* c1328: 보스 차량 · 군 차량은 기계 적 — 덩치의 사물 1.5배 없음 */ && a.mut === 'armor') dmg *= CHAPTER ? 1.5 : 2;   /* c451: 1.5배 */   /* c450: 2 → 1.4배 (30% 줄임) */   /* c241: 3 → 2배 */   // v550: 덩치만 사물(문·차·금고)에 3배   // v378: 금고도   // v344: 2 → 4배   // v295: 덩치 — 문·경찰차 피해 2배
     if ((((v.kind === 'obj' || v.kind === 'safe') && !(CHAPTER && chMach(v))) || (CHAPTER && v.tbFac) /* c1428: 타입 B 공장 = 건물 */) /* c1327: 보스 차량 · 군 차량은 사물이 아니라 적 — 건물 보너스 없음 (기계 보너스만) */ && (a === me || (CHAPTER && a.kind === 'ally')) && owned.crowbar) dmg *= 1 + (CHAPTER ? gE('crowbar') / 100 /* c1313: 50 · 100 · 150 · 200% */ : 0.5 * (1 + lvE('crowbar')));   /* c420: 15%씩 */   /* c367: 단단한 주먹 — 동료도 · 20%씩 */   /* c281: 50%씩 */   /* c197: 20%씩 */   /* c163: 빠루 +15%, 강화마다 +15%p */   /* c21: 빠루 +10%, 강화마다 +10%p (60%까지) */   /* v563: 빠루 처음 +40%, 강화마다 +10% */
     // v549: 금고도 나·동료 배율 없음 — 공격력 그대로   // v391: 금고 — 나한테는 3배, 동료(덩치·히드라 포함)한테는 2/3   // v275: 빠루 — 내가 건물·사물에 입히는 피해
     if (v.madIn > 0) dmg = 0;
     if (CHAPTER && v === me && chInvT > 0) dmg = 0;   // c1010: 부활 무적 — 맞기는 맞되 피해 0   // c480: 오작동 연출 중 무적
     if (CHAPTER && isZombie(v) && v.bombing) dmg *= 0.5;   // c432: 자폭하러 가는 동료는 받는 피해 절반
     if (isZombie(v) && v.mut) dmg *= v.mut === 'armor' ? (v === me ? 0.5 /* v581: 덩치로 각성한 나 받는 피해 −50% */ : TEST_ARMOR ? 0 : v.mutPerm ? 0.3 /* c1299: 맵 덩치 0.3배 */ : 0.5 /* c1299: 주사 · 각성 덩치 0.5배 (c1267: 0.4) */) : 0.9;   /* v558: 각성한 나는 덩치여도 −80% 없음 */   // v275: 갑옷좀비 받는 피해 80% 줄임, 히드라 10% 줄임
-    if (a.mut === 'armor' && (!CHAPTER || chSplK(a) > 0)   /* c673: 범위 공격 = 돌연변이화 */ && (v.kind === 'citizen' ||   /* c485: 덩치 범위 공격은 괴물(빨간 별)부터 */ (CHAPTER && v.kind === 'obj' && v.type === 'car' && !v.dead && chMonster(a))) && !a.splashing) {   /* c430: 괴물 덩치는 차·바리케이트를 쳐도 */   // v275: 갑옷좀비 — 앞쪽 80° 부채꼴, 근접 거리 1.2배 안 다른 적도 30%
+    if (a.mut === 'armor' && (!CHAPTER || chSplK(a) > 0)   /* c673: 범위 공격 = 돌연변이화 */ && ((v.kind === 'citizen' && !(CHAPTER && v.tbFac) /* c1429: 공장 = 사물 — 덩치 범위 공격 안 퍼진다 */) ||   /* c485: 덩치 범위 공격은 괴물(빨간 별)부터 */ (CHAPTER && v.kind === 'obj' && v.type === 'car' && !v.dead && chMonster(a))) && !a.splashing) {   /* c430: 괴물 덩치는 차·바리케이트를 쳐도 */   // v275: 갑옷좀비 — 앞쪽 80° 부채꼴, 근접 거리 1.2배 안 다른 적도 30%
       const R = (MELEE + (a.r - BODY)) * 1.2 * 2 * (CHAPTER ? chSplK(a) : 1), fx = v.foot.x - a.foot.x,   /* c378: 범위 = 촉매제 없으면 지금의 80%, 다 강화하면 1.5배 */ fz = v.foot.z - a.foot.z, fl = Math.hypot(fx, fz) || 1;
       a.splashing = true;
       for (const c of bodies) {
@@ -5340,7 +5341,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       a.splashing = false;
     }
     if (v.kind === 'obj' && v.type === 'wall' && !v.dead) { if (a === me) { v.F.meT = clock; v.B.meT = clock; chWallAny = clock; }   /* c322: 내가 벽을 치기 시작하면 맵 모든 벽이 동료 공격 대상 */   /* c206: 나만 센다 · c210: 건물도 */ }   // c200 · c207: 벽은 체력바 없음
-    if (CHAPTER && a && isZombie(a) && (v.kind === 'obj' || (v.kind === 'safe' && !v.dead))) chHitDust(a, v);
+    if (CHAPTER && a && isZombie(a) && (v.kind === 'obj' || (v.kind === 'safe' && !v.dead) || v.tbFac /* c1429 */)) chHitDust(a, v);
     if (CHAPTER && a && isZombie(a) && v.kind === 'obj' && v.type === 'car' && !v.dead && v.car && v.car.dzl) chArmorHitFx(a, v);   // c1124: 장갑차 파편   // c302: 건물·사물을 때리면 작은 먼지 (나·동료)
     if (CHAPTER && v.kind === 'obj' && v.type === 'car' && !v.dead && a && a.mut === 'armor' && !a.splashing && chMonster(a) && !v.car.tank) { const car = v.car, kx = car.x - a.foot.x, kz = car.z - a.foot.z, kl = Math.hypot(kx, kz) || 1; car.knT = ARMOR_KT; car.knVX = kx / kl * ARMOR_KB * 1.5; car.knVZ = kz / kl * ARMOR_KB * 1.5; }   // c430: 괴물 덩치 — 차·바리케이트도 인간과 같은 만큼 밀린다
     if (v.kind === 'obj') { if (!v.dead) { v.hp = Math.max(0, v.hp - dmg); if (v.type === 'wall') { chWallWarp(v); chWallFlash(v); } if (v.hp <= 0) breakObj(v); } return; }   // 잠긴 문·경찰차 (v239)
@@ -7969,7 +7970,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     else if (kind === 'taser') {                   // 내 인지거리 안 적 1명 — 위험도 높은 순(경찰 > 공격형 > 수비형 > 일반), 같으면 가까운 순. 없으면 한 발 날린다
       const cand = [];
       for (const c of bodies) {                // 누를 때 한 번이라 전체를 본다
-        if (c.kind !== 'citizen' || c.stunT > 0) continue;
+        if (c.kind !== 'citizen' || c.stunT > 0 || (CHAPTER && c.tbFac) /* c1429: 공장 = 사물 — 테이저 대상 아님 */) continue;
         const cross = c.space !== me.space;
         if (cross && !(linked(me.space, c.space) && (CHAPTER || zSeen(c)))) continue;   /* c379: 챕터 — 내 시야만 (동료 눈은 안 빌린다 · 아래 공격선 검사가 내 눈) */   // v296: 다른 공간은 좀비 편이 보고 있을 때만   // v196: 감전 중인 적은 안 쏜다 (풀리면 다시 쏠 수 있다)
         const d = Math.hypot(c.foot.x - me.foot.x, c.foot.z - me.foot.z);
@@ -9476,7 +9477,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chGooSz = () => CHAPTER && !lv('bomb') ? 0.5 : 1;   /* c1111: 판 안에서 한 번 강화하면 원래 크기 */   // c673: 묻는 덩어리 — 기본은 절반 크기, 지속력을 찍으면 2배 (원래 크기)
   const gooPuMat = new THREE.SpriteMaterial({ map: flashTex, color: 0xb24dff, transparent: true, depthTest: false, depthWrite: false });   // c673: 끈적임 — 보라 덩어리
   const chGooM = (i) => CHAPTER && chEu('bomb_stk') && i === 1 ? gooPuMat : gooMat;   // 셋 중 하나는 보라
-  function gooOn(c, T) {                         // 영구: 좀비가 될 때까지 이동·공격 20% 느리게 + 초당 1 데미지
+  function gooOn(c, T) {
+    if (CHAPTER && c.tbFac) return;   /* c1429: 공장 = 사물 — 자폭 산성 안 묻는다 */                         // 영구: 좀비가 될 때까지 이동·공격 20% 느리게 + 초당 1 데미지
     c.gooLeft = Math.max(c.goo ? c.gooLeft : 0, T ?? chGooT());   /* c430: T = 흡수 좀비 */   /* c420: 잔류제 */   // c286: 남은 시간과 새 시간 중 긴 쪽   // c123: 10초, 강화마다 +1초 (다시 맞으면 시간만 새로)
     if (c.acid) c.acid.length = 0;   // c287: 산성 폭발은 자폭 산성으로 교체
     if (c.goo) return;
@@ -9515,7 +9517,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const b of nearIn(cCells, x, zz, R + 1.5, chAcBuf)) { if (b.kind !== 'safe' || b.dead || b.inv || (b.space || null) !== (sp || null)) continue; if (Math.hypot(b.foot.x - x, b.foot.z - zz) - (b.r || 0.4) > R) continue; chAcidObj(b, 'safe', T, b.foot.x, b.foot.z); }
   }
   function chAcidOn(e, T) {                    // c224: 산성 한 겹 (겹마다 따로 시간이 간다)
-    if (e.goo) return;   // c287: 자폭 산성이 묻어 있으면 산성 폭발은 안 묻는다
+    if (e.goo || (CHAPTER && e.tbFac) /* c1429: 공장 = 사물 — 산성 안 묻는다 */) return;   // c287: 자폭 산성이 묻어 있으면 산성 폭발은 안 묻는다
     if (!e.acid) e.acid = []; if (e.acid.length) e.acid[0] = Math.max(e.acid[0], T); else e.acid.push(T);   /* c261: 겹치지 않음 */ if (e.acidT === undefined) e.acidT = 0;
     if (!chAcidL.includes(e)) chAcidL.push(e);
     if (!e.acidS && e.mesh) { const s = new THREE.Sprite(chAcidMat); s.position.set(-0.15, 0.18, 0.025); s.scale.setScalar(0.34 * CH_ACID_SZ / (e.mesh.scale.x || 1));   /* c945: 몸 크기와 상관없이 인간 기준 크기 · 15% 작게 */ s.renderOrder = 1; e.mesh.add(s); e.acidS = s; }
@@ -9718,6 +9720,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (chGasSp(g, null)) for (const d of chDrones) { if (!chConfCan(d) || Math.hypot(d.x - g.x, d.z - g.z) >= g.R) continue; if (Math.random() < p) chConfOn(d); }
   }
   function chConfOn(e) {
+    if (CHAPTER && e.tbFac) return;   /* c1429: 공장 = 사물 — 혼란 없음 */
     e.conf = true; e.confS = chMadIcon(); e.confS.visible = false; chConfL.push(e);
     const x = e.drone ? e.x : e.foot.x, z = e.drone ? e.z : e.foot.z;
     for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832, f = puff(x, 0.6, z, 0xffe14a, 0.25, 0.7, 0.35, Math.cos(a) * 1.8, 0.4, Math.sin(a) * 1.8, 0.85); f.s.renderOrder = UI - 0.5; }
