@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1481</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1482</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -695,7 +695,7 @@
       { ds: '보스도 뿌린 돈에 홀립니다.', v: (L) => L ? `보스 홀릴 확률 ${chP(L, 30, 100)}%` : '보스는 홀리지 않음' }],
     bomb: [{ ds: '쿨타임이 줄어듭니다.', v: (L) => `쿨타임 -${chEuF(2.5 * L)}%` /* c1389: 최대 25% */ }   /* c1211 */,   /* c1111 */
       { ds: '산성이 묻은 적이 느려집니다.', v: (L) => L ? `${chP(L, 20, 90)}% 느려짐` : '느려지지 않음' },
-      { ds: '산성이 묻은 적이 쓰러지면 확률로 새끼 좀비가 생깁니다.', v: (L) => L ? `확률 ${chP(L, 20, 50)}%` : '생기지 않음' },
+      { ds: '산성이 묻은 인간이 분열세포로 새끼 좀비를 낳을 때 확률로 3마리가 나옵니다.', v: (L) => L ? `3마리 확률 ${7 * L}%` : '효과 없음' },
       { ds: '산성이 묻은 적이 쓰러지면 폭발해 주변 적에게 피해를 줍니다.', v: (L) => L ? `폭발 피해 ${chEuF(6 + 14 * (L - 1) / 9)}` : '폭발하지 않음' }],
     awaken: inj4('내가'), mutate: inj4('동료가'),
     fury: [{ ds: '분노 바이러스를 더 자주 쓸 수 있습니다.', v: (L) => `쿨타임 -${2 * L}%` }   /* c1211 */,   /* c1018 */
@@ -5903,8 +5903,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     z.fixed = t.fixed = false;
     t.marked = false;
     if (ok) {                                 // 감염 성공 → 동료 좀비, 경찰 쪽엔 사건 하나 (경찰이 감염돼도)
-      makeZombie(t); if (CHAPTER) chRotRoll(t);   // c1088: 가스 안에서 감염됐다 → 확률로 부패 좀비
-      if (CHAPTER && owned.parasite && Math.random() < (gE('parasite') + (chChr.has('madsci') ? 20 : 0)) / 100 /* c1313: 12.5 · 25 · 37.5 · 50% */) chParasite(t);   // c370: 기생체 — 10% · 강화마다 +5%
+      const chBbAc = CHAPTER && t.goo;   /* c1482: makeZombie가 산성을 지우니 먼저 기억 */ makeZombie(t); if (CHAPTER) chRotRoll(t);   // c1088: 가스 안에서 감염됐다 → 확률로 부패 좀비
+      if (CHAPTER && owned.parasite && Math.random() < (gE('parasite') + (chChr.has('madsci') ? 20 : 0)) / 100 /* c1313: 12.5 · 25 · 37.5 · 50% */) { const n = chBbAc && Math.random() * 100 < 7 * chEu('bomb_baby') ? 3 : 1; for (let i = 0; i < n; i++) chParasite(t); }   /* c1482: 새끼 번식 0~70% → 3마리 */   // c370: 기생체 — 10% · 강화마다 +5%
       gainXp();                               // 경험치 — 동료가 생길 때마다 (v201)
       callPolice(t.foot);
     } else if (t.police) enterFight(t, z, true);   // 경찰은 HP 0인 채 풀려나도 바로 다시 쏜다
@@ -10332,7 +10332,6 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (!c.goo || c.kind !== 'citizen') continue;
       if (CHAPTER && c.maxHp > 0 && c.hp <= 0 && !c.robot && !c.brSplitT && c.state !== 'held') { c.brSplitT = 1; const p = 0.15 * chBrR('bomb', 'split'); if (p && Math.random() < p) { chSplitAcid(c); continue; } }   // c422: 분열 산성 (쓰러진 순간 한 번만 굴린다)
       if (CHAPTER && c.maxHp > 0 && c.hp <= 0 && !c.robot && !c.gooBoom) { c.gooBoom = 1; chGooBoom(c); }   /* c1389: 폭발 — 쓰러지는 순간 한 번 */
-      if (CHAPTER && c.maxHp > 0 && c.hp <= 0 && !c.robot && !c.babyT && c.state !== 'held') { c.babyT = 1; if (Math.random() * 100 < chEuNew('bomb_baby', 20, 50)) chParasite(c);   /* c856: 20~50% */ }   /* c844: 새끼 번식 5~50% */
       if ((c.gooLeft -= dt) <= -0.05 /* c1307: 마지막 초 도트까지 (4초 = 4번) */) { if (c.gooS) { c.mesh.remove(c.gooS); c.gooS = null; } c.goo = false; continue; }   // c123: 시간이 다 되면 사라진다
       if ((c.smokeT -= dt) <= 0 && c.mesh.visible) {   // 묻은 데서 작은 연기
         c.smokeT = rand(0.25, 0.45);
@@ -10779,7 +10778,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   const chEuTail = (k) => {                    // c698: 강화제 효과 — 아웃게임 강화로 정해진 지금 값만 (판 안에서는 안 변한다)
     if (!CHAPTER) return ''; let t = '';
-    if (k === 'bomb') t = `쿨타임 -${chEuF(2.5 * chEu('bomb_dur'))}%` /* c1295: bomb_dur = 쿨타임 (c1111) */ + (chEu('bomb_stk') ? ` · 느려짐 ${chEuF(chEuNew('bomb_stk', 20, 90))}%` : '') + (chEu('bomb_baby') ? ` · 새끼 ${Math.round(chEuNew('bomb_baby', 20, 50))}%` : '') + (chEu('bomb_heal') ? ` · 폭발 ${chEuF(chEuNew('bomb_heal', 6, 20))}` : '');   /* c844 */
+    if (k === 'bomb') t = `쿨타임 -${chEuF(2.5 * chEu('bomb_dur'))}%` /* c1295: bomb_dur = 쿨타임 (c1111) */ + (chEu('bomb_stk') ? ` · 느려짐 ${chEuF(chEuNew('bomb_stk', 20, 90))}%` : '') + (chEu('bomb_baby') ? ` · 새끼 3마리 ${7 * chEu('bomb_baby')}%` : '') + (chEu('bomb_heal') ? ` · 폭발 ${chEuF(chEuNew('bomb_heal', 6, 20))}` : '');   /* c844 */
     else if (k === 'taser') t = `감전 ${chEuF(2 + 0.3 * chEu('taser_dur'))}초` + (chEu('taser_aoe') ? ' · 방전' : '') + (chEu('taser_mal') ? ` · 오작동 ${Math.round(10 + 20 * (chEu('taser_mal') - 1) / 9)}%` : '') + (chEu('taser_fol') ? ` · ${Math.round(30 + 90 * (chEu('taser_fol') - 1) / 9)}초 따라옴` : '');   /* c844 */
     else if (k === 'cash') t = `추가 유혹 ${chEuF(0.6 * chEu('cash_str'))}초` + (chEu('cash_mach') ? ' · 기계 유혹' : '') + (chEu('cash_spd') ? ` · 집착 ×${(1 + 0.2 * chEu('cash_spd')).toFixed(1)}` : '') + (chEu('cash_boss') ? ' · 보스 유혹' : '');   /* c844 */
     else if (k === 'mutate' || k === 'awaken') { const S = chEu(k + '_spl'), Rg = chEu(k + '_rng'), P = chEu(k + '_pow'), E = chEu(k + '_eva'); t = [S ? `덩치 범위 ×${(0.2 * S).toFixed(1)}` : '', Rg ? `히드라 사거리 ×${(1 + 0.05 * Rg).toFixed(2)}` : '', P ? `덩치 힘 +${P}` : '', E ? `히드라 회피 ${chEuF(chEuNew(k + '_eva', 5, 30))}%` : ''].filter(Boolean).join(' · '); }   /* c844 */
@@ -15279,7 +15278,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (k === 'gas') { R.push(['범위', chEuF(chGasR()) + '칸'], ['보호', chEuF(chGasRed() * 100) + '%'], ['지속', chEuF(chGasDur() * chLingK() /* c1315: 잔류제 포함 */) + '초']); if (E('gas_dmg')) R.push(['힐링', '초당 ' + chEuF(chGasHeal() * 100) + '%']); if (E('gas_conf')) R.push(['피해 증가', '×' + chEuF(chGasM())]); if (E('gas_rot')) R.push(['혼란', P('gas_rot', 5, 20) + '%']); } if (false) {   /* c1231 */   /* c1206: 피해 배수는 판 안 강화 줄로 */ if (E('gas_conf')) R.push(['혼란', P('gas_conf', 5, 20) + '%']); if (E('gas_rot')) R.push(['부패 좀비', P('gas_rot', 5, 20) + '%']); }   // c1088
     if (k === 'taser') { R.push(['감전', s((2 + 0.3 * E('taser_dur')) * chLingK() /* c1315: 잔류제 포함 (분노 c1302와 같게) */)]); if (E('taser_aoe')) R.push(['방전', '범위 ' + chEuF(MELEE * 0.7 * (1 + 2 * (E('taser_aoe') - 1) / 9) /* c1315 */) + '칸']); if (E('taser_mal')) R.push(['오작동', Math.round(10 + 20 * (E('taser_mal') - 1) / 9) + '%']); if (E('taser_fol')) R.push(['오작동 유지', Math.round(30 + 90 * (E('taser_fol') - 1) / 9) + '초 따라옴']); }
     if (k === 'cash') { if (E('cash_str')) R.push(['추가 유혹', '+' + s(0.6 * E('cash_str'))]); if (E('cash_mach')) R.push(['기계 유혹', Math.round(30 + 70 * (E('cash_mach') - 1) / 9) + '%']); if (E('cash_spd')) R.push(['광적인 집착', '달려오는 속도 +' + 20 * E('cash_spd') + '%']); if (E('cash_boss')) R.push(['보스 유혹', Math.round(30 + 70 * (E('cash_boss') - 1) / 9) + '%']); }
-    if (k === 'bomb') { R.push(['산성', s(chGooT() /* c1315: 잔류제 포함 */)]);   /* c1111 */ if (E('bomb_stk')) R.push(['끈적임', P('bomb_stk', 20, 90) + '% 느려짐']); if (E('bomb_baby')) R.push(['새끼 번식', P('bomb_baby', 20, 50) + '%']); if (E('bomb_heal')) R.push(['폭발', '피해 ' + chEuF(chEuNew('bomb_heal', 6, 20))]); }
+    if (k === 'bomb') { R.push(['산성', s(chGooT() /* c1315: 잔류제 포함 */)]);   /* c1111 */ if (E('bomb_stk')) R.push(['끈적임', P('bomb_stk', 20, 90) + '% 느려짐']); if (E('bomb_baby')) R.push(['새끼 번식', '3마리 ' + 7 * E('bomb_baby') + '%']); if (E('bomb_heal')) R.push(['폭발', '피해 ' + chEuF(chEuNew('bomb_heal', 6, 20))]); }
     if (k === 'mutate' || k === 'awaken') { if (E(k + '_spl')) R.push(['덩치 범위 공격', '거리 ×' + (0.2 * E(k + '_spl')).toFixed(1)]); if (E(k + '_rng')) R.push(['히드라 사거리', '+' + 5 * E(k + '_rng') + '%']); if (E(k + '_pow')) R.push(['덩치 힘', '+' + E(k + '_pow')]); if (E(k + '_eva')) R.push(['히드라 회피', P(k + '_eva', 5, 30) + '%']); }
     return R;
   }
