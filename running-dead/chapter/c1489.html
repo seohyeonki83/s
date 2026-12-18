@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1488</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1489</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9168,6 +9168,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chTbAlive = (c) => c.kind === 'citizen' && chExists(c);
   // ── c1387: 보스 수비 · 제작 머신 · 방패 로봇 ──
   const CH_TB_DOM = DOMAIN / 3, CH_TB_DOMF = DOMAIN_FIGHT * 2 / 3;   // 핵의 지배 거리 (약 2.0) · 공격 지배 거리 (약 10.0)
+  const chTbMkT = () => CH_TB_MK_T * (CH_DIF === 'e' ? 1.15 : 1);   /* c1489: 쉬움만 15% 더 느리게 */
   const CH_TB_MK_T = 10 * 1.15 /* c1487: 공장 출동 15% 느리게 */ /* c1421: 다시 공장마다 10초 (둘이 엇갈려 5초에 하나) */, CH_TB_MK_WORK = 3;   // 제작 머신 — 1대가 10초에 하나 (둘이 5초 엇갈림) · 나오기 전 3초 덜컹거린다
   const CH_TB_MIX = { e: [0, 0.25], n: [0.2, 0.25], h: [0.2, 0.25] };   // [방패 로봇, 군인] · 나머지는 군사 로봇
   const CH_TB_SH_R = 0.5 + (1.58 - 0.5) * 0.3 * 0.5 /* c1398: 몸과 방패 사이 틈 절반 더 */, CH_TB_SH_RS = 3.2, CH_TB_SH_D = 3.4, CH_TB_SH_HPK = 0.7 * 1.5 /* c1398: 방패 로봇 체력 1.5배 */ * 0.9 /* c1416: 10% ↓ */ * 2 /* c1448: 2배 */ * 0.85 /* c1485: 15% ↓ */;   /* c1487: c1486의 15% 더 깎기 되돌림 */   /* c1397: 방패 — 몸과의 틈 70% 줄임 (가운데 0.82칸 앞) · 반지름 3.2 큰 원의 호 (전: 몸 둘레 1.58 원) · 몸에서 보면 좌우 60도씩 = 120도 */
@@ -9184,7 +9185,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const out = [], nm = chNoMix; chNoMix = true;
     const HL = CAR_L / 2 + 0.03, GP = CAR_L / 2, BA = 0.5, ex = ['robot', 'robot', 'robot', 'robot', 'sg', 'sg']; for (let i = ex.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ex[i], ex[j]] = [ex[j], ex[i]]; }
     let k = 0;
-    for (const [BZ, fr] of [[cz + 4.8, 0 /* c1421: 한 줄 3개만 */]]) for (const [phi, px, pz] of fr ? [[-BA, cx - (0.3 + HL) * Math.cos(BA), BZ - (0.3 + HL) * Math.sin(BA)], [BA, cx + (0.3 + HL) * Math.cos(BA), BZ - (0.3 + HL) * Math.sin(BA)]] : [[0, cx, BZ], [-BA, cx - HL - (GP + HL) * Math.cos(BA), BZ - (GP + HL) * Math.sin(BA)], [BA, cx + HL + (GP + HL) * Math.cos(BA), BZ - (GP + HL) * Math.sin(BA)]]) {   /* c1404: 앞줄은 가운데를 빼고 남은 둘을 가운데로 붙인다 (V자) */
+    for (const [BZ, fr] of [[cz + 4.8, CH_DIF === 'e' ? 1 : 0 /* c1489: 쉬움 = 가운데 빼고 2개 (V자) */ /* c1421: 한 줄 3개만 */]]) for (const [phi, px, pz] of fr ? [[-BA, cx - (0.3 + HL) * Math.cos(BA), BZ - (0.3 + HL) * Math.sin(BA)], [BA, cx + (0.3 + HL) * Math.cos(BA), BZ - (0.3 + HL) * Math.sin(BA)]] : [[0, cx, BZ], [-BA, cx - HL - (GP + HL) * Math.cos(BA), BZ - (GP + HL) * Math.sin(BA)], [BA, cx + HL + (GP + HL) * Math.cos(BA), BZ - (GP + HL) * Math.sin(BA)]]) {   /* c1404: 앞줄은 가운데를 빼고 남은 둘을 가운데로 붙인다 (V자) */
       const rx = Math.sin(phi), rz = Math.cos(phi), tx = Math.cos(phi), tz = -Math.sin(phi), bx = px, bz = pz, G = { tb: true, x: bx, z: bz, units: [] };
       G.car = chParked(bx, bz, Math.atan2(tz, tx), true);
       for (const type of [Math.random() < 0.5 ? 'soldier' : 'robot'] /* c1411: 바리케이드마다 1명 — 군인 또는 군사 로봇 (반반) */) {
@@ -9227,7 +9228,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     b.tbFac = true; b.robot = b.turret = true; chRobotAny = true; b.fixed = true; b.noLure = true; b.met = true; b.sleep = false; b.noMaster = true; b.master = null; b.evadeR = 0;
     if (b.aimGun) { b.mesh.remove(b.aimGun); b.aimGun = null; } b.mesh.geometry = chREmpty; b.r = H * 1.05; b.halfH = 0.7; b.tbSg = true; chGunShape(b, 'shotgun'); b.aimGun.traverse((m) => { if (m.isMesh) m.material = chTbSgM.gun; }); { const T = new THREE.Group(), A = (geo, mat, ro, z = 0) => { const m = new THREE.Mesh(geo, mat); m.renderOrder = ro; m.position.z = z; T.add(m); return m; }; for (let i = 0; i < 4; i++) A(chTurLeg, chTbSgM.leg, 0.996, -0.002).rotation.z = Math.PI / 4 + i * Math.PI / 2; A(chTurGeo, chTbSgM.base, 0.997); A(chTurDome, chTbSgM.dome, 0.998, 0.006); b.mesh.add(T); b.tbSgB = T; }   /* c1422: 공장 위 진압 무기 — 회색 터렛 (다리 · 받침 · 돔) + 샷건 총열 */
     b.hp = b.maxHp = MY_DAMAGE * 9.5 * chObjK() * 3 * 2 /* c1422: 공장 체력 2배 */ * 0.95 /* c1487: 5% ↓ */; chTbBossBar(b); if (b.hpBar) { b.hpDisp = b.hp; b.hpBar.scale.x = barW(b, false); }   // 차(빈 경찰차) 체력의 3배
-    const M = { x, z, g, g1, g2, hatch, glow, light, stk, body: b, dead: false, t: CH_TB_MK_T / 2 * (i + 1), sm: 0, n: 0, pop: 0 }; b.tbM = M; return M;
+    const M = { x, z, g, g1, g2, hatch, glow, light, stk, body: b, dead: false, t: chTbMkT() / 2 * (i + 1), sm: 0, n: 0, pop: 0 }; b.tbM = M; return M;
   }
   function chTbFacSg(c, dt) {                 // c1422: 공장 위 진압 무기 — 진압 로봇과 같은 사거리 · 피해 · 공속 · 넉백 (공장 자체가 쏜다 · 공장이 커서 거리는 공장 겉면부터)
     if (c.atkT > 0) c.atkT -= dt * chDownA(c);
@@ -9264,7 +9265,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTbMkTick(dt) {
     for (const M of chB.mk) { if (M.dead) continue;   /* c1403: 터진 공장 */
       const live = chB.act && !chSf.won && chB.cores.some(chTbAlive), work = live && M.t <= CH_TB_MK_WORK;
-      if (live && (M.t -= dt) <= 0) { M.t += CH_TB_MK_T; chTbMake(M); }
+      if (live && (M.t -= dt) <= 0) { M.t += chTbMkT(); chTbMake(M); }
       const sp = chSf.won ? 0 : live ? (work ? 7 : 2) : 1.2; /* c1403: 늘 돈다 */ M.light.material.opacity = Math.sin(clock * (work ? 14 : 4)) > 0 ? 1 : 0.15; M.g1.rotation.y += sp * dt; M.g2.rotation.y -= sp * 1.5 * dt;
       M.g.position.x = M.x + (work ? rand(-0.05, 0.05) : 0); M.g.position.z = M.z + (work ? rand(-0.05, 0.05) : 0);   // 덜컹덜컹
       M.glow.material.opacity = work ? 0.45 + 0.4 * Math.sin(clock * 22) : M.pop > 0 ? 1 : 0; if (M.pop > 0) M.pop -= dt;
