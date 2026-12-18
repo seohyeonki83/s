@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1487</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1488</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3123,7 +3123,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (e > R + (t.r || BODY) || e < 1e-3 || (ex * ux + ez * uz) / e < cs || fireBlocked(c.foot.x, c.foot.z, t.foot.x, t.foot.z)) continue;
       landHit(c, t, (t === me && hasVest ? dmg * vestK(lvE('vest')) : dmg) * chSgBand(e, R) /* c1120 */);
       if (CHAPTER) chBloodHit(t.foot.x - (ex / e) * RADIUS * 0.5, t.foot.z - (ez / e) * RADIUS * 0.5, Math.atan2(ez, ex), 0.5);   /* c928 · c927: 진압 = 절반 */
-      if (CHAPTER && !c.tbFac /* c1487: 공장 진압 무기 — 넉백 없음 (피해만) */ && (ex * ux + ez * uz) / e >= SG_KB_CS && e <= R * 0.6 * (c.tbFac ? 1.5 : 1) /* c1425: 공장 진압 무기 — 넉백 거리 1.5배 */) chKnock(t, c.foot.x, c.foot.z, c.tbFac ? 3 * 3 /* c1425: 넉백 강도 3배 */ : 3);   /* c1139: 진압 로봇 넉백 3 (넉백 부채꼴 · 맞는 거리 0.6 안) */
+      if (CHAPTER && (ex * ux + ez * uz) / e >= SG_KB_CS && e <= R * 0.6 * (c.tbFac ? 1.5 : 1) /* c1425: 공장 진압 무기 — 넉백 거리 1.5배 */) chKnock(t, c.foot.x, c.foot.z, c.tbFac ? 3 * 3 * 0.5 /* c1488: 원래(3배)의 절반 */ /* c1425: 넉백 강도 3배 */ : 3);   /* c1139: 진압 로봇 넉백 3 (넉백 부채꼴 · 맞는 거리 0.6 안) */
     }
   }
   const chGunQ = new THREE.Quaternion(), chGunV = new THREE.Vector3();
