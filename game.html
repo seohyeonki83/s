@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1486</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1487</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3139,7 +3139,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (e > R + (t.r || BODY) || e < 1e-3 || (ex * ux + ez * uz) / e < cs || fireBlocked(c.foot.x, c.foot.z, t.foot.x, t.foot.z)) continue;
       landHit(c, t, (t === me && hasVest ? dmg * vestK(lvE('vest')) : dmg) * chSgBand(e, R) /* c1120 */);
       if (CHAPTER) chBloodHit(t.foot.x - (ex / e) * RADIUS * 0.5, t.foot.z - (ez / e) * RADIUS * 0.5, Math.atan2(ez, ex), 0.5);   /* c928 · c927: 진압 = 절반 */
-      if (CHAPTER && (ex * ux + ez * uz) / e >= SG_KB_CS && e <= R * 0.6 * (c.tbFac ? 1.5 : 1) /* c1425: 공장 진압 무기 — 넉백 거리 1.5배 */) chKnock(t, c.foot.x, c.foot.z, c.tbFac ? 3 * 3 /* c1425: 넉백 강도 3배 */ : 3);   /* c1139: 진압 로봇 넉백 3 (넉백 부채꼴 · 맞는 거리 0.6 안) */
+      if (CHAPTER && !c.tbFac /* c1487: 공장 진압 무기 — 넉백 없음 (피해만) */ && (ex * ux + ez * uz) / e >= SG_KB_CS && e <= R * 0.6 * (c.tbFac ? 1.5 : 1) /* c1425: 공장 진압 무기 — 넉백 거리 1.5배 */) chKnock(t, c.foot.x, c.foot.z, c.tbFac ? 3 * 3 /* c1425: 넉백 강도 3배 */ : 3);   /* c1139: 진압 로봇 넉백 3 (넉백 부채꼴 · 맞는 거리 0.6 안) */
     }
   }
   const chGunQ = new THREE.Quaternion(), chGunV = new THREE.Vector3();
@@ -9147,7 +9147,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     ov.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; try { window.name = b.dataset.a === 'again' ? (CH_TUT ? 'rd-run:t' : CH_BR ? 'rd-br:' + CH_BR.k + ':' + CH_DIF : CH_TYPEB ? 'rd-tb:' + (CH_TBG ? 'g' : CH_DIF) : 'rd-run:' + CH_STG + ':' + CH_DIF) : chAnimKey;   /* c532: 지도로 → 체크 · 해금 연출 */ } catch (er) {} location.reload(); });
   }
   let chB = null;
-  const CH_TB_COREK = 24; /* c1421: 2배 */   /* c1385: 핵 체력 = 저격수의 12배 */
+  const CH_TB_COREK = 24 * 0.95 /* c1487: 핵 체력 5% ↓ (난이도 전부) */; /* c1421: 2배 */   /* c1385: 핵 체력 = 저격수의 12배 */
   function chTbBossBar(b) { if (!b.hpBar || b.oneBar) return; b.oneBar = true; b.hpBar.scale.y = 3 * 0.7; for (const m of b.hpBar.children) m.renderOrder += UI_ME + 60 - UI; b.hpBar.scale.x = barW(b, false); }   /* c1447: 핵 · 공장 체력바 = 보스 차량과 똑같이 (빨강 한 줄 · 같은 길이 · 같은 굵기 · 같은 그리는 순서) */
   function chTbCore(c) {                        // c1385: 핵 — 안 움직이는 기계 · 저격수와 같은 공격 (공격력 · 간격 · 넉백) · 사거리 1.8배
     c.core = true; c.robot = c.turret = true; chRobotAny = true; c.noLure = true; c.fixed = true; c.met = true; c.sleep = false; c.evadeR = 0; c.tick = 0;
@@ -9184,9 +9184,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chTbAlive = (c) => c.kind === 'citizen' && chExists(c);
   // ── c1387: 보스 수비 · 제작 머신 · 방패 로봇 ──
   const CH_TB_DOM = DOMAIN / 3, CH_TB_DOMF = DOMAIN_FIGHT * 2 / 3;   // 핵의 지배 거리 (약 2.0) · 공격 지배 거리 (약 10.0)
-  const CH_TB_MK_T = 10 /* c1421: 다시 공장마다 10초 (둘이 엇갈려 5초에 하나) */, CH_TB_MK_WORK = 3;   // 제작 머신 — 1대가 10초에 하나 (둘이 5초 엇갈림) · 나오기 전 3초 덜컹거린다
+  const CH_TB_MK_T = 10 * 1.15 /* c1487: 공장 출동 15% 느리게 */ /* c1421: 다시 공장마다 10초 (둘이 엇갈려 5초에 하나) */, CH_TB_MK_WORK = 3;   // 제작 머신 — 1대가 10초에 하나 (둘이 5초 엇갈림) · 나오기 전 3초 덜컹거린다
   const CH_TB_MIX = { e: [0, 0.25], n: [0.2, 0.25], h: [0.2, 0.25] };   // [방패 로봇, 군인] · 나머지는 군사 로봇
-  const CH_TB_SH_R = 0.5 + (1.58 - 0.5) * 0.3 * 0.5 /* c1398: 몸과 방패 사이 틈 절반 더 */, CH_TB_SH_RS = 3.2, CH_TB_SH_D = 3.4, CH_TB_SH_HPK = 0.7 * 1.5 /* c1398: 방패 로봇 체력 1.5배 */ * 0.9 /* c1416: 10% ↓ */ * 2 /* c1448: 2배 */ * 0.85 /* c1485: 15% ↓ */ * 0.85 /* c1486: 지금에서 15% 더 ↓ */;   /* c1397: 방패 — 몸과의 틈 70% 줄임 (가운데 0.82칸 앞) · 반지름 3.2 큰 원의 호 (전: 몸 둘레 1.58 원) · 몸에서 보면 좌우 60도씩 = 120도 */
+  const CH_TB_SH_R = 0.5 + (1.58 - 0.5) * 0.3 * 0.5 /* c1398: 몸과 방패 사이 틈 절반 더 */, CH_TB_SH_RS = 3.2, CH_TB_SH_D = 3.4, CH_TB_SH_HPK = 0.7 * 1.5 /* c1398: 방패 로봇 체력 1.5배 */ * 0.9 /* c1416: 10% ↓ */ * 2 /* c1448: 2배 */ * 0.85 /* c1485: 15% ↓ */;   /* c1487: c1486의 15% 더 깎기 되돌림 */   /* c1397: 방패 — 몸과의 틈 70% 줄임 (가운데 0.82칸 앞) · 반지름 3.2 큰 원의 호 (전: 몸 둘레 1.58 원) · 몸에서 보면 좌우 60도씩 = 120도 */
   const CH_TB_SH_C = CH_TB_SH_R - CH_TB_SH_RS, CH_TB_SH_ARC = (() => { const b = CH_TB_SH_C * Math.cos(Math.PI / 3), t = b + Math.sqrt(b * b - (CH_TB_SH_C * CH_TB_SH_C - CH_TB_SH_RS * CH_TB_SH_RS)); return Math.asin(Math.min(0.99, 1.5 * 1.3 /* c1398: 방패 폭 1.5배 · 그보다 1.3배 더 */ * t * Math.sin(Math.PI / 3) / CH_TB_SH_RS)); })();   // 큰 원 중심 (몸 뒤쪽) · 큰 원에서 본 반각
   const chTbShPt = (c, f) => { const lx = CH_TB_SH_C + Math.cos(f) * CH_TB_SH_RS, lz = Math.sin(f) * CH_TB_SH_RS, ca = Math.cos(c.shA), sa = Math.sin(c.shA); return [c.foot.x + lx * ca - lz * sa, c.foot.z + lx * sa + lz * ca]; };   // 방패 위 한 점 (f = 큰 원 각)   // 방패 — 몸에서 1.58칸 앞 · 좌우 약 53도 · 핵에서 3.4칸 앞에 선다 · 체력 = 바리케이드의 70%
   function chTbGuardSet(c, m) { c.master = m; c.slotA = Math.random() * Math.PI * 2; c.slotK = rand(0.6, 0.95); }
@@ -9242,7 +9242,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const nm = chNoMix; chNoMix = true; const b = addCitizen(x, z, square(x, z), 'robot'); chNoMix = nm;
     b.tbFac = true; b.robot = b.turret = true; chRobotAny = true; b.fixed = true; b.noLure = true; b.met = true; b.sleep = false; b.noMaster = true; b.master = null; b.evadeR = 0;
     if (b.aimGun) { b.mesh.remove(b.aimGun); b.aimGun = null; } b.mesh.geometry = chREmpty; b.r = H * 1.05; b.halfH = 0.7; b.tbSg = true; chGunShape(b, 'shotgun'); b.aimGun.traverse((m) => { if (m.isMesh) m.material = chTbSgM.gun; }); { const T = new THREE.Group(), A = (geo, mat, ro, z = 0) => { const m = new THREE.Mesh(geo, mat); m.renderOrder = ro; m.position.z = z; T.add(m); return m; }; for (let i = 0; i < 4; i++) A(chTurLeg, chTbSgM.leg, 0.996, -0.002).rotation.z = Math.PI / 4 + i * Math.PI / 2; A(chTurGeo, chTbSgM.base, 0.997); A(chTurDome, chTbSgM.dome, 0.998, 0.006); b.mesh.add(T); b.tbSgB = T; }   /* c1422: 공장 위 진압 무기 — 회색 터렛 (다리 · 받침 · 돔) + 샷건 총열 */
-    b.hp = b.maxHp = MY_DAMAGE * 9.5 * chObjK() * 3 * 2 /* c1422: 공장 체력 2배 */; chTbBossBar(b); if (b.hpBar) { b.hpDisp = b.hp; b.hpBar.scale.x = barW(b, false); }   // 차(빈 경찰차) 체력의 3배
+    b.hp = b.maxHp = MY_DAMAGE * 9.5 * chObjK() * 3 * 2 /* c1422: 공장 체력 2배 */ * 0.95 /* c1487: 5% ↓ */; chTbBossBar(b); if (b.hpBar) { b.hpDisp = b.hp; b.hpBar.scale.x = barW(b, false); }   // 차(빈 경찰차) 체력의 3배
     const M = { x, z, g, g1, g2, hatch, glow, light, stk, body: b, dead: false, t: CH_TB_MK_T / 2 * (i + 1), sm: 0, n: 0, pop: 0 }; b.tbM = M; return M;
   }
   function chTbFacSg(c, dt) {                 // c1422: 공장 위 진압 무기 — 진압 로봇과 같은 사거리 · 피해 · 공속 · 넉백 (공장 자체가 쏜다 · 공장이 커서 거리는 공장 겉면부터)
