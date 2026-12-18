@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1460</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1461</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -793,6 +793,7 @@
   const chCharUse = () => chChars().find((c) => c.id === CH_SV.chU) || null;   // null = 기본 좀비 (장비 없음)
   const chCharNm = (c) => c && c.g.length ? CH_CG[c.g[0]][0] + (c.g.length > 1 ? ' +' + (c.g.length - 1) : '') : '기본 좀비';
   const chCharAdd = (g) => { CH_SV.chN = (CH_SV.chN || 0) + 1; const c = { id: CH_SV.chN, g: [g] }; chChars().push(c); return c; };
+  if (!CH_SV.t1461) { CH_SV.t1461 = 1; for (const g of ['gun', 'helmet', 'shoes', 'bag']) chCharAdd(g); chSave(); }   /* c1461: 테스트용 캐릭터 4마리 (나중에 지움) */
   const chFuseP = (n) => Math.max(10, 50 - 5 * (n - 2));   // 융합 기본 확률 — 결과 장비 2개 50% · 하나 늘 때마다 5% ↓ (10개 10%)
   function chGearMe() {                          // 판 안 — 지금 캐릭터의 장비를 내 원에 붙인다 (뒤 장비는 몸 밑, 앞 장비는 몸 위)
     const c = chCharUse(); if (!c || !c.g.length || !me || !me.mesh) return;
@@ -865,6 +866,28 @@
 #outg .spc{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:0 8px 0 2px;height:30px;border-radius:10px;border:2px solid #ffd34d;background:rgba(255,211,77,.12);font:900 13px system-ui,sans-serif;color:#ffd34d;white-space:nowrap;flex:none;min-width:0;overflow:hidden}
 #outg .map .in.brm{margin-left:0;aspect-ratio:auto;min-width:0;height:100%;flex:none;position:relative}
 #outg .brm svg.bgl{position:absolute;left:0;top:0}
+#outg .brm .bgp{position:absolute;transform:translate(-50%,-50%);display:flex;gap:9px;padding:5px;border-radius:30px;background:rgba(10,16,10,.4)}
+#outg .brm .bgp.pk{background:rgba(255,211,77,.16);box-shadow:0 0 0 2px rgba(255,211,77,.55)}
+#outg .brm .bgp.skip{opacity:.42}
+#outg .brm .bdc{position:relative;width:44px;height:44px;border-radius:50%;box-sizing:border-box;border:3px solid #9aa3b0;background:rgba(0,0,0,.6);box-shadow:0 3px 8px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-style:normal;cursor:pointer;transition:transform .12s}
+#outg .brm .bdc::after{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:900 22px system-ui,sans-serif;color:#fff;line-height:1}
+#outg .brm .bdc.on{background:#2e9e5b;border-color:#8dffbd}
+#outg .brm .bdc.on::after{content:'✓'}
+#outg .brm .bdc.lkd{opacity:.7}
+#outg .brm .bdc.lkd::after{content:'🔒';font-size:17px}
+#outg .brm .bdc.sp{border-color:#ffd34d;background:#231c08}
+#outg .brm .bdc.sp.lkd{opacity:1}
+#outg .brm .bdc.sp.lkd::after{display:none}
+#outg .brm .bdc.sp.on{background:#2e9e5b;border-color:#8dffbd}
+#outg .brm .bdc .ic{display:flex;align-items:center;justify-content:center}
+#outg .brm .bdc.on .ic,#outg .brm .bdc.got .ic{opacity:.35}
+#outg .brm .bdc .ct{position:absolute;right:-10px;top:-8px;min-width:20px;padding:1px 4px;border-radius:9px;background:#11161e;border:1.5px solid #ffd34d;font:900 10.5px system-ui,sans-serif;color:#ffd34d;text-align:center;box-sizing:border-box}
+#outg .brm .bdc .gm{position:absolute;right:-7px;bottom:-7px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
+#outg .brm .bgp.boss .bdc{width:60px;height:60px;border-color:#ff6b6b;background:#2c0a0a;font-size:30px}
+#outg .brm .bgp.boss .bdc.on{background:#2e9e5b;border-color:#8dffbd}
+#outg .brm .bdc.sel{border-color:#ffd34d!important;box-shadow:0 0 0 3px rgba(255,211,77,.95),0 0 14px rgba(255,211,77,.85);transform:scale(1.12);z-index:2}
+#outg .bd.full.chf .sh{display:flex;flex-direction:column;overflow:hidden;padding-bottom:6px}#outg .bd.full.chf .chs{flex:1 1 auto;height:auto;min-height:0}
+#outg .bt .ugb,#outg .bt .ugb.ehb{flex:1 1 0!important;width:auto!important;min-width:0;max-width:128px}\n#outg[data-m=ug] .mid > .bd.full,#outg[data-m=trs] .mid > .bd.full,#outg[data-m=ehs] .mid > .bd.full,#outg[data-m=eqs] .mid > .bd.full{bottom:58px}\n#outg .mid > .sbt{position:absolute;left:0;right:0;bottom:0;height:58px;z-index:6;display:flex;gap:8px;padding:7px 10px;box-sizing:border-box;background:#11161e;border-top:2px solid #222b38}\n#outg .sbt .sbb{flex:1;position:relative;border:0;border-radius:12px;background:#1e2530;color:#8fa0b8;font:900 16px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}\n#outg .sbt .sbb.on{background:#33435a;color:#fff;box-shadow:inset 0 -3px 0 #ffd34d}\n#outg .sbt .sbb .i{display:flex;font-size:17px}\n#outg .brm .bdc .gm svg{position:static;inset:auto;width:19px;height:19px}#outg .brm .bdc .ic svg{position:static;inset:auto;width:30px;height:30px}\n@media (max-height:620px){#outg .mid > .sbt{height:44px;padding:4px 10px}#outg .sbt .sbb{font-size:15px}#outg[data-m=ug] .mid > .bd.full,#outg[data-m=trs] .mid > .bd.full,#outg[data-m=ehs] .mid > .bd.full,#outg[data-m=eqs] .mid > .bd.full{bottom:44px}}\n#outg .hd.br .dne{color:#7fb0ff}#outg .hd.br .dnn{color:#ffd34d}#outg .hd.br .dnh{color:#ff6b6b}
 #outg .brm .bnd{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;box-sizing:border-box;border:3px solid #93a08c;background:#2c3d29;box-shadow:0 3px 8px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;cursor:pointer}
 #outg .brm .bnd.clr{background:#2e9e5b;border-color:#8dffbd}
 #outg .brm .bnd.cur,#outg .brm .bnd.nxt{border-color:#fff;background:#141c13}
@@ -1345,8 +1368,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         h += `<div class="nd ${ok ? '' : 'lk'} ${n === curN ? 'cur' : ''} ${['e', 'n', 'h'].some((q) => cleared(n + q)) ? 'dn' : ''}${n === selN ? ' seln' : ''}" data-st="${n}" style="left:${x}%;top:${y}%"><div class="nm">${!ok ? '<span class="lkI">🔒 </span>' : ''}${CH_STG_INFO[n].nm}</div><div class="cbx">${['e', 'n', 'h'].map((q) => `<span class="cw"><i class="cb ${cleared(n + q) ? 'on' : ''}${ok && !chUnlocked(n, q) ? ' lkd' : ''}${n === selN && q === selD ? ' sel' : ''}" data-cb="${n + q}"></i><span class="dd${dmNew.has(n + q) ? ' dnew' : ''}">${CH_DIA(!chMisNeed(n + q), 12)}</span></span>`).join('')}</div></div>`;   /* c678: 동그라미 = 난이도 탭 버튼 */
       });
       if (false) h += `<div class="nd tbn" data-tb="1" style="left:${NODES[1][0]}%;top:20px;flex-direction:row;align-items:center;gap:5px;padding:3px 6px;background:rgba(0,0,0,0.62);border-radius:16px;border:1px solid rgba(255,255,255,0.25)"><div style="font:900 12px system-ui,sans-serif;white-space:nowrap;color:#ffd34d">타입 B</div>${['e', 'n', 'h'].map((q) => `<i class="tbd" data-tbd="${q}" style="width:28px;height:28px;border-radius:50%;box-sizing:border-box;border:2px solid ${(CH_SV.tbc || {})[q] ? '#ffd34d' : '#9aa3b0'};background:${(CH_SV.tbc || {})[q] ? '#6b5200' : 'rgba(0,0,0,0.6)'};display:flex;align-items:center;justify-content:center;font:900 12px system-ui,sans-serif;font-style:normal;color:#fff;cursor:pointer">${{ e: '쉬', n: '보', h: '어' }[q]}</i>`).join('')}<i class="tbd" data-tbd="g" style="width:28px;height:28px;border-radius:50%;box-sizing:border-box;border:2px solid #ff6b6b;background:rgba(90,0,0,0.6);display:flex;align-items:center;justify-content:center;font:900 12px system-ui,sans-serif;font-style:normal;color:#fff;cursor:pointer">무</i></div>`;   /* c1402: 무적 테스트 */   /* c1385: 둘째 줄 — 타입 B (테스트 · 에너지 안 씀) */
-      h += `</div></div><div class="pn"></div><div class="gof"></div></div><div class="bt"><button class="ugb chb${mode === 'chr' ? ' on' : ''}" data-chr="1"><span class="i">${chFig(chCharUse() ? chCharUse().g : [], 24)}</span>캐릭터</button><button class="ugb${mode === 'ug' ? ' on' : ''}" data-ug="1"><span class="i">💪</span>성장${chLvPend() > 0 ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb trb${mode === 'trs' ? ' on' : ''}" data-trs="1"><span class="i">${CH_TP_I(20)}</span>특성${chTrCan() ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb ehb${mode === 'ehs' ? ' on' : ''}" data-ehs="1"><span class="i">${chEnhImg('taser', 20)}</span>무기 강화${chEuCan() > 0 || CH_EU_TABS.some(chEuFree) ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb eqb${mode === 'eqs' ? ' on' : ''}" data-eqs="1"><span class="i">${CH_GEM_I(20)}</span>뽑기${chWpCanMg() ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb shb${mode === 'shop' ? ' on' : ''}" data-shop="1"><span class="i">🏪</span>상점${shDot() ? `<span class="bd2 dot"></span>` : ''}</button></div>`;   /* c1041: 상점 탭 (아직 빈 화면) */   /* c990: 특성 탭은 성장 화면 안으로 */   /* c750: 장비 탭 */   /* c678: 아래 탭은 늘 나와 있다 */
-      ov.innerHTML = h;
+      h += `</div></div><div class="pn"></div><div class="gof"></div></div><div class="bt"><button class="ugb chb${mode === 'chr' ? ' on' : ''}" data-chr="1"><span class="i">${chFig(chCharUse() ? chCharUse().g : [], 24)}</span>캐릭터</button><button class="ugb${SBG[mode] === 'g' ? ' on' : ''}" data-gg="g"><span class="i">💪</span>성장${chLvPend() > 0 || chTrCan() ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb ehb${SBG[mode] === 'w' ? ' on' : ''}" data-gg="w"><span class="i">${chEnhImg('taser', 20)}</span>무기${chEuCan() > 0 || CH_EU_TABS.some(chEuFree) || chWpCanMg() ? `<span class="bd2 dot"></span>` : ''}</button><button class="ugb shb${mode === 'shop' ? ' on' : ''}" data-shop="1"><span class="i">🏪</span>상점${shDot() ? `<span class="bd2 dot"></span>` : ''}</button></div>`;   /* c1041: 상점 탭 (아직 빈 화면) */   /* c990: 특성 탭은 성장 화면 안으로 */   /* c750: 장비 탭 */   /* c678: 아래 탭은 늘 나와 있다 */
+      ov.innerHTML = h; sbtSync();
       if (mode !== 'set' /* c990: 성장은 덮는 판 */) stagePanel(); else fitMap();   // 성장 · 설정은 부른 쪽이 곧바로 다시 그린다
       const m = ov.querySelector('.map'), nd = ov.querySelector(selN ? `.nd[data-st="${selN}"]` : '.nd[data-tn]'); if (m && nd && keep === undefined) requestAnimationFrame(() => { m.scrollLeft = Math.max(0, nd.offsetLeft + nd.offsetParent.offsetLeft - m.clientWidth / 2); }); else if (m && keep !== undefined) m.scrollLeft = keep;
       { const dn = dmNew.size && ov.querySelector('.dd.dnew'), nd2 = dn && dn.closest('.nd'); if (m && nd2) requestAnimationFrame(() => requestAnimationFrame(() => { m.scrollLeft = Math.max(0, nd2.offsetLeft + nd2.offsetParent.offsetLeft - m.clientWidth / 2); })); }   /* c1292: 새로 찬 마름모가 보이게 */
@@ -1355,7 +1378,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const closeSheet = () => { if (sheet) { if (!sheet.classList.contains('pn')) sheet.remove(); sheet = null; } };
     const openSheet = (inner, onClick) => { closeSheet();
       const full = mode === 'chr' || mode === 'ug' /* c990 */ || mode === 'trs' || mode === 'ehs' || mode === 'eqs' || mode === 'shop' /* c1041 */;
-      if (full) { sheet = document.createElement('div'); sheet.className = 'bd full'; (ov.querySelector('.mid') || ov).appendChild(sheet); } else sheet = ov.querySelector('.pn');
+      if (full) { sheet = document.createElement('div'); sheet.className = 'bd full' + (mode === 'chr' ? ' chf' : ''); (ov.querySelector('.mid') || ov).appendChild(sheet); } else sheet = ov.querySelector('.pn');
       if (!sheet) return;
       sheet.innerHTML = `<div class="sh">${inner}</div>`;
       sheet.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.classList.contains('x')) { setMode(null); return; } onClick(b); }; };
@@ -1464,7 +1487,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         if (b.dataset.go === 't') { ov.remove(); tut(); return; }
         if (brS) { if (chEn() < CH_EN_RUN || !chBrOk(brS, selD)) return; CH_SV.en -= CH_EN_RUN; chBrGo(brS, selD); ov.remove(); go(CH_STG, selD); return; }   /* c1460: 갈래 칸 */ CH_UPK.hp = 1 + CH_UP_K * chUpLv('hp'); CH_UPK.ahp = 1 + CH_UP_K * chUpLv('ahp'); CH_UPK.atk = 1 + CH_UP_K * chUpLv('atk');   /* c592 */ if (chEn() < CH_EN_RUN) return; CH_SV.en -= CH_EN_RUN; /* c1053 */ CH_SV.last = selN + selD; chSave();   /* c678: 마지막에 한 곳 — 다음에 지도를 열면 여기부터 */ ov.remove(); go(selN, selD); };
       { const F = ov.querySelector('.gof'), g = P.querySelector('.gor') || P.querySelector('.go'); if (F) { F.innerHTML = ''; if (g) F.appendChild(g); F.onclick = P.onclick; } } };   /* c689: 시작하기 = 지도 위에 떠 있는 버튼 */
-    const tabOn = () => { ov.dataset.m = mode || 'map';   /* c1043 */ tabDots();   /* c1198 */ for (const b of ov.querySelectorAll('.bt .ugb')) b.classList.toggle('on', !!((b.dataset.chr && mode === 'chr') || (b.dataset.ug && mode === 'ug') || (b.dataset.trs && mode === 'trs') || (b.dataset.ehs && mode === 'ehs') || (b.dataset.eqs && mode === 'eqs') || (b.dataset.shop && mode === 'shop'))); const t = ov.querySelector('.top .tb'); if (t) t.classList.toggle('on', mode === 'set'); };
+    const SBG = { ug: 'g', trs: 'g', ehs: 'w', eqs: 'w' }, sbLast = { g: 'ug', w: 'ehs' };   /* c1461: 아래 탭 묶음 — 마지막에 본 칸을 기억 */
+    const sbtSync = () => { const M = ov.querySelector('.mid'); if (!M) return; let t = M.querySelector(':scope > .sbt'); const g = SBG[mode]; if (!g) { if (t) t.remove(); return; } sbLast[g] = mode;
+      if (!t) { t = document.createElement('div'); t.className = 'sbt'; M.appendChild(t); }
+      const L = g === 'g' ? [['ug', '💪', '성장', chLvPend() > 0], ['trs', CH_TP_I(18), '특성', chTrCan()]] : [['ehs', chEnhImg('taser', 18), '강화', chEuCan() > 0 || CH_EU_TABS.some(chEuFree)], ['eqs', CH_GEM_I(18), '뽑기', chWpCanMg()]];
+      t.innerHTML = L.map(([m, i, n, d]) => `<button class="sbb${m === mode ? ' on' : ''}" data-sb="${m}"><span class="i">${i}</span>${n}${d ? '<span class="bd2 dot"></span>' : ''}</button>`).join(''); };
+    const tabOn = () => { ov.dataset.m = mode || 'map';   /* c1043 */ sbtSync(); tabDots();   /* c1198 */ for (const b of ov.querySelectorAll('.bt .ugb')) b.classList.toggle('on', !!((b.dataset.chr && mode === 'chr') || (b.dataset.gg && SBG[mode] === b.dataset.gg) || (b.dataset.shop && mode === 'shop'))); const t = ov.querySelector('.top .tb'); if (t) t.classList.toggle('on', mode === 'set'); };
     const setMode = (m) => {                   // 탭을 누르면 그 화면으로 바로 넘어가고, 같은 탭을 한 번 더 누르면 닫힌다 (닫히면 지도 아래 칸은 다시 스테이지 설명)
       mode = m && m !== mode ? m : null; closeSheet(); tabOn();
       if (mode === 'chr') { chrFz = false; chrSel = null; chrSheet(); } else if (mode === 'ug') upSheet(); else if (mode === 'trs') trSheet(); else if (mode === 'ehs') ehSheet(); else if (mode === 'eqs') eqSheet(); else if (mode === 'shop') shopSheet() /* c1074 */; else if (mode === 'set') setSheet(); else stagePanel(); fitMap(); };
@@ -1597,11 +1625,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         `<div class="gsp"><i class="gbd"></i><div class="gin"><div class="ry2"></div>${tw([[57, 4, 0.4, 12], [95, 18, 1, 10], [51, 42, 0, 9], [96, 54, 1.4, 11], [77, 0, 0.7, 9], [4, 12, 1.7, 8], [38, 58, 0.2, 7], [64, 30, 1.2, 8], [86, 36, 1.9, 7]])}<div class="ghr"><div class="ght"><div class="gtt">스페셜 보급</div><div class="gpg"><div class="gpl"><span>전설 확정</span><b>${pm}/${CH_SP_PITY}</b></div><div class="gpb"><i style="width:${(pm / CH_SP_PITY * 100).toFixed(1)}%"></i></div></div></div>${art('s', `<span class="gcd c1">${chWpImg(sk[0], 1, 52)}</span><span class="gcd c0">${chWpImg(sk[1], 2, 60)}</span><span class="gcd c2">${chWpImg(sk[2], 1, 52)}</span>`)}</div>${btn('s')}</div></div>`; };
     const gcK = (g) => {   /* c1202: 뽑기 판 높이 → --k (0 ~ 1). 카드 n장일 때 가장 작게 50n + 51px (k = 0) · 전과 같은 크기 86n + 61px (k = 1) */
       const ls = g.querySelector('.gcs'); if (!ls) return; const n = ls.children.length, D = 36 * n + 10;
-      let k = Math.max(0, Math.min(1, (g.clientHeight - (50 * n + 51)) / D));
+      let k = Math.max(-0.12, Math.min(1, (g.clientHeight - (50 * n + 51)) / D));
       const fit = () => { g.style.setProperty('--k', k.toFixed(3));
         for (const l of g.querySelectorAll('.wgl')) { l.classList.remove('c1', 'c2', 'c3', 'c4'); for (let i = 1; i <= 4 && l.scrollWidth > l.clientWidth; i++) l.classList.add('c' + i); }   /* 등급별 장수 줄은 늘 한 줄 — 넘치면 틈 줄이기 → 지금 등급 칸 숨기기 → 글자 1px 작게 → '/필요 장수' 숨기기 */
         return ls.scrollHeight - ls.clientHeight; };
-      let over = fit(); for (let t = 0; t < 3 && over > 0 && k > 0; t++) { k = Math.max(0, k - (over + 1) / D); over = fit(); }   /* 그래도 넘치면 넘친 만큼 더 줄인다 */
+      let over = fit(); for (let t = 0; t < 3 && over > 0 && k > -0.12; t++) { k = Math.max(-0.12, k - (over + 1) / D); over = fit(); }   /* 그래도 넘치면 넘친 만큼 더 줄인다 */
       const sh = g.parentElement, bd = sh && sh.parentElement; if (bd) bd.classList.toggle('fix', over <= 0 && sh.scrollHeight - sh.clientHeight <= 1); };   /* 다 들어갔을 때만 판을 못 밀게 — 아주 작은 화면에서 k = 0 으로도 넘치면 전처럼 목록을 민다 */
     const gcRO = window.ResizeObserver ? new ResizeObserver((es) => { for (const e of es) gcK(e.target); }) : null;   /* 화면이 바뀌면 (돌리기 · 주소창) 다시 잰다 */
     const eqSheet = (pop, popG) => {   /* c843 · c847: 무기 뽑기 — 위 = 보관함 · 맨 아래 = 뽑기 버튼 · c1202: 스크롤 없이 한 화면 (--k) */
@@ -1673,36 +1701,35 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const brPick = (k, d) => { const same = k === brS; brS = k; selN = 1; selD = +k.split('_')[0] === 9 ? 'h' : d || (same ? selD : chBrDefD(k)); mode = null; closeSheet(); tabOn(); stagePanel(); };
     const brHtml = (k, d) => {
       const B = chBrM(), [c] = k.split('_').map(Number), col = B.col[c], boss = c === 9, tb = col.t === 'B', n = col.n, key = chBrK(k) + d, ok = chBrOk(k, d), got = cleared(key);
-      let h = `<div class="hd one br"><div class="l">${boss ? '대보스' : '스테이지 ' + c}</div>` + (boss ? '' : `<div class="dfs">${['e', 'n', 'h'].map((q) => `<button class="dfb${q === d ? ' on' : ''}${chBrOk(k, q) ? '' : ' lk'}" data-dfb="${q}">${CH_DIF_NM[q]}${chBrC(k, q) ? '<i>✓</i>' : ''}</button>`).join('')}</div>`) + `<div class="r">${tb ? '타입 B' : CH_STG_INFO[n].nm}</div></div>`;
+      let h = `<div class="hd one br"><div class="l">${boss ? '대보스' : '스테이지 ' + c} · <span class="dn${d}">${CH_DIF_NM[d]}</span></div>` + `<div class="r">${tb ? '타입 B' : CH_STG_INFO[n].nm}</div></div>`;
       if (tb) h += `<div class="cd cl brc"><div class="tx"><div class="k">클리어 조건</div><div class="v">거점 파괴</div><div class="bn">핵을 모두 부수고 잔당 처리</div></div></div>`;
       else { const BI = chBossI(n, d); h += `<div class="cd cl brc"><div class="tx"><div class="k">클리어 조건</div><div class="v">${boss ? '대보스 물리치기' : '보스 물리치기'}</div><div class="bn">${boss ? '(임시) ' : ''}${BI[0]}</div></div><img src="${BI[2] === 'bbot' ? CH_BBOT_IMG : CH_BOSS_IMG[BI[2]] || CH_BOSS_IMG.tank}" alt=""></div>`; }
-      const s = B.sp[k], sg = s && !B.got[k] ? `<span class="spc">${chBrSpI(s, 26)}${chBrSpTxt(s)}</span>` : boss && !B.got[k] ? `<span class="spc">👑 대보스 보상</span>` : '';
+      const s = B.sp[k], sg = s && d === 'h' && !B.got[k] ? `<span class="spc">${chBrSpI(s, 26)}${chBrSpTxt(s)}</span>` : boss && !B.got[k] ? `<span class="spc">👑 대보스 보상</span>` : '';
       h += `<div class="cd sl"><div class="rw ${got ? 'got' : ''}"><div class="lb l0">보상</div>${sg}<div class="gi">${CH_GENE_I()}${CH_CLR_G[d]} · ${CH_TP_I(14)}${CH_TP_CLR} · ${CH_GEM_I(14)}${CH_GEM_CLR[d]}</div></div></div>`;
       { const nd = chMisNeed(key), m = nd || 2; h += `<div class="cd sl"><div class="rw ${!nd ? 'got' : ''}"><div class="ck" style="border:0;background:none;display:flex;align-items:center;justify-content:center">${CH_DIA(!nd, 20)}</div><div class="lb">${tb ? CH_TB_SUBT[d] + '초 안에 클리어' : chMisTxt(d, 0, n)}</div><div class="gi">${CH_GENE_I()}${CH_SUB_G * m} · ${CH_TP_I(14)}${chTpSub(n, d) * m} · ${CH_GEM_I(14)}${CH_GEM_SUB * m}</div></div></div>`; }
       const why = ok ? '' : chBrWhy(k, d);
       h += `<div class="gor"><button class="swi" data-swi="1" aria-label="소탕 보상">${CH_MIS_MAG0}</button><button class="sw" data-sw="1" ${!got ? 'disabled data-why="아직 클리어하지 못했습니다"' : chEn() < CH_EN_SW ? 'disabled data-why="에너지가 부족합니다"' : ''}><span>소탕</span><small>${CH_EN_I(13)}${CH_EN_SW}</small></button>` + (boss && B.got[k] ? `<button class="go" data-brnx="1">다음 지역으로 ▶</button>` : ok ? `<button class="go" data-go="1" ${chEn() < CH_EN_RUN ? 'disabled data-why="에너지가 부족합니다"' : ''}>시작하기<small class="gc">${CH_EN_I(15)}${CH_EN_RUN}</small></button>` : `<button class="go" disabled data-why="${why}">🔒 ${why}</button>`) + `<button class="lim" data-lim="1">한계<br>도전</button></div>`;
       return h; };
-    const brDraw = () => { const m = ov.querySelector('.map'), I = m && m.querySelector('.in.brm'); if (!I) return;
-      const B = chBrM(), H = Math.max(120, m.clientHeight), top = 34, bot = H - 76, pitch = Math.max(36, Math.min(86, (bot - top - 46) / 2)), mid = Math.max(top + 23, (top + bot) / 2), LY = [mid - pitch, mid, mid + pitch], CW = 80, X0 = 190, W = X0 + 8 * CW + 70, cx = (c) => X0 + (c - 1) * CW;
+    const brDraw = () => { const m = ov.querySelector('.map'), I = m && m.querySelector('.in.brm'); if (!I) return;   /* c1461: 칸마다 쉬움 · 보통 · 어려움 동그라미를 가로로 (지도는 가로로 길게) */
+      const B = chBrM(), H = Math.max(120, m.clientHeight), top = 30, bot = H - 82, pitch = Math.max(50, Math.min(92, (bot - top) / 2.4)), mid = Math.max(top + 26, (top + bot) / 2), LY = [mid - pitch, mid, mid + pitch], GW = 3 * 44 + 2 * 9 + 10, CW = GW + 62, X0 = 140 + GW / 2, W = X0 + 8 * CW + 80, cx = (c) => X0 + (c - 1) * CW, gl = (c) => cx(c) - (c === 9 ? 35 : GW / 2), gr = (c) => cx(c) + GW / 2;
       const reach = {}; for (let c = 1; c <= 9; c++) { const L = B.col[c].L; reach[c] = B.pk[c] !== undefined ? [B.pk[c]] : c === 1 ? L.slice() : L.filter((l) => (B.E[c - 1] || []).some((e) => e[1] === l && reach[c - 1].includes(e[0]))); }
       let s = `<svg class="bgl" width="${W}" height="${H}"><defs><linearGradient id="brg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#587a47"/><stop offset="1" stop-color="#4c6b3e"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#brg)"/>`;
-      for (let i = 0; i < 16; i++) { const x = (i * 137 + 40 + B.ch * 53) % W, y = 30 + (i * 71 + B.ch * 29) % Math.max(40, H - 100); s += `<ellipse cx="${x}" cy="${y}" rx="${26 + (i * 13) % 22}" ry="${12 + (i * 7) % 10}" fill="#3f5c33" opacity=".45"/>`; }
+      for (let i = 0; i < 22; i++) { const x = (i * 157 + 40 + B.ch * 53) % W, y = 30 + (i * 71 + B.ch * 29) % Math.max(40, H - 100); s += `<ellipse cx="${x}" cy="${y}" rx="${26 + (i * 13) % 22}" ry="${12 + (i * 7) % 10}" fill="#3f5c33" opacity=".45"/>`; }
       s += `<path d="M0 ${H - 30}Q${W / 4} ${H - 42} ${W / 2} ${H - 32}T${W} ${H - 36}V${H}H0z" fill="#16324a"/>`;
       const ln = (x1, y1, x2, y2, st) => { const mx = (x1 + x2) / 2, d = `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`; return `<path d="${d}" fill="none" stroke="#1d2218" stroke-width="8" stroke-linecap="round" opacity="${st === 'dim' ? 0.28 : 0.8}"/><path d="${d}" fill="none" stroke="${st === 'done' ? '#8dffbd' : st === 'next' ? '#fff' : '#e9dfb5'}" stroke-width="2.5" stroke-dasharray="${st === 'done' ? 'none' : '7 6'}" stroke-linecap="round" opacity="${st === 'dim' ? 0.25 : 1}"/>`; };
-      s += ln(60, mid, cx(1), LY[1], B.pk[1] !== undefined ? 'done' : 'next');
-      for (let c = 1; c < 9; c++) for (const [a, b] of B.E[c] || []) { const st = B.pk[c] === a && B.pk[c + 1] === b ? 'done' : B.pk[c] === a && B.pk[c + 1] === undefined && chBrC(c + '_' + a, 'e') ? 'next' : reach[c].includes(a) && reach[c + 1].includes(b) ? 'far' : 'dim'; s += ln(cx(c), LY[a], cx(c + 1), LY[b], st); }
+      s += ln(88, mid, gl(1), LY[1], B.pk[1] !== undefined ? 'done' : 'next');
+      for (let c = 1; c < 9; c++) for (const [a, b] of B.E[c] || []) { const st = B.pk[c] === a && B.pk[c + 1] === b ? 'done' : B.pk[c] === a && B.pk[c + 1] === undefined && chBrC(c + '_' + a, 'e') ? 'next' : reach[c].includes(a) && reach[c + 1].includes(b) ? 'far' : 'dim'; s += ln(gr(c), LY[a], gl(c + 1), LY[b], st); }
       s += '</svg>';
       let h = s + `<div class="nd tn${!brS && selN === 0 ? ' seln' : ''}" data-tn="1" style="left:60px;top:${mid}px"><div class="nm">생체 연구소</div><div class="cbx"><i class="cb ${pre.tut ? '' : 'on'}${!brS && selN === 0 ? ' sel' : ''}" data-cb="t"></i></div></div>`;
       h += `<div class="nd tbn" data-tb="1" style="left:8px;top:8px;transform:none;flex-direction:row;align-items:center;gap:3px;padding:3px 5px;background:rgba(0,0,0,0.62);border-radius:14px;border:1px solid rgba(255,255,255,0.25)"><div style="font:900 10px system-ui,sans-serif;white-space:nowrap;color:#ffd34d">B 테스트</div>${['e', 'n', 'h', 'g'].map((q) => `<i class="tbd" data-tbd="${q}" style="width:24px;height:24px;border-radius:50%;box-sizing:border-box;border:2px solid ${(CH_SV.tbc || {})[q] ? '#ffd34d' : '#9aa3b0'};background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;font:900 10px system-ui,sans-serif;font-style:normal;color:#fff;cursor:pointer">${{ e: '쉬', n: '보', h: '어', g: '무' }[q]}</i>`).join('')}</div>`;
-      for (let c = 1; c <= 9; c++) { const col = B.col[c], spc = c === 3 || c === 6;
-        h += `<div class="bcl${c === 9 ? ' b' : spc ? ' s' : ''}" style="left:${cx(c)}px">${c === 9 ? '대보스' : c + (spc ? ' · 스페셜' : '')}${col.t === 'B' && c !== 9 ? '<i>B</i>' : ''}</div>`;
-        for (const l of col.L) { const k = c + '_' + l, s2 = B.sp[k], pkd = B.pk[c] === l, ca = ['e', 'n', 'h'].some((q) => chBrC(k, q));
-          const cls = 'bnd' + (c === 9 ? ' boss' : '') + (s2 ? ' sp' : '') + (pkd && ca ? ' clr' : pkd ? ' cur' : chBrAv(c, l) ? ' nxt' : reach[c].includes(l) ? ' far' : ' skip') + (s2 && B.got[k] ? ' got' : '') + (k === brS ? ' sel' : '');
-          const inn = c === 9 ? '💀' : s2 ? chBrSpI(s2, 40) + (s2.k !== 'chr' ? `<span class="ct">×${s2.n}</span>` : '') : '';
-          const dots = c !== 9 && pkd ? `<span class="pp">${['e', 'n', 'h'].map((q) => `<b class="${chBrC(k, q) ? q : ''}"></b>`).join('')}</span>` : '';
-          h += `<div class="${cls}" data-bk="${k}" style="left:${cx(c)}px;top:${LY[l]}px">${inn}${dots}</div>`; } }
+      for (let c = 1; c <= 9; c++) { const col = B.col[c];
+        for (const l of col.L) { const k = c + '_' + l, s2 = B.sp[k], st = B.pk[c] === l ? 'pk' : chBrAv(c, l) ? 'av' : reach[c].includes(l) ? 'far' : 'skip', Q = c === 9 ? ['h'] : ['e', 'n', 'h'];
+          h += `<div class="bgp ${st}${c === 9 ? ' boss' : ''}" style="left:${cx(c)}px;top:${LY[l]}px">` + Q.map((q) => { const on = chBrC(k, q), sp = q === 'h' && (s2 || c === 9);
+            const cls = 'bdc d' + q + (on ? ' on' : '') + (!on && !chBrOk(k, q) && st !== 'skip' ? ' lkd' : '') + (sp ? ' sp' : '') + (sp && B.got[k] ? ' got' : '') + (k === brS && q === selD ? ' sel' : '');
+            const inn = c === 9 ? '<span class="ic">💀</span>' : sp ? `<span class="ic">${chBrSpI(s2, 30)}</span>${s2.k !== 'chr' ? `<span class="ct">×${s2.n}</span>` : ''}` : '';
+            return `<i class="${cls}" data-bk="${k}" data-bq="${q}">${inn}${st === 'skip' ? '' : `<span class="gm">${CH_DIA(!chMisNeed(chBrK(k) + q), 19)}</span>`}</i>`; }).join('') + '</div>'; } }
       I.style.width = W + 'px'; I.innerHTML = h;
-      if (!m.dataset.bs) { m.dataset.bs = '1'; const q = I.querySelector('.bnd.sel') || I.querySelector('.nd.tn'); if (q) m.scrollLeft = Math.max(0, parseFloat(q.style.left) - m.clientWidth / 2); } };
+      if (!m.dataset.bs) { m.dataset.bs = '1'; const q = I.querySelector('.bdc.sel') || I.querySelector('.nd.tn'), g = q && q.closest('.bgp, .nd'); if (g) m.scrollLeft = Math.max(0, parseFloat(g.style.left) - m.clientWidth / 2); } };
     /* c1460: 캐릭터 탭 — 고른 캐릭터 크게 · 보유 목록 · 사용하기 / 융합 · 분해 */
     let chrSel = null, chrFz = false, chrMat = null, chrCat = 0;
     const chrRedraw = () => { const m = ov.querySelector('.map'); draw(m ? m.scrollLeft : 0); chrSheet(); };
@@ -1771,7 +1798,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const GV_LH = 36, GV_PB = 34, GV_PT = 50;   // 레벨 한 칸 높이 · 맨 아래 · 맨 위 여백
     let gvB = 0, gvN = 27, upBusy = false, upTok = 0, gvClaimT = 0;
     const dotSet = (sel, on) => { const b = ov.querySelector(sel); if (!b) return; const d = b.querySelector('.dot'); if (on && !d) b.insertAdjacentHTML('beforeend', '<span class="bd2 dot"></span>'); else if (!on && d) d.remove(); };
-    const tabDots = () => { dotSet('.bt .ugb[data-ug]', chLvPend() > 0); dotSet('.bt .trb', chTrCan()); dotSet('.bt .ehb', chEuCan() > 0 || CH_EU_TABS.some(chEuFree)); dotSet('.bt .eqb', chWpCanMg()); };   // 아래 탭 빨간 점 (판을 다시 그리지 않고)
+    const tabDots = () => { const g = chLvPend() > 0, t = chTrCan(), e = chEuCan() > 0 || CH_EU_TABS.some(chEuFree), w = chWpCanMg(); dotSet('.bt .ugb[data-gg="g"]', g || t); dotSet('.bt .ugb[data-gg="w"]', e || w); dotSet('.sbt [data-sb="ug"]', g); dotSet('.sbt [data-sb="trs"]', t); dotSet('.sbt [data-sb="ehs"]', e); dotSet('.sbt [data-sb="eqs"]', w); };   // 아래 탭 빨간 점 (판을 다시 그리지 않고)
     const topSync = () => { const q = (s2, v) => { const e = ov.querySelector(s2); if (e) e.textContent = v; }; q('.top .gnw span', CH_SV.genes); q('.top .gmw b', CH_SV.gem || 0); };
     const gvNext = (lv) => (Math.floor(lv / CH_LV_RW) + 1) * CH_LV_RW;   // 다음 보상 레벨
     const gvRange = (lv) => [Math.max(0, (Math.floor((CH_SV.lvR || 0) / 9) - 3) * 9), (Math.floor(lv / 9) + 3) * 9];   // 그리는 범위 — 받은 곳 아래 27레벨부터 · 지금보다 19 ~ 27레벨 위까지
@@ -1805,7 +1832,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const gvNum = (el, get) => { if (!el) return; const from = parseInt(el.textContent, 10) || 0, t0 = performance.now(); const st2 = (t) => { if (!el.isConnected) return; const p = Math.min(1, (t - t0) / 380), to = get(); el.textContent = p < 1 ? Math.round(from + (to - from) * p) : to; if (p < 1) requestAnimationFrame(st2); }; requestAnimationFrame(st2); };   // 숫자가 주르륵 오른다 (끝은 늘 지금 값)
     const gvBump = (el) => { if (!el) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
     const gvFly = (from, items) => {   // 보상 아이콘이 팡 튀어나왔다가 제 자리 (위 재화 칸 · 아래 탭)로 날아간다 — 닿을 때 숫자가 오른다
-      const P = gvCtr(from), x0 = P[0], y0 = P[1], DST = { gem: '.top .gmw', genes: '.top .gnw', enh: '.bt .ehb', card: '.bt .eqb', sp: '.gof .lim' /* c1320 */ }, hit = {}, SUM = {}; let i = 0;
+      const P = gvCtr(from), x0 = P[0], y0 = P[1], DST = { gem: '.top .gmw', genes: '.top .gnw', enh: '.bt .ehb', card: '.bt .ehb', sp: '.gof .lim' /* c1320 */ }, hit = {}, SUM = {}; let i = 0;
       for (const it of items) SUM[it[2]] = (SUM[it[2]] || 0) + it[1];
       const land = (ty, dst) => { if (hit[ty] || !dst.isConnected) return; hit[ty] = 1; gvBump(dst);
         if (ty === 'gem') gvNum(dst.querySelector('b'), () => CH_SV.gem || 0); else if (ty === 'genes') gvNum(dst.querySelector('span'), () => CH_SV.genes);
@@ -1816,7 +1843,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const gvClaim = () => {   // 도달한 보상 하나 받기 — 카드가 팡 터지고 아이콘이 날아간다 (밀린 게 있으면 이어서 하나씩)
       const T = sheet && mode === 'ug' ? sheet.querySelector('.gvt') : null; if (!T || chLvPend() <= 0) return;
       const L = gvNext(CH_SV.lvR || 0), sp = chLvSp(L), rc = T.querySelector(`.rc[data-rw="${L}"]`); CH_SV.lvR = L; const got = shGive(chLvRw(L));   // shGive가 저장까지 한다
-      dotSet('.bt .ugb[data-ug]', chLvPend() > 0);
+      tabDots();
       if (rc) { const a = T.getBoundingClientRect(), r = rc.getBoundingClientRect(); if (r.top < a.top + 16 || r.bottom > a.bottom - 16) gvFollow(false, L, 0.5);   // 안 보이면 그 카드로
         const C = gvCtr(rc), s2 = rc.querySelector('.rh small'); if (s2) s2.textContent = '받음'; rc.classList.remove('nx');
         if (rc.animate) rc.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.14)', filter: 'brightness(2)', offset: 0.28 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 420, easing: 'ease-out' });
@@ -1843,8 +1870,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const v0 = CH_SV.up[k] || 0; CH_SV.genes -= c; CH_SV.up[k] = v0 + 1; chSave(); topSync();
       const full = (v0 + 1) % CH_UP_N === 0, lvl = full && chUpRound() > r0, U = sheet.querySelector('.gvu'), tok = ++upTok, sh0 = sheet, live = () => sheet === sh0 && mode === 'ug' && U.isConnected; if (!U) return;
       if (!full) { U.innerHTML = gvRows(); const c1 = U.querySelectorAll(`.ug[data-row="${k}"] .g4 i`)[v0 % CH_UP_N]; if (c1 && c1.animate) c1.animate([{ transform: 'scaleY(2.4)', filter: 'brightness(2.4)' }, { transform: 'none', filter: 'none' }], { duration: 240, easing: 'ease-out' }); return; }   // 방금 찬 칸이 톡
-      if (!lvl) { U.innerHTML = gvRows(k); chTpFly(sheet); dotSet('.bt .trb', chTrCan()); setTimeout(() => { if (live() && tok === upTok) U.innerHTML = gvRows(); }, 900); return; }   // 능력치 +1 — 특성 포인트가 날아간다 · 이 줄은 MAX로 잠긴다
-      upBusy = true; U.innerHTML = gvRows(k, 'mx3'); chTpFly(sheet); dotSet('.bt .trb', chTrCan());   // 셋 다 MAX — 세 줄이 금빛으로 번쩍 → 레벨 업
+      if (!lvl) { U.innerHTML = gvRows(k); chTpFly(sheet); tabDots(); setTimeout(() => { if (live() && tok === upTok) U.innerHTML = gvRows(); }, 900); return; }   // 능력치 +1 — 특성 포인트가 날아간다 · 이 줄은 MAX로 잠긴다
+      upBusy = true; U.innerHTML = gvRows(k, 'mx3'); chTpFly(sheet); tabDots();   // 셋 다 MAX — 세 줄이 금빛으로 번쩍 → 레벨 업
       setTimeout(() => { if (live()) gvRise(r0 + 1); }, 520);
       setTimeout(() => { upBusy = false; if (live()) U.innerHTML = gvRows(null, 'unl'); }, 1080); };
     const upSheet = () => {   /* c1198 */
@@ -1982,8 +2009,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     ov.addEventListener('click', (e) => {
       if ((sheet && sheet.contains(e.target)) || e.target.closest('.pn')) return;   // 열린 화면 · 설명 칸 안은 제 손잡이가 받는다
       const b = e.target.closest('button, [data-enw]');   /* c1041: 에너지 칩도 */
-      if (b) { if (b.dataset.chr) setMode('chr'); else if (b.dataset.ug) setMode('ug'); else if (b.dataset.trs) setMode('trs'); else if (b.dataset.ehs) setMode('ehs'); else if (b.dataset.eqs) setMode('eqs'); else if (b.dataset.shop) setMode('shop'); else if (b.dataset.set) setMode('set'); else if (b.dataset.enw) chTip(b, chEn() >= CH_EN_MAX ? '에너지가 가득 찼습니다' : `${Math.round(CH_EN_T / 60000)}분마다 에너지 1 회복 · 다음 ${chMmSs(chEnLeft())}`); return; }   // c678: 탭 — 바로 넘어가고, 같은 탭이면 닫힌다
-      { const bq = e.target.closest('.bnd'); if (bq) { brPick(bq.dataset.bk); return; } }   /* c1460 */ const nd = e.target.closest('.nd'); if (!nd || nd.classList.contains('soon')) return;
+      if (b) { if (b.dataset.sb) { if (mode !== b.dataset.sb) setMode(b.dataset.sb); } else if (b.dataset.gg) setMode(SBG[mode] === b.dataset.gg ? mode : sbLast[b.dataset.gg]); else if (b.dataset.chr) setMode('chr'); else if (b.dataset.ug) setMode('ug'); else if (b.dataset.trs) setMode('trs'); else if (b.dataset.ehs) setMode('ehs'); else if (b.dataset.eqs) setMode('eqs'); else if (b.dataset.shop) setMode('shop'); else if (b.dataset.set) setMode('set'); else if (b.dataset.enw) chTip(b, chEn() >= CH_EN_MAX ? '에너지가 가득 찼습니다' : `${Math.round(CH_EN_T / 60000)}분마다 에너지 1 회복 · 다음 ${chMmSs(chEnLeft())}`); return; }   // c678: 탭 — 바로 넘어가고, 같은 탭이면 닫힌다
+      { const bq = e.target.closest('.bdc'); if (bq) { brPick(bq.dataset.bk, bq.dataset.bq); return; } }   /* c1460 */ const nd = e.target.closest('.nd'); if (!nd || nd.classList.contains('soon')) return;
       if (nd.dataset.tb) { const cb = e.target.closest('.tbd'); if (!cb) return; CH_UPK.hp = 1 + CH_UP_K * chUpLv('hp'); CH_UPK.ahp = 1 + CH_UP_K * chUpLv('ahp'); CH_UPK.atk = 1 + CH_UP_K * chUpLv('atk'); CH_TB = true; CH_TBG = cb.dataset.tbd === 'g'; ov.remove(); go(1, CH_TBG ? 'e' : cb.dataset.tbd); return; }   /* c1385 */
       if (nd.dataset.tn) { pick(0); return; }
       const n = +nd.dataset.st; if (!chUnlocked(n, 'e')) { nd.animate([{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-46%,-50%)' }, { transform: 'translate(-54%,-50%)' }, { transform: 'translate(-50%,-50%)' }], { duration: 250 }); return; }
@@ -9058,7 +9085,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (chMisKind(0) === 'nodie' && !chDieN && !me.dead) chMis[0].done = true;   /* c1199: '안 죽기'는 결과 창이 뜨는 순간에 판정 (클리어가 정해진 뒤 4초 사이에 죽거나 부활해도 안 됨) */
       { const nd = chMisNeed(key); if (chMis[0].done && nd) { add += CH_SUB_G * nd; R.push([`<span style="display:inline-flex">${CH_DIA(true, 18)}</span>`, '서브 미션 · ✦+' + chTpSub(CH_STG) * nd + ' · 💎+' + CH_GEM_SUB * nd, CH_SUB_G * nd, true]); CH_SV.gem = (CH_SV.gem || 0) + CH_GEM_SUB * nd; CH_SV.sub[key + '0'] = 1; CH_SV.sub[key + '1'] = 1; } }   /* c1199: 서브 미션 하나 = 옛 둘을 합친 보상 (옛 저장에서 하나만 받았던 곳은 남은 절반) */   /* c875: 서브 미션 보석 5 · c843: 3 */
     }
-    if (CH_BR && win) { const B = chBrM(), k = CH_BR.k, s = B.sp[k] || (k.startsWith('9_') ? { k: 'boss' } : null); if (s && !B.got[k]) { B.got[k] = 1; if (s.k === 'boss') { CH_SV.genes += 3000; CH_SV.gem = (CH_SV.gem || 0) + 100; CH_SV.cat = (CH_SV.cat || 0) + 2; R.push(['👑', '대보스 보상 · 💎+100 · 촉매제 +2', 3000, true]); } else { chBrSpGive(s); R.push([`<span style="display:inline-flex">${chBrSpI(s, 26)}</span>`, '스페셜 보상 · ' + chBrSpTxt(s), 0, true]); } } }   /* c1460: 첫 클리어 때 한 번 */
+    if (CH_BR && win && CH_DIF === 'h') { const B = chBrM(), k = CH_BR.k, s = B.sp[k] || (k.startsWith('9_') ? { k: 'boss' } : null); if (s && !B.got[k]) { B.got[k] = 1; if (s.k === 'boss') { CH_SV.genes += 3000; CH_SV.gem = (CH_SV.gem || 0) + 100; CH_SV.cat = (CH_SV.cat || 0) + 2; R.push(['👑', '대보스 보상 · 💎+100 · 촉매제 +2', 3000, true]); } else { chBrSpGive(s); R.push([`<span style="display:inline-flex">${chBrSpI(s, 26)}</span>`, '스페셜 보상 · ' + chBrSpTxt(s), 0, true]); } } }   /* c1460: 첫 클리어 때 한 번 */
     if (CH_RUN && win && chFirstClr) { const S = CH_SV.shop = CH_SV.shop || { once: {} }; if (S.fund) { const fg = { e: 30, n: 50, h: 80 }[CH_DIF]; CH_SV.gem = (CH_SV.gem || 0) + fg; R.push(['📈', '성장 기금 · 💎+' + fg, 0, true]); } S.lto = { st: CH_STG, until: Date.now() + 3 * 3600e3 }; }   /* c1078 */
     if (CH_RUN && win && CH_SV.shop && CH_SV.shop.pass) { const pb = Math.round((chRunGenes + add) * 0.5), pg = chPassGem(); add += pb;
       { let acc = 0, last = null; CH_SV.enh = CH_SV.enh || {}; for (const k of CH_ENH_K) { if (!chRunEnh[k]) continue; acc += chRunEnh[k] * 0.5; const b = Math.floor(acc + 1e-9); acc -= b; last = k; if (b) { CH_SV.enh[k] = (CH_SV.enh[k] || 0) + b; chRunEnh[k] += b; } } if (last && acc >= 0.5) { CH_SV.enh[last] = (CH_SV.enh[last] || 0) + 1; chRunEnh[last]++; } }   /* c1079: 판에서 주운 강화제도 +50% (소탕과 같게) */
