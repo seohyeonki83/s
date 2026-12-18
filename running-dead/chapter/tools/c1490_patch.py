@@ -1,0 +1,1 @@
+C1490_R = [("const chTbMkT = () => CH_TB_MK_T * (CH_DIF === 'e' ? 1.15 : 1);   /* c1489: 쉬움만 15% 더 느리게 */", 'const chTbMkT = () => CH_TB_MK_T * 1.15;   /* c1490: 난이도 전부 15% 더 느리게 (c1489는 쉬움만) */'), ('M.t = CH_TB_MK_T / 3 * (i + 1);', 'M.t = chTbMkT() / 3 * (i + 1);')]
