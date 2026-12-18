@@ -1,0 +1,1 @@
+C1463_R = [('<button class="mbt g dz" data-cdis="1">분해</button>', '<button class="mbt r dz" data-cdis="1">분해</button>'), ('#outg .mbt.dz{flex:none;width:76px;font-size:16px;background:#3a4452;box-shadow:0 4px 0 #1c232c}', '#outg .mbt.dz{flex:none;width:76px;font-size:16px}')]

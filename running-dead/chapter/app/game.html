@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1462</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1463</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -926,7 +926,7 @@
 #outg .chb2{display:flex;gap:10px;flex:none;padding-bottom:4px}
 #outg .mbt{flex:1;border:0;border-radius:16px;font:900 18px system-ui,sans-serif;color:#fff;height:52px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
 #outg .mbt.o{background:linear-gradient(#ffb547,#f07b12);color:#2b1400;box-shadow:0 4px 0 #8a4205}#outg .mbt.p{background:linear-gradient(#b36bff,#7a35d0);box-shadow:0 4px 0 #4a1d85}
-#outg .mbt.g,#outg .mbt:disabled{background:#3a4250;color:#9aa6b8;box-shadow:0 4px 0 #20262f}#outg .mbt.dz{flex:none;width:76px;font-size:16px;background:#3a4452;box-shadow:0 4px 0 #1c232c}#outg .mbt.r{background:linear-gradient(#ff6b6b,#c62828);box-shadow:0 4px 0 #6d1010}
+#outg .mbt.g,#outg .mbt:disabled{background:#3a4250;color:#9aa6b8;box-shadow:0 4px 0 #20262f}#outg .mbt.dz{flex:none;width:76px;font-size:16px}#outg .mbt.r{background:linear-gradient(#ff6b6b,#c62828);box-shadow:0 4px 0 #6d1010}
 #outg .fzs{display:flex;align-items:center;gap:6px;flex:none}
 #outg .fzs .chc{flex:1;padding:6px 4px 8px}#outg .fzs .chc .nm2{font-size:14px}
 #outg .fzr{flex:none;display:flex;gap:8px;align-items:center;padding:6px 12px;background:#11161e;border:2px solid #b98cff;border-radius:18px}
@@ -1744,7 +1744,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       h += `<div style="display:flex;justify-content:space-between;padding:0 2px;flex:none"><span class="k2">보유 캐릭터 ${L.length + 1}</span><span class="k2">눌러서 고르기</span></div><div class="chl">`;
       h += [null, ...L].map((c) => { const id = c ? c.id : 0; return `<button class="chc${id === chrSel ? ' sel' : ''}" data-cid="${id}">${id === uid ? '<span class="ut">사용 중</span>' : ''}${c && c.g.length > 1 ? `<span class="gn">${c.g.length}</span>` : ''}${chFig(c ? c.g : [], 62)}<span class="nm2">${chCharNm(c)}</span></button>`; }).join('') + '</div>';
       const canF = sel && L.some((c) => chrOk(sel, c));
-      h += `<div class="chb2">${uid === chrSel ? '<button class="mbt g" disabled data-why="이미 사용 중입니다">사용 중</button>' : '<button class="mbt o" data-cuse="1">사용하기</button>'}<button class="mbt p" data-cfz="1" ${!sel ? 'disabled data-why="기본 좀비는 융합할 수 없습니다"' : !canF ? 'disabled data-why="장비가 겹치지 않는 캐릭터가 있어야 합니다"' : ''}>융합</button>${sel ? `<button class="mbt g dz" data-cdis="1">분해</button>` : ''}</div></div>`;
+      h += `<div class="chb2">${uid === chrSel ? '<button class="mbt g" disabled data-why="이미 사용 중입니다">사용 중</button>' : '<button class="mbt o" data-cuse="1">사용하기</button>'}<button class="mbt p" data-cfz="1" ${!sel ? 'disabled data-why="기본 좀비는 융합할 수 없습니다"' : !canF ? 'disabled data-why="장비가 겹치지 않는 캐릭터가 있어야 합니다"' : ''}>융합</button>${sel ? `<button class="mbt r dz" data-cdis="1">분해</button>` : ''}</div></div>`;
       openSheet(h, (b) => {
         if (b.dataset.cid !== undefined) { chrSel = +b.dataset.cid; const l = sheet && sheet.querySelector('.chl'), sc = l ? l.scrollTop : 0; chrSheet(); const l2 = sheet && sheet.querySelector('.chl'); if (l2) l2.scrollTop = sc; return; }
         if (b.dataset.cuse) { CH_SV.chU = chrSel || 0; chSave(); chrRedraw(); return; }
