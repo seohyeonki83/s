@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1468</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1469</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -808,13 +808,13 @@
     }
     for (let c = 1; c <= 8; c++) { col[c].t = Math.random() < 0.5 ? 'A' : 'B'; col[c].n = ((c - 1) % 4) + 1; }   // 같은 번호 = 같은 맵 타입 (지금은 A · B 둘) · A는 지금 있는 스테이지 1~4를 돌려 쓴다
     col[9].t = 'A'; col[9].n = 4;   // 대보스 (임시: 스테이지 4 어려움)
-    const sp = chBrSpGen(col);   // c1468: 칸마다 스페셜 (캐릭터는 3칸마다)
-    return { ch, col, E, sp, spv: 2, pk: {}, got: {}, last: '1_1' }; };
-  const chBrSpGen = (col) => { const R = (a) => a[Math.floor(Math.random() * a.length)], sp = {};   /* c1468: 유전자는 절대 스탯이라 스페셜에서 뺀다 · 보석 60 / 특성 포인트 10 / 강화제 200 / 촉매제 2 (대략 보석 50~60어치) */
-    for (let c = 1; c <= 8; c++) for (const l of col[c].L) sp[c + '_' + l] = c % 3 === 0 ? { k: 'chr', g: R(CH_CG_K) } : R([{ k: 'gem', n: 60 }, { k: 'tp', n: 10 }, { k: 'enh', n: 200 }, { k: 'cat', n: 2 }]);
+    const sp = chBrSpGen(col, ch);   // c1468: 칸마다 스페셜 (캐릭터는 3칸마다)
+    return { ch, col, E, sp, spv: 3, pk: {}, got: {}, last: '1_1' }; };
+  const chBrSpGen = (col, ch) => { const R = (a) => a[Math.floor(Math.random() * a.length)], sp = {}, m = 1 + 0.01 * ((ch || 1) - 1), q = (n) => Math.round(n * m);   /* c1469: 보석 30 · 특성 포인트 5 · 강화제 50 · 촉매제 3 — 챕터마다 1%씩 (복리 아님, 반올림) */   /* c1468: 유전자는 절대 스탯이라 스페셜에서 뺀다 · 보석 60 / 특성 포인트 10 / 강화제 200 / 촉매제 2 (대략 보석 50~60어치) */
+    for (let c = 1; c <= 8; c++) for (const l of col[c].L) sp[c + '_' + l] = c % 3 === 0 ? { k: 'chr', g: R(CH_CG_K) } : R([{ k: 'gem', n: q(30) }, { k: 'tp', n: q(5) }, { k: 'enh', n: q(50) }, { k: 'cat', n: q(3) }]);
     return sp; };
   const chBrM = () => { if (!CH_SV.br || !CH_SV.br.col) { CH_SV.br = chBrGen(1); chSave(); }
-    if (CH_SV.br.spv !== 2) { const B = CH_SV.br, o = B.sp || {}; B.sp = chBrSpGen(B.col); for (const k in o) if (B.got[k]) B.sp[k] = o[k]; B.spv = 2; chSave(); }   /* c1468: 이미 있는 지도도 새 스페셜로 (받은 칸은 그대로) */
+    if (CH_SV.br.spv !== 3) { const B = CH_SV.br, o = B.sp || {}; B.sp = chBrSpGen(B.col, B.ch); for (const k in o) if (B.got[k]) B.sp[k] = o[k]; B.spv = 3; chSave(); }   /* c1468: 이미 있는 지도도 새 스페셜로 (받은 칸은 그대로) */
     return CH_SV.br; };
   const chBrK = (k) => 'b' + chBrM().ch + '_' + k;   // 기록 열쇠 (+ 난이도) — CH_SV.clr · CH_SV.sub에 그대로
   const chBrC = (k, d) => !!CH_SV.clr[chBrK(k) + d];
