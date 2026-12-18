@@ -1,0 +1,1 @@
+C1493_R = [("'px;top:' + Math.round(r.top - sr.top - 30) + 'px;font:900 22.8px/1 system-ui;", "'px;bottom:' + Math.round(sr.bottom - ((chLimB.firstChild && chLimB.firstChild.getBoundingClientRect().top) || r.top - 30) + 6) + 'px;font:900 22.8px/1 system-ui;")]
