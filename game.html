@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1471</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1472</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2853,7 +2853,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       for (const q of out) { if (chOnJail(q) || chNearJail(B, q) || (B.brk && !B.brk.includes(q[1] === q[3] ? (Math.abs(q[1] - B.z0) < 1e-6 ? 'n' : 's') : (Math.abs(q[0] - B.x0) < 1e-6 ? 'w' : 'e')))) { q.noBrk = true; continue; }   /* c275: 철창에 붙은 바깥벽 토막은 안 부서진다 */ const sd = q[1] === q[3] ? (Math.abs(q[1] - B.z0) < 1e-6 ? 'n' : 's') : (Math.abs(q[0] - B.x0) < 1e-6 ? 'w' : 'e'), F = B.faces[sd] || (B.faces[sd] = { wHit: new Map(), wN: 0, wNF: -1, meT: -9 }); const o = { F, kind: 'obj', type: 'wall', B, seg: q, foot: new THREE.Vector3((q[0] + q[2]) / 2, 0, (q[1] + q[3]) / 2), hp: 1, maxHp: 1, dead: false, off: false, k: CH_WALL_T[B.type] }; q.wo = o; B.wos.push(o); chWallObjs.push(o); }
     }
     for (const R of chRooms) {                // c275: 방 안쪽 벽도 토막으로 (체력은 그 건물 벽과 같다) — 철창과 철창에 맞붙은 벽(0.3칸 안)은 뺀다
-      const P = R.parent, kW = R.type === 'box' || P.type === 'labm' ? CH_WALL_T.house : CH_WALL_T[P.type];   /* c321: 방 구간 칸막이 = 집 벽 체력 */ if (R.type === 'jail' || !kW) continue;   /* c289: 박스 벽 = 집 벽 체력 */
+      const P = R.parent, kW = R.type === 'box' ? CH_WALL_T.house / 3 /* c1472: 튜토리얼 처음 가두는 박스 벽 체력 1/3 */ : P.type === 'labm' ? CH_WALL_T.house : CH_WALL_T[P.type];   /* c321: 방 구간 칸막이 = 집 벽 체력 */ if (R.type === 'jail' || !kW) continue;   /* c289: 박스 벽 = 집 벽 체력 */
       const out = [], pcs = [];
       for (const w of R.walls) {
         const hz = w[1] === w[3], edge = hz ? (Math.abs(w[1] - P.z0) < 1e-6 || Math.abs(w[1] - P.z1) < 1e-6) : (Math.abs(w[0] - P.x0) < 1e-6 || Math.abs(w[0] - P.x1) < 1e-6);
