@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1475</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1476</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -778,7 +778,7 @@
   const chCharUse = () => chChars().find((c) => c.id === CH_SV.chU) || null;   // null = 기본 좀비 (장비 없음)
   const chCharNm = (c) => c && c.g.length ? CH_CG[c.g[0]][0] + (c.g.length > 1 ? ' +' + (c.g.length - 1) : '') : '기본 좀비';
   const chCharAdd = (g) => { CH_SV.chN = (CH_SV.chN || 0) + 1; const c = { id: CH_SV.chN, g: [g] }; chChars().push(c); return c; };
-  if (!CH_SV.t1461) { CH_SV.t1461 = 1; for (const g of ['gun', 'helmet', 'shoes', 'bag']) chCharAdd(g); chSave(); }   /* c1461: 테스트용 캐릭터 4마리 (나중에 지움) */
+  if (!CH_SV.t1476) { if (CH_SV.t1461) for (const g of ['gun', 'helmet', 'shoes', 'bag']) { const L = chChars(), c = L.filter((q) => q.g.length === 1 && q.g[0] === g).sort((a, b) => a.id - b.id)[0]; if (c) { L.splice(L.indexOf(c), 1); if (CH_SV.chU === c.id) CH_SV.chU = 0; } } CH_SV.t1476 = 1; chSave(); }   /* c1476: c1461에 공짜로 준 테스트 캐릭터 4마리 회수 (그 장비 1개짜리 중 가장 먼저 생긴 것) — 새로 주지 않는다 */
   const chFuseP = (n) => Math.max(10, 50 - 5 * (n - 2));   // 융합 기본 확률 — 결과 장비 2개 50% · 하나 늘 때마다 5% ↓ (10개 10%)
   function chGearMe() {                          // 판 안 — 지금 캐릭터의 장비를 내 원에 붙인다 (뒤 장비는 몸 밑, 앞 장비는 몸 위)
     const c = chCharUse(); if (!c || !c.g.length || !me || !me.mesh) return;
