@@ -1,0 +1,1 @@
+C1501_R = [('  const gV = (key, st) => CH_GMAX[key] * Math.max(0, Math.min(4, st)) / 4;', "  const gV = (key, st) => key === 'linger' && (CH_TYPEB || CH_LIM) /* c1501: 잔류제 20 · 30 · 40 · 50% (타입 B · 한계 도전) */ ? (st >= 1 ? 10 + 10 * Math.min(4, st) : 0) : CH_GMAX[key] * Math.max(0, Math.min(4, st)) / 4;")]

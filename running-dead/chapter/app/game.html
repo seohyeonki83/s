@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1500</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1501</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8150,7 +8150,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   /* c1313: 장비 — 먹는 순간이 1단계 · 4단계가 MAX · 단계마다 최대값의 4분의 1씩. 효과와 설명글이 이 표 하나를 같이 쓴다 (따로 적으면 어긋난다) */
   const CH_GMAX = { linger: 70, book: 50, shoes: 50, rage: 100, catalyst: 50, blood: 100, crowbar: 200, crowbarM: 25 /* c1326: 기계류 적 피해 6.25 · 12.5 · 18.75 · 25% */, vest: 60, vestKb: 4, vestAbs: 27, vestCnt: 6, parasite: 50, teeth: 100, teethHeal: 20, teethZ: 30, acid: 80, acidHit: 10, acidp: 10 /* c1329: 산성 강도 최대 6 → 10 (2.5 · 5 · 7.5 · 10) */, reviveN: 8, reviveInv: 10.5 };
   const chMach = (v) => !!v && (v.kind === 'drone' ? !v.mad : v.kind === 'citizen' ? !!(v.robot || v.sg || v.turret) && !isZombie(v) && !v.mad : v.kind === 'obj' && !!v.car && !!(v.car.tank || v.car.cvy));   /* c1326: 기계류 적 */
-  const gV = (key, st) => CH_GMAX[key] * Math.max(0, Math.min(4, st)) / 4;   /* st단계(1~4) 값 */
+  const gV = (key, st) => key === 'linger' && (CH_TYPEB || CH_LIM) /* c1501: 잔류제 20 · 30 · 40 · 50% (타입 B · 한계 도전) */ ? (st >= 1 ? 10 + 10 * Math.min(4, st) : 0) : CH_GMAX[key] * Math.max(0, Math.min(4, st)) / 4;   /* st단계(1~4) 값 */
   const gE = (k, key = k) => owned[k] ? gV(key, lv(k) + 1) : 0;   /* 지금 내 값 — 안 가졌으면 0 */
   const chStars = (n) => '★'.repeat(Math.max(0, Math.min(5, n)));   /* c468: 흰 별 5개 */   // c26: 강화 단계 = 별 (최대 5개)
   const chStarsK = (k, n) => CHAPTER && n >= chLvMax(k) ? 'MAX' : CHAPTER && ITEM[k] && ITEM[k].passive ? (n ? `<span style="color:#ffd34d">${'★'.repeat(Math.min(3, n))}</span>` : '') /* c1316: 먹었을 때는 별 없음 · 업그레이드마다 ★1 · 3번째 = MAX */ : CHAPTER && n > 4 ? `<span style="color:#ff3b30">${'★'.repeat(n - 4)}</span>` /* c1117: 다시 흰 ★4 · 빨간 ★4 */ : chStars(n);   /* c468: 흰 ★5 다음은 빨간 별 */   /* c422: 흰 ★6 다음은 빨간 별 */   // c283: 끝까지 강화 = 노란 MAX
