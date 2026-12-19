@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1503</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1504</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -6098,7 +6098,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const r = chLimB.querySelector('.rw'); chLim.src = r ? r.getBoundingClientRect() : null; chLimSpawn(chLim.w + 1, chLimRw());
   }
   function chLimPay(w) {   // 그 웨이브를 다 잡았다 — 획득해 둔 보상이 실제로 들어온다
-    const r = chLim.lock[w]; if (CH_LIM2) { r.n = chLim2N(w); const e = chLimB && chLimB.querySelector('[data-w="' + w + '"]'); chLim.src = e && e.offsetParent ? e.getBoundingClientRect() : null; delete chLim.av[w]; }   /* c1376: 다 잡는 순간의 값 */ delete chLim.lock[w]; chLim.done.add(w); while (chLim.done.has(chLim.clr + 1)) chLim.clr++;
+    const r = chLim.lock[w]; if (CH_LIM2) { r.n = chLim2N(w); const e = chLimB && chLimB.querySelector('[data-w="' + w + '"]'); chLim.src = e && e.offsetParent ? e.getBoundingClientRect() : null; delete chLim.av[w]; }   /* c1376: 다 잡는 순간의 값 */ delete chLim.lock[w]; chLim.done.add(w); chLim.clr = Math.max(chLim.clr, w) /* c1504: 다 잡은 가장 높은 웨이브 */;
     delete chLim.dl[w]; const LS = CH_SV.lim, key = chLimKey(r); if (r.k === 'gem') CH_SV.gem = (CH_SV.gem || 0) + r.n; else if (r.k === 'genes') CH_SV.genes = (CH_SV.genes || 0) + r.n; else { CH_SV.enh = CH_SV.enh || {}; CH_SV.enh[r.wp] = (CH_SV.enh[r.wp] || 0) + r.n; } chLim.paid[key] = (chLim.paid[key] || 0) + r.n; if (chLim.clr > (LS.best || 0)) LS.best = chLim.clr; chSave(); if (CH_LIM2) chLimGot(r);   /* c1376: 그 웨이브의 보상 칸에서 날아가 박힌다 */
   }
   function chLimLose() {   // c1340: 죽었다 — 아직 못 깬 웨이브의 보상을 왼쪽 위 칸에서 바로 뺀다 (날아가던 것은 먼저 다 넣고)
