@@ -1,0 +1,1 @@
+C1533_R = [("let k = R2(lo, hi); if (type === 'vig') k = chRedN(k); for (let i = 0; i < k; i++) inPut(B, type); } continue; }", "let k = R2(lo, hi); if (type === 'vig') k = chRedN(k); if (B.type === 'house') { const h = k / 2; k = Math.floor(h) + (Math.random() < h % 1 ? 1 : 0); } /* c1533: 집 안 인원 절반 */ for (let i = 0; i < k; i++) inPut(B, type); } continue; }")]
