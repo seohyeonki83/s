@@ -1,0 +1,1 @@
+C1503_R = [('    if (CH_TYPEB && z !== me && chRealSlow(z)) { const e = chTouchFoe(z); if (e) return e; }   /* c1446: 타입 B', '    if (CHAPTER && z !== me && chRealSlow(z)) { const e = chTouchFoe(z); if (e) return e; }   /* c1503: 타입 A에도 · c1446: 타입 B')]

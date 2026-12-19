@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1502</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1503</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -14752,7 +14752,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return best;
   }
   function chTouch(z) {                        // 지금 손 닿는 것 하나 (차·문·바리케이트 → 금고 → 둥근·네모 사물)
-    if (CH_TYPEB && z !== me && chRealSlow(z)) { const e = chTouchFoe(z); if (e) return e; }   /* c1446: 타입 B — 막혀서 느려진 동료는 손 닿는 적부터 친다 (노리던 적이 방패 뒤에 있어도 앞의 방패 로봇을 친다) */
+    if (CHAPTER && z !== me && chRealSlow(z)) { const e = chTouchFoe(z); if (e) return e; }   /* c1503: 타입 A에도 · c1446: 타입 B — 막혀서 느려진 동료는 손 닿는 적부터 친다 (노리던 적이 방패 뒤에 있어도 앞의 방패 로봇을 친다) */
     const o = nearObj(z); if (o && objGap(o, z) <= (z === me ? chObjLim(z, o) : chReach(z))) return o;
     const s = nearSafe(z); if (s && Math.hypot(s.foot.x - z.foot.x, s.foot.z - z.foot.z) - s.r <= MELEE) return s;
     return z === me || chRealSlow(z) ? chNearFurn(z) : null;   /* c362: 가면서 치기도 — 동료가 최고 속도 30%를 넘게 달리는 중이면 사물(건물 안 · 길거리)은 안 친다. 차·문·금고는 그대로 */
