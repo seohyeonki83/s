@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1516</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1517</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5337,14 +5337,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   let chEdgeCv = null; const chEdgeV = new THREE.Vector3();
   function chEdgeDraw() {   /* c1290: 보스를 깬 뒤 잔당 — 화면 밖이면 화면 가장자리에 미니맵과 같은 빨간 해골 (다른 단락 적은 빼고) */
-    const on = CH_TYPEC ? !!chC && !chSf.won && !chRunOver /* c1515 */ : CH_TYPEB ? !!chB && !chSf.won && !chRunOver /* c1385: 타입 B — 늘 북쪽(보스)을 가리킨다 */ : CH_RUN && chSf.bossOut && !chSf.won && !chRunOver && !chBossAlive();
+    const on = CH_LIM ? !!chLim && !chRunOver /* c1517: 한계 도전 — 웨이브 적 */ : CH_TYPEC ? !!chC && !chSf.won && !chRunOver /* c1515 */ : CH_TYPEB ? !!chB && !chSf.won && !chRunOver /* c1385: 타입 B — 늘 북쪽(보스)을 가리킨다 */ : CH_RUN && chSf.bossOut && !chSf.won && !chRunOver && !chBossAlive();
     if (!chEdgeCv) { if (!on) return; chEdgeCv = document.createElement('canvas'); chEdgeCv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none'; renderer.domElement.after(chEdgeCv); /* 게임 화면 바로 위 · 다른 UI 밑 */ }
     const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(stage.clientWidth * dpr), H = Math.round(stage.clientHeight * dpr);
     if (chEdgeCv.width !== W || chEdgeCv.height !== H) { chEdgeCv.width = W; chEdgeCv.height = H; }
     const g = chEdgeCv.getContext('2d'); g.clearRect(0, 0, W, H); if (!on) return;
     const s = 11 * dpr, m = s * 1.6, cx = W / 2, cy = H / 2, pul = 1 + 0.12 * Math.sin(performance.now() / 160);
-    for (const [x, z] of chObjPts()) {
-      if (!CH_TYPEB && chMopFar({ x, z })) continue;
+    for (const [x, z] of CH_LIM ? chLimFoes() : chObjPts()) {
+      if (!CH_TYPEB && !CH_LIM && chMopFar({ x, z })) continue;
       chEdgeV.set(x, 0.8, z).project(camera); let dx = chEdgeV.x * cx, dy = -chEdgeV.y * cy; if (chEdgeV.z > 1) { dx = -dx; dy = -dy; }
       if (chEdgeV.z <= 1 && Math.abs(dx) < cx - m * 0.5 && Math.abs(dy) < cy - m * 0.5) continue;   // 화면 안이면 안 띄운다
       const t = Math.min((cx - m) / Math.max(1e-6, Math.abs(dx)), (cy - m) / Math.max(1e-6, Math.abs(dy)));
@@ -5352,6 +5352,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       g.fillStyle = '#ff3030'; g.beginPath(); g.moveTo(px + Math.cos(a) * s * 1.9, py + Math.sin(a) * s * 1.9); g.lineTo(px + Math.cos(a + 0.5) * s * 1.3, py + Math.sin(a + 0.5) * s * 1.3); g.lineTo(px + Math.cos(a - 0.5) * s * 1.3, py + Math.sin(a - 0.5) * s * 1.3); g.closePath(); g.fill();   // 그쪽을 가리키는 작은 삼각형
       chSkull(g, px, py, s * pul);
     }
+  }
+  function chLimFoes() {   /* c1517: 한계 도전 — 살아 있는 웨이브 적 중 가장 가까운 한 명 */
+    const P = []; if (!chLim || !me) return P;
+    for (const b of bodies) if (b.limW && b.kind === 'citizen' && b.hp > 0 && !isZombie(b)) P.push([b.foot.x, b.foot.z]);
+    for (const d of chDrones) if (d.limW && !d.dead) P.push([d.x, d.z]);
+    let q = null, m = Infinity; for (const p of P) { const d = Math.hypot(p[0] - me.foot.x, p[1] - me.foot.z); if (d < m) { m = d; q = p; } }   /* 가장 가까운 한 명만 */
+    return q ? [q] : [];
   }
   function chObjPts() {                         // c538: 지금 미니맵에 보일 클리어 목표들 (특공대 한 명씩 · 보스)
     const P = [];
@@ -9342,7 +9349,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   /* ── c1515: 타입 C — 팔각형 맵 · 꼭짓점마다 이동 공장 (2분 동안 가운데로 다가와 처음 거리의 1/3에서 선다) · 공장 8곳을 다 부수면 클리어
      출동 = 20초 쿨타임을 살아 있는 공장이 나눠 갖는다 (한 바퀴마다 순서 랜덤) · 공장이 하나 부서질 때마다 쿨타임 2초 ↓
      출동 종류 = 시간 따라 (분대 0분 · 소대 1분 · 전투군인 2분 · 방패대 3분이 꼭짓점인 삼각형 가중치 · 3분 뒤엔 방패대만) */
-  const CH_TC_FAC_S = 3.4, CH_TC_MOVE = 120, CH_TC_STOP = 1 / 3, CH_TC_CD = 20, CH_TC_CD_DN = 2;
+  const CH_TC_FAC_S = 3.4, CH_TC_MOVE = 120, CH_TC_STOP = 1 / 3, CH_TC_CD = 40, CH_TC_CD_DN = 4 /* c1517: 쿨타임 2배 */;
   let chC = null;
   function chTcClamp(p, v, r, car) {           // 팔각형 안으로 — 여덟 변마다 밖으로 나간 만큼 되돌리고 밖으로 가는 속도는 버린다
     for (let k = 0; k < 8; k++) { const a = Math.PI / 8 + k * Math.PI / 4, nx = Math.cos(a), nz = Math.sin(a), d = p.x * nx + p.z * nz - (CH_TC_A - r); if (d <= 0) continue;
@@ -9532,7 +9539,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
     if (C.dn >= 8 && !chSf.won && !chRunOver) chSf.won = true;   // 공장 8곳을 다 부쉈다 — 클리어
     if (live) { const L = C.fac.filter((M) => !M.dead);
-      if (L.length && (C.sp -= dt) <= 0) {   // 쿨타임 (20초 − 부서진 공장 × 2초)을 살아 있는 공장이 나눠 갖는다 · 한 바퀴마다 순서 랜덤 (바퀴가 넘어갈 때 같은 공장이 연달아 안 나오게)
+      if (L.length && (C.sp -= dt) <= 0) {   // 쿨타임 (40초 − 부서진 공장 × 4초 · c1517: 2배)을 살아 있는 공장이 나눠 갖는다 · 한 바퀴마다 순서 랜덤 (바퀴가 넘어갈 때 같은 공장이 연달아 안 나오게)
         if (!C.q.length) { C.q = L.slice(); for (let i = C.q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [C.q[i], C.q[j]] = [C.q[j], C.q[i]]; } if (C.q.length > 1 && C.q[0] === C.last) { const j = 1 + Math.floor(Math.random() * (C.q.length - 1)); [C.q[0], C.q[j]] = [C.q[j], C.q[0]]; } }
         const M = C.q.shift(); C.last = M; chTcDispatch(M); C.sp += (CH_TC_CD - CH_TC_CD_DN * C.dn) / L.length; } }
     for (let i = C.sh2.length - 1; i >= 0; i--) if (chTcHwFly(C.sh2[i], dt)) C.sh2.splice(i, 1);   // 곡사포 포탄
