@@ -1,0 +1,1 @@
+C1530_R = [('function chTcSet(c, t) { c.met = true; c.sleep = false; c.noMaster = true; c.master = null; c.tcU = t; return c; }', 'function chTcSet(c, t) { c.met = true; c.sleep = false; c.noMaster = true; c.master = null; c.tcU = t; c.disc = true /* c1530: 처음 발견 보정에서 뺀다 (건잭이 바뀌었다) */; return c; }')]
