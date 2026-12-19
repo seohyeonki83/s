@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1531</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1532</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9534,7 +9534,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const nm = chNoMix; chNoMix = true; const b = addCitizen(x, z, square(x, z), 'robot');
     b.tbFac = true; b.tcFac = true; b.robot = true; chRobotAny = true; b.fixed = true; b.noLure = true; b.met = true; b.sleep = false; b.noMaster = true; b.master = null; b.evadeR = 0;
     if (b.aimGun) { b.mesh.remove(b.aimGun); b.aimGun = null; } if (b.tracer) b.tracer.visible = false; b.mesh.geometry = chREmpty; b.r = H * 1.05; b.halfH = 0.7; b.tbSg = false;
-    b.hp = b.maxHp = MY_DAMAGE * 9.5 * chObjK() * 3 * 2 * 0.95 * 2 /* c1529: 체력 2배 */; chTbBossBar(b); if (b.hpBar) { b.hpDisp = b.hp; b.hpBar.scale.x = barW(b, false); }   // 타입 B 공장과 같은 체력
+    b.hp = b.maxHp = MY_DAMAGE * 9.5 * chObjK() * 3 * 2 * 0.95 * 2 /* c1529: 체력 2배 */ * 1.5 /* c1532: 1.5배 더 */; chTbBossBar(b); if (b.hpBar) { b.hpDisp = b.hp; b.hpBar.scale.x = barW(b, false); }   // 타입 B 공장과 같은 체력
     const M = { i, x, z, ux, uz, g, glow, light, vent, ndl, stk, wh, roll: 0, body: b, dead: false, sm: Math.random() * 0.3, ds: 0, pop: 0, gone: false, tur: [], shr: [], pt }; b.tbM = M;
     pt.A = { foot: new THREE.Vector3(x, 0, z), skA: Math.atan2(uz, ux), tzMe: 0 }; pt.skT = chTbSkT() * rand(0, 0.5);   // 게이지는 공장마다 따로 돈다 (처음 위치만 서로 어긋나게)
     for (const sd of [-1, 1]) { const lx = H + 0.3, lz = sd * 1.36 /* c1531: 앞면 포좌 자리 */, [tx, tz] = chTcW(M, lx, lz), t = addCitizen(tx, tz, square(tx, tz), 'soldier');   // 출구 양옆 붙박이 터렛 (검문소 터렛과 같은 것) · 공장과 같이 움직인다 · 따로 부술 수 있다
