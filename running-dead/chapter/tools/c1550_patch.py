@@ -1,0 +1,1 @@
+C1550_R = [("if (B.type === 'house') for (let i = 0, n = 1 + (Math.random() < 0.5 ? 1 : 0); i < n; i++) inPut(B, 'soldier');   /* c1547: 집마다 군인 1~2명 반드시 */", "if (B.type === 'house' && Math.random() < 0.5) inPut(B, 'soldier').post = B;   /* c1550: 집마다 군인 0~1명 · 그 집 붙박이 (전: 1~2명 · 안 묶여서 시작하자마자 몰려왔다) */")]
