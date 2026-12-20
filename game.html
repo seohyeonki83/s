@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1574</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1575</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9867,7 +9867,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return chTcSet(c, sh ? 'shs' : 'cs');
   }
   function chTcShield(x, z) {                   // 방패 군인 — 방패대 대장 (피봇 · 밧줄은 방패 로봇과 같다)
-    const c = chTcMelee(x, z, true); c.mesh.scale.setScalar(1.28); c.r *= 1.28; c.halfH = RADIUS * 1.28; /* c1547: 20% 줄임 (1.6 → 1.28) */ /* c1540: 덩치 · 콜라이더 1.6배 (2배에서 20% 줄임) */ c.tcSh = true; c.tcUp = true; c.shA = Math.atan2(me.foot.z - z, me.foot.x - x); c.tbF = []; c.tbPv = { x, z };
+    const c = chTcMelee(x, z, true); c.mesh.scale.setScalar(1.28); c.r *= 1.28; c.halfH = RADIUS * 1.28; /* c1547: 20% 줄임 (1.6 → 1.28) */ /* c1540: 덩치 · 콜라이더 1.6배 (2배에서 20% 줄임) */ c.hp = c.maxHp = c.maxHp * 2 / 3 /* c1575: 방패 군인 체력 3분의 2 */; c.tcSh = true; c.tcUp = true; c.shA = Math.atan2(me.foot.z - z, me.foot.x - x); c.tbF = []; c.tbPv = { x, z };
     const sm = new THREE.Group(), pl = (w, h, col, ro, px) => { const m = chTbFlat(new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2), col, ro); m.position.x = px; sm.add(m); };   /* c1521: 정면에 세운 방패 판 */
     { const R = CH_TC_SH_R, A = CH_TC_SH_A, ring = (r0, r1, a, col, ro) => { const m = chTbFlat(new THREE.RingGeometry(r0, r1, 20, 1, -a, a * 2).rotateX(-Math.PI / 2), col, ro); m.position.x = 0.62 - R; sm.add(m); }; ring(R - 0.15, R + 0.15, A, 0x0e151c, 0.97); ring(R - 0.1, R + 0.1, A - 0.03, 0x86a9c6, 0.971); ring(R + 0.01, R + 0.07, A - 0.03, 0xc9dceb, 0.972); pl(0.08, 0.3, 0x2a3946, 0.973, 0.6); }   /* c1531: 살짝 휜 부채꼴 · 넓이 1.5배 (1.16 → 1.74) */
     sm.position.set(x, 0.06, z); sm.scale.setScalar(1.28) /* c1547: 몸과 같이 1.28배 */; scene.add(sm); c.tcShM = sm; chC.sh.push(c); return c;
@@ -10253,7 +10253,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (L.length && (C.sp -= dt) <= 0) {   // 공장 하나 40초 주기 — 살아 있는 공장이 나눠 갖는다 (넷이면 10초 · 부서질 때마다 조금씩 길어진다) · 한 바퀴마다 순서 랜덤 (바퀴가 넘어갈 때 같은 공장이 연달아 안 나오게)
         if (!C.q.length) { C.q = chTcShuf(L.slice()); if (C.q.length > 1 && C.q[0] === C.last) { const j = 1 + Math.floor(Math.random() * (C.q.length - 1)); [C.q[0], C.q[j]] = [C.q[j], C.q[0]]; } }
         const M = C.q.shift(); C.last = M; chTcDispatch(M);
-        C.sp += [0, 15, 20, 25, 30][L.length] /* c1542: 30 · 25 · 20 · 15초 */ / L.length * 0.8 /* c1553: 출동 20% 빠르게 */ * 0.7 /* c1569: 쿨타임 30% 줄임 */ * Math.pow(0.9, Math.max(0, Math.min(6, Math.floor((C.T - CH_TC_ST0 - 300) / 10)))) /* c1540: 공장 하나가 다시 내보내기까지 40 · 35 · 30 · 25초 (남은 4 · 3 · 2 · 1곳) · 5:15부터 10초마다 10%씩 (6:15에 멈춤) */; } }
+        C.sp += [0, 15, 20, 25, 30][L.length] /* c1542: 30 · 25 · 20 · 15초 */ / L.length * 0.8 /* c1553: 출동 20% 빠르게 */ * 0.7 /* c1569: 쿨타임 30% 줄임 */ * Math.pow(0.9, Math.max(0, Math.min(6, Math.floor((C.T - CH_TC_ST0 - 300) / 10)))) * [0.3, 0.3, 2.4][C.pp = ((C.pp || 0) + 1) % 3] /* c1575: 세 번씩 묶어서 — 3 · 3 · 24초 비율 */ /* c1540: 공장 하나가 다시 내보내기까지 40 · 35 · 30 · 25초 (남은 4 · 3 · 2 · 1곳) · 5:15부터 10초마다 10%씩 (6:15에 멈춤) */; } }
     { const al = (c) => c.kind === 'citizen' && c.hp > 0 && !isZombie(c) && bodies.includes(c);   /* c1519: 중간 보스 드롭 — 죽은 자리에 무기 */
       for (let i = C.dr.length - 1; i >= 0; i--) { const d = C.dr[i]; if (al(d.c)) continue; C.dr.splice(i, 1); chTcDrop(d.c.foot.x, d.c.foot.z, d.w); } }
     for (let i = C.sh2.length - 1; i >= 0; i--) if (chTcHwFly(C.sh2[i], dt)) C.sh2.splice(i, 1);   // 곡사포 포탄
