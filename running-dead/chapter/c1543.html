@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1542</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1543</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9421,7 +9421,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   /* ── c1527: 타입 C 개편 — 십자 맵 · 길 끝마다 이동 공장 4 (3분 동안 굴러와 큰 사각형 바깥선에 등을 대고 선다) · 공장 4곳을 다 부수면 클리어
      공장 = 막사 디자인 · 출구 양옆 붙박이 터렛 2 · 그 앞 붙박이 방패 로봇 2 · 지붕 보호 터렛 1 (저격 · 고기 · 전기 · 넉백 — 판마다 랜덤 배정 · 공장이 부서져야 같이 부서진다)
      출동 = 공장 하나 40초 주기 (넷이 나눠 10초 · 부서질 때마다 조금씩 길어진다) · 공장 1 · 2 · 3번째가 부서질 때 건트럭 · 건잭 · 박격포가 랜덤 순서로 하나씩 */
-  const CH_TC_FAC_S = 3.4, CH_TC_MOVE = 360 /* c1529: 이동 속도 절반 (전 180) */, CH_TC_D0 = CH_TC_L - 1.9, CH_TC_D1 = CH_TC_B - CH_TC_FAC_S / 2, CH_TC_CD = 40, CH_TC_CD_DN = 8, CH_TC_CD_UP = 180 /* c1531: 이만큼 지날 때마다 출동 속도가 처음의 +1배 (3분 = 2배 빠르게 = 쿨타임 절반) */, CH_TC_SN_R = SIGHT * 1.1 * 1.8 /* 저격 보호 터렛 사거리 = 타입 B 핵 */;
+  const CH_TC_FAC_S = 3.4, CH_TC_D0 = CH_TC_L - 1.9, CH_TC_D1 = 7.5 /* c1543: 가운데에서 7.5칸까지 들어온다 — 네 공장이 사거리 한가운데서 만난다 (옆 갈래 공장과 귀퉁이 사이 4.4칸) (병력이 빠져나갈 틈) (전: 큰 사각형 바깥선 16.3) */, CH_TC_MOVE = (CH_TC_D0 - CH_TC_D1) / ((CH_TC_D0 - (CH_TC_B - CH_TC_FAC_S / 2)) / 360 * 1.5) /* c1543: 이동 속도 1.5배 (c1529: 절반) */, CH_TC_CD = 40, CH_TC_CD_DN = 8, CH_TC_CD_UP = 180 /* c1531: 이만큼 지날 때마다 출동 속도가 처음의 +1배 (3분 = 2배 빠르게 = 쿨타임 절반) */, CH_TC_SN_R = SIGHT * 1.1 * 1.8 /* 저격 보호 터렛 사거리 = 타입 B 핵 */;
   let chC = null;
   const chTcWalk = (x, z, m) => { const ax = Math.abs(x), az = Math.abs(z); return (ax <= CH_TC_B - m && az <= CH_TC_B - m) || (az <= CH_TC_W - m && ax <= CH_TC_L - m) || (ax <= CH_TC_W - m && az <= CH_TC_L - m); };
   function chTcClamp(p, v, r, car) {           // 십자 맵 안으로 — 큰 사각형 · 가로 길 · 세로 길 중 가장 가까운 곳으로 되돌리고 밖으로 가는 속도는 버린다
@@ -9538,11 +9538,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const nm = chNoMix; chNoMix = true; const b = addCitizen(x, z, square(x, z), 'robot');
     b.tbFac = true; b.tcFac = true; b.robot = true; chRobotAny = true; b.fixed = true; b.noLure = true; b.met = true; b.sleep = false; b.noMaster = true; b.master = null; b.evadeR = 0;
     if (b.aimGun) { b.mesh.remove(b.aimGun); b.aimGun = null; } if (b.tracer) b.tracer.visible = false; b.mesh.geometry = chREmpty; b.r = H * 1.05; b.halfH = 0.7; b.tbSg = false;
-    b.hp = b.maxHp = MY_DAMAGE * 9.5 * chObjK() * 3 * 2 * 0.95 * 2 /* c1529: 체력 2배 */ * 1.5 /* c1532: 1.5배 더 */ * 2 / 3 /* c1539: 3분의 1 줄임 */ * 7000 / 10065.288258667504 /* c1540: 군수공장 체력 7000 (스테이지 1 쉬움) */; chTbBossBar(b); if (b.hpBar) { b.hpDisp = b.hp; b.hpBar.scale.x = barW(b, false); }   // 타입 B 공장과 같은 체력
+    b.hp = b.maxHp = MY_DAMAGE * 9.5 * chObjK() * 3 * 2 * 0.95 * 2 /* c1529: 체력 2배 */ * 1.5 /* c1532: 1.5배 더 */ * 2 / 3 /* c1539: 3분의 1 줄임 */ * 7000 / 10065.288258667504 * 2 / 3 /* c1543: 3분의 1 줄임 */ /* c1540: 군수공장 체력 7000 (스테이지 1 쉬움) */; chTbBossBar(b); if (b.hpBar) { b.hpDisp = b.hp; b.hpBar.scale.x = barW(b, false); }   // 타입 B 공장과 같은 체력
     const M = { i, x, z, ux, uz, g, glow, light, vent, ndl, stk, wh, roll: 0, body: b, dead: false, sm: Math.random() * 0.3, ds: 0, pop: 0, gone: false, tur: [], shr: [], pt }; b.tbM = M;
     pt.A = { foot: new THREE.Vector3(x, 0, z), skA: Math.atan2(uz, ux), tzMe: 0 }; pt.skT = chTbSkT() * rand(0, 0.5);   // 게이지는 공장마다 따로 돈다 (처음 위치만 서로 어긋나게)
     for (const sd of [-1, 1]) { const lx = H + 0.3, lz = sd * 1.36 /* c1531: 앞면 포좌 자리 */, [tx, tz] = chTcW(M, lx, lz), t = addCitizen(tx, tz, square(tx, tz), 'soldier');   // 출구 양옆 붙박이 터렛 (검문소 터렛과 같은 것) · 공장과 같이 움직인다 · 따로 부술 수 있다
-      chMakeTurret(t); t.hp = t.maxHp = t.maxHp * 3 * 5000 / 2571.6689857686706 /* c1540: 기관포 체력 5000 (스테이지 1 쉬움) */; /* c1534: 공장 기관포 — 터렛과 따로 · 체력 = 터렛의 3배 */ t.mesh.geometry = chREmpty; t.mesh.traverse((m) => { if (m !== t.mesh && m.isMesh) m.visible = false; }); /* 세운 몸 그림 없이 — 공장 지붕 그림처럼 바닥에 납작하게 */ { const G2 = new THREE.Group(), gun = new THREE.Group(); add(G2, lx - 0.1, lz); add(F(0.98, 1.2, 0x1a1d21, -0.4375), 0, 0, G2); const pl = add(F(0.84, 1.06, 0x5d4a36, -0.437), 0, 0, G2); for (const q of [-0.43, 0.43]) add(F(0.84, 0.09, 0xb8893a, -0.4365), 0, q, G2); add(D(0, 0.36, 18, 0x23272c, -0.436), 0.1, 0, G2); add(gun, 0.1, 0, G2); add(D(0, 0.27, 18, 0x4a4f57, -0.4355), 0, 0, gun); for (const q of [-0.09, 0, 0.09]) add(F(0.62, 0.055, 0x0d0f12, -0.435), 0.42, q, gun); add(F(0.1, 0.3, 0x0d0f12, -0.4345), 0.7, 0, gun); add(D(0, 0.12, 12, 0x6b7380, -0.434), 0, 0, gun); t.tcG = { gun, pl, G2 }; } t.met = true; t.sleep = false; t.tcTur = true; t.tcLx = lx; t.tcLz = lz; t.pin = [tx, tz]; M.tur.push(t); }   // c1529: 터렛 앞 방패 로봇 없앰
+      chMakeTurret(t); t.hp = t.maxHp = t.maxHp * 3 * 5000 / 2571.6689857686706 * 2 / 3 /* c1543: 3분의 1 줄임 */ /* c1540: 기관포 체력 5000 (스테이지 1 쉬움) */; /* c1534: 공장 기관포 — 터렛과 따로 · 체력 = 터렛의 3배 */ t.mesh.geometry = chREmpty; t.mesh.traverse((m) => { if (m !== t.mesh && m.isMesh) m.visible = false; }); /* 세운 몸 그림 없이 — 공장 지붕 그림처럼 바닥에 납작하게 */ { const G2 = new THREE.Group(), gun = new THREE.Group(); add(G2, lx - 0.1, lz); add(F(0.98, 1.2, 0x1a1d21, -0.4375), 0, 0, G2); const pl = add(F(0.84, 1.06, 0x5d4a36, -0.437), 0, 0, G2); for (const q of [-0.43, 0.43]) add(F(0.84, 0.09, 0xb8893a, -0.4365), 0, q, G2); add(D(0, 0.36, 18, 0x23272c, -0.436), 0.1, 0, G2); add(gun, 0.1, 0, G2); add(D(0, 0.27, 18, 0x4a4f57, -0.4355), 0, 0, gun); for (const q of [-0.09, 0, 0.09]) add(F(0.62, 0.055, 0x0d0f12, -0.435), 0.42, q, gun); add(F(0.1, 0.3, 0x0d0f12, -0.4345), 0.7, 0, gun); add(D(0, 0.12, 12, 0x6b7380, -0.434), 0, 0, gun); t.tcG = { gun, pl, G2 }; } t.met = true; t.sleep = false; t.tcTur = true; t.tcLx = lx; t.tcLz = lz; t.pin = [tx, tz]; M.tur.push(t); }   // c1529: 터렛 앞 방패 로봇 없앰
     chNoMix = nm;
     chTcRoofTur(M);   /* c1531: 지붕 뒤쪽 터렛 */
     return M;
@@ -9647,6 +9647,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const M of chC.fac) { if (M.dead) continue; const c = Math.cos(M.g.rotation.y), s = Math.sin(M.g.rotation.y);
       const push = (u) => { const r = u.r || BODY, dx = u.foot.x - M.x, dz = u.foot.z - M.z; if (Math.abs(dx) > HZ + r + 0.5 || Math.abs(dz) > HZ + r + 0.5) return;
         const lx = dx * c - dz * s, lz = dx * s + dz * c, ex = HX + r - Math.abs(lx), ez = HZ + r - Math.abs(lz); if (ex <= 0 || ez <= 0) return;
+        { const qx = Math.abs(lx) - HX, qz = Math.abs(lz) - HZ; if (qx > 0 && qz > 0) { const q = Math.hypot(qx, qz); if (q >= r) return; const k = (r - q) / q, mx = Math.sign(lx) * qx * k, mz = Math.sign(lz) * qz * k; u.foot.x += mx * c + mz * s; u.foot.z += -mx * s + mz * c; return; } }   /* c1543: 귀퉁이 바깥은 둥글게 */
         let mx = 0, mz = 0; if (ex < ez) mx = (lx < 0 ? -1 : 1) * ex; else mz = (lz < 0 ? -1 : 1) * ez; u.foot.x += mx * c + mz * s; u.foot.z += -mx * s + mz * c; };
       for (const z of zombies) if (z === me || z.hp > 0) push(z);
       for (const b of bodies) if (b.kind === 'citizen' && b.hp > 0 && !isZombie(b) && !b.fixed && !b.pin && !b.tcFac && !b.turret) push(b); }
@@ -9666,7 +9667,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chTcPut(M, k, n) { const [x0, z0] = chTcW(M, CH_TC_FAC_S / 2 + 1.9 /* c1527: 출구 터렛 사이를 지나 방패 로봇 사이에서 */, 0), px = -M.uz, pz = M.ux, o = (k - (n - 1) / 2) * 0.85; let x = x0 + px * o, z = z0 + pz * o; if (!freeSpot(x, z, null)) { x = x0; z = z0; } return [x, z]; }   // 출고 문 앞 — 옆으로 나란히
   function chTcGun(x, z, t) { const nm = chNoMix; chNoMix = true; const c = addCitizen(x, z, square(x, z), t); chNoMix = nm; return chTcSet(c, t); }
-  const CH_TC_ST0 = 15, CH_TC_STP = 60;   /* c1540: 0:15에 증원 시계가 돌기 시작 · 1분마다 한 단계 (1:15 · 2:15 · 3:15 · 4:15) */
+  const CH_TC_ST0 = 15, CH_TC_STP = 40 /* c1543: 40초마다 (0:55 · 1:35 · 2:15 · 2:55) */;   /* c1540: 0:15에 증원 시계가 돌기 시작 · 1분마다 한 단계 (1:15 · 2:15 · 3:15 · 4:15) */
   const chTcStg = () => !chC ? 0 : Math.max(0, Math.min(4, Math.floor((chC.T - CH_TC_ST0) / CH_TC_STP)));
   const chTcBnr = (k) => k[2] === 'b' ? ({ b: ['건트럭 출동', '건트럭이 온다'], j: ['건잭 출동', '건잭이 온다'], h: ['박격포 로봇 출동', '박격포 로봇이 온다'] })[k[3]] : ['군수공장 증원 ' + k.slice(2) + '단계', '군수공장이 더 강한 병력을 내보낸다'];   // c1540: 알람 글씨
   function chTcStgTick(dt) {                    // c1540: 군수공장 증원 — 타입 A 특공대 시계 · 알람과 같은 연출 (이름 · 초만 다르다) · 공장 파괴 5초 뒤 중간 보스 알람
@@ -10246,7 +10247,19 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const nm = chNoMix; chNoMix = true; const c = chTbShield(x, z, null); chNoMix = nm;
     c.tbLdr = true; c.tbF = []; c.shA = Math.atan2(dz, dx); c.tbPv = { x: bx, z: bz }; c.tbSq = chB.sqN; chTbShPlace(c); return c;
   }
+  function chTcDetour(c, tx, tz) {               // c1543: c에서 (tx, tz)로 가는 줄이 군수공장 (앞 기관포 포함 · 몸 크기만큼 넓힌 상자)을 지나면 공장 옆 돌아갈 자리를 준다
+    const r = (c.r || BODY) + 0.3, HB = CH_TC_FAC_S / 2 + 0.1, HF = CH_TC_FAC_S / 2 + 0.9, HZ = CH_TC_FAC_S / 2 + 0.9;   /* 줄이 공장 몸 (넓히지 않은 상자)을 지날 때만 — 귀퉁이 스치는 건 둥근 콜라이더가 미끄러뜨린다 */
+    for (const M of chC.fac) { if (M.dead) continue; const co = Math.cos(M.g.rotation.y), si = Math.sin(M.g.rotation.y), L = (x, z) => [(x - M.x) * co - (z - M.z) * si, (x - M.x) * si + (z - M.z) * co];
+      const [ax, az] = L(c.foot.x, c.foot.z), [bx, bz] = L(tx, tz); let t0 = 0, t1 = 1, ok = true;
+      for (const [p, d, lo, hi] of [[ax, bx - ax, -HB, HF], [az, bz - az, -HZ, HZ]]) { if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) ok = false; continue; } let u = (lo - p) / d, v = (hi - p) / d; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); }
+      if (!ok || t0 > t1) continue;
+      if (Math.abs(az) < HZ) { const s = Math.abs(bz) > 0.3 ? Math.sign(bz) : Math.sign(az) || 1; return chTcW(M, ax, s * (HZ + r)); }   // 앞 · 뒤 · 안 — 옆으로 비켜선다
+      return chTcW(M, bx > ax ? HF + r : -HB - r, Math.sign(az) * (HZ + r));   // 옆 — 목표 쪽 귀퉁이로
+    }
+    return null;
+  }
   function chTbVia(c, tx, tz, sp) {             // c1399: 길은 원래대로 찾고 · 방패까지 친 덩치만큼 벽에서 밀려나며 간다 (벽 쪽으로 파고드는 몫은 버리고 바깥으로 미끄러진다)
+    if (CHAPTER && CH_TYPEC && chC) { const W = chTcDetour(c, tx, tz); if (W) { tx = W[0]; tz = W[1]; } }   /* c1543 */
     toward(c, tx, tz, sp); if (c.space) return wantV;
     const E = CH_TB_SH_EXT + 0.4, L = chWcNear(c.foot.x - E, c.foot.z - E, c.foot.x + E, c.foot.z + E); let rx = 0, rz = 0;
     for (const B of L) { if (B.parent) continue; for (const w of B.walls) { const p = nearestOn(w, c.foot.x, c.foot.z), dx = c.foot.x - p.x, dz = c.foot.z - p.y, d = Math.hypot(dx, dz); if (d < E && d > 1e-6) { const k = (E - d) / E; rx += dx / d * k; rz += dz / d * k; } } }
