@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1558</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1559</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -13397,6 +13397,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if ((t.shotT += dt) >= SHOT_FLASH) t.shotT = -1;
   }
   function chGtBoom(car) {                     // 트럭과 같이 터진다
+    if (car.gbike && car.qm) car.qm.visible = false;   /* c1559: 터지면 물음표도 사라진다 */
     const t = car.gtP; car.gtP = null; if (car.gbike && CH_TYPEC && chC) { const P = ['bomb', 'mutate', 'taser', 'awaken', 'cash', 'fury', 'gas', 'book', 'bag', 'rage', 'crowbar', 'vest', 'shoes'].filter((k) => !chFull(k)); if (P.length) dropPickup(P[Math.floor(Math.random() * P.length)], car.x, car.z, null); }   /* c1558: 건바이크 — 무기나 판 안 장비 하나만 */ if (!t) return;
     boom(t.foot.x, t.foot.z); dust(t.foot.x, t.foot.z, 12, 1.6); debris(t.foot.x, t.foot.z, 12, [0x856843, 0x2a2f35, 0x151515], 0.35, 6);
     scene.remove(t.mesh); if (t.tracer) { t.tracer.visible = false; scene.remove(t.tracer); }
