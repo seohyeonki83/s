@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1560</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1561</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9481,7 +9481,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   /* ── c1527: 타입 C 개편 — 십자 맵 · 길 끝마다 이동 공장 4 (3분 동안 굴러와 큰 사각형 바깥선에 등을 대고 선다) · 공장 4곳을 다 부수면 클리어
      공장 = 막사 디자인 · 출구 양옆 붙박이 터렛 2 · 그 앞 붙박이 방패 로봇 2 · 지붕 보호 터렛 1 (저격 · 고기 · 전기 · 넉백 — 판마다 랜덤 배정 · 공장이 부서져야 같이 부서진다)
      출동 = 공장 하나 40초 주기 (넷이 나눠 10초 · 부서질 때마다 조금씩 길어진다) · 공장 1 · 2 · 3번째가 부서질 때 건트럭 · 건잭 · 박격포가 랜덤 순서로 하나씩 */
-  const CH_TC_FAC_S = 3.4, CH_TC_D0 = CH_TC_L - 1.9 - 2 * CH_TC_FAC_S /* c1544: 시작 = 몸 두 칸 앞 (36.3) */, CH_TC_D1 = CH_TC_B - CH_TC_FAC_S / 2 - CH_TC_FAC_S /* c1544: 처음 끝 (큰 사각형 바깥선 16.2) 에서 몸 한 칸 더 (12.8) — 공장끼리 만나지 않는다 */, CH_TC_MOVE = (CH_TC_D0 - CH_TC_D1) / ((CH_TC_L - 1.9 - (CH_TC_B - CH_TC_FAC_S / 2)) / 360 * 1.2) /* c1544: 처음 속도의 1.2배 */, CH_TC_CD = 40, CH_TC_CD_DN = 8, CH_TC_CD_UP = 180 /* c1531: 이만큼 지날 때마다 출동 속도가 처음의 +1배 (3분 = 2배 빠르게 = 쿨타임 절반) */, CH_TC_SN_R = SIGHT * 1.1 * 1.8 /* 저격 보호 터렛 사거리 = 타입 B 핵 */;
+  const CH_TC_FAC_S = 3.4, CH_TC_D0 = CH_TC_L - 1.9 - 1 * CH_TC_FAC_S /* c1561: 몸 하나만큼 뒤에서 출발 (속도는 그대로 — 다 오는 데 더 걸린다) */ /* c1544: 시작 = 몸 두 칸 앞 (36.3) */, CH_TC_D1 = CH_TC_B - CH_TC_FAC_S / 2 - CH_TC_FAC_S /* c1544: 처음 끝 (큰 사각형 바깥선 16.2) 에서 몸 한 칸 더 (12.8) — 공장끼리 만나지 않는다 */, CH_TC_MOVE = (CH_TC_D0 - CH_TC_D1) / ((CH_TC_L - 1.9 - (CH_TC_B - CH_TC_FAC_S / 2)) / 360 * 1.2) /* c1544: 처음 속도의 1.2배 */, CH_TC_CD = 40, CH_TC_CD_DN = 8, CH_TC_CD_UP = 180 /* c1531: 이만큼 지날 때마다 출동 속도가 처음의 +1배 (3분 = 2배 빠르게 = 쿨타임 절반) */, CH_TC_SN_R = SIGHT * 1.1 * 1.8 /* 저격 보호 터렛 사거리 = 타입 B 핵 */;
   let chC = null;
   const chTcWalk = (x, z, m) => { const ax = Math.abs(x), az = Math.abs(z); return (ax <= CH_TC_B - m && az <= CH_TC_B - m) || (az <= CH_TC_W - m && ax <= CH_TC_L - m) || (ax <= CH_TC_W - m && az <= CH_TC_L - m); };
   function chTcClamp(p, v, r, car) {           // 십자 맵 안으로 — 큰 사각형 · 가로 길 · 세로 길 중 가장 가까운 곳으로 되돌리고 밖으로 가는 속도는 버린다
