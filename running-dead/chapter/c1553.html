@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1552</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1553</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -10171,11 +10171,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chTcBossOut(w) {                     // c1540: 남은 공장 중 부서진 공장에서 가장 먼 곳(같으면 랜덤) 앞에서 나온다
     const L = chC.fac.filter((q) => !q.dead); if (!L.length) return;
-    let far = -1, F = []; for (const q of L) { const d = Math.hypot(q.x - w.mx, q.z - w.mz); if (d > far + 1e-4) { far = d; F = [q]; } else if (d > far - 1e-4) F.push(q); }
-    const Q = F[Math.floor(Math.random() * F.length)], [x, z] = chTcW(Q, Q.hx + 3.6, 0);
+    /* c1553: 중간 보스 2마리 — 부서진 공장에서 먼 살아 있는 공장 2곳 · 1곳만 남으면 나머지 1마리는 부서진 공장 자리 중 랜덤 한 곳 (지금 공장이 와 있을 거리) */
+    const A = L.map((q) => [Math.hypot(q.x - w.mx, q.z - w.mz) + Math.random() * 1e-3, q]).sort((a, b) => b[0] - a[0]).slice(0, 2).map((e) => e[1]);
+    if (A.length < 2) { const Dd = CH_TC_D0 + (CH_TC_D1 - CH_TC_D0) * Math.min(1, chC.T / CH_TC_MOVE), G = chC.fac.filter((q) => q.dead && Math.hypot(q.x - w.mx, q.z - w.mz) > 1e-3), P = G.length ? G : chC.fac.filter((q) => q.dead), q = P[Math.floor(Math.random() * P.length)]; A.push({ x: -q.ux * Dd, z: -q.uz * Dd, g: q.g, sc: q.sc, hx: q.hx, ghost: true }); }
     teamsSpawned++; chBanner.push('tcb' + w.u);
-    if (w.u === 'b') chBossSpawn({ at: [x, z] }, 'gtruck'); else if (w.u === 'j') chTcJack(x, z).mopHunt = true; else chTcHow(x, z);
-    Q.pop = 0.6;
+    for (const Q of A) { const [x, z] = chTcW(Q, Q.hx + 3.6, 0);
+      if (w.u === 'b') chBossSpawn({ at: [x, z] }, 'gtruck'); else if (w.u === 'j') chTcJack(x, z).mopHunt = true; else chTcHow(x, z);
+      if (!Q.ghost) Q.pop = 0.6; }
   }
   function chTcTick(dt) {
     if (!chC) return; const C = chC;
@@ -10209,7 +10211,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (L.length && (C.sp -= dt) <= 0) {   // 공장 하나 40초 주기 — 살아 있는 공장이 나눠 갖는다 (넷이면 10초 · 부서질 때마다 조금씩 길어진다) · 한 바퀴마다 순서 랜덤 (바퀴가 넘어갈 때 같은 공장이 연달아 안 나오게)
         if (!C.q.length) { C.q = chTcShuf(L.slice()); if (C.q.length > 1 && C.q[0] === C.last) { const j = 1 + Math.floor(Math.random() * (C.q.length - 1)); [C.q[0], C.q[j]] = [C.q[j], C.q[0]]; } }
         const M = C.q.shift(); C.last = M; chTcDispatch(M);
-        C.sp += [0, 15, 20, 25, 30][L.length] /* c1542: 30 · 25 · 20 · 15초 */ / L.length * Math.pow(0.9, Math.max(0, Math.min(6, Math.floor((C.T - CH_TC_ST0 - 300) / 10)))) /* c1540: 공장 하나가 다시 내보내기까지 40 · 35 · 30 · 25초 (남은 4 · 3 · 2 · 1곳) · 5:15부터 10초마다 10%씩 (6:15에 멈춤) */; } }
+        C.sp += [0, 15, 20, 25, 30][L.length] /* c1542: 30 · 25 · 20 · 15초 */ / L.length * 0.8 /* c1553: 출동 20% 빠르게 */ * Math.pow(0.9, Math.max(0, Math.min(6, Math.floor((C.T - CH_TC_ST0 - 300) / 10)))) /* c1540: 공장 하나가 다시 내보내기까지 40 · 35 · 30 · 25초 (남은 4 · 3 · 2 · 1곳) · 5:15부터 10초마다 10%씩 (6:15에 멈춤) */; } }
     { const al = (c) => c.kind === 'citizen' && c.hp > 0 && !isZombie(c) && bodies.includes(c);   /* c1519: 중간 보스 드롭 — 죽은 자리에 무기 */
       for (let i = C.dr.length - 1; i >= 0; i--) { const d = C.dr[i]; if (al(d.c)) continue; C.dr.splice(i, 1); chTcDrop(d.c.foot.x, d.c.foot.z, d.w); } }
     for (let i = C.sh2.length - 1; i >= 0; i--) if (chTcHwFly(C.sh2[i], dt)) C.sh2.splice(i, 1);   // 곡사포 포탄
