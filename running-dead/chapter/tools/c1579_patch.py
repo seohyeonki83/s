@@ -1,0 +1,1 @@
+C1579_R = [("Math.random() < 0.5 ? ['soldier', 'robot', 'tr', 'tr'] : ['soldier', 'tr', 'tr', 'trbot'] /* c1578", "Math.random() < 0.5 ? ['soldier', 'tr', 'tr', 'trbot'] : ['robot', 'tr', 'tr', 'trbot'] /* c1579: 반반 군인 / 군사 로봇 + 훈련병 2 + 훈련 로봇 */ /* c1578")]
