@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1569</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1570</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -10056,7 +10056,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTcHow(x, z) {
     const nm = chNoMix; chNoMix = true; const c = addCitizen(x, z, square(x, z), 'robot'); chNoMix = nm;
     if (c.aimGun) { c.mesh.remove(c.aimGun); c.aimGun = null; } if (c.tracer) c.tracer.visible = false;
-    c.police = false; c.soldier = false; c.military = false; c.tcHow = true; c.hp = c.maxHp = chTcBigHp(); chTbBossBar(c); if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }   /* c1547: 보스급 체력바 = 다른 보스처럼 빨강 한 줄 */ c.tcSpd = CH_TB_LD_SPD; c.noLure = true;
+    c.police = false; c.soldier = false; c.military = false; c.tcHow = true; c.hp = c.maxHp = chTcBigHp(); chTbBossBar(c); if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }   /* c1547: 보스급 체력바 = 다른 보스처럼 빨강 한 줄 */ c.tcSpd = CH_TB_LD_SPD; c.noLure = true; c.sleep = false; c.met = true; c.mopHunt = true /* c1570: 멀리 있으면 잠들어서 공장 앞에 서 있던 문제 — 건잭처럼 출동 표시 (안 잔다) */;
     c.mesh.geometry = chREmpty; c.mesh.material.color.setHex(0x5b6347); c.baseCol = 0x5b6347; c.mesh.scale.setScalar(1); c.r = 1.0; c.halfH = 1.0;
     const R = (w, h) => new THREE.PlaneGeometry(w, h), Ci = (r, n = 20) => new THREE.CircleGeometry(r, n), oct = (hx, hy, k) => chTcPoly([[-hx + k, -hy], [hx - k, -hy], [hx, -hy + k], [hx, hy - k], [hx - k, hy], [-hx + k, hy], [-hx, hy - k], [-hx, -hy + k]]);
     const G = new THREE.Group(), K = CH_TC_HW_K; G.scale.setScalar(K); G.position.y = -c.halfH; c.mesh.add(G);   // 원점 = 발 (화면에서) — 세상의 (dx · 높이 · dz) 는 여기서 (dx , 높이 × cos − dz × sin)
