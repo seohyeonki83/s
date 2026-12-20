@@ -1,0 +1,21 @@
+import pathlib, re
+s = pathlib.Path('c1566.mjs').read_text()
+R = []
+def rep(old, new, n=1):
+    assert s.count(old) == n, (s.count(old), old[:90])
+    R.append((old, new) if n == 1 else (old, new, n))
+rep("CH_TC = !!window.__tc /* c1515: 타입 C */;", "CH_TC = !!window.__tc /* c1515: 타입 C */, CH_TD = false /* c1567: 타입 D (테스트) — 타입 C 바탕 · 구역 3분의 1 · 집 · 사람 · 상자 없음 · 건바이크 30초 */, CH_TC_B = 4.78 + 13.166;")
+rep("CH_TC_B = 4.78 + 13.166 /* c1535", "CH_TC_B0 = 4.78 + 13.166 /* c1535")
+rep("CH_TC = true /* c1515: 타입 C 미리 보기 (전: 타입 B 테스트) */;", "CH_TC = true /* c1515: 타입 C 미리 보기 (전: 타입 B 테스트) */; CH_TD = nd.dataset.tb === '2'; if (CH_TD) CH_TC_B = 4.78 + 13.166 / 3;")
+rep("    if (nm === 'rd-tc:g') {", "    if (nm.startsWith('rd-td:')) { CH_TD = true; CH_TC_B = 4.78 + 13.166 / 3; nm = 'rd-tc:' + nm.slice(6); }   /* c1567 */\n    if (nm === 'rd-tc:g') {")
+rep("CH_TYPEC ? 'rd-tc:' + (CH_TBG ? 'g' : CH_DIF)", "CH_TYPEC ? (CH_TD ? 'rd-td:' : 'rd-tc:') + (CH_TBG ? 'g' : CH_DIF)")
+m = re.search(r'      h \+= `<div class="nd tbn" data-tb="1" style="left:8px;top:8px;.*?C 테스트</div>.*?</div>`;', s)
+old = m.group(0)
+o2 = old.replace('left:8px;top:8px', 'left:40px;top:8px')
+rep(old, o2 + "\n" + o2.replace('data-tb="1"', 'data-tb="2"').replace('top:8px', 'top:40px').replace('C 테스트', 'D 테스트').replace("(CH_SV.tcc || {})[q]", "false"))
+rep("hill(sx * W, sz * Q, sx * (L + PAD), sz * (L + PAD)); hill(sx * Q, sz * W, sx * (L + PAD), sz * Q);", "hill(sx * W, sz * Q, sx * (L + PAD), sz * (L + PAD)); hill(sx * Q, sz * W, sx * (L + PAD), sz * Q); if (CH_TD) continue;   /* c1567: 타입 D — 구역은 빈 땅 */")
+rep("if (CH_TYPEC) chTcPeople();", "if (CH_TYPEC && !CH_TD) chTcPeople();")
+rep("if (CH_TYPEC) { chTcSafes(); chTcOutSafes(); }", "if (CH_TYPEC && !CH_TD) { chTcSafes(); chTcOutSafes(); }")
+rep("C.vt += 40 /* c1558: 40초마다 */;", "C.vt += CH_TD ? 30 : 40 /* c1558: 40초마다 · c1567: 타입 D 30초 */;")
+rep("if (CH_TYPEC) { chTcZonePeople() /* c1531: 구역 길거리 사람 */;", "if (CH_TYPEC && !CH_TD) { chTcZonePeople() /* c1531: 구역 길거리 사람 */;")
+pathlib.Path('c1567_patch.py').write_text('C1567_R = ' + repr(R) + '\n'); print('GEN_OK', len(R))
