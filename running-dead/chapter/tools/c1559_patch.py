@@ -1,0 +1,1 @@
+C1559_R = [('    const t = car.gtP; car.gtP = null; if (car.gbike', '    if (car.gbike && car.qm) car.qm.visible = false;   /* c1559: 터지면 물음표도 사라진다 */\n    const t = car.gtP; car.gtP = null; if (car.gbike')]
