@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1546</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1547</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2431,7 +2431,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       }
       const front = put.map((p) => { const cu = (p.u0 + p.u1) / 2, cv = (p.v0 + p.v1) / 2; return p.dk === 'u-' ? [p.u0 - 2.6, cv - 1.6, p.u0, cv + 1.6] : p.dk === 'u+' ? [p.u1, cv - 1.6, p.u1 + 2.6, cv + 1.6] : p.dk === 'v-' ? [cu - 1.6, p.v0 - 2.6, cu + 1.6, p.v0] : [cu - 1.6, p.v1, cu + 1.6, p.v1 + 2.6]; });   // 문 앞 — 비워 둔다
       const pads = [], pp = [];
-      for (let i = 0; i < 2; i++) for (let k = 0; k < 300; k++) {   // 적치장 2칸 (3 × 2.4칸) — 건물 · 문 앞 · 서로와 띄운다. 자리가 없으면 덜 놓는다
+      for (let i = 0, nP = R() < 1 / 3 ? 2 : 1 /* c1547: 적치장 1칸 (셋에 한 번 2칸) */; i < nP; i++) for (let k = 0; k < 300; k++) {   // 적치장 (3 × 2.4칸) — 건물 · 문 앞 · 서로와 띄운다. 자리가 없으면 덜 놓는다
         const h = R() < 0.5, pw = h ? 3 : 2.4, pd = h ? 2.4 : 3, u0 = rr(0.5, S - 0.7 - pw), v0 = rr(0.5, S - 0.7 - pd), r = [u0, v0, u0 + pw, v0 + pd];
         if (put.some((p) => hit(r, [p.u0, p.v0, p.u1, p.v1], 1)) || front.some((f) => hit(r, f, 0.1)) || pads.some((q) => hit(r, q, 0.9))) continue;
         pads.push(r); break;
@@ -2446,7 +2446,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         for (const [row, ws, rh] of rowsL) { let x = (x0 + x1) / 2 - ws / 2; for (const t of row) { const ww = wd(t); M.props.push([t, x + ww / 2, z + rh / 2]); x += ww + 0.1; } z += rh + g; }
         M.pads.push([x0, z0, x1, z1, kd]);
       }
-      const lo = Array.from({ length: 2 + Math.floor(R() * 2) }, () => LOOSE[Math.floor(R() * LOOSE.length)]); if (R() < 0.5) lo.unshift('forklift');
+      const lo = Array.from({ length: 1 + Math.floor(R() * 2) /* c1547 */ }, () => LOOSE[Math.floor(R() * LOOSE.length)]); if (R() < 0.5) lo.unshift('forklift');
       for (const t of lo) for (let k = 0; k < 80; k++) {   // 낱개 2~3개 — 고깔 · 안전 가림막 · 연료통 · 제리캔 · 나무 상자 (+ 두 구역에 한 대꼴로 지게차 — 적치장 옆에)
         const r = PD[t][0]; let u = rr(0.9, S - 0.9), v = rr(0.9, S - 0.9);
         if (t === 'forklift' && pads.length && k < 50) { const q = pads[Math.floor(R() * pads.length)], sd = Math.floor(R() * 4); u = sd < 2 ? (sd ? q[2] + 1.3 : q[0] - 1.3) : rr(q[0], q[2]); v = sd < 2 ? rr(q[1], q[3]) : (sd > 2 ? q[3] + 1.3 : q[1] - 1.3); if (u < 0.9 || u > S - 0.9 || v < 0.9 || v > S - 0.9) continue; }
@@ -2455,7 +2455,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         pp.push([u, v]); M.props.push([t, sx * (W + u), sz * (W + v)]); break;
       }
     }
-    { const HA = b.map((q, i) => [q, i]).filter(([q]) => q.t === 'house'), H = HA.filter(([q]) => q.w * q.d >= 19) /* c1545: 철창은 중 · 특대에만 (소는 너무 작다) — 수는 전처럼 집 4채 중 1채 */, n = Math.max(1, Math.round(HA.length / 4));   /* c1542: 집 4채 중 1채 (반올림 · 적어도 1채) — 뒤쪽 벽 귀퉁이에 철창 방 */
+    { const HA = b.map((q, i) => [q, i]).filter(([q]) => q.t === 'house'), H = HA.filter(([q]) => q.w * q.d >= 19) /* c1545: 철창은 중 · 특대에만 (소는 너무 작다) — 수는 전처럼 집 4채 중 1채 */, n = 1;   /* c1547: 한 판에 철창 하나 (네 구역 중 한 곳 · 덩치 / 히드라는 랜덤) — 뒤쪽 벽 귀퉁이에 철창 방 */
       for (let i = H.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [H[i], H[j]] = [H[j], H[i]]; }
       for (const [h, pi] of H.slice(0, n)) { const sd = h.doors[0], hz = sd === 'n' || sd === 's', A = hz ? h.w : h.d, D = hz ? h.d : h.w, jw = Math.min(2.7, A - 1.4), jd = Math.min(2.2, D * 0.5), e = (A / 2 - jw / 2) * (R() < 0.5 ? -1 : 1);
         const bk = sd === 's' || sd === 'e' ? -1 : 1, x = hz ? h.x + e : h.x + bk * (h.w / 2 - jd / 2), z = hz ? h.z + bk * (h.d / 2 - jd / 2) : h.z + e;
@@ -5728,7 +5728,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     st.textContent = '#stars{pointer-events:auto!important;cursor:pointer}#stars .lv{display:block;margin:0 0 1px;min-height:13px;font:800 12px/13px system-ui,sans-serif;color:#e2c2fb}' +
       '#stars .alr{display:flex;justify-content:center;margin:0 auto}#stars .alr .s{position:relative;width:0.62em;font-size:22px;line-height:24px;text-align:center}#stars .alr .s.off{opacity:1}#stars .alr .s b{opacity:0.3}#stars .alr .s u{position:absolute;left:0;right:0;top:0;text-decoration:none;font-weight:900}#stars .alr .s.sk{color:#ff2a2a;width:0.9em;font-size:17px}' +   /* c513 */
       '#stars .ag{display:flex;gap:2px;width:164px;height:6px;margin:2px auto 0}#stars .ag b{flex:1;height:100%;border-radius:2px;background:rgba(255,255,255,0.18);overflow:hidden}#stars .ag u{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb84d,#ff4a3a)}#stars[data-m="e"] .alr .s:first-child{flex:0 0 14px;text-align:center;padding-right:0}#stars[data-m="e"] .ag{padding-left:16px;box-sizing:border-box}#stars[data-m="k"] .ag u{background:linear-gradient(90deg,#ff4a3a,#b00000)}' +
-      '#stars .obj{display:inline-block;margin-top:5px;padding:4px 10px;border-radius:10px;background:rgba(8,12,18,0.55);font:800 12px/1.35 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.9);white-space:nowrap}#stars .obj:empty{display:none}#stars .obj .cd{font-size:11px;color:#ffd34d}#stars .obj .cd .bosscd{color:#ff6b6b}#stars .obj .cd .bosscd i{font-style:normal}' +   /* c517: 목표 + 카운트다운 = 한 상자 */
+      '#stars .obj{display:inline-block;margin-top:5px;padding:4px 10px;border-radius:10px;background:rgba(8,12,18,0.55);font:800 12px/1.35 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.9);white-space:nowrap}#stars .obj:empty{display:none}#stars .obj .cd{font-size:11px;color:#ffd34d}#stars .obj .cd.big{font-size:22px;line-height:1.25}#stars .obj .cd .bosscd{color:#ff6b6b}#stars .obj .cd .bosscd i{font-style:normal}' +   /* c517: 목표 + 카운트다운 = 한 상자 */
       '#alp{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,0.82);color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}#alp .r{width:min(340px,90vw);display:flex;align-items:center;gap:8px;margin:3px 0;font:800 13px system-ui}#alp .r b{width:64px}#alp .r .g{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,0.15);overflow:hidden}#alp .r .g i{display:block;height:100%;background:linear-gradient(90deg,#ffb84d,#ff4a3a)}#alp .r span{width:44px;text-align:right;color:#9aa6b8}#alp .m{width:min(340px,90vw);margin-top:12px;font:700 13px/1.5 system-ui}';
     document.head.appendChild(st);
     starsEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); chAlPanel(); });
@@ -5754,7 +5754,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const s = chSecIdx(x, z); return s >= 0 && s !== chMeSec;
   }
   function chObjText() {
-    if (CH_TYPEC) return '군수공장 파괴 · 남은 군수공장 ' + (chC ? chC.fac.filter((M) => !M.dead).length : 4);   /* c1515 */
+    if (CH_TYPEC) return '군수공장 전부 파괴';   /* c1547: 남은 수는 안 알린다 */   /* c1515 */
     if (CH_TYPEB) return '거점 파괴';   /* c1404 */   /* c1392 */   /* c1385 */
     if (CH_TYPEB) { if (!chB) return '메인 기지 점령하기'; if (!chB.entered) return '메인 기지 점령하기'; return `기지 안 적 처치 · 남은 ${chB.inside.filter((c) => c.kind === 'citizen' && chExists(c)).length}`; }   // c539
     if (!chSf.bossOut) return '보스 물리치기';
@@ -5768,7 +5768,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chObjHud() {
     const o = starsEl.querySelector('.obj'); if (!o) return;
-    const t = chObjText() + (chSf.cdS ? '<div class="cd">' + chSf.cdS + '</div>' : ''); if (o.dataset.t !== t) { o.dataset.t = t; o.innerHTML = t; }   // c517: 카운트다운도 같은 상자 안
+    const t = chObjText() + (chSf.cdS ? '<div class="cd' + (CH_TYPEC ? ' big' : '') + '">' + chSf.cdS + '</div>' : ''); if (o.dataset.t !== t) { o.dataset.t = t; o.innerHTML = t; }   // c517: 카운트다운도 같은 상자 안
   }
   if (CHAPTER) { const v = document.getElementById('ver'); v.style.setProperty('display', 'block', 'important'); v.style.top = 'auto'; v.style.bottom = 'calc(2px + env(safe-area-inset-bottom, 0px))'; v.style.left = '50%'; v.style.transform = 'translateX(-50%)';   /* c40: 레벨·경보는 테스트맵처럼 보이고, 버전 글자는 아래 가운데로 */ v.style.fontSize = '10px'; v.style.opacity = '0.55'; }   // c1: 맵만 보는 판 — 경보·레벨 표시는 가린다. c10: 왼쪽 위에 버전 글자 (새 버전이 떴는지 보려고)
   let starsShown = '';
@@ -9503,7 +9503,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const W = CH_TC_W, Q = CH_TC_B, P = [];
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const x0 = sx > 0 ? W : -Q, x1 = sx > 0 ? Q : -W, z0 = sz > 0 ? W : -Q, z1 = sz > 0 ? Q : -W, put = [];
-      for (let i = 0, n0 = 3 + (Math.random() < 2 / 3 ? 1 : 0) /* c1535: 구역 길거리 사람 3~4명 (전 4~7) */, n = n0 + 3 /* c1537: + 하양 3명 고정 */; i < n; i++) for (let t = 0; t < 80; t++) {
+      for (let i = 0, n0 = 2 /* c1547: 집 밖 인원 절반 — 구역마다 3~4명 (전 6~7) */, n = n0 + 1 + (Math.random() < 1 / 3 ? 1 : 0) /* 뒤쪽은 하양 */; i < n; i++) for (let t = 0; t < 80; t++) {
         const x = rand(x0 + 1.2, x1 - 1.2), z = rand(z0 + 1.2, z1 - 1.2);
         if (spaceOf(x, z) || !freeSpot(x, z, null) || put.some((p) => Math.hypot(p[0] - x, p[1] - z) < 1.6) || chSwNear(x, z, 1.2, chSwA).some((o) => Math.hypot(o.foot.x - x, o.foot.z - z) < 1.2)) continue;
         put.push([x, z]); P.push({ x, z, tc: [x0, z0, x1, z1], y: i < n0 && Math.random() < 0.5 /* c1537: 덧붙인 3명은 늘 하양 */ }); break;
@@ -9521,7 +9521,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const hs = chTcShuf(buildings.filter((B) => B.type === 'house')), empty = new Set(hs.slice(0, Math.round(hs.length / 3)));
     for (const B of buildings) {
       if (B.type === 'jail' && B.parent && B.parent.type === 'house') { chPrisoner(B); continue; }   /* c1542: 집 철창 수감자 1마리 */
-      if (B.type === 'store' || B.type === 'house' /* c1531: 집도 창고 인원 (빈집 없음) */) { let got = 0; for (const [type, lo, hi] of CH_INSIDE.store) { let k = R2(lo, hi); if (type === 'vig') k = chRedN(k); if (B.type === 'house') { const h = k / 4 /* c1546: 절반 (전 k / 2) */ * (B.x1 - B.x0) * (B.z1 - B.z0) / 28 /* c1545: 건물 넓이에 비례 · c1546: 소 1 · 중 1~2 · 특대 4명쯤 */; k = Math.floor(h) + (Math.random() < h % 1 ? 1 : 0); } /* c1533: 집 안 인원 절반 */ for (let i = 0; i < k; i++) inPut(B, type); got += k; } if (!got) inPut(B, 'attacker');   /* c1545: 빈 건물은 없다 */ continue; }
+      if (B.type === 'store' || B.type === 'house' /* c1531: 집도 창고 인원 (빈집 없음) */) { let got = 0; for (const [type, lo, hi] of CH_INSIDE.store) { let k = R2(lo, hi); if (type === 'vig') k = chRedN(k); if (B.type === 'house') { const h = k / 4 /* c1546: 절반 (전 k / 2) */ * (B.x1 - B.x0) * (B.z1 - B.z0) / 28 /* c1545: 건물 넓이에 비례 · c1546: 소 1 · 중 1~2 · 특대 4명쯤 */; k = Math.floor(h) + (Math.random() < h % 1 ? 1 : 0); } /* c1533: 집 안 인원 절반 */ for (let i = 0; i < k; i++) inPut(B, type); got += k; } if (!got) inPut(B, 'attacker');   /* c1545: 빈 건물은 없다 */ if (B.type === 'house') for (let i = 0, n = 1 + (Math.random() < 0.5 ? 1 : 0); i < n; i++) inPut(B, 'soldier');   /* c1547: 집마다 군인 1~2명 반드시 */ continue; }
       if (B.type !== 'house' || empty.has(B)) continue;
       const base = Math.max(1, Math.round((B.x1 - B.x0) * (B.z1 - B.z0) / CH_ROOM)), k = Math.max(1, base + Math.floor(Math.random() * 3) - 1);
       for (let i = 0; i < k; i++) { const q = Math.random(), t = q < 0.15 ? 'attacker' : q < 0.15 + 0.15 * CH_RED_K ? 'vig' : ''; B.res.push(inPut(B, t)); if (t === '' && Math.random() < 1 / 3) B.res.push(inPut(B, '')); }
@@ -9640,7 +9640,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const M = { i, x, z, ux, uz, g, glow, light, vent, ndl, stk: [], wh: [], roll: 0, sc: CH_TC_SC[0], hx: CH_TC_HX[0], lv: 0, rts: [], sn: [], pp: [], wr: 0, wset, ex, dk, hatch, red, roof: [roofA, roofB], gF, gR, st, body: b, dead: false, sm: Math.random() * 0.3, ds: 0, pop: 0, gone: false, tur: [], shr: [], pt }; b.tbM = M;
     pt.A = { foot: new THREE.Vector3(x, 0, z), skA: Math.atan2(uz, ux), tzMe: 0 }; pt.skT = chTbSkT() * rand(0, 0.5);   // 게이지는 공장마다 따로 돈다 (처음 위치만 서로 어긋나게)
     M.mkGun = (sd) => { const lx = H + 0.3, lz = sd * 1.36 /* c1531: 앞면 포좌 자리 */, [tx, tz] = chTcW(M, lx + (M.hx - H), lz), t = addCitizen(tx, tz, square(tx, tz), 'soldier');   // 출구 양옆 붙박이 터렛 (검문소 터렛과 같은 것) · 공장과 같이 움직인다 · 따로 부술 수 있다
-      chMakeTurret(t); t.hp = t.maxHp = t.maxHp * 3 * 5000 / 2571.6689857686706 * 2 / 3 /* c1543: 3분의 1 줄임 */ /* c1540: 기관포 체력 5000 (스테이지 1 쉬움) */; /* c1534: 공장 기관포 — 터렛과 따로 · 체력 = 터렛의 3배 */ t.mesh.geometry = chREmpty; t.mesh.traverse((m) => { if (m !== t.mesh && m.isMesh) m.visible = false; }); /* 세운 몸 그림 없이 — 공장 지붕 그림처럼 바닥에 납작하게 */ { const G2 = new THREE.Group(), gun = new THREE.Group(); add(G2, lx - 0.1, lz, gF); add(F(0.98, 1.2, 0x1a1d21, -0.4375), 0, 0, G2); const pl = add(F(0.84, 1.06, 0x5d4a36, -0.437), 0, 0, G2); for (const q of [-0.43, 0.43]) add(F(0.84, 0.09, 0xb8893a, -0.4365), 0, q, G2); add(D(0, 0.36, 18, 0x23272c, -0.436), 0.1, 0, G2); add(gun, 0.1, 0, G2); add(D(0, 0.27, 18, 0x4a4f57, -0.4355), 0, 0, gun); for (const q of [-0.09, 0, 0.09]) add(F(0.62, 0.055, 0x0d0f12, -0.435), 0.42, q, gun); add(F(0.1, 0.3, 0x0d0f12, -0.4345), 0.7, 0, gun); add(D(0, 0.12, 12, 0x6b7380, -0.434), 0, 0, gun); t.tcG = { gun, pl, G2 }; } t.met = true; t.sleep = false; t.tcTur = true; t.tcFx = lx; t.tcLx = lx + (M.hx - H); t.tcLz = lz; t.pin = [tx, tz]; M.tur.push(t); return t; };   // c1529: 터렛 앞 방패 로봇 없앰
+      chMakeTurret(t); t.hp = t.maxHp = t.maxHp * 3 * 5000 / 2571.6689857686706 * 2 / 3 /* c1543: 3분의 1 줄임 */ /* c1540: 기관포 체력 5000 (스테이지 1 쉬움) */; /* c1534: 공장 기관포 — 터렛과 따로 · 체력 = 터렛의 3배 */ chTbBossBar(t); if (t.hpBar) { t.hpDisp = t.hp; t.hpBar.scale.x = barW(t, false); }   /* c1547: 보스급 체력바 = 다른 보스처럼 빨강 한 줄 */ t.mesh.geometry = chREmpty; t.mesh.traverse((m) => { if (m !== t.mesh && m.isMesh) m.visible = false; }); /* 세운 몸 그림 없이 — 공장 지붕 그림처럼 바닥에 납작하게 */ { const G2 = new THREE.Group(), gun = new THREE.Group(); add(G2, lx - 0.1, lz, gF); add(F(0.98, 1.2, 0x1a1d21, -0.4375), 0, 0, G2); const pl = add(F(0.84, 1.06, 0x5d4a36, -0.437), 0, 0, G2); for (const q of [-0.43, 0.43]) add(F(0.84, 0.09, 0xb8893a, -0.4365), 0, q, G2); add(D(0, 0.36, 18, 0x23272c, -0.436), 0.1, 0, G2); add(gun, 0.1, 0, G2); add(D(0, 0.27, 18, 0x4a4f57, -0.4355), 0, 0, gun); for (const q of [-0.09, 0, 0.09]) add(F(0.62, 0.055, 0x0d0f12, -0.435), 0.42, q, gun); add(F(0.1, 0.3, 0x0d0f12, -0.4345), 0.7, 0, gun); add(D(0, 0.12, 12, 0x6b7380, -0.434), 0, 0, gun); t.tcG = { gun, pl, G2 }; } t.met = true; t.sleep = false; t.tcTur = true; t.tcFx = lx; t.tcLx = lx + (M.hx - H); t.tcLz = lz; t.pin = [tx, tz]; M.tur.push(t); return t; };   // c1529: 터렛 앞 방패 로봇 없앰
     chNoMix = nm;
     chTcLvLook(M, 0);
     chTcRoofTur(M, -0.88, 0, 0.85);   /* c1544: 0단계 — 지붕 가운데 터렛 하나 (앞 기관포 없음) */
@@ -9704,52 +9704,50 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (k === 4) for (const sd of [-1, 1]) { const P = chTcSnMk(M, sd); inn.push({ g: P.T, s: P.ts, at: [P.lx, P.lz] }); }
     } finally { chNoMix = nm; chSfTag = sv; M.sc = s0; chTcLen(M, h0); }
     const d1 = h1 - H, pops = [];   // 튀어나올 것 — 배기관 → 덧댄 장갑 → 터렛 · 기관포 · 방패
-    M.ex.filter((e) => e.lv === k).forEach((e, j) => pops.push({ u0: 0.66 + j * 0.04, g: e.q, s: 1, at: [e.q.sp[0] - d1, e.q.sp[1]], ex: true, pipe: !e.stk }));
-    M.dk[k - 1].forEach((q) => pops.push({ u0: 0.74, g: q, s: 1, at: q.parent === M.gF ? [h1 - 0.3, 0] : q.parent === M.gR ? [0.3 - h1, 0] : [0, 0], dk: true }));
-    inn.forEach((q, j) => pops.push(Object.assign(q, { u0: 0.8 + j * 0.07 })));
+    M.ex.filter((e) => e.lv === k).forEach((e, j) => pops.push({ u0: 0.52 + j * 0.04, g: e.q, s: 1, at: [e.q.sp[0] - d1, e.q.sp[1]], ex: true, pipe: !e.stk }));
+    M.dk[k - 1].forEach((q) => pops.push({ u0: 0.6, g: q, s: 1, at: q.parent === M.gF ? [h1 - 0.3, 0] : q.parent === M.gR ? [0.3 - h1, 0] : [0, 0], dk: true }));
+    inn.forEach((q, j) => pops.push(Object.assign(q, { u0: 0.72 + j * 0.09, arm: true, hr: [0, 0.6, 0.85, 1.3, 0.65][k] })));   /* c1547: 무기는 맨 나중에 하나씩 — 노란 고리 두 번으로 짚어 준다 */
     for (const p of pops) { p.g.visible = true; p.g.scale.setScalar(0.001); }
     const fired = new Set(), once = (key, fn) => { if (!fired.has(key)) { fired.add(key); fn(); } };
     const back = (t) => { t = Math.max(0, Math.min(1, t)); const c = 2.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };   // 넘치게 튀어나왔다가 자리 잡는다
-    const ring = chTbFlat(new THREE.RingGeometry(0.84, 1, 44).rotateX(-Math.PI / 2), 0xfff1c9, -0.43, 0); ring.visible = false; scene.add(ring);
-    const steam = (n, v) => { for (const [px, pz] of M.stk) { const [wx, wz] = chTcW(M, px, pz); for (let i = 0; i < n; i++) puff(wx + rand(-0.08, 0.08), 0.9, wz, 0xf4f4f4, 0.45, rand(1.6, 2.4), rand(0.5, 0.9), rand(-0.5, 0.5), rand(2.4, 3.6) * v, rand(-0.5, 0.5), 0.75); } };
+    const ring = chTbFlat(new THREE.RingGeometry(0.84, 1, 44).rotateX(-Math.PI / 2), 0xfff1c9, -0.43, 0); ring.visible = false; scene.add(ring); const hl = [];
+    const steam = (n, v) => { for (const [px, pz] of M.stk) { const [wx, wz] = chTcW(M, px, pz); for (let i = 0; i < n; i++) puff(wx + rand(-0.08, 0.08), 0.9, wz, 0xf4f4f4, 0.3, rand(0.9, 1.4), rand(0.5, 0.8), rand(-0.4, 0.4), rand(2.4, 3.6) * v, rand(-0.4, 0.4), 0.5); } };
     const np = W1.ws.length >> 1; let smT = 0, spT = 0;
     return {
       back,
       step(u, dt) {
-        const tt = performance.now() / 1000, amp = u < 0.44 ? Math.min(1, u / 0.16) : Math.max(0, 1 - (u - 0.44) / 0.08);   // 떨림 — 점점 세지다가 터지는 순간 뚝
-        once('go', () => { chShake(0.3); steam(3, 1.2); });
-        let sc = s0; if (u >= 0.44) sc = s0 * 0.84 + (s1 - s0 * 0.84) * back((u - 0.44) / 0.2); else if (u > 0.2) { const t = (u - 0.2) / 0.24; sc = s0 * (1 - 0.16 * t * t); }   // 움츠렸다가 쾅 하고 커진다
+        const tt = performance.now() / 1000, amp = u < 0.3 ? Math.min(1, u / 0.12) : Math.max(0, 1 - (u - 0.3) / 0.08);
+        for (const h of hl) { const q = (tt - h.t0) / 0.42; if (q < 0) continue; if (!h.m) { h.m = chTbFlat(new THREE.RingGeometry(0.8, 1, 40).rotateX(-Math.PI / 2), 0xffd24a, -0.4, 0.95); h.m.position.set(h.x, 0.09, h.z); scene.add(h.m); } h.m.visible = q < 1; h.m.scale.setScalar(h.r * (0.35 + 1.1 * q)); h.m.material.opacity = 0.95 * Math.max(0, 1 - q); }   /* c1547: 새 무기 자리 고리 */   // 떨림 — 점점 세지다가 터지는 순간 뚝
+        once('go', () => { steam(1, 1); });   /* c1547: 카메라 흔들림 없음 */
+        let sc = s0; if (u >= 0.3) sc = s0 * 0.9 + (s1 - s0 * 0.9) * back((u - 0.3) / 0.2); else if (u > 0.1) { const t = (u - 0.1) / 0.2; sc = s0 * (1 - 0.1 * t * t); }   // 움츠렸다가 쾅 하고 커진다
         M.sc = sc; M.g.scale.setScalar(sc); M.g.position.set(M.x + rand(-1, 1) * 0.08 * amp, 0.05, M.z + rand(-1, 1) * 0.08 * amp);
-        chTcLen(M, u < 0.5 ? h0 : h0 + (h1 - h0) * back((u - 0.5) / 0.14));   // 몸통이 철컥 늘어난다
+        chTcLen(M, u < 0.36 ? h0 : h0 + (h1 - h0) * back((u - 0.36) / 0.14));   // 몸통이 철컥 늘어난다
         { const bl = Math.sin(tt * 30) > 0; M.light[0].material.opacity = bl ? 1 : 0.15; M.light[1].material.opacity = bl ? 0.15 : 1; M.glow.material.opacity = 0.6 + 0.4 * Math.sin(tt * 40); M.ndl.rotation.y = 0.9 + 1.3 * Math.abs(Math.sin(tt * 23)); M.vent.forEach((m, j) => { m.material.opacity = 0.5 + 0.5 * Math.sin(tt * 35 + j); }); }
-        if (u < 0.44) {   // 끓어오른다 — 김 · 불티 · 바퀴와 옛 터렛이 쏙 들어간다
-          if ((smT -= dt) <= 0) { smT = 0.07; steam(1, 1 + u * 2); }
-          if ((spT -= dt) <= 0) { spT = 0.14 - 0.2 * u; const a = Math.random() * Math.PI * 2, [wx, wz] = chTcW(M, Math.cos(a) * h0 * 1.2, Math.sin(a) * H * 1.2); chSparks(wx, wz, 4, 0.5, 0.7); }
-          const t = Math.max(0, Math.min(1, (u - 0.2) / 0.2)); for (const w of W0.ws) w.position.z = w.sz * (H + 0.44 - 0.86 * t * t);
-          for (const o of out) { const q = Math.max(0, Math.min(1, (u - 0.22) / 0.2)); o.g.scale.setScalar(Math.max(0.001, o.s * (1 - q * q))); o.g.rotation.y = q * q * 6; }
+        if (u < 0.3) {   // 끓어오른다 — 김 · 불티 · 바퀴와 옛 터렛이 쏙 들어간다
+          if ((smT -= dt) <= 0) { smT = 0.2; steam(1, 1 + u * 2); }
+          if ((spT -= dt) <= 0) { spT = 0.3; const a = Math.random() * Math.PI * 2, [wx, wz] = chTcW(M, Math.cos(a) * h0 * 1.2, Math.sin(a) * H * 1.2); chSparks(wx, wz, 3, 0.4, 0.3); }
+          const t = Math.max(0, Math.min(1, (u - 0.1) / 0.18)); for (const w of W0.ws) w.position.z = w.sz * (H + 0.44 - 0.86 * t * t);
+          for (const o of out) { const q = Math.max(0, Math.min(1, (u - 0.1) / 0.18)); o.g.scale.setScalar(Math.max(0.001, o.s * (1 - q * q))); o.g.rotation.y = q * q * 6; }
         } else {
-          once('boom', () => {   // 쾅 — 섬광 · 충격파 · 볼트 조각 · 먼지 · 김
+          once('boom', () => {   // 철컥 — 몸이 커진다 (c1547: 몸 전체를 덮는 섬광 · 연기 · 조각 없이 바닥 고리만)
             for (const o of out) o.g.visible = false; W0.visible = false; W1.visible = true; for (const w of W1.ws) w.position.z = w.sz * (H - 0.42); if (k === 1) M.hatch.visible = true;
             M.roof[0].material.color.setHex(CH_TC_ROOF[k][0]); M.roof[1].material.color.setHex(CH_TC_ROOF[k][1]);
-            puffA(M.x, 0.7, M.z, 0xfff3b0, 2.2, 14 * s1, 0.4, 0, 0, 0, 1); puffA(M.x, 0.7, M.z, 0xffffff, 1.2, 8 * s1, 0.22, 0, 0, 0, 1);
-            for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, r = H * 1.25 * s1; puff(M.x + Math.cos(a) * r, 0.5, M.z + Math.sin(a) * r, 0xf2ead8, 0.7, rand(2.2, 3.4), rand(0.6, 1), Math.cos(a) * 5.5, 0.9, Math.sin(a) * 5.5, 0.8); }
-            debris(M.x, M.z, 26, [0xb8893a, 0x5d4a36, 0x2a2f35, 0xd9b46a], 0.36, 9); dust(M.x, M.z, 18, 2.6); chSparks(M.x, M.z, 24, 0.7, 1.9); steam(5, 1.8); chShake(0.8);
           });
-          { const t = (u - 0.44) / 0.17; ring.visible = t < 1; ring.position.set(M.x, 0.07, M.z); ring.scale.setScalar(H * s1 * (1.2 + 6 * t)); ring.material.opacity = 0.9 * Math.max(0, 1 - t); }
-          if (u >= 0.5) once('len', () => { W0.sm.visible = false; W1.sm.visible = true;   // 새 마디가 밀려 나온다 — 앞뒤 끝에서 불티 · 먼지
-            if (h1 > h0) { chShake(0.5); for (const sx of [-1, 1]) for (const sz of [-1, 0, 1]) { const [wx, wz] = chTcW(M, sx * h1, sz * H * 0.8); chSparks(wx, wz, 7, 0.6, 1.2); puff(wx, 0.4, wz, 0xd8cfbd, 0.5, rand(1.4, 2), 0.6, M.ux * sx * 2.4 + rand(-0.6, 0.6), 0.6, M.uz * sx * 2.4 + rand(-0.6, 0.6), 0.7); } } });
-          W1.ws.forEach((w, j) => { const t = (u - 0.58 - (np - 1 - (j >> 1)) * 0.035) / 0.1; w.position.z = w.sz * (H - 0.42 + 0.86 * back(t)); if (t > 0) once(w, () => { const [wx, wz] = chTcW(M, w.position.x, w.sz * (H + 0.6)); for (let i = 0; i < 4; i++) puff(wx + rand(-0.3, 0.3), 0.2, wz + rand(-0.3, 0.3), 0xb9ad96, 0.4, 1.3, 0.6, rand(-1, 1), 0.5, rand(-1, 1), 0.6); if (!(j & 1)) chShake(0.24); }); });   // 새 바퀴가 앞에서부터 한 쌍씩 튀어나온다
-          if (k === 1) M.hatch.scale.setScalar(Math.max(0.001, back((u - 0.46) / 0.1)));
-          for (const p of pops) { const t = (u - p.u0) / 0.11; if (t <= 0) continue; p.g.scale.setScalar(Math.max(0.001, p.s * back(t))); if (p.slide) p.g.position.x = p.px - p.slide * (1 - Math.min(1, t * 1.4)); if (p.spin) p.g.rotation.y = p.spin * Math.pow(1 - Math.min(1, t), 2);   // 장갑은 빙글 돌며 물린다
-            once(p, () => { const [wx, wz] = chTcW(M, p.at[0], p.at[1]); chSparks(wx, wz, p.dk ? 12 : 8, 0.6, p.dk ? 1.3 : 0.9); chShake(p.ex ? 0.2 : 0.32);
-              if (p.pipe) { for (let i = 0; i < 4; i++) puff(wx, 0.5, wz, i < 2 ? 0xffa21e : 0x2e2e2e, 0.4, rand(1.3, 2.1), rand(0.35, 0.7), -M.ux * rand(2.5, 4.5) + rand(-0.5, 0.5), rand(0.4, 1.4), -M.uz * rand(2.5, 4.5) + rand(-0.5, 0.5), 0.8); }   // 배기관 — 불꽃 · 검은 연기를 뒤로 뿜으며 튀어나온다
-              else for (let i = 0; i < (p.ex ? 5 : 3); i++) puff(wx + rand(-0.15, 0.15), 0.7, wz + rand(-0.15, 0.15), p.ex ? 0x2e2e2e : 0xf2ead8, 0.4, rand(1.2, 1.9), rand(0.4, 0.7), rand(-1.2, 1.2), rand(1, 2.4), rand(-1.2, 1.2), 0.7); }); }
-          if (u > 0.95) once('fin', () => { steam(4, 1.5); chShake(0.25); for (const e of M.ex) if (!e.stk && e.lv <= k) { const [wx, wz] = chTcW(M, e.q.sp[0] - d1, e.q.sp[1]); for (let i = 0; i < 2; i++) puff(wx, 0.5, wz, 0x3a3a3a, 0.4, rand(1.2, 1.8), rand(0.5, 0.8), -M.ux * rand(1.5, 3), rand(0.5, 1.2), -M.uz * rand(1.5, 3), 0.7); } });   // 다 됐다 — 배기관이 한꺼번에 연기를 뿜는다
+          { const t = (u - 0.3) / 0.17; ring.visible = t < 1; ring.position.set(M.x, 0.07, M.z); ring.scale.setScalar(Math.hypot(h1, H) * s1 * (1.08 + 2.2 * t)); ring.material.opacity = 0.55 * Math.max(0, 1 - t); }
+          if (u >= 0.36) once('len', () => { W0.sm.visible = false; W1.sm.visible = true;   // 새 마디가 밀려 나온다 — 앞뒤 끝에서 불티 · 먼지
+            if (h1 > h0) for (const sx of [-1, 1]) { const [wx, wz] = chTcW(M, sx * h1, 0); chSparks(wx, wz, 5, 0.5, 0.4); for (let i = 0; i < 2; i++) puff(wx, 0.4, wz, 0xd8cfbd, 0.3, rand(0.8, 1.2), 0.5, M.ux * sx * 2 + rand(-0.5, 0.5), 0.5, M.uz * sx * 2 + rand(-0.5, 0.5), 0.55); } });
+          W1.ws.forEach((w, j) => { const t = (u - 0.44 - (np - 1 - (j >> 1)) * 0.035) / 0.1; w.position.z = w.sz * (H - 0.42 + 0.86 * back(t)); if (t > 0) once(w, () => { const [wx, wz] = chTcW(M, w.position.x, w.sz * (H + 0.6)); for (let i = 0; i < 2; i++) puff(wx + rand(-0.2, 0.2), 0.2, wz + rand(-0.2, 0.2), 0xb9ad96, 0.3, 0.9, 0.5, rand(-0.8, 0.8), 0.4, rand(-0.8, 0.8), 0.5); }); });   // 새 바퀴가 앞에서부터 한 쌍씩 튀어나온다
+          if (k === 1) M.hatch.scale.setScalar(Math.max(0.001, back((u - 0.32) / 0.1)));
+          for (const p of pops) { const t = (u - p.u0) / (p.arm ? 0.14 : 0.11); if (t <= 0) continue; p.g.scale.setScalar(Math.max(0.001, p.s * back(t))); if (p.slide) p.g.position.x = p.px - p.slide * (1 - Math.min(1, t * 1.4)); if (p.spin) p.g.rotation.y = p.spin * Math.pow(1 - Math.min(1, t), 2);   // 장갑은 빙글 돌며 물린다
+            once(p, () => { const [wx, wz] = chTcW(M, p.at[0], p.at[1]); chSparks(wx, wz, p.arm ? 10 : p.dk ? 6 : 5, 0.6, 0.4); if (p.arm) for (const dl of [0, 0.16]) hl.push({ x: wx, z: wz, t0: tt + dl, r: p.hr || 1 });
+              if (p.pipe) { for (let i = 0; i < 3; i++) puff(wx, 0.5, wz, i < 1 ? 0xffa21e : 0x2e2e2e, 0.4, rand(1.3, 2.1), rand(0.35, 0.7), -M.ux * rand(2.5, 4.5) + rand(-0.5, 0.5), rand(0.4, 1.4), -M.uz * rand(2.5, 4.5) + rand(-0.5, 0.5), 0.8); }   // 배기관 — 불꽃 · 검은 연기를 뒤로 뿜으며 튀어나온다
+              else if (p.ex) for (let i = 0; i < 2; i++) puff(wx + rand(-0.15, 0.15), 0.7, wz + rand(-0.15, 0.15), 0x2e2e2e, 0.3, rand(0.9, 1.3), rand(0.4, 0.7), rand(-0.6, 0.6), rand(1, 2.4), rand(-0.6, 0.6), 0.6); }); }   /* c1547: 무기 · 덧댄 장갑은 연기로 안 가린다 */
+          if (u > 0.95) once('fin', () => { for (const e of M.ex) if (!e.stk && e.lv <= k) { const [wx, wz] = chTcW(M, e.q.sp[0] - d1, e.q.sp[1]); for (let i = 0; i < 1; i++) puff(wx, 0.5, wz, 0x3a3a3a, 0.4, rand(1.2, 1.8), rand(0.5, 0.8), -M.ux * rand(1.5, 3), rand(0.5, 1.2), -M.uz * rand(1.5, 3), 0.7); } });   // 다 됐다 — 배기관이 한꺼번에 연기를 뿜는다
         }
       },
       end() {
         for (const o of out) chTcRoofDel(M, o.t); for (const p of pops) { p.g.scale.setScalar(p.s); if (p.slide) p.g.position.x = p.px; if (p.spin) p.g.rotation.y = 0; }
-        scene.remove(ring); chTcLvLook(M, k);
+        scene.remove(ring); for (const h of hl) if (h.m) scene.remove(h.m); chTcLvLook(M, k);
       },
     };
   }
@@ -9779,7 +9777,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (U.ph === 0) { const t = Math.min(1, (now - U.t0) / 1000 / U.T0), e = ez(t); camDist = U.d0 + (U.dz - U.d0) * e; camOff.set(U.fx + (U.ox - U.fx) * e, U.fz + (U.oz - U.fz) * e);   // 다가간다
       if (t >= 1) { U.tr = chTcLvGo(U.M, U.k); U.ph = 1; U.t0 = now; } }
     else if (U.ph === 1) { const u = Math.min(1, (now - U.t0) / 1000 / CH_TC_UP_T); U.tr.step(u, dt);
-      camDist = U.dz * (u < 0.44 ? 1 - 0.14 * ez(u / 0.44) : 0.86 + 0.14 * U.tr.back((u - 0.44) / 0.2)); { const o = chTcUpAim(U, camDist); camOff.set(o.x, o.z); }   // 끓는 동안 천천히 더 다가가다가, 터지는 순간 튕겨 물러난다
+      camDist = U.dz * (u < 0.3 ? 1 - 0.08 * ez(u / 0.3) : 0.92 + 0.08 * ez(Math.min(1, (u - 0.3) / 0.3)));   /* c1547: 튕김 없이 부드럽게 */ { const o = chTcUpAim(U, camDist); camOff.set(o.x, o.z); }   // 끓는 동안 천천히 더 다가가다가, 터지는 순간 튕겨 물러난다
       if (u >= 1) { U.tr.end(); U.ph = 2; U.t0 = now; } }
     else if (U.ph === 2) { if (now - U.t0 > 500) { U.ph = 3; U.t0 = now; U.fx = camOff.x; U.fz = camOff.y; } }   // 다 바뀐 모습을 잠깐 보여 준다
     else { const t = Math.min(1, (now - U.t0) / 1000 / 0.6), e = ez(t); camDist = U.dz + (U.d0 - U.dz) * e; camOff.set(U.fx * (1 - e), U.fz * (1 - e));   // 돌아온다
@@ -9865,10 +9863,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return chTcSet(c, sh ? 'shs' : 'cs');
   }
   function chTcShield(x, z) {                   // 방패 군인 — 방패대 대장 (피봇 · 밧줄은 방패 로봇과 같다)
-    const c = chTcMelee(x, z, true); c.mesh.scale.setScalar(1.6); c.r *= 1.6; c.halfH = RADIUS * 1.6; /* c1540: 덩치 · 콜라이더 1.6배 (2배에서 20% 줄임) */ c.tcSh = true; c.tcUp = true; c.shA = Math.atan2(me.foot.z - z, me.foot.x - x); c.tbF = []; c.tbPv = { x, z };
+    const c = chTcMelee(x, z, true); c.mesh.scale.setScalar(1.28); c.r *= 1.28; c.halfH = RADIUS * 1.28; /* c1547: 20% 줄임 (1.6 → 1.28) */ /* c1540: 덩치 · 콜라이더 1.6배 (2배에서 20% 줄임) */ c.tcSh = true; c.tcUp = true; c.shA = Math.atan2(me.foot.z - z, me.foot.x - x); c.tbF = []; c.tbPv = { x, z };
     const sm = new THREE.Group(), pl = (w, h, col, ro, px) => { const m = chTbFlat(new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2), col, ro); m.position.x = px; sm.add(m); };   /* c1521: 정면에 세운 방패 판 */
     { const R = CH_TC_SH_R, A = CH_TC_SH_A, ring = (r0, r1, a, col, ro) => { const m = chTbFlat(new THREE.RingGeometry(r0, r1, 20, 1, -a, a * 2).rotateX(-Math.PI / 2), col, ro); m.position.x = 0.62 - R; sm.add(m); }; ring(R - 0.15, R + 0.15, A, 0x0e151c, 0.97); ring(R - 0.1, R + 0.1, A - 0.03, 0x86a9c6, 0.971); ring(R + 0.01, R + 0.07, A - 0.03, 0xc9dceb, 0.972); pl(0.08, 0.3, 0x2a3946, 0.973, 0.6); }   /* c1531: 살짝 휜 부채꼴 · 넓이 1.5배 (1.16 → 1.74) */
-    sm.position.set(x, 0.06, z); sm.scale.setScalar(1.6) /* c1540: 몸과 같이 1.6배 */; scene.add(sm); c.tcShM = sm; chC.sh.push(c); return c;
+    sm.position.set(x, 0.06, z); sm.scale.setScalar(1.28) /* c1547: 몸과 같이 1.28배 */; scene.add(sm); c.tcShM = sm; chC.sh.push(c); return c;
   }
   const CH_TC_SH_R = 2.0, CH_TC_SH_A = Math.asin(0.87 / 2.0), CH_TC_SH_TH = 0.15;   /* c1531: 방패 호 반지름 · 반각 (폭 1.74) · 두께의 반 */
   function chTcShCol() {                        // c1531: 방패 군인 방패 콜라이더 — 좀비(나 포함)는 방패 판을 못 지난다 · 미는 힘 비율대로 서로 밀린다
@@ -9948,7 +9946,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTcPart(par, geo, mat, x, y, o) { const m = new THREE.Mesh(geo, typeof mat === 'number' ? chTcRmat(mat) : mat); m.position.set(x, y, o * 0.0002); par.add(m); return m; }   // 층은 깊이로 쌓는다 (그리는 순서는 몸과 같은 0 — 앞에 선 좀비가 로봇 전체를 가린다)
   function chTcJack(x, z) {
     const nm = chNoMix; chNoMix = true; const c = addCitizen(x, z, square(x, z), 'attacker'); chNoMix = nm;
-    chVig(c); c.robot = true; chRobotAny = true; c.tcJack = true; if (chC) chC.dr.push({ c, w: true }) /* c1519: 죽으면 무기 */; c.hp = c.maxHp = chTcBigHp(); c.tcSpd = CH_TB_LD_SPD; c.dmgK = 1.5 / 0.759 / 3 /* 로봇이라 빠지는 배수를 되돌린다 · c1531: 데미지 3분의 1 — 실제 한 방 = 빨강 × 0.5 */;
+    chVig(c); c.robot = true; chRobotAny = true; c.tcJack = true; if (chC) chC.dr.push({ c, w: true }) /* c1519: 죽으면 무기 */; c.hp = c.maxHp = chTcBigHp(); chTbBossBar(c); if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }   /* c1547: 보스급 체력바 = 다른 보스처럼 빨강 한 줄 */ c.tcSpd = CH_TB_LD_SPD; c.dmgK = 1.5 / 0.759 / 3 /* 로봇이라 빠지는 배수를 되돌린다 · c1531: 데미지 3분의 1 — 실제 한 방 = 빨강 × 0.5 */;
     const K = CH_TC_JK_K, R = (w, h) => new THREE.PlaneGeometry(w, h), Ci = (r, n = 20) => new THREE.CircleGeometry(r, n);
     c.mesh.geometry = chREmpty; c.mesh.material.color.setHex(0x566371); c.baseCol = 0x566371; c.mesh.scale.setScalar(1);
     c.r = Math.min(1.5, BODY * K * CH_UK) /* 몸끼리 부딪히는 반지름 */; c.wr = BODY * 1.5 * CH_UK /* 벽 · 문은 예전 크기로 지난다 — 집 문(2.3칸)에 끼지 않게 */; c.jkR = c.r - BODY * 1.5 * CH_UK /* 커진 만큼 더 멀리서 닿는다 */; c.halfH = CH_TC_JK_H * K / 2;
@@ -9971,9 +9969,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (let i = 0; i < 2; i++) Pf(B, R(0.14, 0.012), 0x14181c, 0, 0.147 + i * 0.019);   // 방열 틈
     for (const sx of [-1, 1]) Pf(B, chTcPoly([[0.115, 0.198], [0.235, 0.198], [0.268, 0.262], [0.148, 0.262]].map(([x0, y0]) => [x0 * sx, y0])), 0x4a5562, 0, 0);   // 가슴 옆판
     Pf(B, Ci(0.064, 24), 0x14181c, 0, 0.238); const core = Pf(B, Ci(0.047, 24), 0xff9a1f, 0, 0.238); Pf(B, Ci(0.023, 16), 0xffe6a8, 0, 0.238);   // 가슴 동력로
-    P(B, chTcPoly([[-0.125, 0.355], [0.125, 0.355], [0.135, 0.415], [0.095, 0.46], [-0.095, 0.46], [-0.135, 0.415]]), 0x14181c, 0, 0);   // 머리 — 낮고 넓게 (어깨 사이에 파묻힌다)
-    P(B, chTcPoly([[-0.105, 0.37], [0.105, 0.37], [0.115, 0.412], [0.082, 0.443], [-0.082, 0.443], [-0.115, 0.412]]), 0x2c343c, 0, 0);
-    Pf(B, R(0.18, 0.032), 0xffb020, 0, 0.408); Pf(B, R(0.055, 0.011), 0xfff0c0, -0.04, 0.414);   // 눈 띠
+    const Hd = new THREE.Group(); B.add(Hd);   /* c1547: 머리 묶음 — 뒷모습일 때는 깊이를 뒤로 물린다 (등 뒤에 깔린다) */
+    P(Hd, chTcPoly([[-0.125, 0.355], [0.125, 0.355], [0.135, 0.415], [0.095, 0.46], [-0.095, 0.46], [-0.135, 0.415]]), 0x14181c, 0, 0);   // 머리 — 낮고 넓게 (어깨 사이에 파묻힌다)
+    P(Hd, chTcPoly([[-0.105, 0.37], [0.105, 0.37], [0.115, 0.412], [0.082, 0.443], [-0.082, 0.443], [-0.115, 0.412]]), 0x2c343c, 0, 0);
+    Pk(Hd, chTcPoly([[-0.082, 0.386], [0.082, 0.386], [0.09, 0.412], [0.066, 0.434], [-0.066, 0.434], [-0.09, 0.412]]), 0x3d4752, 0, 0); Pk(Hd, R(0.012, 0.046), 0x14181c, 0, 0.41);   // 뒤통수 판 · 이음매 (뒷모습에만)
+    Pf(Hd, R(0.18, 0.032), 0xffb020, 0, 0.408); Pf(Hd, R(0.055, 0.011), 0xfff0c0, -0.04, 0.414);   // 눈 띠
     const arm = (sx) => { const g = new THREE.Group(); g.position.set(sx * 0.28, 0.335, 0); g.rotation.z = -sx * CH_TC_JK_A; B.add(g);
       P(g, R(0.08, 0.12), 0x1d2228, 0, 0.06); P(g, R(0.028, 0.12), 0x8793a0, 0, 0.06);   // 위팔 (피스톤)
       P(g, chTcPoly([[-0.088, 0.09], [0.088, 0.09], [0.114, 0.215], [-0.114, 0.215]]), 0x14181c, 0, 0); P(g, chTcPoly([[-0.068, 0.104], [0.068, 0.104], [0.094, 0.204], [-0.094, 0.204]]), 0x5f6c7a, 0, 0);   // 아래팔
@@ -9982,14 +9982,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       return g; };
     const aL = arm(-1), aR = arm(1);
     for (const sx of [-1, 1]) { P(B, Ci(0.128, 24), 0x14181c, sx * 0.28, 0.345); P(B, Ci(0.106, 24), 0x3f4954, sx * 0.28, 0.345); P(B, R(0.15, 0.03), 0xf2c21c, sx * 0.28, 0.384); P(B, Ci(0.03, 12), 0xa7b2bf, sx * 0.28, 0.322); }   // 어깨
-    // c1546: 뒷모습 조각 — 등짝에 붙은 동력 배낭 (위 모서리에 배기관 둘) · 뒤통수. 어깨 · 팔 위에 그린다 (등이 가장 앞이다)
+    // c1546: 뒷모습 조각 — 등짝에 붙은 동력 배낭 (위 모서리에 배기관 둘). 어깨 · 팔 위에 그린다 (등이 가장 앞이다 · 머리는 그 뒤)
     Pk(B, chTcPoly([[-0.168, 0.156], [0.168, 0.156], [0.236, 0.214], [0.236, 0.348], [-0.236, 0.348], [-0.236, 0.214]]), 0x14181c, 0, 0);   // 배낭 테두리
     Pk(B, chTcPoly([[-0.154, 0.174], [0.154, 0.174], [0.218, 0.224], [0.218, 0.33], [-0.218, 0.33], [-0.218, 0.224]]), 0x434e5a, 0, 0);   // 배낭
     Pk(B, R(0.436, 0.03), 0x65717e, 0, 0.315);   // 윗덮개
     Pk(B, R(0.23, 0.074), 0x191d22, 0, 0.247); for (let i = 0; i < 3; i++) Pk(B, R(0.196, 0.011), 0x5f6c7a, 0, 0.226 + i * 0.021);   // 방열 살
     for (const sx of [-1, 1]) { Pk(B, R(0.096, 0.024), 0x14181c, sx * 0.185, 0.342); Pk(B, R(0.07, 0.17), 0x2c343c, sx * 0.185, 0.422); Pk(B, R(0.016, 0.15), 0x4a5562, sx * 0.185 - 0.014, 0.422); Pk(B, R(0.096, 0.028), 0x101318, sx * 0.185, 0.5); }   // 배기관 (앞모습과 같은 자리)
-    Pk(B, chTcPoly([[-0.082, 0.386], [0.082, 0.386], [0.09, 0.412], [0.066, 0.434], [-0.066, 0.434], [-0.09, 0.412]]), 0x3d4752, 0, 0); Pk(B, R(0.012, 0.046), 0x14181c, 0, 0.41);   // 뒤통수 판 · 이음매
-    c.stick = aR; c.jk = { G, B, T, F, Kb, bk: 0, tv: 0, fL, fR, aL, aR, core, ph: Math.random() * 6, pf: 0, up: null, w: 0, sx: 1, lg: false, hit: false, aim: -Math.PI / 2, wd: -0.2, a0: 0, al: CH_TC_JK_A, ar: -CH_TC_JK_A };
+    c.stick = aR; c.jk = { G, B, T, F, Kb, Hd, bk: 0, tv: 0, fL, fR, aL, aR, core, ph: Math.random() * 6, pf: 0, up: null, w: 0, sx: 1, lg: false, hit: false, aim: -Math.PI / 2, wd: -0.2, a0: 0, al: CH_TC_JK_A, ar: -CH_TC_JK_A };
     return chTcSet(c, 'jack');
   }
   function chTcJackPose(b, dt) {                // 걸음 (좌우로 뒤뚱뒤뚱 · 발 번갈아 · 팔 흔들) · 주먹 — c1544: 상대가 어느 쪽에 있든 (360도) 그쪽 팔을 치켜들었다가 상대 쪽으로 내리꽂는다 (오른쪽 = 오른팔 · 왼쪽 = 왼팔 · 위쪽이면 팔이 위로 꺾인다)
@@ -10013,7 +10012,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     J.aL.rotation.z = J.al; J.aR.rotation.z = J.ar; J.aL.scale.y = J.sx < 0 ? ext : 1; J.aR.scale.y = J.sx > 0 ? ext : 1;
     { const up = lg ? (J.sx > 0 ? J.aR : J.aL) : null; if (J.up !== up) { if (J.up) J.up.traverse((m) => { if (m.isMesh) m.renderOrder = 0; }); if (up) up.traverse((m) => { if (m.isMesh) m.renderOrder = 5.5; }); J.up = up; } }   // 때리는 팔은 맞는 상대(나 = 5) 위에 그린다
     { const cy = lg ? -b.lungeZ / (Math.hypot(b.lungeX, b.lungeZ) || 1) : foe ? -(foe.foot.z - b.foot.z) / (Math.hypot(foe.foot.x - b.foot.x, foe.foot.z - b.foot.z) || 1) : -1, want = cy > (J.tv > 0.5 ? 0.3 : 0.5) ? 1 : 0;   /* c1546: 뒷모습 — 상대가 북쪽 (위로 60도 안) 이면 등을 보인다 · 돌아올 때는 조금 더 내려와야 (왔다 갔다 하지 않게) */
-      if (J.tv !== want) { J.tv += Math.sign(want - J.tv) * Math.min(Math.abs(want - J.tv), dt * 7); const bk = J.tv > 0.5 ? 1 : 0; if (bk !== J.bk) { J.bk = bk; for (const m of J.F) m.visible = !bk; for (const m of J.Kb) m.visible = !!bk; } J.T.scale.x = Math.max(0.12, Math.abs(Math.cos(J.tv * Math.PI))); } }
+      if (J.tv !== want) { J.tv += Math.sign(want - J.tv) * Math.min(Math.abs(want - J.tv), dt * 7); const bk = J.tv > 0.5 ? 1 : 0; if (bk !== J.bk) { J.bk = bk; for (const m of J.F) m.visible = !bk; for (const m of J.Kb) m.visible = !!bk; J.Hd.position.z = bk ? -0.012 : 0 /* c1547: 머리가 등 뒤로 */; } J.T.scale.x = Math.max(0.12, Math.abs(Math.cos(J.tv * Math.PI))); } }
     J.core.scale.setScalar(1 + 0.08 * Math.sin(clock * 6));
     if (sp > 0.3 && (J.pf -= dt) <= 0) { J.pf = rand(0.16, 0.3); if (onView(b.foot.x, b.foot.z, 2)) { const X = (Math.random() < 0.5 ? -1 : 1) * 0.185 * CH_TC_JK_K, Y = 0.52 * CH_TC_JK_K; puff(b.foot.x + X, UP.y * Y, b.foot.z + UP.z * Y, 0x8f959b, 0.18, 0.55, 0.6, rand(-0.2, 0.2), 0.9, 0, 0.4); } }   // 배기 연기
   }
@@ -10030,8 +10029,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     a.splashing = false; chKnock(v, a.foot.x, a.foot.z, CH_TC_JK_KB);
   }
   // 박격포 로봇 (전 이름: 곡사포 로봇) — 등에 발사관 · 체력 = 건트럭 · 속도 = 군인 · 사거리 = 저격수 · 근접 공격 없음
-  const CH_TC_HW_DR = 1 / 3 /* 피해 원 반지름 = 내 인지거리 × 이 값 */, CH_TC_HW_KR = 1 /* 넉백 범위 = 내 인지거리 × 이 값 */, CH_TC_HW_KB = 20 * 0.7 /* 넉백 세기 = 핵 충격파의 70% */, CH_TC_HW_H = 14 /* c1531: 포탄이 똑바로 솟는 높이 (전: 포물선 높이 5) */;
-  const CH_TC_HW_SIEGE = 2, CH_TC_HW_UN = 0.5, CH_TC_HW_CD = 6, CH_TC_HW_AIM = 3, CH_TC_HW_FLY = 1;   // 시즈 2초 · 풀기 0.5초 · 6초마다 · 조준점이 뜨고 3초 뒤 발사 · 1초 날아간다
+  const CH_TC_HW_DR = 1 / 3 /* 피해 원 반지름 = 내 인지거리 × 이 값 */, CH_TC_HW_KR = 1 /* 넉백 범위 = 내 인지거리 × 이 값 */, CH_TC_HW_KB = 20 * 0.7 /* 넉백 세기 = 핵 충격파의 70% */, CH_TC_HW_H = 3.2 /* c1547: 낮은 포물선 — 올라갔다 내려오는 것이 화면에 다 보인다 (전: 똑바로 14) */, CH_TC_HW_SK = 3 /* c1547: 포탄 크기 3배 */, chTcV1 = new THREE.Vector3(), chTcV2 = new THREE.Vector3();
+  const CH_TC_HW_SIEGE = 2, CH_TC_HW_UN = 0.5, CH_TC_HW_CD = 6, CH_TC_HW_AIM = 3, CH_TC_HW_FLY = 1.5 /* c1547 */;   // 시즈 2초 · 풀기 0.5초 · 6초마다 · 조준점이 뜨고 3초 뒤 발사 · 1초 날아간다
   const chTcHwRg = () => SIGHT * 1.1;   // 저격수 사거리
   const chTcZOk = (z) => isZombie(z) && (z === me || z.hp > 0);
   const chTcHwV = new THREE.Vector3();
@@ -10048,7 +10047,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTcHow(x, z) {
     const nm = chNoMix; chNoMix = true; const c = addCitizen(x, z, square(x, z), 'robot'); chNoMix = nm;
     if (c.aimGun) { c.mesh.remove(c.aimGun); c.aimGun = null; } if (c.tracer) c.tracer.visible = false;
-    c.police = false; c.soldier = false; c.military = false; c.tcHow = true; c.hp = c.maxHp = chTcBigHp(); c.tcSpd = CH_TB_LD_SPD; c.noLure = true;
+    c.police = false; c.soldier = false; c.military = false; c.tcHow = true; c.hp = c.maxHp = chTcBigHp(); chTbBossBar(c); if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }   /* c1547: 보스급 체력바 = 다른 보스처럼 빨강 한 줄 */ c.tcSpd = CH_TB_LD_SPD; c.noLure = true;
     c.mesh.geometry = chREmpty; c.mesh.material.color.setHex(0x5b6347); c.baseCol = 0x5b6347; c.mesh.scale.setScalar(1); c.r = 1.0; c.halfH = 1.0;
     const R = (w, h) => new THREE.PlaneGeometry(w, h), Ci = (r, n = 20) => new THREE.CircleGeometry(r, n), oct = (hx, hy, k) => chTcPoly([[-hx + k, -hy], [hx - k, -hy], [hx, -hy + k], [hx, hy - k], [hx - k, hy], [-hx + k, hy], [-hx, hy - k], [-hx, -hy + k]]);
     const G = new THREE.Group(), K = CH_TC_HW_K; G.scale.setScalar(K); G.position.y = -c.halfH; c.mesh.add(G);   // 원점 = 발 (화면에서) — 세상의 (dx · 높이 · dz) 는 여기서 (dx , 높이 × cos − dz × sin)
@@ -10175,11 +10174,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       M(new THREE.PlaneGeometry(0.34, 0.1), 0x15180f, 0, -0.2, 0); M(new THREE.CircleGeometry(0.15, 16).scale(0.8, 1.7, 1), 0x1a1c18, 0, 0, 1); M(new THREE.CircleGeometry(0.1, 14).scale(0.75, 1.5, 1), 0x6d7260, -0.02, 0.03, 2); M(new THREE.PlaneGeometry(0.2, 0.05), 0xd23a2a, 0, 0.1, 3);   // 날개 · 몸 · 밝은 면 · 빨간 띠
       S.fl = M(new THREE.CircleGeometry(0.11, 12).scale(0.8, 2, 1), 0xffb030, 0, -0.42, 4);   // 꽁무니 불꽃 (올라갈 때만)
       scene.add(g); S.shell = g; S.my = my; }
-    if (S.shell) { const u = Math.min(1, (S.t - CH_TC_HW_AIM) / CH_TC_HW_FLY), g = S.shell, H = CH_TC_HW_H;   // c1531: 똑바로 위로 솟아 작아지며 사라졌다가 (0 ~ 0.42) 조준점 위에서 똑바로 떨어진다 (0.55 ~ 1)
-      g.quaternion.copy(camera.quaternion);
-      if (u < 0.5) { const v = Math.min(1, u / 0.42); g.position.set(S.sx, S.my + H * Math.pow(v, 1.7), S.sz); g.scale.setScalar(1 - 0.85 * v); g.visible = v < 1; S.fl.visible = true; }
-      else { const v = Math.max(0, (u - 0.55) / 0.45); g.position.set(S.x, 0.4 + H * (1 - v * v), S.z); g.rotateZ(Math.PI); g.scale.setScalar(0.15 + 0.85 * v * v); g.visible = u >= 0.55; S.fl.visible = false; }
-      if (g.visible && u < 1 && Math.random() < 0.6) puff(g.position.x, g.position.y + (u < 0.5 ? -0.5 : 0.5) * g.scale.x, g.position.z, 0xbdb6a6, 0.18 * g.scale.x, 0.5 * g.scale.x, 0.35, 0, 0, 0, 0.5); }
+    if (S.shell) { const u = Math.min(1, (S.t - CH_TC_HW_AIM) / CH_TC_HW_FLY), g = S.shell, H = CH_TC_HW_H, P = (w, o) => o.set(S.sx + (S.x - S.sx) * w, S.my + (0.4 - S.my) * w + H * 4 * w * (1 - w), S.sz + (S.z - S.sz) * w);   // c1547: 포물선 — 발사관에서 조준점까지 (화면 안에서 올라갔다 내려온다)
+      P(u, g.position); const A = P(Math.max(0, u - 0.03), chTcV1).project(camera), B = P(Math.min(1, u + 0.03), chTcV2).project(camera);
+      g.quaternion.copy(camera.quaternion); g.rotateZ(Math.atan2(B.y - A.y, (B.x - A.x) * (camera.aspect || 1)) - Math.PI / 2); g.scale.setScalar(CH_TC_HW_SK * (1 + 0.3 * Math.sin(Math.PI * u))); S.fl.visible = u < 0.45;   // 날아가는 쪽으로 머리를 돌린다 · 꼭대기에서 가장 크다
+      if (u < 1 && Math.random() < 0.8) puff(g.position.x, g.position.y, g.position.z, 0xbdb6a6, 0.5, 1.3, 0.4, 0, 0, 0, 0.5); }
     if (S.t >= CH_TC_HW_AIM + CH_TC_HW_FLY) { chTcHwHit(S); return true; }
     return false;
   }
@@ -10188,7 +10186,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const x = S.x, z = S.z, r = S.r, KR = me.sense * CH_TC_HW_KR, A = { kind: 'citizen', sniper: true, police: true, foot: new THREE.Vector3(x, 0, z), hp: 1 };
     for (const q of zombies.slice()) { if (!chTcZOk(q)) continue; const d = Math.hypot(q.foot.x - x, q.foot.z - z); if (d > r) continue; const u = d / r, k = u <= 0.25 ? 1 : u <= 0.5 ? 0.7 : u <= 0.75 ? 0.3 : 0.05, dm = CH_DMG_SN * 0.97 * 0.9 * k; landHit(A, q, q === me && hasVest ? dm * vestK(lvE('vest')) : dm); }
     for (const b of bodies.slice()) { if (b.sleep || b.fixed || b.turret || b.tbFac || b.gtCar || !(b.hp > 0 || b === me) || (b.kind !== 'citizen' && !isZombie(b))) continue; const d = Math.hypot(b.foot.x - x, b.foot.z - z); if (d > KR) continue; const f = chTbFall(d / KR); if (f > 0) chKnock(b, x, z, CH_TC_HW_KB * f); }
-    boom(x, z); debris(x, z, 10, [0x3a3a32, 0x6d6450, 0x1a1a16], 0.3, 6); chShake('n', x, z);
+    boom(x, z); { const f = puffA(x, 0.7, z, 0xffffff, 2.6, 17, 0.2, 0, 0, 0, 1); f.s.material.map = flashTex; f.peak = true; }   /* c1547: 착탄 — 자동차가 터질 때처럼 (섬광 · 불길 · 검은 연기 · 조각 · 흔들림) */
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + rand(-0.2, 0.2), sp = rand(3, 6.5); puff(x, 0.5, z, i % 2 ? 0xff5a10 : 0xffb020, 1.4, rand(3.5, 5.5), rand(0.45, 0.7), Math.cos(a) * sp, rand(1.5, 3), Math.sin(a) * sp, 0.95, rand(0, 0.08)); }
+    puff(x, 0.8, z, 0xfff0b0, 1.5, 6.5, 0.3, 0, 1.5, 0, 1); for (let i = 0; i < 7; i++) puff(x + rand(-0.8, 0.8), 1, z + rand(-0.8, 0.8), 0x2a2a2a, 1.2, rand(3, 4.5), rand(0.9, 1.4), rand(-0.6, 0.6), rand(2.5, 4.5), rand(-0.6, 0.6), 0.8, 0.12 + i * 0.03);
+    chFire(x, z, 2.5, 1.2); dust(x, z, 16, 2.4); debris(x, z, 18, [0x3a3a32, 0x6d6450, 0x1a1a16, 0xff8a20], 0.4, 8); chSparks(x, z, 16, 0.7, 1.6);
+    { const d = me ? Math.hypot(x - me.foot.x, z - me.foot.z) : 99; if (d <= 14) chShake('n', x, z); else if (d <= 26) chShake(0.3); }
     const ring = chTbFlat(new THREE.RingGeometry(0.85, 1, 48).rotateX(-Math.PI / 2), 0xffe0a0, -0.18, 0.9); ring.position.set(x, 0.06, z); ring.scale.setScalar(0.2); scene.add(ring); chC.fx.push({ m: ring, t: 0, r });
   }
   function chTcFacGone(M) {                     // 공장 파괴 — 1 · 2 · 3번째에 중간 보스 하나 (건트럭 · 건잭 · 박격포, 순서는 판마다 랜덤) · c1540: 5초 뒤 알람과 함께 나온다
@@ -13162,7 +13164,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const left = Math.max(0, Math.ceil(chSfAt(chSf.n + 1) - chSf.T)), bossNext = chSf.n >= chBossN() - 1;   /* c617 */
       s = !bossNext ? (chSf.n === 0 ? '특공대 도착까지 ' : '다음 특공대 출동까지 ') + left + '초' : '<span class="bosscd"><i>!</i>보스 출동까지 ' + left + '초<i>!</i></span>';   /* c126 · c505 */
     }
-    if (CH_TYPEC && chC && chC.cdOn && chC.stg < 4 && !chSf.hide && !chSf.won && !chRunOver) s = (chC.stg === 0 ? '군수공장 증원까지 ' : '다음 군수공장 증원까지 ') + Math.max(0, Math.ceil(CH_TC_ST0 + CH_TC_STP * (chC.stg + 1) - chC.T)) + '초';   /* c1540: 특공대 시계와 같은 자리 · 같은 연출 */
+    if (CH_TYPEC && chC && chC.cdOn && chC.stg < 4 && !chSf.hide && !chSf.won && !chRunOver) s = (chC.stg === 0 ? '군수공장<br>증원까지 ' : '다음 군수공장<br>증원까지 ') /* c1547: 글자가 2배라 두 줄 (미니맵에 안 닿게) */ + Math.max(0, Math.ceil(CH_TC_ST0 + CH_TC_STP * (chC.stg + 1) - chC.T)) + '초';   /* c1540: 특공대 시계와 같은 자리 · 같은 연출 */
     if (CH_TYPEB && chB && chB.mop && !chSf.won && !chRunOver) s = '<span class="bosscd"><i>!</i>잔당 처리 ' + Math.ceil(chB.mopT) + '초<i>!</i></span>';   /* c1425 */
     else if (CH_TYPEB && chB && !chSf.won && !chRunOver) s = (chB.sqN ? '다음 진압대 출동까지 ' : '진압대 출동까지 ') + Math.max(0, Math.ceil(CH_TB_SQ_T - chB.sqT)) + '초';   /* c1396 */
     if (CH_RUN) { chSf.cdS = s; if (chSf.shown !== '') { chSf.shown = ''; chSfEl.style.display = 'none'; } }   // c517: 본편 — 카운트다운은 목표 상자 안에
@@ -15054,23 +15056,23 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         const snug = (ty) => { const r = CH_PROP[ty].r, d = r + 0.17, C = []; for (let a = J.x0 + r + 0.02; a <= J.x1 - r - 0.02; a += 0.15) C.push([a, S.z0 + d], [a, S.z1 - d]); for (let a = J.z0 + r + 0.02; a <= J.z1 - r - 0.02; a += 0.15) C.push([S.x0 + d, a], [S.x1 - d, a]); for (const [x, z] of chTcShuf(C)) if (prop(ty, x, z, 0.05)) return 1; return 0; };   // 벽에 바짝 — 둘레를 다 훑는다 (좁은 틈)
         const fill = (types, n) => { const L = chTcShuf(types.slice()), cn = {}; for (let t = 0; t < 4 * L.length && chFurnPlan.length - i0 < n; t++) { const ty = L[t % L.length]; if ((cn[ty] || 0) >= 2) continue; if ((Math.random() < 0.5 ? wall('prop', ty, 1, 0.06) || scatter(ty, 1, 0.1) : scatter(ty, 1, 0.1) || wall('prop', ty, 1, 0.06)) || snug(ty)) cn[ty] = (cn[ty] || 0) + 1; } };   // 작은 것을 돌아가며 n개까지 채운다 (한 종류 2개까지 · 자리가 없으면 덜 놓인다 — 문이 둘이거나 철창 · 보물상자가 있는 방)
         if (ar < 19) {                               // 소 — 문 앞을 비우면 벽 한두 쪽뿐이라 3개까지
-          if (v3 === 0) { wall('prop', 'wrack', 1, 0.06); fill(['ammo', 'shells', 'jerry'], 3); }   // 무기고
-          else if (v3 === 1) { wall('slab', 'wbench', 1, 0.3); fill(['toolc', 'weld', 'fdrum', 'jerry'], 3); }   // 공구실
-          else { wall('prop', 'gen', 1, 0.06); wall('prop', 'ctrl', 1, 0.06); fill(['fdrum', 'reel', 'jerry'], 3); }   // 발전실
+          if (v3 === 0) { wall('prop', 'wrack', 1, 0.06); fill(['ammo', 'shells', 'jerry'], 2); }   // 무기고
+          else if (v3 === 1) { wall('slab', 'wbench', 1, 0.3); fill(['toolc', 'weld', 'fdrum', 'jerry'], 2); }   // 공구실
+          else { wall('prop', 'gen', 1, 0.06); wall('prop', 'ctrl', 1, 0.06); fill(['fdrum', 'reel', 'jerry'], 2); }   // 발전실
         } else if (ar < 45) {                        // 중 — 7~8개까지 (큰 것부터 놓는다)
-          if (v3 === 0) { wall('prop', 'lathe', 1, 0.15); scatter('engine', 1, 0.25); wall('slab', 'wbench', N(1, 2), 0.6); wall('prop', 'toolc', 1, 0.1); if (P(0.6)) wall('prop', 'ctrl', 1, 0.15); fill(['gearp', 'fdrum', 'weld', 'jerry'], 7); }   // 정비소
-          else if (v3 === 1) { wall('prop', 'wrack', 2, 0.1); drop('spal', 1, 0.5); wall('slab', 'prack', 1, 0.6); fill(['ammo', 'shells', 'ammo', 'jerry'], 8); }   // 무기고
-          else { scatter(P(0.5) ? 'plates' : 'barrels', 1, 0.25); wall('slab', 'prack', N(1, 2), 0.6); drop('pstack', 1, 0.5); fill(['gearp', 'reel', 'crate', 'ammo'], 8); }   // 부품 창고
+          if (v3 === 0) { wall('prop', 'lathe', 1, 0.15); scatter('engine', 1, 0.25); wall('slab', 'wbench', 1, 0.6); wall('prop', 'toolc', 1, 0.1); fill(['gearp', 'fdrum', 'weld', 'jerry'], 5); }   // 정비소
+          else if (v3 === 1) { wall('prop', 'wrack', 1, 0.1); drop('spal', 1, 0.5); wall('slab', 'prack', 1, 0.6); fill(['ammo', 'shells', 'ammo', 'jerry'], 5); }   // 무기고
+          else { scatter(P(0.5) ? 'plates' : 'barrels', 1, 0.25); wall('slab', 'prack', 1, 0.6); drop('pstack', 1, 0.5); fill(['gearp', 'reel', 'crate', 'ammo'], 5); }   // 부품 창고
         } else {                                     // 특대 — 조립동 (20개까지)
           const ln = line('conv', 3), at = (a, b) => ln.ax ? [a, b] : [b, a];
           if (ln) { if (ln.pa !== null) { const [x, z] = at(ln.pa, ln.b); prop('press', x, z, 0.05); }   // 줄 끝에 프레스
-            for (let i = 0; i < ln.n; i++) { const a = ln.a0 + (i + 0.5) * ln.L; for (const s2 of [ln.sg, -ln.sg]) { const [x, z] = at(a, ln.b + s2 * (ln.W / 2 + 0.6)); if (prop('robarm', x, z, 0.05)) break; } }   // 컨베이어마다 로봇 팔 하나 (벽 쪽에 — 반대쪽은 차체 자리)
-            const hb = ln.b - ln.sg * (ln.W / 2 + 0.5 + CH_SLAB.hull.W / 2), hn = P(0.5) ? 2 : 1, c0 = ln.a0 + ln.n * ln.L / 2; let got = 0;   // 조립 중인 차체 — 줄 옆 넓은 쪽에 줄과 나란히
+            for (let i = 0; i < ln.n; i += 2 /* c1547: 로봇 팔은 한 칸 걸러 */) { const a = ln.a0 + (i + 0.5) * ln.L; for (const s2 of [ln.sg, -ln.sg]) { const [x, z] = at(a, ln.b + s2 * (ln.W / 2 + 0.6)); if (prop('robarm', x, z, 0.05)) break; } }   // 컨베이어마다 로봇 팔 하나 (벽 쪽에 — 반대쪽은 차체 자리)
+            const hb = ln.b - ln.sg * (ln.W / 2 + 0.5 + CH_SLAB.hull.W / 2), hn = 1 /* c1547 */, c0 = ln.a0 + ln.n * ln.L / 2; let got = 0;   // 조립 중인 차체 — 줄 옆 넓은 쪽에 줄과 나란히
             for (const o of hn > 1 ? [-1.6, 1.6] : P(0.5) ? [-0.8, 0.8, 0] : [0.8, -0.8, 0]) { if (got >= hn) break; const [x, z] = at(c0 + o, hb); if (slab('hull', x, z, ln.ax ? 0 : 1, 0.45)) got++; }
             if (!got) drop('hull', 1, 0.8); } else drop('hull', 1, 0.8);
-          scatter('mech', 1, 0.3); scatter('turretp', 1, 0.3); scatter('engine', 1, 0.3);   // 정비 중인 로봇 · 포탑 · 엔진
-          wall('slab', 'wbench', 2, 0.6); wall('slab', 'prack', 2, 0.6); wall('prop', 'lathe', 1, 0.15); wall('prop', 'ctrl', 1, 0.15); if (P(0.7)) wall('prop', 'gen', 1, 0.15); wall('prop', 'toolc', N(1, 2), 0.1); wall('prop', 'wrack', 1, 0.1);
-          fill(['weld', 'gearp', 'ammo', 'crate', 'shells', 'fdrum'], 20);
+          { const T3 = chTcShuf(['mech', 'turretp', 'engine']); scatter(T3[0], 1, 0.3); scatter(T3[1], 1, 0.3); }   /* c1547: 셋 중 둘 */   // 정비 중인 로봇 · 포탑 · 엔진
+          wall('slab', 'wbench', 1, 0.6); wall('slab', 'prack', 1, 0.6); wall('prop', 'lathe', 1, 0.15); wall('prop', 'ctrl', 1, 0.15); wall('prop', 'toolc', 1, 0.1);   /* c1547: 소품 3분의 1 줄임 */
+          fill(['weld', 'gearp', 'ammo', 'crate', 'shells', 'fdrum'], 14);
         }
         for (let i = i0; i < chFurnPlan.length; i++) chFurnPlan[i].keep = true;
         break; } if (S.gas) { wall('slab', 'counter', 1, 0.8); wall('slab', 'cooler', 1, 0.8); wall('prop', 'vending', 1); if (P(0.6)) scatter('box', 1); break; }   /* c85: 주유소 사무실 */ wall('slab', P(0.75) ? 'bed' : 'sofa', 1, 0.7); wall('prop', 'wardrobe', 1); if (P(0.6)) deskSet(); if (P(0.4)) wall('slab', 'sofa', 1, 0.7); if (P(0.45)) wall('prop', 'tv', 1); if (P(0.4)) wall('prop', 'plant', 1); if (P(0.3)) scatter('box', 1); if (P(0.3)) wall('prop', 'fridge', 1); break;
