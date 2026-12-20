@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1567</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1568</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -10022,7 +10022,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     a.splashing = false; chKnock(v, a.foot.x, a.foot.z, CH_TC_JK_KB);
   }
   // 박격포 로봇 (전 이름: 곡사포 로봇) — 등에 발사관 · 체력 = 건트럭 · 속도 = 군인 · 사거리 = 저격수 · 근접 공격 없음
-  const CH_TC_HW_DR = 1 / 3 /* 피해 원 반지름 = 내 인지거리 × 이 값 */, CH_TC_HW_KR = 1 /* 넉백 범위 = 내 인지거리 × 이 값 */, CH_TC_HW_KB = 20 * 0.7 /* 넉백 세기 = 핵 충격파의 70% */, CH_TC_HW_H = 3.2 /* c1547: 낮은 포물선 — 올라갔다 내려오는 것이 화면에 다 보인다 (전: 똑바로 14) */, CH_TC_HW_SK = 3 /* c1547: 포탄 크기 3배 */, chTcV1 = new THREE.Vector3(), chTcV2 = new THREE.Vector3();
+  const CH_TC_HW_DR = 1 / 3 /* 피해 원 반지름 = 내 인지거리 × 이 값 */, CH_TC_HW_KR = 1 /* 넉백 범위 = 내 인지거리 × 이 값 */, CH_TC_HW_KB = 20 * 0.7 /* 넉백 세기 = 핵 충격파의 70% */, CH_TC_HW_H = 3.2 * 2 /* c1568: 2배 높이 */ /* c1547: 낮은 포물선 — 올라갔다 내려오는 것이 화면에 다 보인다 (전: 똑바로 14) */, CH_TC_HW_SK = 3 /* c1547: 포탄 크기 3배 */, chTcV1 = new THREE.Vector3(), chTcV2 = new THREE.Vector3();
   const CH_TC_HW_SIEGE = 2, CH_TC_HW_UN = 0.5, CH_TC_HW_CD = 6, CH_TC_HW_AIM = 3, CH_TC_HW_FLY = 1.5 /* c1547 */;   // 시즈 2초 · 풀기 0.5초 · 6초마다 · 조준점이 뜨고 3초 뒤 발사 · 1초 날아간다
   const chTcHwRg = () => SIGHT * 1.1;   // 저격수 사거리
   const chTcZOk = (z) => isZombie(z) && (z === me || z.hp > 0);
@@ -10169,7 +10169,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       scene.add(g); S.shell = g; S.my = my; }
     if (S.shell) { const u = Math.min(1, (S.t - CH_TC_HW_AIM) / CH_TC_HW_FLY), g = S.shell, H = CH_TC_HW_H, P = (w, o) => o.set(S.sx + (S.x - S.sx) * w, S.my + (0.4 - S.my) * w + H * 4 * w * (1 - w), S.sz + (S.z - S.sz) * w);   // c1547: 포물선 — 발사관에서 조준점까지 (화면 안에서 올라갔다 내려온다)
       P(u, g.position); const A = P(Math.max(0, u - 0.03), chTcV1).project(camera), B = P(Math.min(1, u + 0.03), chTcV2).project(camera);
-      g.quaternion.copy(camera.quaternion); g.rotateZ(Math.atan2(B.y - A.y, (B.x - A.x) * (camera.aspect || 1)) - Math.PI / 2); g.scale.setScalar(CH_TC_HW_SK * (1 + 0.3 * Math.sin(Math.PI * u))); S.fl.visible = u < 0.45;   // 날아가는 쪽으로 머리를 돌린다 · 꼭대기에서 가장 크다
+      g.quaternion.copy(camera.quaternion); g.rotateZ(Math.atan2(B.y - A.y, (B.x - A.x) * (camera.aspect || 1)) - Math.PI / 2); chTcV1.set(g.position.x, 0, g.position.z); g.scale.setScalar(CH_TC_HW_SK * camera.position.distanceTo(g.position) / camera.position.distanceTo(chTcV1)) /* c1568: 높이와 상관없이 화면에서 같은 크기 (전: 꼭대기에서 1.3배 + 원근) */; S.fl.visible = u < 0.45;   // 날아가는 쪽으로 머리를 돌린다 · 꼭대기에서 가장 크다
       if (u < 1 && Math.random() < 0.8) puff(g.position.x, g.position.y, g.position.z, 0xbdb6a6, 0.5, 1.3, 0.4, 0, 0, 0, 0.5); }
     if (S.t >= CH_TC_HW_AIM + CH_TC_HW_FLY) { chTcHwHit(S); return true; }
     return false;

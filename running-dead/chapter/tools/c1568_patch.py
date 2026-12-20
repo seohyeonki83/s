@@ -1,0 +1,1 @@
+C1568_R = [('CH_TC_HW_H = 3.2 /*', 'CH_TC_HW_H = 3.2 * 2 /* c1568: 2배 높이 */ /*'), ('g.scale.setScalar(CH_TC_HW_SK * (1 + 0.3 * Math.sin(Math.PI * u)));', 'chTcV1.set(g.position.x, 0, g.position.z); g.scale.setScalar(CH_TC_HW_SK * camera.position.distanceTo(g.position) / camera.position.distanceTo(chTcV1)) /* c1568: 높이와 상관없이 화면에서 같은 크기 (전: 꼭대기에서 1.3배 + 원근) */;')]
