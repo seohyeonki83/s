@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1556</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1558</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8662,7 +8662,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function nearSafe(z) {                      // 나랑 같은 공간, 인지거리 안의 안 부서진 금고
     let nsB = null, nsD = Infinity;   /* c672: 금고 · 강화제 박스 중 겉면이 가장 가까운 것 */
-    for (const S of (CH_TUT ? chTutSafeList() : CHAPTER ? chBNear(z.foot.x - 4 * MELEE - 4, z.foot.z - 4 * MELEE - 4, z.foot.x + 4 * MELEE + 4, z.foot.z + 4 * MELEE + 4, chQ4) : buildings)) {   /* c405: 둘레 건물의 금고만 */   // c302: 튜토리얼 — 좀비 수조도 금고와 똑같이
+    for (const S of (CH_TUT ? chTutSafeList() : CHAPTER ? chBNear(z.foot.x - 4 * MELEE - 4, z.foot.z - 4 * MELEE - 4, z.foot.x + 4 * MELEE + 4, z.foot.z + 4 * MELEE + 4, chQ4).concat(CH_TYPEC && chTcOutS && !z.space ? chTcOutS : []) /* c1558: 구역 밖 보물상자 */ : buildings)) {   /* c405: 둘레 건물의 금고만 */   // c302: 튜토리얼 — 좀비 수조도 금고와 똑같이
       for (let bi = -1, nb = S.bxs ? S.bxs.length : 0; bi < nb; bi++) { const b = bi < 0 ? S.safe : S.bxs[bi];   /* c672: 강화제 박스도 금고와 같은 순위 */
       if (!b || b.dead) continue;
       if (Math.hypot(b.foot.x - z.foot.x, b.foot.z - z.foot.z) - (CHAPTER || z !== me ? b.r : 0) <= (CHAPTER ? (z !== me && !b.dud && hotObj(b) ? 4 * MELEE : MELEE) : z === me || hotObj(b) ? z.sense : OBJ_SEE) && (b.space === z.space || chSafeReach(z, b))) { const nd = Math.hypot(b.foot.x - z.foot.x, b.foot.z - z.foot.z) - b.r; if (nd < nsD) { nsD = nd; nsB = b; } } }   /* c54: 방 안 금고는 열린 문 너머로도 · c205: 거리 먼저 */   /* c86: 붙어야 친다 · 내가 치는 (아이템 든) 금고만 공격 거리 4배 안 동료를 부른다 */   // v360: 동료는 경찰차처럼 붙어야 알아챈다 (내가 때리는 중이면 인지거리)
@@ -9523,13 +9523,15 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     let best = null, bc = -1e9; for (let t = 0; t < 80 && bc < 2.4; t++) { const x = rand(S.x0 + 2, S.x1 - 2), z = rand(S.z0 + 2, S.z1 - 2), c = Math.min(...S.rooms.map((R) => Math.max(R.x0 - x, x - R.x1, R.z0 - z, z - R.z1))); if (c > bc) { bc = c; best = [x, z]; } }
     return best;
   }
-  function chTcOutSafes() {                     // c1556: 구역마다 건물 밖 빈 땅에 보물상자 하나 — 무기나 장비 랜덤
+  let chTcOutS = null;   // c1558: 구역 밖 보물상자 자리 (nearSafe가 같이 본다)
+  function chTcOutSafes() {
+    chTcOutS = [];                     // c1556: 구역마다 건물 밖 빈 땅에 보물상자 하나 — 무기나 장비 랜덤
     const W = CH_TC_W, Q = CH_TC_B;
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const x0 = sx > 0 ? W : -Q, x1 = sx > 0 ? Q : -W, z0 = sz > 0 ? W : -Q, z1 = sz > 0 ? Q : -W;
       for (let t = 0; t < 900; t++) { const m = t < 300 ? 1.6 : t < 600 ? 1.1 : 0.7, x = rand(x0 + 1.4, x1 - 1.4), z = rand(z0 + 1.4, z1 - 1.4), ok = (dx, dz) => !spaceOf(x + dx, z + dz) && freeSpot(x + dx, z + dz, null);
         if (!ok(0, 0) || !ok(m, 0) || !ok(-m, 0) || !ok(0, m) || !ok(0, -m) || chSwNear(x, z, 2, chSwA).some((o) => Math.hypot(o.foot.x - x, o.foot.z - z) < 2)) continue;
-        const S = { x0: x - 2, x1: x + 2, z0: z - 2, z1: z + 2, out: true }; addSafe(S); const s = S.safe; s.B = null; s.room = null; const P = CH_ITEMS.filter((k) => !chFull(k)); s.loot = P.length ? P[Math.floor(Math.random() * P.length)] : null; s.dud = !s.loot; break; }
+        const S = { x0: x - 2, x1: x + 2, z0: z - 2, z1: z + 2, out: true }; addSafe(S); const s = S.safe; s.B = null; s.room = null; const P = ['bomb', 'mutate', 'taser', 'awaken', 'cash', 'fury', 'gas', 'book', 'bag', 'rage', 'crowbar', 'vest', 'shoes'].filter((k) => !chFull(k)); (chTcOutS = chTcOutS || []).push(S); s.loot = P.length ? P[Math.floor(Math.random() * P.length)] : null; s.dud = !s.loot; break; }
     }
   }
   function chTcSafes() {                        // 상자 — 맵 전체에 딱 6개 · 건물 안 · 한 구역에 0~3개 (가능한 나눔 중 아무거나)
@@ -10232,7 +10234,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
     chTbShSync(); chTbFxTick(dt); chTbMeatTick(dt);   // 방패 로봇 체력 · 보호 터렛 기술 연출
     if (C.dn >= 4 && !chSf.won && !chRunOver) chSf.won = true;   // 공장 4곳을 다 부쉈다 — 클리어
-    if (live && C.T >= 10) { C.vt = (C.vt === undefined ? 0 : C.vt) - dt; if (C.vt <= 0) { C.vt += 30; const L = C.fac.filter((q) => !q.dead); if (L.length) { const Q = L[Math.floor(Math.random() * L.length)], [x, z] = chTcW(Q, Q.hx + 3.6, 0); chBossSpawn({ at: [x, z] }, 'gbike'); Q.pop = 0.6; } } }   /* c1555: 10초부터 30초마다 건바이크 — 살아 있는 공장 중 랜덤 */
+    if (live && C.T >= 10) { C.vt = (C.vt === undefined ? 0 : C.vt) - dt; if (C.vt <= 0) { C.vt += 40 /* c1558: 40초마다 */; const L = C.fac.filter((q) => !q.dead); if (L.length) { const Q = L[Math.floor(Math.random() * L.length)], [x, z] = chTcW(Q, Q.hx + 3.6, 0); { chBossSpawn({ at: [x, z] }, 'gbike'); const car = cars[cars.length - 1], q = new THREE.Sprite(new THREE.SpriteMaterial({ map: SAFE_Q, transparent: true, depthTest: false, depthWrite: false })); q.renderOrder = UI - 1; q.scale.set(2.7 / car.kl, 1.35, 1); q.position.set(0, 1.6, 0); car.g.add(q); car.qm = q; } Q.pop = 0.6;   /* c1558: 수송차처럼 물음표 */ } } }   /* c1555: 10초부터 30초마다 건바이크 — 살아 있는 공장 중 랜덤 */
     if (live) { const L = C.fac.filter((M) => !M.dead);
       if (L.length && (C.sp -= dt) <= 0) {   // 공장 하나 40초 주기 — 살아 있는 공장이 나눠 갖는다 (넷이면 10초 · 부서질 때마다 조금씩 길어진다) · 한 바퀴마다 순서 랜덤 (바퀴가 넘어갈 때 같은 공장이 연달아 안 나오게)
         if (!C.q.length) { C.q = chTcShuf(L.slice()); if (C.q.length > 1 && C.q[0] === C.last) { const j = 1 + Math.floor(Math.random() * (C.q.length - 1)); [C.q[0], C.q[j]] = [C.q[j], C.q[0]]; } }
@@ -13184,8 +13186,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     addCar(p.x, p.z, h, null, 0, ['tank']);
     const car = cars[cars.length - 1], K = car.g.children;
     car.squad = null; car.tank = true; car.state = 'tank'; car.kw = CH_TK_K; car.kl = CH_TK_KL; car.massK = 4; car.hpK = 10 * 0.95 * 3 * 0.9 * 1.5 * 0.9 * 1.1 * 0.95 * 0.75; if (CHAPTER && (kind === 'gtruck' || kind === 'gbike')) { car.gt = true; car.gbike = kind === 'gbike' /* c1515: 건바이크 */; car.massK = 1; car.hpK *= 0.6 /* c1154: 2대라 체력 60% */ * 0.8 * 0.8 * 0.75 * 0.85 * 0.8 * 0.8   /* c632: 20% 더 */ * 1.2 /* c1129: 건트럭 체력 20% ↑ */ * (2 / 3) /* c1204: 건트럭 체력 3분의 1 줄임 */; car.kw = CH_TK_K * 0.8 * 0.9 * 0.75; car.kl = CH_TK_KL * 0.8 * 0.9 * 0.75 /* c1205: 덩치 · 충돌 4분의 1 ↓ */ /* c1129: 덩치 · 충돌 10% ↓ */; car.tint0 = CH_GT_COL; }   /* c617: 건트럭 — 체력 · 크기 = 불도저의 80% · 미는 힘 = 불도저의 절반 */ else if (CHAPTER && kind === 'tank') { car.dzl = true; car.massK = 3 /* c1193: 장갑차 미는 힘 3 */; car.hpK *= 0.8 * 0.8 * 0.75 * 0.85 * 2 * (12000 / 20323.0826) /* c753: 체력 12000 */ * 0.95 /* c965: 5% ↓ */ * (4500 / 5787.772390004061) /* c1217: 장갑차 = 불도저 2배 (9000) */ * 1.15 /* c1225: 15% ↑ */ * 1.35 /* c1231: 35% ↑ */ * 1.2 /* c1256: 20% ↑ */ * 1.2 /* c1257: 장갑차 20% 더 ↑ */; }   /* c494 */ else if (CHAPTER) { car.dozer = true; car.massK = 2;   /* c492: 불도저 무게 반 (40 → 20) */ car.hpK *= 0.8 * 0.8 * 0.75 * 0.85 * 1.05 * 0.9 * 0.8 * (6000 / 7682.125) * 0.95 /* c965: 5% ↓ */ * (4500 / 5787.772390004061) /* c1217: 불도저 1대 4500 */ * 1.15 /* c1225: 15% ↑ */ * 1.35 /* c1231: 35% ↑ */ * 1.2 /* c1256: 20% ↑ */ * 1.1 /* c1257: 불도저 10% 더 ↑ */   /* c752: 체력 6000 · c751: 20% 더 · c711: 10% 깎음 */   /* c638: 5% */   /* c491: 15% 더 · c490: 25% 더 */; car.tint0 = 0xd9a21b; }   /* c454: 체력 20% 더 깎음 */   /* c438: 목표 표시가 풀려도 노랑 */   /* c436: 첫 보스 = 불도저 (체력 80%) */   /* c255: 4분의 1 줄임 */   /* c245 */   /* c230: 10% 줄임 · c232: 10% 올림 */   /* c222: 50% 올림 */   /* c185: 10% 줄임 */   /* c183: 3배 */   /* c153 */
-    if (car.dozer) { car.kw *= 0.8; car.kl *= 0.8; } if (car.gbike) { car.kw *= 0.8 * 1.3; car.kl *= 0.8 * 1.3; car.hpK *= 3000 / 2828.157818744237 / 4 /* c1555: 건트럭의 4분의 1 · 크기 80% */; } else if (car.gt) car.hpK *= 3000 / 2828.157818744237;   /* c1540: 건트럭 체력 3000 (스테이지 1 쉬움 · 타입 A · C) */   /* c1515: 건바이크 — 크기 70% · 체력 50% */   /* c1278: 불도저 덩치 · 충돌 5분의 1 ↓ */
-    car.g.scale.set(CH_TK_K * (car.gt ? 0.8 * 0.9 * 0.75 * (car.gbike ? 0.8 * 1.3 /* c1556: 1.3배 */ : 1) /* c1205: 그림도 4분의 1 ↓ */ : car.dozer ? 0.8 /* c1278 */ : 1), 1, CH_TK_K * (car.gt ? 0.8 * 0.9 * 0.75 * (car.gbike ? 0.8 * 1.3 /* c1556: 1.3배 */ : 1) /* c1205: 그림도 4분의 1 ↓ */ : car.dozer ? 0.8 /* c1278 */ : 1));   /* c1129 */
+    if (car.dozer) { car.kw *= 0.8; car.kl *= 0.8; } if (car.gbike) { car.kw *= 0.8 * 1.3; car.kl *= 0.8 * 1.3; car.hpK *= 3000 / 2828.157818744237 / 4 /* c1555: 건트럭의 4분의 1 · 크기 80% */; } else if (car.gt) { car.hpK *= 3000 / 2828.157818744237; car.kw *= 1.35; car.kl *= 1.35; }   /* c1540: 건트럭 체력 3000 (스테이지 1 쉬움 · 타입 A · C) */   /* c1515: 건바이크 — 크기 70% · 체력 50% */   /* c1278: 불도저 덩치 · 충돌 5분의 1 ↓ */
+    car.g.scale.set(CH_TK_K * (car.gt ? 0.8 * 0.9 * 0.75 * (car.gbike ? 0.8 * 1.3 /* c1556: 1.3배 */ : 1.35 /* c1558: 건트럭 더 크게 */) /* c1205: 그림도 4분의 1 ↓ */ : car.dozer ? 0.8 /* c1278 */ : 1), 1, CH_TK_K * (car.gt ? 0.8 * 0.9 * 0.75 * (car.gbike ? 0.8 * 1.3 /* c1556: 1.3배 */ : 1.35 /* c1558: 건트럭 더 크게 */) /* c1205: 그림도 4분의 1 ↓ */ : car.dozer ? 0.8 /* c1278 */ : 1));   /* c1129 */
     K[0].material.color.setHex(car.gt ? CH_GT_COL : 0x4a412a); K[0].geometry = (() => { const L = CAR_L * 0.78 * 0.85, W = CAR_W, c = 0.16, s = new THREE.Shape(); s.moveTo(-L / 2 + c, -W / 2); s.lineTo(L / 2 - c, -W / 2); s.lineTo(L / 2, -W / 2 + c); s.lineTo(L / 2, W / 2 - c); s.lineTo(L / 2 - c, W / 2); s.lineTo(-L / 2 + c, W / 2); s.lineTo(-L / 2, W / 2 - c); s.lineTo(-L / 2, -W / 2 + c); s.closePath(); return new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2); })();   /* c179: 모서리를 깎은 팔각형 */ K[1].visible = K[2].visible = K[3].visible = false;
     const tur = new THREE.Mesh(new THREE.CircleGeometry(0.27, 20).rotateX(-Math.PI / 2), carMat(0x2b2516)); tur.position.y = 0.002; tur.renderOrder = -0.44;
     const brl = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.13).rotateX(-Math.PI / 2), carMat(0x0e1208)); brl.position.set(0.6, 0.003, 0); brl.renderOrder = -0.435;   /* c170: 길고 굵게 */
@@ -13199,7 +13201,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const Lb = CAR_L * 0.78 * 0.85;
       car.g.add(mg(0.16, CAR_W * 1.18, Lb / 2 + 0.1, 0, 0x6d7279, 0), mg(0.05, CAR_W * 1.18, Lb / 2 + 0.19, 0, 0xb9bfc6, 1), mg(0.36, 0.42, -0.12, 0, 0x2b2f33, 2), mg(0.22, 0.3, -0.1, 0, 0x7fb4d6, 3));   // 삽날 · 날 끝 · 운전석 · 창
     }   // c170: 포탑 — 돌아간다
-    if (car.gbike) {                           // c1556: 건바이크 — 작고 단순한 군용 차 (건트럭 색 · 몸통 하나 · 앞 창 · 위에 도는 총구)
+    if (car.gt) {                              // c1557: 건트럭도 건바이크와 같은 그림 (크기만 건트럭) · 가운데 터렛만 크고 또렷하게 · c1556: 건바이크 — 작고 단순한 군용 차 (건트럭 색 · 몸통 하나 · 앞 창 · 위에 도는 총구)
       tg.visible = false; K[0].visible = false; const Lb = CAR_L * 0.78 * 0.85, W = CAR_W;
       const rr = (l, w, x, col, o) => { const c = 0.12, L = l * Lb, Wd = w * W, S = new THREE.Shape(); S.moveTo(-L / 2 + c, -Wd / 2); S.lineTo(L / 2 - c, -Wd / 2); S.lineTo(L / 2, -Wd / 2 + c); S.lineTo(L / 2, Wd / 2 - c); S.lineTo(L / 2 - c, Wd / 2); S.lineTo(-L / 2 + c, Wd / 2); S.lineTo(-L / 2, Wd / 2 - c); S.lineTo(-L / 2, -Wd / 2 + c); S.closePath(); const m = new THREE.Mesh(new THREE.ShapeGeometry(S).rotateX(-Math.PI / 2), carMat(col)); m.position.set(x * Lb, 0.004 + o * 0.0005, 0); m.renderOrder = -0.435 + o * 0.001; car.g.add(m); return m; };
       for (const sd of [-1, 1]) for (const wx of [-0.3, 0.3]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.3 * Lb, 0.16).rotateX(-Math.PI / 2), carMat(0x111210)); m.position.set(wx * Lb, 0.0035, sd * W * 0.47); m.renderOrder = -0.437; car.g.add(m); }   // 바퀴 넷
@@ -13207,40 +13209,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       rr(0.12, 0.66, 0.33, 0x8fc3dc, 2);   // 앞 창
       const vg = new THREE.Group(); vg.position.set(-0.12 * Lb, 0, 0); car.g.add(vg); car.vg = vg;   // 도는 총구
       const dk = (r, col, o) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 22).rotateX(-Math.PI / 2), carMat(col)); m.position.y = 0.008 + o * 0.0005; m.renderOrder = -0.425 + o * 0.001; vg.add(m); };
-      dk(0.22, 0x1b1d16, 0); dk(0.17, 0x6b7a44, 1); { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.1).rotateX(-Math.PI / 2), carMat(0x1b1d16)); m.position.set(0.3, 0.0095, 0); m.renderOrder = -0.422; vg.add(m); }   // 받침 · 총열
-    }
-    if (car.gt && !car.gbike) {                              // c1134: 건트럭 새 디자인 — 군용 트럭 · 앞 운전석(보닛 · 그릴 · 전조등 · 창 보호대) · 뒤 짐칸(모래주머니로 둘러싼 터렛 자리 · 탄약 상자) · 굵은 바퀴 6개 · 위장 무늬
-      tg.visible = false; const Lb = CAR_L * 0.78 * 0.85, W = CAR_W, tz = -CH_GT_BACK / (CH_TK_K * 0.8 * 0.9 * 0.75 /* c1205 */);   // tz = 터렛 자리 (짐칸 가운데)
-      const mc = (r, x, z, col, o, sx = 1, sz = 1) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 18).rotateX(-Math.PI / 2), carMat(col)); m.scale.set(sx, 1, sz); m.position.set(x, 0.004 + o * 0.0005, z); m.renderOrder = -0.435 + o * 0.001; return m; };
-      for (const sd of [-1, 1]) for (const wx of [-0.4, -0.12, 0.36]) {   // 바퀴 — 타이어 · 홈 · 휠
-        car.g.add(mg(0.31, 0.2, wx * Lb, sd * (W / 2 + 0.01), 0x111210, -12));
-        for (const k of [-1, 0, 1]) car.g.add(mg(0.035, 0.2, wx * Lb + k * 0.09, sd * (W / 2 + 0.01), 0x2a2b27, -11));
-        car.g.add(mg(0.1, 0.05, wx * Lb, sd * (W / 2 + 0.06), 0x6b6f5e, -10));
-      }
-      car.g.add(mg(Lb * 0.98, W * 0.98, 0, 0, 0x22251a, -8));   // 차대 그림자
-      // 짐칸 (뒤)
-      const bx = -Lb * 0.17, bl = Lb * 0.62;
-      car.g.add(mg(bl, W * 0.94, bx, 0, 0x2f3a1d, 0), mg(bl - 0.08, W * 0.94 - 0.08, bx, 0, 0x4b5a2c, 1));   // 짐칸 테 · 바닥
-      for (let k = -3; k <= 3; k++) car.g.add(mg(bl - 0.1, 0.018, bx, k * W * 0.12, 0x3e4b24, 2));   // 바닥 골
-      car.g.add(mg(0.05, W * 0.94, bx - bl / 2 + 0.025, 0, 0x2a3319, 3), mg(0.05, W * 0.94, bx + bl / 2 - 0.025, 0, 0x2a3319, 3));   // 앞뒤 판
-      for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; car.g.add(mc(0.075, tz + Math.cos(a) * 0.26, Math.sin(a) * 0.26, k % 2 ? 0xb5a37a : 0xa8956a, 4, 1.25, 0.85)); }   // 모래주머니 고리
-      car.g.add(mc(0.21, tz, 0, 0x2b3019, 5));   // 터렛 받침
-      car.g.add(mg(0.13, 0.17, bx - bl / 2 + 0.13, -W * 0.3, 0x6d5a2e, 4), mg(0.11, 0.15, bx - bl / 2 + 0.13, -W * 0.3, 0x8a7440, 5), mg(0.13, 0.17, bx - bl / 2 + 0.13, W * 0.3, 0x6d5a2e, 4), mg(0.11, 0.15, bx - bl / 2 + 0.13, W * 0.3, 0x8a7440, 5));   // 탄약 상자
-      car.g.add(mc(0.1, bx - bl / 2 - 0.02, 0, 0x111210, 3), mc(0.05, bx - bl / 2 - 0.02, 0, 0x4a4d40, 4));   // 뒤 스페어 타이어
-      // 운전석 (앞)
-      const cx = Lb * 0.27, cl = Lb * 0.24;
-      car.g.add(mg(cl, W * 0.9, cx, 0, 0x3b4723, 0), mg(cl - 0.06, W * 0.9 - 0.06, cx - 0.01, 0, 0x5a6b33, 1));   // 지붕
-      car.g.add(mg(0.06, W * 0.7, cx + cl / 2 - 0.05, 0, 0x8fc3dc, 2), mg(0.012, W * 0.7, cx + cl / 2 - 0.05, 0, 0x1b1d16, 3));   // 앞 창 · 보호대
-      car.g.add(mg(0.06, 0.012, cx + cl / 2 - 0.05, -W * 0.18, 0x1b1d16, 3), mg(0.06, 0.012, cx + cl / 2 - 0.05, W * 0.18, 0x1b1d16, 3));
-      car.g.add(mg(0.05, 0.05, cx - cl / 2 + 0.06, -W * 0.36, 0x1b1d16, 2), mc(0.03, cx - cl / 2 + 0.06, -W * 0.36, 0x555a4a, 3));   // 배기통
-      const hx = Lb * 0.43, hl = Lb * 0.14;
-      car.g.add(mg(hl, W * 0.82, hx, 0, 0x4d5c2b, 0));   // 보닛
-      for (let k = -2; k <= 2; k++) car.g.add(mg(hl * 0.7, 0.02, hx - 0.01, k * 0.08, 0x2f3a1d, 1));   // 보닛 통풍구
-      car.g.add(mg(0.035, W * 0.86, Lb / 2 + 0.005, 0, 0x151612, 2));   // 범퍼 · 그릴
-      for (const sd of [-1, 1]) car.g.add(mc(0.045, Lb / 2 - 0.01, sd * W * 0.34, 0xfff1b0, 3), mc(0.022, Lb / 2 - 0.01, sd * W * 0.34, 0xffffff, 4));   // 전조등
-      // 위장 무늬 · 표식
-      for (const [x, z, sx, sz, col] of [[-0.42, -0.28, 0.2, 0.12, 0x3a4520], [-0.05, 0.33, 0.16, 0.1, 0x6b6a3e], [0.3, -0.3, 0.12, 0.08, 0x3a4520], [0.46, 0.22, 0.1, 0.07, 0x6b6a3e]]) car.g.add(mc(1, x * Lb, z * W, col, 6, sx, sz));
-      { const st = new THREE.Shape(), R0 = 0.11, R1 = 0.045; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? R1 : R0; k ? st.lineTo(Math.cos(a) * r, Math.sin(a) * r) : st.moveTo(Math.cos(a) * r, Math.sin(a) * r); } const m = new THREE.Mesh(new THREE.ShapeGeometry(st).rotateX(-Math.PI / 2), carMat(0xe8e4d0)); m.rotation.y = Math.PI / 2; m.position.set(cx, 0.0075, 0); m.renderOrder = -0.42; car.g.add(m); }   // 지붕 흰 별
+      const tk = car.gbike ? 1 : 1.5; vg.scale.setScalar(tk); dk(0.22, 0x1b1d16, 0); dk(0.17, car.gbike ? 0x6b7a44 : 0xc9cdd2, 1); if (!car.gbike) dk(0.07, 0xc23a2a, 3); { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.4, car.gbike ? 0.1 : 0.12).rotateX(-Math.PI / 2), carMat(0x1b1d16)); m.position.set(0.3, 0.0095, 0); m.renderOrder = -0.422; vg.add(m); }   // 받침 · 총열
     }
     car.hpK *= CH_SK * 1.15 /* c1057: 보스 체력 15% ↑ */ * 1.1 /* c1072: 10% 더 */ * 0.97 /* c1171: 3% ↓ */ * 0.97 /* c1172 */ * 1.05 /* c1173 */ * 0.98 /* c1176 */ * 0.99 /* c1177 */ * 0.99 /* c1184 */ * 0.99 /* c1186 */ * 0.99 /* c1190 */ * 0.99 /* c1191 */ * 0.98 /* c1212 */ * 0.98 /* c1213 */ * 0.99 /* c1214 */ * 0.99 /* c1216 */ * 0.98 /* c1218 */ * 0.99 /* c1222 */ * 0.99 /* c1224 */ * 1.01 /* c1226 */ * 0.99 /* c1229 */ * 0.99 /* c1239 */ * 0.99 /* c1241 */ * 0.99 /* c1244 */ * 0.99 /* c1245 */ * 0.99 /* c1246 */ * 0.99 /* c1270 */ * 0.99 /* c1273 */ * 0.99 /* c1280 */ * 0.99 /* c1284 */ * 0.99 /* c1287 */ * 0.96 /* c1297 */ * CH_ALL /* c1314 */ * (car.gt ? 1 : 0.88) /* c1288: 장갑차 · 불도저 체력 12% ↓ */ * 1.01 /* c1250: 전체 2% ↑ → 1% ↑ */ * 1.02 /* c1253: 전체 2% ↑ */ * 1.01 /* c1254: 전체 1% ↑ */ * 0.99 /* c1269: 전체 1% ↓ */;   /* c1007: 보스 차량 체력도 스테이지 강화 (모양 · 패턴만 스테이지마다 따로) */ chCarObj(car, false); car.obj.oneBar = true; car.obj.hpBar.scale.y = 3 * 0.7; for (const m of car.obj.hpBar.children) m.renderOrder += UI_ME + 60 - UI;   // c185: 내 체력바만큼 굵게 · 내 것보다 위
     Object.assign(car, { tkV: 1, atkT: 1, burstN: 0, burstT: 0, burstZ: null, dashAt: rand(10 * 2 / 3, 15 * 2 / 3), dashT: 0, tkPh: null, tkPhT: 0, tkSegs: [], scanT: 0, foe: null, shotT: -1, shotX: 0, shotZ: 0, rubBack: 0, rubCool: 0, crT: 0, goo: false, gooT: 0 }); if (car.dozer || car.dzl) car.dashAt /= 1.5;   /* c505 */   /* c436: 불도저는 돌진 1.5배 자주 */
@@ -13271,7 +13240,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const o of [t.hpBar, t.icon, t.gauge]) if (o) { o.visible = false; scene.remove(o); }
     t.atkT = 0.5; t.burstN = 0; t.space = null; t.gtCar = car; if (t.so95) { t.so95 = false; t.maxHp /= 0.95 * 0.95; t.hp = t.maxHp; } if (t.hp110) { t.hp110 = false; t.maxHp /= 1.1 * 1.1; t.hp = t.maxHp; }   /* c754: 건트럭 포탑 사수는 그대로 */ if (car.gbike) { t.mesh.visible = false; t.vHide = true; }   /* c1515: 건바이크 터렛 그림도 70% */ car.gtP = t; car.gtPh = 'orbit'; car.gtDir = Math.random() < 0.5 ? 1 : -1; car.gtSt = 0;
   }
-  function chGtSeat(car) { const t = car.gtP, B = CH_GT_BACK * (car.gbike ? 0.8 * 1.3 : 1); t.foot.set(car.x - Math.cos(car.h) * B, 0, car.z - Math.sin(car.h) * B); t.space = null; }
+  function chGtSeat(car) { const t = car.gtP, B = CH_GT_BACK * (car.gbike ? 0.8 * 1.3 : 1.35); t.foot.set(car.x - Math.cos(car.h) * B, 0, car.z - Math.sin(car.h) * B); t.space = null; }
   function chGtFire(car, dt) {                 // 교차로 터렛과 같은 사격 — 사거리 안 가장 가까운 좀비에게 8발 연사, 공격 간격마다
     const t = car.gtP; if (!t) return;
     chGtSeat(car);
@@ -13279,6 +13248,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (t.burstN > 0 && (t.burstT -= dt) <= 0) soldierBullet(t);
     if (car.gbike) { if (car.vg && t.foe && t.foe.foot) car.vg.rotation.y = -(Math.atan2(t.foe.foot.z - t.foot.z, t.foe.foot.x - t.foot.x) - car.h);   /* c1555: 총구가 돌아 노린다 */
       if (t.atkT <= 0) { const z = nearestZombie(t, t.sight, true); t.foe = z; if (z) { shoot(t, z); t.atkT = HIT_EVERY; } } return; }   /* c1555: 경찰처럼 한 마리씩 한 발 */
+    if (car.vg) { const q = t.burstN > 0 && t.burstZ ? t.burstZ : t.foe; if (q && q.foot) car.vg.rotation.y = -(Math.atan2(q.foot.z - t.foot.z, q.foot.x - t.foot.x) - car.h); }   /* c1557: 건트럭 총구도 돌아 노린다 */
     if (t.atkT <= 0 && t.burstN <= 0) { const z = nearestZombie(t, t.sight, true); t.foe = z; if (z) { t.burstN = 8; t.burstT = 0; t.burstZ = z; t.burstX = z.foot.x; t.burstZz = z.foot.z; t.atkT = 7 * 0.07 + rand(1, 2) /* c1215: 8발 (0.49초) 쏘고 1~2초 쉰다 */; } }
   }
   const chGtQ = [];
@@ -13414,7 +13384,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chGtDraw(car, dt) {                 // 터렛 그림 · 총알 선 (몸 목록 밖이라 여기서 그린다)
     const t = car.gtP; if (!t) return;
     if (!car.wreck) chGtSeat(car);
-    t.mesh.visible = car.g.visible !== false && !car.gbike /* c1555: 건바이크는 몸에 그린 총구만 */;
+    t.mesh.visible = car.g.visible !== false && !car.vg /* c1557: 건트럭 · 건바이크는 몸에 그린 총구만 */;
     t.mesh.position.copy(t.foot).addScaledVector(UP, 0.06);   // 지붕 위에 납작하게 (땅에 선 몸처럼 위로 띄우지 않는다)
     if (t.recoilT >= 0) { const k = t.recoilT < 0.04 ? t.recoilT / 0.04 : Math.pow(Math.max(0, 1 - (t.recoilT - 0.04) / 0.3), 2); t.mesh.position.x += t.recoilX * 0.2 * k; t.mesh.position.z += t.recoilZ * 0.2 * k; if ((t.recoilT += dt) > 0.34) t.recoilT = -1; }
     if (t.aimGun) chGunAim(t);
@@ -13427,7 +13397,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if ((t.shotT += dt) >= SHOT_FLASH) t.shotT = -1;
   }
   function chGtBoom(car) {                     // 트럭과 같이 터진다
-    const t = car.gtP; car.gtP = null; if (car.gbike && CH_TYPEC && chC) chTcDrop(car.x, car.z, false) /* c1555: 건바이크 — 무기나 장비 하나 */; if (!t) return;
+    const t = car.gtP; car.gtP = null; if (car.gbike && CH_TYPEC && chC) { const P = ['bomb', 'mutate', 'taser', 'awaken', 'cash', 'fury', 'gas', 'book', 'bag', 'rage', 'crowbar', 'vest', 'shoes'].filter((k) => !chFull(k)); if (P.length) dropPickup(P[Math.floor(Math.random() * P.length)], car.x, car.z, null); }   /* c1558: 건바이크 — 무기나 판 안 장비 하나만 */ if (!t) return;
     boom(t.foot.x, t.foot.z); dust(t.foot.x, t.foot.z, 12, 1.6); debris(t.foot.x, t.foot.z, 12, [0x856843, 0x2a2f35, 0x151515], 0.35, 6);
     scene.remove(t.mesh); if (t.tracer) { t.tracer.visible = false; scene.remove(t.tracer); }
   }
