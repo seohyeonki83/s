@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1575</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1576</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -4577,7 +4577,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
     if (c.state === 'held') { c.vel.set(0, 0); return; }   // 물리는 중엔 꼼짝 못 한다
     if (CHAPTER && c.tcGd) { c.stunT = 0; c.vel.set(0, 0); return; }   /* c1544: 기관포 장갑 — 맞아 주기만 한다 (공격 · 이동 · 감전 없음) */
-    if (CHAPTER && c.tbFac) c.stunT = 0;   /* c1429: 공장 = 사물 — 감전 없음 (전기 폭탄 등) */
+    if (CHAPTER && c.tbFac && !c.tcFac /* c1576: 군사시설은 기계 — 감전된다 */) c.stunT = 0;   /* c1429: 공장 = 사물 — 감전 없음 (전기 폭탄 등) */
     if (c.stunT > 0) { c.stunT -= dt; c.vel.set(0, 0); return; }
     if (CHAPTER && c.shP) { c.vel.set(0, 0); return; }   /* c1387: 방패 조각 */
     if (CHAPTER && c.tbFac) { c.vel.set(0, 0); if (c.tbSg) chTbFacSg(c, dt); return; }   /* c1422: 공장 위 진압 무기가 쏜다 */   /* c1403: 공장 — 안 움직이고 공격 없음 */
@@ -5820,10 +5820,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       giveKnock(v, v.foot.x - a.foot.x, v.foot.z - a.foot.z, V, T);
     }
     if (a && a.stim) dmg *= a.stimK || 1.5;
-    if (CHAPTER && a && (a === me || a.kind === 'ally') && owned.crowbar && chMach(v) && !v.tbFac /* c1428: 공장은 건물 (아래 건물 보너스) */) dmg *= 1 + gE('crowbar', 'crowbarM') / 100;   /* c1326: 단단한 주먹 — 기계류 적 (로봇 · 진압 로봇 · 터렛 · 드론 · 보스 차량 · 군 차량)에 추가 피해 */
+    if (CHAPTER && a && (a === me || a.kind === 'ally') && owned.crowbar && chMach(v) && !(v.tbFac && !v.tcFac) /* c1576: 군사시설은 기계 보너스 */ /* c1428: 공장은 건물 (아래 건물 보너스) */) dmg *= 1 + gE('crowbar', 'crowbarM') / 100;   /* c1326: 단단한 주먹 — 기계류 적 (로봇 · 진압 로봇 · 터렛 · 드론 · 보스 차량 · 군 차량)에 추가 피해 */
     if (CHAPTER && v.kind === 'drone') { chDroneDmg(v, dmg); return; }   // c374: 드론 (히드라 토사물만 닿는다)   // v369 · v370: 스팀팩 (강화마다 +10%p)
-    if ((((v.kind === 'obj' || v.kind === 'safe') && !(CHAPTER && chMach(v))) || (CHAPTER && v.tbFac) /* c1429: 공장 = 사물 — 덩치 1.5배 */) /* c1328: 보스 차량 · 군 차량은 기계 적 — 덩치의 사물 1.5배 없음 */ && a.mut === 'armor') dmg *= CHAPTER ? 1.5 : 2;   /* c451: 1.5배 */   /* c450: 2 → 1.4배 (30% 줄임) */   /* c241: 3 → 2배 */   // v550: 덩치만 사물(문·차·금고)에 3배   // v378: 금고도   // v344: 2 → 4배   // v295: 덩치 — 문·경찰차 피해 2배
-    if ((((v.kind === 'obj' || v.kind === 'safe') && !(CHAPTER && chMach(v))) || (CHAPTER && v.tbFac) /* c1428: 타입 B 공장 = 건물 */) /* c1327: 보스 차량 · 군 차량은 사물이 아니라 적 — 건물 보너스 없음 (기계 보너스만) */ && (a === me || (CHAPTER && a.kind === 'ally')) && owned.crowbar) dmg *= 1 + (CHAPTER ? gE('crowbar') / 100 /* c1313: 50 · 100 · 150 · 200% */ : 0.5 * (1 + lvE('crowbar')));   /* c420: 15%씩 */   /* c367: 단단한 주먹 — 동료도 · 20%씩 */   /* c281: 50%씩 */   /* c197: 20%씩 */   /* c163: 빠루 +15%, 강화마다 +15%p */   /* c21: 빠루 +10%, 강화마다 +10%p (60%까지) */   /* v563: 빠루 처음 +40%, 강화마다 +10% */
+    if ((((v.kind === 'obj' || v.kind === 'safe') && !(CHAPTER && chMach(v))) || (CHAPTER && v.tbFac && !v.tcFac) /* c1429: 공장 = 사물 — 덩치 1.5배 */) /* c1328: 보스 차량 · 군 차량은 기계 적 — 덩치의 사물 1.5배 없음 */ && a.mut === 'armor') dmg *= CHAPTER ? 1.5 : 2;   /* c451: 1.5배 */   /* c450: 2 → 1.4배 (30% 줄임) */   /* c241: 3 → 2배 */   // v550: 덩치만 사물(문·차·금고)에 3배   // v378: 금고도   // v344: 2 → 4배   // v295: 덩치 — 문·경찰차 피해 2배
+    if ((((v.kind === 'obj' || v.kind === 'safe') && !(CHAPTER && chMach(v))) || (CHAPTER && v.tbFac && !v.tcFac) /* c1428: 타입 B 공장 = 건물 */) /* c1327: 보스 차량 · 군 차량은 사물이 아니라 적 — 건물 보너스 없음 (기계 보너스만) */ && (a === me || (CHAPTER && a.kind === 'ally')) && owned.crowbar) dmg *= 1 + (CHAPTER ? gE('crowbar') / 100 /* c1313: 50 · 100 · 150 · 200% */ : 0.5 * (1 + lvE('crowbar')));   /* c420: 15%씩 */   /* c367: 단단한 주먹 — 동료도 · 20%씩 */   /* c281: 50%씩 */   /* c197: 20%씩 */   /* c163: 빠루 +15%, 강화마다 +15%p */   /* c21: 빠루 +10%, 강화마다 +10%p (60%까지) */   /* v563: 빠루 처음 +40%, 강화마다 +10% */
     // v549: 금고도 나·동료 배율 없음 — 공격력 그대로   // v391: 금고 — 나한테는 3배, 동료(덩치·히드라 포함)한테는 2/3   // v275: 빠루 — 내가 건물·사물에 입히는 피해
     if (v.madIn > 0) dmg = 0;
     if (CHAPTER && v === me && chInvT > 0) dmg = 0;   // c1010: 부활 무적 — 맞기는 맞되 피해 0   // c480: 오작동 연출 중 무적
@@ -8489,7 +8489,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     else if (kind === 'taser') {                   // 내 인지거리 안 적 1명 — 위험도 높은 순(경찰 > 공격형 > 수비형 > 일반), 같으면 가까운 순. 없으면 한 발 날린다
       const cand = [];
       for (const c of bodies) {                // 누를 때 한 번이라 전체를 본다
-        if (c.kind !== 'citizen' || c.stunT > 0 || (CHAPTER && (c.tbFac || c.tcGd /* c1544: 기관포 장갑도 */)) /* c1429: 공장 = 사물 — 테이저 대상 아님 */) continue;
+        if (c.kind !== 'citizen' || c.stunT > 0 || (CHAPTER && ((c.tbFac && !c.tcFac /* c1576 */) || c.tcGd /* c1544: 기관포 장갑도 */)) /* c1429: 공장 = 사물 — 테이저 대상 아님 */) continue;
         const cross = c.space !== me.space;
         if (cross && !(linked(me.space, c.space) && (CHAPTER || zSeen(c)))) continue;   /* c379: 챕터 — 내 시야만 (동료 눈은 안 빌린다 · 아래 공격선 검사가 내 눈) */   // v296: 다른 공간은 좀비 편이 보고 있을 때만   // v196: 감전 중인 적은 안 쏜다 (풀리면 다시 쏠 수 있다)
         const d = Math.hypot(c.foot.x - me.foot.x, c.foot.z - me.foot.z);
@@ -10678,7 +10678,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chMadRoll(c) { const ok = chMadRoll0(c); if (ok) chGeneAdd(1); return ok; }   // c505: 오작동 = 적에서 사라짐 · c528: c517에서 결과 창을 바꾸다 같이 지워졌던 것 되살림
   function chMadRoll0(c) {
-    const mL = chEu('taser_mal'), r = mL ? (10 + 20 * (mL - 1) / 9) / 100 : 0;   /* c855: 10~30% */ if (!r || c.tank || c.boss || c.bBoss || c.mad || c.shR || c.shP || c.turret || c.gtCar || c.tcGd /* c1544: 기관포 장갑 */ || !(c.drone || c.robot)) return false;   /* c844: 2~20% · 터렛 제외 */
+    const mL = chEu('taser_mal'), r = mL ? (10 + 20 * (mL - 1) / 9) / 100 : 0;   /* c855: 10~30% */ if (!r || c.tank || c.boss || c.bBoss || c.mad || c.shR || c.shP || c.turret || c.gtCar || c.tcFac /* c1576: 군사시설은 오작동 없음 */ || c.tcGd /* c1544: 기관포 장갑 */ || !(c.drone || c.robot)) return false;   /* c844: 2~20% · 터렛 제외 */
     const fl = chEu('taser_fol'), FT = fl ? 30 + 90 * (fl - 1) / 9 : CH_MAD_T;   /* c844: 오작동 유지 30~120초 */
     if (Math.random() >= r) return false;   /* c673: 5% ~ 25% (보스 제외) */
     if (c.drone) { const i = chDrones.indexOf(c); if (i >= 0) chDrones.splice(i, 1); Object.assign(c, { mad: true, madIn: 2, madLeft: CH_MAD_T /* 드론은 그대로 */, stunT: 0, goo: 0, acid: 0, statT: 0, lureT: 0, tg: null, burst: 0, atkT: 0.3, madT: 0, hp: c.maxHp }); c.madS = chMadIcon(); chMadDr.push(c); return true; }
@@ -11288,7 +11288,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chChrMelee(v) { if (v && chChr.has('champ') && Math.random() < 0.1) chCpStun(v); }
   function chCpStun(v) {
     if (!v || v.dead) return; let o = v, t = 'c';
-    if (v.kind === 'citizen') { o = v.shP || v; if (o.kind !== 'citizen' || o.dead || o.tbFac || o.mad || isZombie(o)) return; o.stunT = Math.max(o.stunT || 0, 2); if (o.vel) o.vel.set(0, 0); o.lungeT = -1; o.lungeVictim = null; }
+    if (v.kind === 'citizen') { o = v.shP || v; if (o.kind !== 'citizen' || o.dead || (o.tbFac && !o.tcFac) /* c1576 */ || o.mad || isZombie(o)) return; o.stunT = Math.max(o.stunT || 0, 2); if (o.vel) o.vel.set(0, 0); o.lungeT = -1; o.lungeVictim = null; }
     else if (v.kind === 'drone') { if (v.mad) return; t = 'd'; v.stunT = Math.max(v.stunT || 0, 2); }
     else if (v.kind === 'obj' && v.car && v.car.tank) { o = v.car; if (o.wreck) return; t = 'k'; o.stunT = Math.max(o.stunT || 0, 2); }
     else return;
