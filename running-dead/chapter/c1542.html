@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1541</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1542</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -881,8 +881,10 @@
     if (B.pk[c] === undefined) B.pk[c] = l; B.last = k; chSave();
     CH_UPK.hp = 1 + CH_UP_K * chUpLv('hp'); CH_UPK.ahp = 1 + CH_UP_K * chUpLv('ahp'); CH_UPK.atk = 1 + CH_UP_K * chUpLv('atk');
     CH_BR = { k, d }; CH_TB = col.t === 'B'; CH_TC = col.t === 'C' /* c1515 */; CH_TBG = false; CH_STG = CH_TB ? 1 : col.n; CH_DIF = d; };
+  let chLimFlyQ = null;   /* c1542: 한계 도전에서 나올 때 날릴 보상 */
   const chAnimParse = (nm) => { const p = nm.split(':'), rw = (t) => (t || '').split(',').map((q) => q.split('.')).filter((q) => q.length === 2 && (q[0] === 'chr' ? !!CH_CG[q[1]] : ['genes', 'tp', 'gem', 'enh', 'cat', 'en'].includes(q[0]) && +q[1] > 0)).map(([k, v]) => (k === 'chr' ? { k, g: v } : { k, n: Math.round(+v) }));   /* c1497: 클리어 연출 열쇠 — 'rd-anim:t:보상' 튜토리얼 · 'rd-anim:b:칸:난이도:표시:보상' 갈래 칸 (표시 s = 서브 미션도 이번에 · g = 스페셜도 이번에) · 'rd-anim:번호:난이도' 옛 지도 */
     if (p[1] === 't') return { t: true, rw: rw(p[2]) };
+    if (p[1] === 'l') return { l: true, rw: rw(p[2]) };   /* c1542: 한계 도전 */
     if (p[1] === 'b') { const k = p[2] || '', d = p[3], [c, l] = k.split('_').map(Number), B = chBrM(); if (!B.col[c] || !B.col[c].L.includes(l) || !CH_DIF_NM[d] || !CH_SV.clr[chBrK(k) + d]) return null; return { b: k, d, sub: (p[4] || '').includes('s'), got: (p[4] || '').includes('g'), rw: rw(p[5]) }; }
     return { n: +p[1], d: p[2] }; };
   const chBrTitle = () => { const B = chBrM(), c = +CH_BR.k.split('_')[0], col = B.col[c]; return (c === 9 ? '대보스' : '스테이지 ' + c) + ' · ' + (col.t === 'B' ? '타입 B' : col.t === 'C' ? '타입 C' : CH_STG_INFO[col.n].nm) + (c === 9 ? '' : ' · ' + CH_DIF_NM[CH_DIF]); };
@@ -2100,6 +2102,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     { const iv = setInterval(() => { if (!ov.isConnected) { clearInterval(iv); return; } const n = ov.querySelector('.top .enn'), t = ov.querySelector('.top .ent'), was = n ? +n.textContent : 0, e = chEn(); if (n) n.textContent = e; if (t) t.textContent = e >= CH_EN_MAX ? '' : chMmSs(chEnLeft());   /* c1041: 에너지 시계 */
       if (n && was !== e) { chSave(); if (!anim /* c1497: 클리어 연출 도중엔 다시 그리지 않는다 (끝나면 어차피 다시 그린다) */ && !mode && was < CH_EN_SW && e >= CH_EN_SW) stagePanel(); } }, 1000); }
     draw(); document.body.appendChild(ov); fitMap(); if (!anim) setTimeout(ltoPop, 600);   /* c1079 */   /* c688: 화면에 붙은 뒤에 지도 높이를 잰다 */
+    if (chLimFlyQ) { const q = chLimFlyQ; chLimFlyQ = null; setTimeout(() => { const f = ov.querySelector('button[data-lim]'), r = f && f.getBoundingClientRect(); clrFly(f && r.width && r.bottom > 0 && r.top < window.innerHeight ? f : ov.querySelector('.map') || ov, q); }, 500); }   /* c1542: 한계 도전 보상 — 한계 도전 버튼(안 보이면 지도 가운데)에서 튀어나와 탭으로 */
     if (anim) chOgAnim(ov, anim, pre, () => { const a0 = anim; anim = null; pre.hide = null; pre.tut = false; pre.lock = null; pre.brk = null; pre.brs = pre.brg = false;   /* c1497 */ curN = 1; for (const n of [1, 2, 3, 4]) if (okN(n)) curN = n; selN = curN; selD = defD(curN); if (!a0.t && a0.d !== 'h') { selN = a0.n; selD = defD(a0.n); }   /* c993: 어려움이 아니면 깬 스테이지의 다음 난이도 */ brS = chBrDef(); selN = 1; selD = chBrDefD(brS); mode = null; closeSheet(); { const m0 = ov.querySelector('.map'); draw(m0 ? m0.scrollLeft : 0); } setTimeout(ltoPop, 900);   /* c1079 */   /* c991: 지도는 보던 자리 그대로 다시 그리고, 고른 곳이 화면 밖이면 부드럽게 옮긴다 */
       { const m = ov.querySelector('.map'), q = m && m.querySelector('.bdc.sel'), g = q && q.closest('.bgp'), a = g && g.getBoundingClientRect(), b = m && m.getBoundingClientRect();   /* c1497: 다음에 할 칸이 화면 밖으로 잘릴 때만 그쪽으로 옮긴다 (잠금 풀리는 연출 · 카메라 왕복은 없다) */
         if (g && (a.left < b.left + 6 || a.right > b.right - 6)) { const to = Math.max(0, Math.min(m.scrollWidth - m.clientWidth, parseFloat(g.style.left) - m.clientWidth / 2)), x0 = m.scrollLeft, t0 = performance.now(); if (Math.abs(to - x0) > 2) { const f = (t) => { const k = Math.min(1, (t - t0) / 600), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; m.scrollLeft = x0 + (to - x0) * e; if (k < 1 && m.isConnected) requestAnimationFrame(f); }; requestAnimationFrame(f); } } } }, clrFly);   /* c678: 연출이 끝나면 다음에 할 곳을 고른 채로 */
@@ -2152,7 +2155,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (nm.startsWith('rd-br:')) { const [, k, d] = nm.split(':'); if (k && CH_DIF_NM[d] && chBrOk(k, d) && chEn() >= CH_EN_RUN) { CH_SV.en -= CH_EN_RUN; chBrGo(k, d); res('m'); return; } }   /* c1460: 갈래 칸 '다시 하기' */
     if (nm.startsWith('rd-run:')) { const [, a, b] = nm.split(':'); if (+a >= 1 && +a <= 4 && CH_DIF_NM[b] && chUnlocked(+a, b) && chEn() >= CH_EN_RUN) { CH_SV.en -= CH_EN_RUN; chSave(); /* c1053 */ CH_STG = +a; CH_DIF = b; res('m'); return; } }   // c517: 결과 창 '다시 하기'
     const anim = nm.startsWith('rd-anim:') ? chAnimParse(nm) : null;   /* c1497 */   // c532
-    chOutgame((st, d) => { CH_STG = st; CH_DIF = d; res('m'); }, () => res('t'), anim);
+    chLimFlyQ = anim && anim.l && anim.rw.length ? anim : null;   /* c1542 */
+    chOutgame((st, d) => { CH_STG = st; CH_DIF = d; res('m'); }, () => res('t'), anim && anim.l ? null : anim);
   });
   const CH_RUN = CH_PICK === 'm' && !window.__noRun;
   const CH_TYPEB = CH_RUN && CH_TB && !CH_LIM; const CH_TYPEC = CH_RUN && CH_TC && !CH_TB && !CH_LIM;   /* c1515 */   /* c1385 */   /* c654: 거점 맵은 스테이지 2 */   // c539: 챕터 3 = Type B (세로로 긴 맵 · 북쪽 군사기지)   // c505: 본편 판 (스테이지 · 난이도 규칙)
@@ -2427,6 +2431,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         pp.push([u, v]); M.props.push([t, sx * (W + u), sz * (W + v)]); break;
       }
     }
+    { const H = b.map((q, i) => [q, i]).filter(([q]) => q.t === 'house'), n = Math.max(1, Math.round(H.length / 4));   /* c1542: 집 4채 중 1채 (반올림 · 적어도 1채) — 뒤쪽 벽 귀퉁이에 철창 방 */
+      for (let i = H.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [H[i], H[j]] = [H[j], H[i]]; }
+      for (const [h, pi] of H.slice(0, n)) { const sd = h.doors[0], hz = sd === 'n' || sd === 's', A = hz ? h.w : h.d, D = hz ? h.d : h.w, jw = Math.min(2.7, A - 1.4), jd = Math.min(2.2, D * 0.5), e = (A / 2 - jw / 2) * (R() < 0.5 ? -1 : 1);
+        const bk = sd === 's' || sd === 'e' ? -1 : 1, x = hz ? h.x + e : h.x + bk * (h.w / 2 - jd / 2), z = hz ? h.z + bk * (h.d / 2 - jd / 2) : h.z + e;
+        b.push({ x, z, w: hz ? jw : jd, d: hz ? jd : jw, doors: [sd], locks: [], kinds: {}, local: b.length, block: -1, t: 'jail', zone: 0, parent: pi, room: { doors: [{ s: sd, w: 1.2, ext: false }] } }); } }
     hill(-W, L, W, L + PAD); hill(-W, -L, W, -L - PAD); hill(L, -W, L + PAD, W); hill(-L, -W, -L - PAD, W);
     for (const h of hs) { h.local = b.length; b.push(h); }
     return M;
@@ -3827,7 +3836,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
     buildings.forEach((B, i) => {
       if (B.type === 'hill') return;
-      B.roof.material = flatMat(B.gas ? 0x6e1d17 : B.type === 'house' ? CH_HOUSE_ROOF[i % CH_HOUSE_ROOF.length] : CH_DEF[(B.parent || B).type].roof);   /* c53: 방 지붕 = 그 건물 지붕 색 */
+      B.roof.material = flatMat(B.gas ? 0x6e1d17 : B.type === 'house' ? CH_HOUSE_ROOF[i % CH_HOUSE_ROOF.length] : (B.parent && B.parent.type === 'house' ? CH_HOUSE_ROOF[0] /* c1542: 집 철창 방 (지붕은 안 보인다) */ : CH_DEF[(B.parent || B).type].roof));   /* c53: 방 지붕 = 그 건물 지붕 색 */
       if (B.type === 'house' || B.parent || CH_TUTT.has(B.type)) return;   /* c289 */
       B.sign = new THREE.Mesh(new THREE.PlaneGeometry(B.type === 'chk' ? 1.7 : 3.4, B.type === 'chk' ? 1.7 : 3.4), new THREE.MeshBasicMaterial({ map: CH_TEX[B.type], transparent: true, depthTest: false, depthWrite: false }));
       B.sign.quaternion.copy(camera.quaternion);
@@ -6297,6 +6306,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (e._n !== n) { const nb = e.querySelector('.n'), o = e._n; e._n = n; nb.textContent = n;
         if (o !== undefined && n < o && e.animate) { const fl = document.createElement('b'); fl.textContent = '-' + (o - n); fl.style.cssText = 'position:absolute;left:50%;bottom:100%;margin-bottom:2px;z-index:2;transform-origin:50% 100%;font:900 20.4px/1 system-ui;color:#ff5a4a;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.6);white-space:nowrap;pointer-events:none'; e.appendChild(fl); fl.animate([{ transform: 'translate(-50%,4px) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,0) scale(1.35)', opacity: 1, offset: 0.18 }, { transform: 'translate(-50%,-6px) scale(1)', opacity: 1, offset: 0.45 }, { transform: 'translate(-50%,-30px) scale(1)', opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = () => fl.remove(); }   /* c1455: 보상이 깎이면 깎인 수만큼 '-N'이 크게 떴다가 위로 사라진다 */ if (o !== undefined && nb.animate && chLim.T - (e._pt || -9) > 0.3) { e._pt = chLim.T; nb.animate([{ transform: 'scale(1.6)', color: n > o ? '#6fe36f' : '#ff6b5a' }, { transform: 'scale(1)', color: '#fff' }], { duration: 300, easing: 'ease-out' }); } } }   // 숫자가 바뀌면 톡 튄다 (빨리 바뀔 땐 0.3초에 한 번)
   }
+  function chLimAnimKey() {   /* c1542: 이번 판에 얻은 보상 (못 깬 웨이브 몫은 뺀 것) → 로비 연출 열쇠 */
+    if (!chLim) return ''; chLimLose(); const D = chLim.disp, e = Object.keys(D).filter((k) => k.startsWith('enh')).reduce((t, k) => t + (D[k] > 0 ? D[k] : 0), 0), F = [];
+    if (D.genes > 0) F.push('genes.' + Math.round(D.genes)); if (D.gem > 0) F.push('gem.' + Math.round(D.gem)); if (e > 0) F.push('enh.' + Math.round(e));
+    return F.length ? 'rd-anim:l:' + F.join(',') : '';
+  }
   function chLimEnd() {   // 내가 죽으면 끝 — 기록은 웨이브를 깰 때마다 이미 저장돼 있다 · 못 깬 웨이브의 획득 보석은 여기서 빠진다
     if (chRunOver) return; chRunOver = true; chSave(); if (chLimB) chLimB.style.display = 'none';
     chLimLose(); const keys = Object.keys(chLim.disp).filter((k) => chLim.disp[k] > 0), nm = (k) => k === 'gem' ? '보석' : k === 'genes' ? '유전자' : '강화제';
@@ -6306,7 +6320,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     o.innerHTML = `<div style="width:min(320px,86vw);max-height:92vh;overflow:auto;padding:22px 18px 18px;border-radius:20px;background:#151b25;color:#e8ecf2;text-align:center;font:800 15px system-ui"><div style="font:900 24px system-ui;margin-bottom:14px">${chLim.to ? '시간 초과' : '한계 도전' + (CH_LIM2 ? ' 2' : '') + ' 종료'}</div>` +
       `<div style="margin-bottom:6px">깬 웨이브 <b style="color:#ffd34d;font-size:22px">${chLim.clr}</b></div><div style="margin-bottom:12px;color:#c9d3e0">최고 기록 ${CH_SV.lim.best}</div>` +
       `<div style="padding:6px 8px;border-radius:12px;background:#0f141c;text-align:left"><div style="padding:3px 4px 5px;font-size:13px;color:#9aa6b8">획득</div>` + (keys.length ? keys.map(row).join('') : '<div style="padding:5px 4px;color:#9aa6b8">없음</div>') + `</div>` + B('again', '다시 도전', 'linear-gradient(#ff6b6b,#c62828)', '#6d1010') + B('out', '나가기', '#3a4250', '#20262f') + `</div>`;
-    o.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; try { window.name = b.dataset.a === 'again' ? (CH_LIM2 ? 'rd-lim2' : 'rd-lim') : ''; } catch (er) {} location.reload(); });
+    o.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; try { window.name = b.dataset.a === 'again' ? (CH_LIM2 ? 'rd-lim2' : 'rd-lim') : chLimAnimKey() /* c1542 */; } catch (er) {} location.reload(); });
     document.body.appendChild(o);
   }
   function chStartGear() {   // c1089: 시작 장비 — 뺀 것 말고 나머지 중 하나를 들고 시작
@@ -9438,6 +9452,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const inPut = (B, type) => { let g = pickGoal(B); for (let t = 0; t < 30 && chSwNear(g.x, g.y, 1.0, chSwA).some((b) => Math.hypot(b.foot.x - g.x, b.foot.z - g.y) < 1.0); t++) g = pickGoal(B); return chPut(g.x, g.y, B, type, B); };
     const hs = chTcShuf(buildings.filter((B) => B.type === 'house')), empty = new Set(hs.slice(0, Math.round(hs.length / 3)));
     for (const B of buildings) {
+      if (B.type === 'jail' && B.parent && B.parent.type === 'house') { chPrisoner(B); continue; }   /* c1542: 집 철창 수감자 1마리 */
       if (B.type === 'store' || B.type === 'house' /* c1531: 집도 창고 인원 (빈집 없음) */) { for (const [type, lo, hi] of CH_INSIDE.store) { let k = R2(lo, hi); if (type === 'vig') k = chRedN(k); if (B.type === 'house') { const h = k / 2; k = Math.floor(h) + (Math.random() < h % 1 ? 1 : 0); } /* c1533: 집 안 인원 절반 */ for (let i = 0; i < k; i++) inPut(B, type); } continue; }
       if (B.type !== 'house' || empty.has(B)) continue;
       const base = Math.max(1, Math.round((B.x1 - B.x0) * (B.z1 - B.z0) / CH_ROOM)), k = Math.max(1, base + Math.floor(Math.random() * 3) - 1);
@@ -9957,7 +9972,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (L.length && (C.sp -= dt) <= 0) {   // 공장 하나 40초 주기 — 살아 있는 공장이 나눠 갖는다 (넷이면 10초 · 부서질 때마다 조금씩 길어진다) · 한 바퀴마다 순서 랜덤 (바퀴가 넘어갈 때 같은 공장이 연달아 안 나오게)
         if (!C.q.length) { C.q = chTcShuf(L.slice()); if (C.q.length > 1 && C.q[0] === C.last) { const j = 1 + Math.floor(Math.random() * (C.q.length - 1)); [C.q[0], C.q[j]] = [C.q[j], C.q[0]]; } }
         const M = C.q.shift(); C.last = M; chTcDispatch(M);
-        C.sp += [0, 25, 30, 35, 40][L.length] / L.length * Math.pow(0.9, Math.max(0, Math.min(6, Math.floor((C.T - CH_TC_ST0 - 300) / 10)))) /* c1540: 공장 하나가 다시 내보내기까지 40 · 35 · 30 · 25초 (남은 4 · 3 · 2 · 1곳) · 5:15부터 10초마다 10%씩 (6:15에 멈춤) */; } }
+        C.sp += [0, 15, 20, 25, 30][L.length] /* c1542: 30 · 25 · 20 · 15초 */ / L.length * Math.pow(0.9, Math.max(0, Math.min(6, Math.floor((C.T - CH_TC_ST0 - 300) / 10)))) /* c1540: 공장 하나가 다시 내보내기까지 40 · 35 · 30 · 25초 (남은 4 · 3 · 2 · 1곳) · 5:15부터 10초마다 10%씩 (6:15에 멈춤) */; } }
     { const al = (c) => c.kind === 'citizen' && c.hp > 0 && !isZombie(c) && bodies.includes(c);   /* c1519: 중간 보스 드롭 — 죽은 자리에 무기 */
       for (let i = C.dr.length - 1; i >= 0; i--) { const d = C.dr[i]; if (al(d.c)) continue; C.dr.splice(i, 1); chTcDrop(d.c.foot.x, d.c.foot.z, d.w); } }
     for (let i = C.sh2.length - 1; i >= 0; i--) if (chTcHwFly(C.sh2[i], dt)) C.sh2.splice(i, 1);   // 곡사포 포탄
@@ -16029,7 +16044,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const q = document.createElement('button'); q.type = 'button'; q.textContent = '나가기';
       q.style.cssText = 'margin-top:' + (CH_RUN ? 12 : 28) + 'px;font:900 17px system-ui,sans-serif;color:#fff;background:#c62828;border:none;border-radius:14px;padding:11px 34px;touch-action:manipulation';
       q.addEventListener('pointerdown', (e) => e.stopPropagation());
-      q.addEventListener('click', (e) => { e.stopPropagation(); const n = chQuitEn(); if (n > 0) { chEn(); CH_SV.en += n; chSave(); } /* c1085: 에너지 반환 */ chRunOver = true; try { window.name = ''; } catch (er) {} location.reload(); });
+      q.addEventListener('click', (e) => { e.stopPropagation(); const n = chQuitEn(); if (n > 0) { chEn(); CH_SV.en += n; chSave(); } /* c1085: 에너지 반환 */ const lk = CH_LIM ? chLimAnimKey() : '' /* c1542: 한계 도전을 중간에 나가도 받은 보상 연출 */; chRunOver = true; try { window.name = lk; } catch (er) {} location.reload(); });
       ov.appendChild(q);
     }
     openMenu(ov, '계속');
