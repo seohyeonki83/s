@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1536</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1537</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9436,10 +9436,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const W = CH_TC_W, Q = CH_TC_B, P = [];
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const x0 = sx > 0 ? W : -Q, x1 = sx > 0 ? Q : -W, z0 = sz > 0 ? W : -Q, z1 = sz > 0 ? Q : -W, put = [];
-      for (let i = 0, n = 3 + (Math.random() < 2 / 3 ? 1 : 0) /* c1535: 구역 길거리 사람 3~4명 (전 4~7) */; i < n; i++) for (let t = 0; t < 80; t++) {
+      for (let i = 0, n0 = 3 + (Math.random() < 2 / 3 ? 1 : 0) /* c1535: 구역 길거리 사람 3~4명 (전 4~7) */, n = n0 + 3 /* c1537: + 하양 3명 고정 */; i < n; i++) for (let t = 0; t < 80; t++) {
         const x = rand(x0 + 1.2, x1 - 1.2), z = rand(z0 + 1.2, z1 - 1.2);
         if (spaceOf(x, z) || !freeSpot(x, z, null) || put.some((p) => Math.hypot(p[0] - x, p[1] - z) < 1.6) || chSwNear(x, z, 1.2, chSwA).some((o) => Math.hypot(o.foot.x - x, o.foot.z - z) < 1.2)) continue;
-        put.push([x, z]); P.push({ x, z, tc: [x0, z0, x1, z1], y: Math.random() < 0.5 }); break;
+        put.push([x, z]); P.push({ x, z, tc: [x0, z0, x1, z1], y: i < n0 && Math.random() < 0.5 /* c1537: 덧붙인 3명은 늘 하양 */ }); break;
       }
     }
     if (P.length && !P.some((q) => q.y)) P[Math.floor(Math.random() * P.length)].y = true;   // 노랑이 적어도 한 명 — 이 맵 노랑 체력의 기준
@@ -9655,7 +9655,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chTcKind = () => { const t = Math.min(3, Math.max(0, chC.T - CH_TC_EARLY) / 80 /* c1524: 4분 기준 · c1525: 30초 뒤부터 */), w = [(3 - t) / 3, t < 1 ? t : (3 - t) / 2, t < 2 ? t / 2 : 3 - t, t / 3]; let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < 4; i++) if ((r -= w[i]) < 0) return i; return 3; };   // 0 분대 · 1 소대 · 2 전투군인 · 3 방패대
   const CH_TR_COL = 0xb88b35;   /* c1525: 훈련병 색 — 군인 색에 노랑 25% */
   const CH_TC_EARLY = 30;   /* c1525: 처음 30초는 비율 없이 훈련병 · 전투군인 반반 */
-  function chTcTrainee(x, z) { const c = chTcGun(x, z, 'police'); c.tcU = 'tr'; c.hp = c.maxHp = c.maxHp * 0.8; c.sight *= 0.85 /* c1526: 체력 80% · 사거리 85% */; c.mesh.material.color.setHex(CH_TR_COL); c.baseCol = CH_TR_COL; return c; }   /* c1525: 훈련병 — 경찰 그대로 · 색만 군인 (노랑 살짝) */
+  function chTcTrainee(x, z) { const c = chTcGun(x, z, 'police'); c.tcU = 'tr'; c.hp = c.maxHp = c.maxHp * 0.8; c.sight *= 0.85 * 2 / 3 /* c1526: 체력 80% · 사거리 85% · c1537: 사거리 3분의 1 더 줄임 */; c.mesh.material.color.setHex(CH_TR_COL); c.baseCol = CH_TR_COL; return c; }   /* c1525: 훈련병 — 경찰 그대로 · 색만 군인 (노랑 살짝) */
   function chTcDispatch(M) {
     const hunt = (c) => { c.mopHunt = true; return c; };
     if (chC.T < CH_TC_EARLY) { const [x, z] = chTcPut(M, 0, 1); hunt(Math.random() < 0.5 ? chTcTrainee(x, z) : chTcMelee(x, z, false)); }   /* c1525: 처음 30초 */
