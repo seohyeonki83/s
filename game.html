@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1562</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1563</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9495,7 +9495,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const W = CH_TC_W, Q = CH_TC_B, P = [];
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const x0 = sx > 0 ? W : -Q, x1 = sx > 0 ? Q : -W, z0 = sz > 0 ? W : -Q, z1 = sz > 0 ? Q : -W, put = [];
-      for (let i = 0, n0 = 2 /* c1547: 집 밖 인원 절반 — 구역마다 3~4명 (전 6~7) */, n = n0 + 1 + (Math.random() < 1 / 3 ? 1 : 0) /* 뒤쪽은 하양 */; i < n; i++) for (let t = 0; t < 80; t++) {
+      for (let i = 0, n0 = 3 /* c1563: 1.5배 — 구역마다 4~6명 (평균 5 · 전 3~4) */, n = n0 + 1 + (Math.random() < 0.5 ? 1 : 0) + (Math.random() < 0.5 ? 1 : 0) /* 뒤쪽은 하양 */; i < n; i++) for (let t = 0; t < 80; t++) {
         const x = rand(x0 + 1.2, x1 - 1.2), z = rand(z0 + 1.2, z1 - 1.2);
         if (spaceOf(x, z) || !freeSpot(x, z, null) || put.some((p) => Math.hypot(p[0] - x, p[1] - z) < 1.6) || chSwNear(x, z, 1.2, chSwA).some((o) => Math.hypot(o.foot.x - x, o.foot.z - z) < 1.2)) continue;
         put.push([x, z]); P.push({ x, z, tc: [x0, z0, x1, z1], y: i < n0 && Math.random() < 0.5 /* c1537: 덧붙인 3명은 늘 하양 */ }); break;
@@ -9513,7 +9513,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const hs = chTcShuf(buildings.filter((B) => B.type === 'house')), empty = new Set(hs.slice(0, Math.round(hs.length / 3)));
     for (const B of buildings) {
       if (B.type === 'jail' && B.parent && B.parent.type === 'house') { chPrisoner(B); continue; }   /* c1542: 집 철창 수감자 1마리 */
-      if (B.type === 'store' || B.type === 'house' /* c1531: 집도 창고 인원 (빈집 없음) */) { let got = 0; for (const [type, lo, hi] of CH_INSIDE.store) { let k = R2(lo, hi); if (type === 'vig') k = chRedN(k); if (B.type === 'house') { const h = k / 4 /* c1546: 절반 (전 k / 2) */ * (B.x1 - B.x0) * (B.z1 - B.z0) / 28 /* c1545: 건물 넓이에 비례 · c1546: 소 1 · 중 1~2 · 특대 4명쯤 */; k = Math.floor(h) + (Math.random() < h % 1 ? 1 : 0); } /* c1533: 집 안 인원 절반 */ for (let i = 0; i < k; i++) inPut(B, type); got += k; } if (!got) inPut(B, 'attacker');   /* c1545: 빈 건물은 없다 */ if (B.type === 'house' && Math.random() < 0.5) inPut(B, 'soldier').post = B;   /* c1550: 집마다 군인 0~1명 · 그 집 붙박이 (전: 1~2명 · 안 묶여서 시작하자마자 몰려왔다) */ continue; }
+      if (B.type === 'store' || B.type === 'house' /* c1531: 집도 창고 인원 (빈집 없음) */) { let got = 0; for (const [type, lo, hi] of CH_INSIDE.store) { let k = R2(lo, hi); if (type === 'vig') k = chRedN(k); if (B.type === 'house') { const h = k / 4 * 1.5 /* c1563: 1.5배 */ /* c1546: 절반 (전 k / 2) */ * (B.x1 - B.x0) * (B.z1 - B.z0) / 28 /* c1545: 건물 넓이에 비례 · c1546: 소 1 · 중 1~2 · 특대 4명쯤 */; k = Math.floor(h) + (Math.random() < h % 1 ? 1 : 0); } /* c1533: 집 안 인원 절반 */ for (let i = 0; i < k; i++) inPut(B, type); got += k; } if (!got) inPut(B, 'attacker');   /* c1545: 빈 건물은 없다 */ if (B.type === 'house' && Math.random() < 0.5) inPut(B, 'soldier').post = B;   /* c1550: 집마다 군인 0~1명 · 그 집 붙박이 (전: 1~2명 · 안 묶여서 시작하자마자 몰려왔다) */ continue; }
       if (B.type !== 'house' || empty.has(B)) continue;
       const base = Math.max(1, Math.round((B.x1 - B.x0) * (B.z1 - B.z0) / CH_ROOM)), k = Math.max(1, base + Math.floor(Math.random() * 3) - 1);
       for (let i = 0; i < k; i++) { const q = Math.random(), t = q < 0.15 ? 'attacker' : q < 0.15 + 0.15 * CH_RED_K ? 'vig' : ''; B.res.push(inPut(B, t)); if (t === '' && Math.random() < 1 / 3) B.res.push(inPut(B, '')); }
