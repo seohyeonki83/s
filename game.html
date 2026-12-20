@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1571</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1572</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9849,7 +9849,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chC = { T: 0, fac: [], q: [], sp: 0, dn: 0, last: null, sh: [], hw: [], sh2: [], fx: [], dr: [], bq: chTcShuf(['b', 'j', 'h']) /* 중간 보스 순서 — 판마다 랜덤 */ };
     { const K = chTcShuf(['snipe', 'meat', 'taser', 'wave']); for (let i = 0; i < 4; i++) chC.fac.push(chTcMachine(i, K[i])); }   // 보호 터렛 4종 — 어느 공장에 뭐가 붙는지도 판마다 랜덤
     { const a0 = Math.random() * Math.PI * 2, R = me.sense + 0.6;   /* c1526: 시작 훈련병 3 — 내 인지거리 바로 바깥 · 방향 랜덤 (서로 120° 안팎) */
-      for (let i = 0; i < 3; i++) { const a = a0 + i * Math.PI * 2 / 3 + rand(-0.5, 0.5); chTcTrainee(Math.cos(a) * R, Math.sin(a) * R).mopHunt = true; } }
+      for (let i = 0; i < 5; i++) { const a = a0 + i * Math.PI * 2 / 5 + rand(-0.3, 0.3) /* c1572: 3 → 5 */; chTcTrainee(Math.cos(a) * R, Math.sin(a) * R).mopHunt = true; } }
+    chC.mid = []; for (const M of chC.fac) { const mx = M.x / 2, mz = M.z / 2;   /* c1572: 보스와 나 사이 가운데 — 훈련 로봇 2 · 훈련병 2 (서 있다가 1분 뒤 나에게 돌진 · 그 전에 다가가면 싸운다) */
+      [[-0.9, -0.9, 'trbot'], [0.9, 0.9, 'trbot'], [-0.9, 0.9, 'tr'], [0.9, -0.9, 'tr']].forEach(([dx, dz, t]) => { const c = t === 'tr' ? chTcTrainee(mx + dx, mz + dz) : chTcTrBot(mx + dx, mz + dz); c.met = false; c.sleep = true; chC.mid.push(c); }); }
   }
   function chTcDrop(x, z, w) {   /* c1519: 무기(w) 또는 장비 · 무기 중 랜덤 하나 — 끝까지 찬 것은 뺀다 */
     const P = (w ? CH_WPN5 : CH_ITEMS).filter((k) => !chFull(k)); if (!P.length) return null;
@@ -10221,6 +10223,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CH_TBG && me) { me.hp = me.maxHp; me.knockT = 0; me.stunT = 0; }   // 무적 테스트
     const live = !chSf.won && !chRunOver;
     if (live) { C.T += dt; chB.actT += dt; }
+    if (C.mid && C.T >= 60) { for (const c of C.mid) if (c.kind === 'citizen' && c.hp > 0 && bodies.includes(c)) { c.met = true; c.sleep = false; c.mopHunt = true; } C.mid = null; }   /* c1572: 1분 뒤 가운데 무리가 나에게 돌진 */
     const D = CH_TC_D0 + (CH_TC_D1 - CH_TC_D0) * Math.min(1, C.T / CH_TC_MOVE), mv = live && C.T < CH_TC_MOVE, spd = (CH_TC_D0 - CH_TC_D1) / CH_TC_MOVE;   // 3분 동안 굴러와 큰 사각형 바깥선에 등을 대고 선다
     if ((chB.hT -= dt) <= 0) { chB.hT = 0.4; chTbHorde(); }
     for (const M of C.fac) {
