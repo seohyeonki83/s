@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1564</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1565</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7108,8 +7108,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (b.knockT > 0 && !b.knockSlide) b.mesh.position.y += Math.sin(Math.PI * (1 - b.knockT / KNOCK_T)) * 0.9;   // 치여 날아갈 때 살짝 떠오른다
       if (b.lungeT >= 0) {                    // 때리는 모션: 상대 쪽으로 빠르게 붙었다가 돌아온다 (그림만)
         const k = b.lungeT < LUNGE_IN ? b.lungeT / LUNGE_IN : Math.max(0, 1 - (b.lungeT - LUNGE_IN) / LUNGE_OUT);
-        b.mesh.position.x += b.lungeX * LUNGE * k * (b.jkR ? 2 : 1) /* c1531: 큰 건잭은 더 깊이 들어간다 */;
-        b.mesh.position.z += b.lungeZ * LUNGE * k * (b.jkR ? 2 : 1);
+        if (b.tcFist) b.tcFist.position.x = 0.3 * k /* c1565: 훈련 로봇 — 몸은 거의 그대로, 주먹만 앞으로 툭 */; b.mesh.position.x += b.lungeX * LUNGE * k * (b.jkR ? 2 : b.tcFist ? 0.25 : 1) /* c1531: 큰 건잭은 더 깊이 들어간다 */;
+        b.mesh.position.z += b.lungeZ * LUNGE * k * (b.jkR ? 2 : b.tcFist ? 0.25 : 1);
       }
       let barUp = false;                      // 체력바가 떠 있으면 ? ! !!!를 그 위로
       if (b.hpBar) {
@@ -9907,11 +9907,18 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const CH_TC_EARLY = 30;   /* c1525: 처음 30초는 비율 없이 훈련병 · 전투군인 반반 */
   let chTrGunM = null;   /* c1540: 훈련병 총 — 약간 어두운 회색 (다른 총은 검정 그대로) */
   const chTrGun = (c) => { if (!c.aimGun) return; if (!chTrGunM) { chTrGunM = chGunMat.clone(); chTrGunM.color.setHex(0x6b7078); } c.aimGun.traverse((m) => { if (m.isMesh) m.material = chTrGunM; }); };
-  function chTcTrainee(x, z) { const c = chTcGun(x, z, 'police'); c.tcU = 'tr'; c.hp = c.maxHp = c.maxHp * 0.8 * 2 / 3 /* c1538: 체력 3분의 1 더 줄임 */; c.sight *= 0.85 * 2 / 3 * 0.8 /* c1540: 20% 더 줄임 · c1526: 체력 80% · 사거리 85% · c1537: 사거리 3분의 1 더 줄임 */; c.mesh.material.color.setHex(CH_TR_COL); c.baseCol = CH_TR_COL; chTrGun(c); return c; }   /* c1525: 훈련병 — 경찰 그대로 · 색만 군인 (노랑 살짝) */
+  function chTcTrBot(x, z) {   /* c1565: 훈련 로봇 — 군사 로봇 몸 · 근접 충격 펀치 · 체력 = 경찰 · 공격력 = 주황 */
+    const c = chTcGun(x, z, 'attacker'); c.tcU = 'trbot'; chRobotAny = true; c.robot = true; c.noLure = true; c.hp = c.maxHp = c.maxHp * 0.8478 /* 경찰 ÷ 주황 */; c.dmgK = 1 / 0.97 /* 로봇이라 빠지는 3%를 되돌린다 */;
+    c.mesh.geometry = chRSqGeo; c.mesh.material.color.setHex(0x6f7780); c.baseCol = 0x6f7780;
+    const g = new THREE.Group(), P = new THREE.Group(), pl = (w, h, x, col, o) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(x, 0, 0), new THREE.MeshBasicMaterial({ color: col, transparent: true, depthTest: false, depthWrite: false })); m.renderOrder = 1 + o; return m; };
+    g.add(pl(0.2, 0.26, 0.32, 0x2a2f35, 0)); P.add(pl(0.3, 0.09, 0.5, 0x9aa1a8, 0.001)); P.add(pl(0.16, 0.34, 0.68, 0xd8a52b, 0.002)); P.add(pl(0.05, 0.34, 0.77, 0x2a2f35, 0.003)); g.add(P);
+    g.position.z = 0.012; c.mesh.add(g); c.aimGun = g; c.tcFist = P; c.r = BODY * 1.35 * CH_UK * 1.2; c.halfH = RADIUS * 1.35; c.mesh.scale.setScalar(1.35) /* 몸 크기 = 군사 로봇 */; chRoboBody(c); return c;
+  }
+  function chTcTrainee(x, z) { const c = chTcGun(x, z, 'police'); c.tcU = 'tr'; c.hp = c.maxHp = c.maxHp * 0.8 * 2 / 3 /* c1538: 체력 3분의 1 더 줄임 */; c.sight *= 0.85 * 2 / 3 * 0.8 * 2 / 3 /* c1565: 3분의 1 더 줄임 */ /* c1540: 20% 더 줄임 · c1526: 체력 80% · 사거리 85% · c1537: 사거리 3분의 1 더 줄임 */; c.mesh.material.color.setHex(CH_TR_COL); c.baseCol = CH_TR_COL; chTrGun(c); return c; }   /* c1525: 훈련병 — 경찰 그대로 · 색만 군인 (노랑 살짝) */
   function chTcDispatch(M) {
     const hunt = (c) => { c.mopHunt = true; return c; };
     const k = CH_TC_LV[chTcStg()];   /* c1552: 모습 단계로 읽는다 · c1540: 증원 단계별 병력 — 0 훈련병 · 1 훈련병 + 군사 로봇 · 2 군인 + 군사 로봇 · 3 방패 군인 + 훈련병 · 4 방패 군인 + 저격수 (방패 군인과 같이 나온 한 명은 따까리) · 전투군인은 안 나온다 */
-    if (k <= 2) { const F = k === 0 ? (Math.random() < 0.5 ? ['tr', 'tr'] : ['tr', 'robot']) /* c1552: 첫 단계 — 반반 훈련병 2 / 훈련병 + 군사 로봇 */ : k === 1 ? ['tr', 'robot'] : ['soldier', 'robot']; F.forEach((t, i) => { const [x, z] = chTcPut(M, i, F.length); hunt(t === 'tr' ? chTcTrainee(x, z) : chTcGun(x, z, t)); }); }
+    if (k <= 2) { const F = k === 0 ? (Math.random() < 0.5 ? ['tr', 'tr'] : ['tr', 'trbot']) /* c1565: 0단계는 군사 로봇 대신 훈련 로봇 */ /* c1552: 첫 단계 — 반반 훈련병 2 / 훈련병 + 군사 로봇 */ : k === 1 ? ['tr', 'robot'] : ['soldier', 'robot']; F.forEach((t, i) => { const [x, z] = chTcPut(M, i, F.length); hunt(t === 'tr' ? chTcTrainee(x, z) : t === 'trbot' ? chTcTrBot(x, z) : chTcGun(x, z, t)); }); }
     else { const [x, z] = chTcPut(M, 0, 1), Ld = chTcShield(x, z), F = [k === 3 ? 'tr' : 'sniper'];
       Ld.tbPv.x = x - M.ux * 1.2; Ld.tbPv.z = z - M.uz * 1.2;
       F.forEach((t, i) => { const [bx, bz] = chTcW(M, M.hx + 1.3, (i - (F.length - 1) / 2) * 0.9), c = t === 'tr' ? chTcTrainee(bx, bz) : chTcGun(bx, bz, t); c.slotA = Math.random() * Math.PI * 2; c.slotK = rand(0.2, 0.75); c.tbLd = Ld; Ld.tbF.push(c); });
