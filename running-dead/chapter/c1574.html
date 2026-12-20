@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1572</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1574</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9878,7 +9878,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         { const qx = Math.abs(lx) - HX, qz = Math.abs(lz) - HZ; if (qx > 0 && qz > 0) { const q = Math.hypot(qx, qz); if (q >= r) return; const k = (r - q) / q, mx = Math.sign(lx) * qx * k, mz = Math.sign(lz) * qz * k; u.foot.x += mx * c + mz * s; u.foot.z += -mx * s + mz * c; return; } }   /* c1543: 귀퉁이 바깥은 둥글게 */
         let mx = 0, mz = 0; if (ex < ez) mx = (lx < 0 ? -1 : 1) * ex; else mz = (lz < 0 ? -1 : 1) * ez; u.foot.x += mx * c + mz * s; u.foot.z += -mx * s + mz * c; };
       for (const z of zombies) if (z === me || z.hp > 0) push(z);
-      for (const b of bodies) if (b.kind === 'citizen' && b.hp > 0 && !isZombie(b) && !b.fixed && !b.pin && !b.tcFac && !b.turret) push(b); }
+      for (const b of bodies) if (b.kind === 'citizen' && b.hp > 0 && !isZombie(b) && !b.fixed && !b.pin && !b.tcFac && !b.turret) push(b);
+      for (const car of cars) if (car.gt && car.state !== 'parked') push({ foot: car, r: CAR_W * (car.kw || 1) * 0.55 }); }   /* c1573: 건바이크 · 건트럭도 공장을 뚫고 들어가지 못하게 */
   }
   function chTcShMove(c, dt) {                  // true = 방패를 들고 움직였다 · false = 방패를 내리고 싸운다 (빨강처럼 때리기)
     const ok = (z) => z && isZombie(z) && (z === me || z.hp > 0), near = (z) => Math.hypot(z.foot.x - c.foot.x, z.foot.z - c.foot.z) <= MELEE + 0.35;
@@ -9896,7 +9897,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTcPut(M, k, n) { const [x0, z0] = chTcW(M, M.hx /* c1544: 몸통 앞 끝 */ + 1.9 /* c1527: 출구 터렛 사이를 지나 방패 로봇 사이에서 */, 0), px = -M.uz, pz = M.ux, o = (k - (n - 1) / 2) * 0.85; let x = x0 + px * o, z = z0 + pz * o; if (!freeSpot(x, z, null)) { x = x0; z = z0; } return [x, z]; }   // 출고 문 앞 — 옆으로 나란히
   function chTcGun(x, z, t) { const nm = chNoMix; chNoMix = true; const c = addCitizen(x, z, square(x, z), t); chNoMix = nm; return chTcSet(c, t); }
   const CH_TC_ST0 = 15, CH_TC_STP = 160 / 3 /* c1552: 3번 — 약 68 · 121 · 175초 (전 40초마다 4번) */, CH_TC_LV = [0, 2, 3, 4] /* c1552: 변신 단계 → 보스 모습 단계 (1단계 모습은 건너뛴다) */;   /* c1540: 0:15에 증원 시계가 돌기 시작 · 1분마다 한 단계 (1:15 · 2:15 · 3:15 · 4:15) */
-  const chTcStg = () => !chC ? 0 : Math.max(0, Math.min(3, Math.floor((chC.T - CH_TC_ST0) / CH_TC_STP)));
+  const CH_TC_STT = [60, 130, 200] /* c1574: 변신 60 · 130 · 200초 */, chTcStg = () => !chC ? 0 : CH_TC_STT.filter((t) => chC.T >= t).length;
   const chTcBnr = (k) => k[2] === 'b' ? ({ b: ['건트럭 출동', '건트럭이 온다'], j: ['건잭 출동', '건잭이 온다'], h: ['박격포 로봇 출동', '박격포 로봇이 온다'] })[k[3]] : ['보스 변신 ' + k.slice(2) + '단계', '보스가 더 강해진다'];   // c1540: 알람 글씨
   function chTcStgTick(dt) {                    // c1540: 군수공장 증원 — 타입 A 특공대 시계 · 알람과 같은 연출 (이름 · 초만 다르다) · 공장 파괴 5초 뒤 중간 보스 알람
     if (!chC || chSf.won || chRunOver) return; const C = chC;
@@ -13163,7 +13164,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const left = Math.max(0, Math.ceil(chSfAt(chSf.n + 1) - chSf.T)), bossNext = chSf.n >= chBossN() - 1;   /* c617 */
       s = !bossNext ? (chSf.n === 0 ? '특공대 도착까지 ' : '다음 특공대 출동까지 ') + left + '초' : '<span class="bosscd"><i>!</i>보스 출동까지 ' + left + '초<i>!</i></span>';   /* c126 · c505 */
     }
-    if (CH_TYPEC && chC && chC.cdOn && chC.stg < 3 && !chSf.hide && !chSf.won && !chRunOver) s = (chC.stg === 0 ? '보스 변신까지 ' : '다음 보스<br>변신까지 ') /* c1547: 글자가 2배라 두 줄 (미니맵에 안 닿게) */ + Math.max(0, Math.ceil(CH_TC_ST0 + CH_TC_STP * (chC.stg + 1) - chC.T)) + '초';   /* c1540: 특공대 시계와 같은 자리 · 같은 연출 */
+    if (CH_TYPEC && chC && chC.cdOn && chC.stg < 3 && !chSf.hide && !chSf.won && !chRunOver) s = (chC.stg === 0 ? '보스 변신까지 ' : '다음 보스<br>변신까지 ') /* c1547: 글자가 2배라 두 줄 (미니맵에 안 닿게) */ + Math.max(0, Math.ceil(CH_TC_STT[chC.stg] - chC.T)) + '초';   /* c1540: 특공대 시계와 같은 자리 · 같은 연출 */
     if (CH_TYPEB && chB && chB.mop && !chSf.won && !chRunOver) s = '<span class="bosscd"><i>!</i>잔당 처리 ' + Math.ceil(chB.mopT) + '초<i>!</i></span>';   /* c1425 */
     else if (CH_TYPEB && chB && !chSf.won && !chRunOver) s = (chB.sqN ? '다음 진압대 출동까지 ' : '진압대 출동까지 ') + Math.max(0, Math.ceil(CH_TB_SQ_T - chB.sqT)) + '초';   /* c1396 */
     if (CH_RUN) { chSf.cdS = s; if (chSf.shown !== '') { chSf.shown = ''; chSfEl.style.display = 'none'; } }   // c517: 본편 — 카운트다운은 목표 상자 안에
