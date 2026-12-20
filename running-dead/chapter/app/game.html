@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1559</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1560</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9773,7 +9773,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTcUpStep(now) {                    // 멈춘 동안 — 카메라 · 변신 그림 · 연기 · 불티 · 조각만 움직인다
     const U = chTcUp; if (!U) { chTcUpOn = false; return; }
     const dt = Math.min(0.05, Math.max(0, (now - U.last) / 1000)), ez = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); U.last = now;
-    if (U.ph === 0) { const t = Math.min(1, (now - U.t0) / 1000 / U.T0), e = ez(t); camDist = U.d0 + (U.dz - U.d0) * e; camOff.set(U.fx + (U.ox - U.fx) * e, U.fz + (U.oz - U.fz) * e);   // 다가간다
+    if (U.ph === 0) { const t = Math.min(1, (now - U.t0) / 1000 / U.T0), e = 1 - Math.pow(1 - t, 3) /* c1560: 느린 출발 없이 바로 움직인다 */; camDist = U.d0 + (U.dz - U.d0) * e; camOff.set(U.fx + (U.ox - U.fx) * e, U.fz + (U.oz - U.fz) * e);   // 다가간다
       if (t >= 1) { U.tr = chTcLvGo(U.M, U.k); U.ph = 1; U.t0 = now; } }
     else if (U.ph === 1) { const u = Math.min(1, (now - U.t0) / 1000 / CH_TC_UP_T); U.tr.step(u, dt);
       camDist = U.dz * (u < 0.3 ? 1 - 0.08 * ez(u / 0.3) : 0.92 + 0.08 * ez(Math.min(1, (u - 0.3) / 0.3)));   /* c1547: 튕김 없이 부드럽게 */ { const o = chTcUpAim(U, camDist); camOff.set(o.x, o.z); }   // 끓는 동안 천천히 더 다가가다가, 터지는 순간 튕겨 물러난다
@@ -16450,7 +16450,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     } else el.innerHTML = '<div class="rbox"><div class="rt">특공대 출동</div></div>';
     stage.appendChild(el);
     const fx = curFx = { ev: { t: 'squad' }, els: [el], timers: [] };   // v428
-    fxTimer(fx, () => { el.remove(); squadAnim = false; if (curFx === fx) curFx = null; if (CHAPTER) chSfPop(); for (const w of teamWait) if (w.hold) { w.hold = false; w.t += 2; } if (tcUp) chTcUpStart(tcUp, !!el.dataset.wp); }, CHAPTER && !boss ? Math.round(3050 * 2 / 3) : CHAPTER ? Math.round(3050 / 1.5) /* c1132 */ : 3050);   /* c708 */   // v486: 알림이 사라지면 2초 뒤부터 출동
+    fxTimer(fx, () => { el.remove(); squadAnim = false; if (curFx === fx) curFx = null; if (CHAPTER) chSfPop(); for (const w of teamWait) if (w.hold) { w.hold = false; w.t += 2; } if (tcUp) chTcUpStart(tcUp, !!el.dataset.wp); }, CHAPTER && tcUp ? Math.round(2200 * 2 / 3 * 0.85) /* c1560: 보스 변신 알람 — 글씨가 서서히 사라지지 않고 유지되다 바로 사라지며 카메라 출발 */ : CHAPTER && !boss ? Math.round(3050 * 2 / 3) : CHAPTER ? Math.round(3050 / 1.5) /* c1132 */ : 3050);   /* c708 */   // v486: 알림이 사라지면 2초 뒤부터 출동
   }
   const dangerEl = document.getElementById('danger');
   function dangerTick() {                     // v450: 내 체력 20% 이하 (시작 체력이 딱 20%라 시작하자마자 깜빡인다 — 위험한 상태) → 화면 가장자리 빨간 경고가 깜빡인다 (0에 가까울수록 진하게)
