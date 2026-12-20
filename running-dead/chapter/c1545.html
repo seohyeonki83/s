@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1544</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1545</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2401,20 +2401,25 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const W = CH_TC_W, Q = CH_TC_B, L = CH_TC_L, PAD = 30, S = Q - W, R = Math.random, rr = (a, b) => a + R() * (b - a), b = M.b, hs = [];
     M.mm = { x0: -(L + 1.5), z0: -(L + 1.5), x1: L + 1.5, z1: L + 1.5 };
     const hill = (x0, z0, x1, z1) => { const a = Math.min(x0, x1), c = Math.max(x0, x1), d = Math.min(z0, z1), e = Math.max(z0, z1); hs.push({ x: (a + c) / 2, z: (d + e) / 2, w: c - a, d: e - d, doors: [], locks: [], local: 0, block: -1, t: 'hill', zone: -1 }); };
-    const PT = ['drum', 'drum', 'drum', 'crate', 'crate', 'box', 'box', 'bags', 'cone', 'bin', 'pile'];
+    /* c1545: 군수공장지대 — 건물 크기 셋 (특대 · 중 · 소): 네 구역 중 한 곳은 특대 1채, 나머지 세 곳은 중 1채 + 소 1채. 빈 땅은 줄 그은 적치장 (연료 · 탄약 · 유도탄 · 포 부품 · 기계 부품 · 정비 장비) + 낱개 몇 개 */
+    const PD = { fdrum: [0.4, 0.78], jerry: [0.36, 0.85], shells: [0.45, 1.0], ammo: [0.48, 1.05], missile: [0.6, 1.9], barrels: [0.6, 1.8], turretp: [0.6, 1.6], gearp: [0.45, 1.0], plates: [0.5, 1.2], engine: [0.5, 1.15], reel: [0.48, 1.0], crate: [0.48, 1.0], gen: [0.55, 1.3], weld: [0.32, 0.7], toolc: [0.45, 0.95], cone: [0.18, 0.42], hbar: [0.5, 1.3], forklift: [0.75, 1.8] };   // 밖에 놓는 사물 [부딪힘 반지름, 그림 폭]
+    const SZ = { L: [8.6, 9.6, 6.6, 7.6], M: [5.0, 5.8, 4.2, 4.8], S: [3.7, 4.2, 3.3, 3.8] };   // 건물 [가로 최소, 최대, 세로 최소, 최대] — 특대 · 중 · 소
+    const KIND = [['fdrum', 'fdrum', 'fdrum', 'fdrum', 'fdrum', 'jerry'], ['shells', 'shells', 'ammo', 'ammo', 'ammo'], ['missile', 'missile'], ['barrels', 'turretp', 'gearp'], ['plates', 'engine', 'gearp', 'reel', 'crate'], ['gen', 'weld', 'toolc', 'reel', 'jerry']];   // 적치장 종류 — 연료 · 탄약 · 유도탄 · 포 부품 · 기계 부품 · 정비 장비
+    const LOOSE = ['cone', 'cone', 'hbar', 'hbar', 'fdrum', 'jerry', 'crate'], hit = (a, c, m) => a[0] < c[2] + m && a[2] > c[0] - m && a[1] < c[3] + m && a[3] > c[1] - m, big = Math.floor(R() * 4); let zi = 0, kq = [];
+    for (const k in PD) M.pr[k] = PD[k][0]; M.pads = [];
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       hill(sx * W, sz * Q, sx * (L + PAD), sz * (L + PAD)); hill(sx * Q, sz * W, sx * (L + PAD), sz * Q);
-      let put = [], want = 2, K = [];
-      for (let tr = 0; tr < 80; tr++) {            // 건물 2~3채 — 창고 · 집 섞어서 · 크기 제각각 · 서로 · 구역 가장자리와 띄운다
-        if (!tr) { want = R() < 1 / 3 ? 1 : 2 /* c1535: 구역마다 1~2채 (평균 2.5 → 1.67) */; K = Array.from({ length: want }, () => 'house'); /* c1531: 전부 집 */ }   // 창고 2 · 1 · 0채 (25 · 50 · 25%) + 나머지는 집
-        const kinds = tr < 60 ? K : Array.from({ length: want }, () => 'house'); put = [];
-        for (const t of kinds) for (let k = 0; k < 200; k++) {
-          let w = t === 'store' ? rr(6.8, 9) : rr(4.1, 5.6), d = t === 'store' ? rr(5, 6.5) : rr(3.6, 5); if (R() < 0.5) [w, d] = [d, w];
-          const u0 = rr(1.3, S - 1.7 - w), v0 = rr(1.3, S - 1.7 - d);
-          if (put.some((p) => u0 < p.u1 + 2 && u0 + w > p.u0 - 2 && v0 < p.v1 + 2 && v0 + d > p.v0 - 2)) continue;
-          put.push({ u0, v0, u1: u0 + w, v1: v0 + d, t }); break;
+      const K = zi++ === big ? ['L'] : ['M', 'S']; let put = [];
+      for (let tr = 0; tr < 80; tr++) {            // 건물 — 서로 · 구역 가장자리와 띄운다
+        put = [];
+        for (const t of K) for (let k = 0; k < 200; k++) {
+          const q = SZ[t]; let w = rr(q[0], q[1]), d = rr(q[2], q[3]); if (R() < 0.5) [w, d] = [d, w];
+          const mu = S - 1.5 - w, mv = S - 1.5 - d; let u0 = rr(1.3, mu), v0 = rr(1.3, mv);   // 길 쪽 1.3칸 · 산 쪽 1.5칸을 비운다
+          if (t === 'L') { const e = R() < 0.5; if (w > d) v0 = e ? rr(1.3, 1.9) : rr(mv - 0.5, mv); else u0 = e ? rr(1.3, 1.9) : rr(mu - 0.5, mu); }   // 특대는 한쪽으로 붙여서 적치장 자리를 남긴다
+          if (put.some((p) => u0 < p.u1 + 1.8 && u0 + w > p.u0 - 1.8 && v0 < p.v1 + 1.8 && v0 + d > p.v0 - 1.8)) continue;   // 건물 사이 1.8칸
+          put.push({ u0, v0, u1: u0 + w, v1: v0 + d, t: 'house' }); break;
         }
-        if (put.length >= (tr < 60 ? want : 1)) break;   // 정한 수(2 또는 3)가 다 들어갈 때까지 다시 놓아 본다
+        if (put.length >= (tr < 60 ? K.length : 1)) break;   // 다 들어갈 때까지 다시 놓아 본다
       }
       for (const p of put) {                       // 문 — 앞이 트인 벽 중에서 (길 쪽 벽 먼저)
         const cu = (p.u0 + p.u1) / 2, cv = (p.v0 + p.v1) / 2, open = (r) => r[0] >= 0 && r[1] >= 0 && r[2] <= S + (r.road ? 9 : 0) && r[3] <= S + (r.road ? 9 : 0) && !put.some((o) => o !== p && r[0] < o.u1 && r[2] > o.u0 && r[1] < o.v1 && r[3] > o.v0);
@@ -2422,16 +2427,35 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           .filter(([k, r, road]) => (road ? !put.some((o) => o !== p && r[0] < o.u1 && r[2] > o.u0 && r[1] < o.v1 && r[3] > o.v0) : open(r)));
         const rd = C.filter((c) => c[2]), P = rd.length && R() < 0.75 ? rd : C.length ? C : [['u-']], k = P[Math.floor(R() * P.length)][0];
         const side = k === 'u-' ? (sx > 0 ? 'w' : 'e') : k === 'u+' ? (sx > 0 ? 'e' : 'w') : k === 'v-' ? (sz > 0 ? 'n' : 's') : (sz > 0 ? 's' : 'n');
-        b.push({ x: sx * (W + cu), z: sz * (W + cv), w: p.u1 - p.u0, d: p.v1 - p.v0, doors: [side], kinds: {}, local: b.length, block: -1, t: p.t, zone: 0, sideK: Math.floor(R() * 3) });
+        p.dk = k; b.push({ x: sx * (W + cu), z: sz * (W + cv), w: p.u1 - p.u0, d: p.v1 - p.v0, doors: [side], kinds: {}, local: b.length, block: -1, t: p.t, zone: 0, sideK: Math.floor(R() * 3) });
       }
-      const pp = [];                               // 빈 땅 기물 — 드럼통 · 나무 상자 · 종이 상자 · 자루 · 고깔 · 쓰레기통 · 자재 더미
-      for (let i = 0, n = 4 + Math.floor(R() * 4); i < n; i++) for (let k = 0; k < 60; k++) {
-        const t = PT[Math.floor(R() * PT.length)], r = M.pr[t] || 0.4, u = rr(0.9, S - 0.9), v = rr(0.9, S - 0.9);
-        if (put.some((p) => u > p.u0 - r - 1.5 && u < p.u1 + r + 1.5 && v > p.v0 - r - 1.5 && v < p.v1 + r + 1.5) || pp.some((q) => Math.hypot(q[0] - u, q[1] - v) < 1.7)) continue;
+      const front = put.map((p) => { const cu = (p.u0 + p.u1) / 2, cv = (p.v0 + p.v1) / 2; return p.dk === 'u-' ? [p.u0 - 2.6, cv - 1.6, p.u0, cv + 1.6] : p.dk === 'u+' ? [p.u1, cv - 1.6, p.u1 + 2.6, cv + 1.6] : p.dk === 'v-' ? [cu - 1.6, p.v0 - 2.6, cu + 1.6, p.v0] : [cu - 1.6, p.v1, cu + 1.6, p.v1 + 2.6]; });   // 문 앞 — 비워 둔다
+      const pads = [], pp = [];
+      for (let i = 0; i < 2; i++) for (let k = 0; k < 300; k++) {   // 적치장 2칸 (3 × 2.4칸) — 건물 · 문 앞 · 서로와 띄운다. 자리가 없으면 덜 놓는다
+        const h = R() < 0.5, pw = h ? 3 : 2.4, pd = h ? 2.4 : 3, u0 = rr(0.5, S - 0.7 - pw), v0 = rr(0.5, S - 0.7 - pd), r = [u0, v0, u0 + pw, v0 + pd];
+        if (put.some((p) => hit(r, [p.u0, p.v0, p.u1, p.v1], 1)) || front.some((f) => hit(r, f, 0.1)) || pads.some((q) => hit(r, q, 0.9))) continue;
+        pads.push(r); break;
+      }
+      for (const r of pads) {                      // 칸 안 — 그 종류 물건을 줄 맞춰서 (화면 위쪽 줄부터 · 가운데 정렬 · 칸에 안 들어가는 줄은 뺀다)
+        const x0 = sx > 0 ? W + r[0] : -(W + r[2]), x1 = sx > 0 ? W + r[2] : -(W + r[0]), z0 = sz > 0 ? W + r[1] : -(W + r[3]), z1 = sz > 0 ? W + r[3] : -(W + r[1]), rowsL = [];
+        if (!kq.length) { kq = KIND.map((q, i) => i); for (let i = kq.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [kq[i], kq[j]] = [kq[j], kq[i]]; } }   // 여섯 종류를 돌아가며 (다 쓰면 다시 섞는다)
+        const kd = kq.pop(), T = KIND[kd], wd = (t) => Math.max(2 * PD[t][0], PD[t][1]);
+        for (let i = 0; i < T.length;) { const row = []; let ws = 0; for (; i < T.length; i++) { const ww = wd(T[i]); if (row.length && ws + 0.1 + ww > x1 - x0 - 0.3 + 1e-6) break; ws += (row.length ? 0.1 : 0) + ww; row.push(T[i]); } rowsL.push([row, ws, Math.max(...row.map((t) => 2 * PD[t][0]))]); }
+        while (rowsL.length > 1 && rowsL.reduce((a, q) => a + q[2], 0) > z1 - z0 + 1e-6) rowsL.pop();
+        const n = rowsL.length, tot = rowsL.reduce((a, q) => a + q[2], 0), g = Math.max(0, Math.min(0.14, (z1 - z0 - 0.2 - tot) / Math.max(1, n - 1))); let z = z0 + (z1 - z0 - tot - g * (n - 1)) / 2;
+        for (const [row, ws, rh] of rowsL) { let x = (x0 + x1) / 2 - ws / 2; for (const t of row) { const ww = wd(t); M.props.push([t, x + ww / 2, z + rh / 2]); x += ww + 0.1; } z += rh + g; }
+        M.pads.push([x0, z0, x1, z1, kd]);
+      }
+      const lo = Array.from({ length: 2 + Math.floor(R() * 2) }, () => LOOSE[Math.floor(R() * LOOSE.length)]); if (R() < 0.5) lo.unshift('forklift');
+      for (const t of lo) for (let k = 0; k < 80; k++) {   // 낱개 2~3개 — 고깔 · 안전 가림막 · 연료통 · 제리캔 · 나무 상자 (+ 두 구역에 한 대꼴로 지게차 — 적치장 옆에)
+        const r = PD[t][0]; let u = rr(0.9, S - 0.9), v = rr(0.9, S - 0.9);
+        if (t === 'forklift' && pads.length && k < 50) { const q = pads[Math.floor(R() * pads.length)], sd = Math.floor(R() * 4); u = sd < 2 ? (sd ? q[2] + 1.3 : q[0] - 1.3) : rr(q[0], q[2]); v = sd < 2 ? rr(q[1], q[3]) : (sd > 2 ? q[3] + 1.3 : q[1] - 1.3); if (u < 0.9 || u > S - 0.9 || v < 0.9 || v > S - 0.9) continue; }
+        const c = [u - r, v - r, u + r, v + r];
+        if (put.some((p) => hit(c, [p.u0, p.v0, p.u1, p.v1], 1.4)) || front.some((f) => hit(c, f, 0)) || pads.some((q) => hit(c, q, 0.45)) || pp.some((q) => Math.hypot(q[0] - u, q[1] - v) < 1.7 + r)) continue;
         pp.push([u, v]); M.props.push([t, sx * (W + u), sz * (W + v)]); break;
       }
     }
-    { const H = b.map((q, i) => [q, i]).filter(([q]) => q.t === 'house'), n = Math.max(1, Math.round(H.length / 4));   /* c1542: 집 4채 중 1채 (반올림 · 적어도 1채) — 뒤쪽 벽 귀퉁이에 철창 방 */
+    { const HA = b.map((q, i) => [q, i]).filter(([q]) => q.t === 'house'), H = HA.filter(([q]) => q.w * q.d >= 19) /* c1545: 철창은 중 · 특대에만 (소는 너무 작다) — 수는 전처럼 집 4채 중 1채 */, n = Math.max(1, Math.round(HA.length / 4));   /* c1542: 집 4채 중 1채 (반올림 · 적어도 1채) — 뒤쪽 벽 귀퉁이에 철창 방 */
       for (let i = H.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [H[i], H[j]] = [H[j], H[i]]; }
       for (const [h, pi] of H.slice(0, n)) { const sd = h.doors[0], hz = sd === 'n' || sd === 's', A = hz ? h.w : h.d, D = hz ? h.d : h.w, jw = Math.min(2.7, A - 1.4), jd = Math.min(2.2, D * 0.5), e = (A / 2 - jw / 2) * (R() < 0.5 ? -1 : 1);
         const bk = sd === 's' || sd === 'e' ? -1 : 1, x = hz ? h.x + e : h.x + bk * (h.w / 2 - jd / 2), z = hz ? h.z + bk * (h.d / 2 - jd / 2) : h.z + e;
@@ -3750,19 +3774,41 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const roadMat = flatMat(0x858585), lotMat = flatMat(0xa7a294);
     for (const [x0, z0, x1, z1] of CH_MAP.lots) flat(x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2, lotMat, -0.93);   // c5: 공터 — 나중에 기물이 들어갈 자리 (지금은 흙빛 바닥만)
     for (const [x0, z0, x1, z1] of CH_MAP.roads) flat(x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2, roadMat, -0.9);   // 대로 — 어둠 밑에 깔린다
-    if (CH_TYPEC) {   /* c1531: 타입 C — 십자 길 = 도로 (아스팔트 · 가운데 노란 두 줄 · 차선 점선 · 가장자리 흰 선 · 교차로 앞 횡단보도) / 건물 구역 = 모래빛 바닥 (바둑판 무늬는 그대로 비친다) */
-      const W = CH_TC_W, Q = CH_TC_B, L = CH_TC_L, S = Q - W, zm = new THREE.MeshBasicMaterial({ color: 0xcdb98c, transparent: true, opacity: 0.38, depthTest: false, depthWrite: false });
+    if (CH_TYPEC) {   /* c1545: 타입 C — 군수공장지대. 십자 길 = 콘크리트 야드 (판 줄눈 · 가운데 유도선과 진행 화살표 · 가장자리 안전띠 · 교차로 앞 대기선 · 가운데 공터의 헬기장 고리 · 양옆 적치 칸 — 네 팔이 똑같고 팔마다 좌우 대칭) / 건물 구역 = 모래빛 바닥 (바둑판 무늬는 그대로 비친다) + 건물 둘레선 · 문 앞 안전띠 · 적치장 */
+      const W = CH_TC_W, Q = CH_TC_B, L = CH_TC_L, S = Q - W, zm = new THREE.MeshBasicMaterial({ color: 0xcdb98c, transparent: true, opacity: 0.38, depthTest: false, depthWrite: false }), yardMat = flatMat(0x7d8287);
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) flat(S, S, sx * (W + S / 2), sz * (W + S / 2), zm, -0.93);
-      flat(L * 2, W * 2, 0, 0, roadMat, -0.9); for (const sg of [-1, 1]) flat(W * 2, L - W, 0, sg * (L + W) / 2, roadMat, -0.9);   // 가로 길 통째 + 세로 길 위 · 아래 토막 (겹치지 않게)
-      const yl = [], wl = [], zb = [], qd = (P, v, a0, b0, a1, b1) => { const x0 = v ? b0 : a0, z0 = v ? a0 : b0, x1 = v ? b1 : a1, z1 = v ? a1 : b1; P.push(x0, 0, z0, x0, 0, z1, x1, 0, z1, x0, 0, z0, x1, 0, z1, x1, 0, z0); };   // a = 길 방향 · b = 길을 가로지르는 방향 · v = 세로 길
-      for (const v of [false, true]) for (const sg of [-1, 1]) {
-        const A0 = W + 2.3, a0 = sg > 0 ? A0 : -L, a1 = sg > 0 ? L : -A0;
-        qd(yl, v, a0, -0.19, a1, -0.08); qd(yl, v, a0, 0.08, a1, 0.19);   // 가운데 노란 두 줄
-        for (const b of [-(W - 0.3), W - 0.3]) qd(wl, v, a0, b - 0.055, a1, b + 0.055);   // 가장자리 흰 선
-        for (const b of [-W / 2, W / 2]) for (let a = A0 + 0.5; a + 1.1 < L; a += 2.4) qd(wl, v, sg > 0 ? a : -a - 1.1, b - 0.055, sg > 0 ? a + 1.1 : -a, b + 0.055);   // 차선 점선
-        { const at = sg * (W + 1.25), n = Math.floor((W * 2 - 0.5) / 0.62), q0 = -(n * 0.62 - 0.32) / 2; for (let k = 0; k < n; k++) qd(zb, v, at - 0.7, q0 + k * 0.62, at + 0.7, q0 + k * 0.62 + 0.3); }   // 교차로 앞 횡단보도
+      flat(L * 2, W * 2, 0, 0, yardMat, -0.9); for (const sg of [-1, 1]) flat(W * 2, L - W, 0, sg * (L + W) / 2, yardMat, -0.9);   // 가로 길 통째 + 세로 길 위 · 아래 토막 (겹치지 않게)
+      const G = { j: [], w: [], k: [], y: [] }; let ux = 1, uz = 0, ox = 0, oz = 0;   // 줄눈 · 하양 · 검정 · 노랑 (아래에서 위 차례) / 지금 그리는 틀 — a = (ux, uz) 쪽 · b = 그 옆 · (ox, oz) 에서부터
+      const poly = (K, pts) => { const q = pts.map(([a, b]) => [ox + a * ux - b * uz, oz + a * uz + b * ux]); for (let i = 1; i + 1 < q.length; i++) G[K].push(q[0][0], 0, q[0][1], q[i][0], 0, q[i][1], q[i + 1][0], 0, q[i + 1][1]); };
+      const rect = (K, a0, b0, a1, b1) => poly(K, [[a0, b0], [a1, b0], [a1, b1], [a0, b1]]);
+      const haz = (a0, a1, b0, b1, sg = 1, s0 = a0) => { rect('k', a0, b0, a1, b1); const d = b1 - b0; for (let a = s0 + 0.12; a + 0.4 + d <= a1 - 0.06; a += 0.8) poly('y', sg > 0 ? [[a, b0], [a + 0.4, b0], [a + 0.4 + d, b1], [a + d, b1]] : [[a + d, b0], [a + 0.4 + d, b0], [a + 0.4, b1], [a, b1]]); };   // 안전띠 — 검정 바탕에 노란 빗금 (sg = 빗금 기울기 · 좌우 대칭용)
+      const chev = (K, a, w, h, t) => { for (const sg of [-1, 1]) poly(K, [[a, 0], [a + t, 0], [a + h + t, sg * w], [a + h, sg * w]]); };   // 가운데(−a 쪽)를 가리키는 꺾쇠
+      const arc = (K, cx, cz, r, t, t0, t1, n = 20) => { for (let i = 0; i < n; i++) { const p = t0 + (t1 - t0) * i / n, q = t0 + (t1 - t0) * (i + 1) / n, P = (an, rr) => [cx + Math.cos(an) * rr, cz + Math.sin(an) * rr], A = P(p, r - t), B2 = P(p, r + t), C = P(q, r + t), D = P(q, r - t); G[K].push(A[0], 0, A[1], B2[0], 0, B2[1], C[0], 0, C[1], A[0], 0, A[1], C[0], 0, C[1], D[0], 0, D[1]); } };
+      const box = (K, a0, b0, a1, b1, t) => { rect(K, a0, b0, a1, b0 + t); rect(K, a0, b1 - t, a1, b1); rect(K, a0, b0 + t, a0 + t, b1 - t); rect(K, a1 - t, b0 + t, a1, b1 - t); };   // 테두리만
+      const EB0 = W - 0.62, EB1 = W - 0.24, CH0 = 9.0, CHP = W;   // 가장자리 안전띠 (길 안쪽 0.24 ~ 0.62) · 진행 화살표 (9칸부터 4.78칸마다)
+      for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { ux = dx; uz = dz;
+        for (let a = W; a < L; a += W / 2) rect('j', a - 0.03, -W, a + 0.03, W); for (const b of [-W / 2, W / 2]) rect('j', 0, b - 0.03, L, b + 0.03);   // 콘크리트 판 줄눈 (2.39칸 판)
+        for (const sg of [-1, 1]) haz(EB0, L, sg > 0 ? EB0 : -EB1, sg > 0 ? EB1 : -EB0, sg, EB1);   // 가장자리 안전띠 — 교차로 귀퉁이에서 옆 팔의 띠와 맞물린다
+        { let a0 = W + 1.71; const seg = (a1) => { if (a1 > a0) { rect('k', a0, -0.17, a1, 0.17); rect('y', a0, -0.085, a1, 0.085); } };   // 가운데 유도선 — 노란 줄 + 검은 테 (화살표 자리는 끊는다 · 대기선 바깥까지만 — 가운데 공터는 비운다)
+          for (let c = CH0; c + 2 < L; c += CHP) { seg(c - 0.3); a0 = c + 1.95; for (const o of [0, 0.62]) { chev('k', c + o - 0.09, 1.05, 0.7 * 1.05 / 0.95, 0.48); chev('y', c + o, 0.95, 0.7, 0.3); } } seg(L); }   // 진행 화살표 — 두 겹 꺾쇠가 맵 가운데를 가리킨다 (공장이 오는 쪽)
+        { const h0 = W + 0.45; rect('k', h0, -EB0, h0 + 1.26, EB0);   // 교차로 앞 대기선 — 끊긴 두 줄 (교차로 쪽) + 이어진 두 줄
+          for (const o of [0.1, 0.4]) for (let b = 0.3; b < EB0; b += 1.2) for (const sg of [-1, 1]) rect('y', h0 + o, sg * b, h0 + o + 0.16, sg * Math.min(EB0, b + 0.6));
+          for (const o of [0.7, 1.0]) rect('y', h0 + o, -EB0, h0 + o + 0.16, EB0); }
+        for (let c = CH0 + CHP / 2 + 0.8; c + 1.3 < L; c += CHP) for (const sg of [-1, 1]) { const b0 = sg > 0 ? 1.3 : -3.5, b1 = sg > 0 ? 3.5 : -1.3, a0 = c - 1.3, a1 = c + 1.3;   // 양옆 적치 칸 — 흰 테두리 + 귀퉁이 굵은 ㄱ자
+          box('w', a0, b0, a1, b1, 0.07); for (const [ca, cb, da, db] of [[a0, b0, 1, 1], [a1, b0, -1, 1], [a0, b1, 1, -1], [a1, b1, -1, -1]]) { rect('w', ca, cb, ca + da * 0.55, cb + db * 0.17); rect('w', ca, cb, ca + da * 0.17, cb + db * 0.55); } }
       }
-      for (const [P, col, op, o] of [[yl, 0xe6d27a, 0.6, -0.895], [wl, 0xf2f2ea, 0.55, -0.89], [zb, 0xf3f3ef, 0.74, -0.893]]) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3));
+      ux = 1; uz = 0;
+      arc('k', 0, 0, 3.2, 0.2, 0, Math.PI * 2, 72); arc('y', 0, 0, 3.2, 0.11, 0, Math.PI * 2, 72);   // 가운데 공터 — 헬기장처럼 단순하게: 노란 고리 하나
+      for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { ux = dx; uz = dz; poly('w', [[1.15, 0], [2.2, -0.62], [2.2, 0.62]]); }   // 고리 안 — 가운데를 가리키는 흰 세모 넷 (사방 대칭)
+      ux = 1; uz = 0;
+      for (const q of CH_MAP.b) { if (q.t !== 'house') continue; ox = q.x; oz = q.z; ux = 1; uz = 0;   // 건물 — 둘레선 (벽에서 0.45칸) + 정문 앞 안전띠
+        box('w', -q.w / 2 - 0.45, -q.d / 2 - 0.45, q.w / 2 + 0.45, q.d / 2 + 0.45, 0.07);
+        for (const sd of q.doors) { const nx = sd === 'e' ? 1 : sd === 'w' ? -1 : 0, nz = sd === 's' ? 1 : sd === 'n' ? -1 : 0, hf = nx ? q.w / 2 : q.d / 2, dw = DOOR / 3 + 0.3; ux = -nz; uz = nx; haz(-dw, dw, -(hf + 1.15), -(hf + 0.2)); } }
+      { const inMat = new THREE.MeshBasicMaterial({ color: 0x8d979c, transparent: true, opacity: 0.92, depthTest: false, depthWrite: false });   // 건물 안 — 공장 바닥 (푸른 잿빛) + 벽을 따라 도는 노란 안전선
+        for (const q of CH_MAP.b) { if (q.t !== 'house') continue; flat(q.w, q.d, q.x, q.z, inMat, -0.925); ox = q.x; oz = q.z; ux = 1; uz = 0; const hw = q.w / 2 - 0.8, hd = q.d / 2 - 0.8; box('k', -hw - 0.035, -hd - 0.035, hw + 0.035, hd + 0.035, 0.16); box('y', -hw, -hd, hw, hd, 0.09); } }
+      ox = 0; oz = 0; ux = 1; uz = 0;
+      for (const [a0, b0, a1, b1] of CH_MAP.pads || []) { box('w', a0, b0, a1, b1, 0.07); for (const [ca, cb, da, db] of [[a0, b0, 1, 1], [a1, b0, -1, 1], [a0, b1, 1, -1], [a1, b1, -1, -1]]) { rect('w', ca, cb, ca + da * 0.55, cb + db * 0.17); rect('w', ca, cb, ca + da * 0.17, cb + db * 0.55); } }   // 적치장 — 길의 적치 칸과 같은 흰 테두리 + 귀퉁이 ㄱ자
+      for (const [K, col, op, o] of [['j', 0x14181c, 0.2, -0.899], ['w', 0xf2f2ea, 0.62, -0.897], ['k', 0x14171b, 0.6, -0.895], ['y', 0xf2c21c, 0.8, -0.893]]) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(G[K]), 3));
         const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); m.position.y = 0.031; m.renderOrder = o; m.frustumCulled = false; scene.add(m); }
     }
     if (CH_MAP.paths) {                       // c83: 휜 길 — 토막마다 네모, 꺾이는 자리마다 둥근 판으로 틈을 메운다
@@ -3834,9 +3880,30 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         geo.attributes.position.needsUpdate = true;
       };
     }
+    let chTcRoofN = 0;
+    const chTcRoof = (B) => {                  /* c1545: 군수공장지대 지붕 — 골함석 맞배지붕. 긴 쪽으로 용마루 · 환기구, 두 지붕면에 채광창 (소는 없음), 특대는 양 끝에 안전띠, 귀퉁이에 건물 번호 */
+      const PX = 44, w = B.x1 - B.x0 - WALL, d = B.z1 - B.z0 - WALL, cw = Math.round(w * PX), ch = Math.round(d * PX), c = document.createElement('canvas'), n = chTcRoofN++; c.width = cw; c.height = ch;
+      const g = c.getContext('2d'), hz = w >= d, Lg = hz ? cw : ch, Sh = hz ? ch : cw, big = w * d > 42, sm = w * d < 17;
+      if (!hz) { g.translate(cw, 0); g.rotate(Math.PI / 2); }   // 긴 쪽을 가로로 놓고 그린다
+      g.fillStyle = ['#30363b', '#343a2e', '#3a3632'][n % 3]; g.fillRect(0, 0, Lg, Sh);
+      g.fillStyle = 'rgba(255, 255, 255, 0.06)'; g.fillRect(0, 0, Lg, Sh / 2); g.fillStyle = 'rgba(0, 0, 0, 0.14)'; g.fillRect(0, Sh / 2, Lg, Sh / 2);   // 두 지붕면 — 빛 받는 쪽 · 그늘 쪽
+      for (let x = 0; x < Lg; x += 7) { g.fillStyle = 'rgba(0, 0, 0, 0.16)'; g.fillRect(x, 0, 1.5, Sh); g.fillStyle = 'rgba(255, 255, 255, 0.05)'; g.fillRect(x + 3, 0, 1.5, Sh); }   // 골함석 골
+      for (let x = PX * 1.2; x < Lg - 8; x += PX * 1.2) { g.fillStyle = 'rgba(0, 0, 0, 0.3)'; g.fillRect(x, 0, 2, Sh); }   // 판 이음
+      if (!sm) for (const fy of [0.26, 0.74]) for (let i = 0, x = PX * 0.6; x < Lg - PX * 0.5; x += PX * 1.2, i++) { if (!(i % 2)) continue; const pw = PX * 0.8, ph = Math.min(PX * 0.5, Sh * 0.16), y = Sh * fy;   // 채광창 — 한 칸 걸러 하나
+        g.fillStyle = '#14181c'; g.fillRect(x - pw / 2 - 2, y - ph / 2 - 2, pw + 4, ph + 4); g.fillStyle = '#5f7d8c'; g.fillRect(x - pw / 2, y - ph / 2, pw, ph); g.fillStyle = 'rgba(255, 255, 255, 0.22)'; g.fillRect(x - pw / 2, y - ph / 2, pw, ph * 0.35); }
+      g.fillStyle = '#14181c'; g.fillRect(0, Sh / 2 - 5, Lg, 10); g.fillStyle = '#6a737b'; g.fillRect(0, Sh / 2 - 3, Lg, 6); g.fillStyle = 'rgba(255, 255, 255, 0.25)'; g.fillRect(0, Sh / 2 - 3, Lg, 2);   // 용마루
+      for (let i = 0, nv = sm ? 1 : big ? 4 : 2; i < nv; i++) { const x = Lg * (i + 1) / (nv + 1), y = Sh / 2, r = PX * 0.24;   // 환기구 (둥근 팬)
+        g.beginPath(); g.arc(x, y, r + 2.5, 0, 7); g.fillStyle = '#14181c'; g.fill(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#8a939b'; g.fill();
+        g.strokeStyle = '#3a4046'; g.lineWidth = 2; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(k * 1.5708 + 0.5) * r, y + Math.sin(k * 1.5708 + 0.5) * r); g.stroke(); } g.beginPath(); g.arc(x, y, r * 0.3, 0, 7); g.fillStyle = '#3a4046'; g.fill(); }
+      if (big) for (const x0 of [5, Lg - 15]) { g.save(); g.beginPath(); g.rect(x0, 5, 10, Sh - 10); g.clip(); g.fillStyle = '#14181c'; g.fillRect(x0, 0, 10, Sh); g.fillStyle = '#d9a514'; for (let y = -20; y < Sh + 20; y += 18) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + 10, y + 10); g.lineTo(x0 + 10, y + 19); g.lineTo(x0, y + 9); g.fill(); } g.restore(); }   // 특대 — 양 끝 안전띠
+      g.strokeStyle = '#111417'; g.lineWidth = 6; g.strokeRect(3, 3, Lg - 6, Sh - 6); g.strokeStyle = 'rgba(255, 255, 255, 0.1)'; g.lineWidth = 1.5; g.strokeRect(7, 7, Lg - 14, Sh - 14);   // 처마 테두리
+      g.setTransform(1, 0, 0, 1, 0, 0); { const fs = big ? 34 : sm ? 20 : 26, tx = String(n + 1).padStart(2, '0'); g.font = 'bold ' + fs + 'px sans-serif'; g.textBaseline = 'alphabetic'; const tw = g.measureText(tx).width;   // 건물 번호 (왼쪽 아래)
+        g.fillStyle = 'rgba(17, 20, 23, 0.82)'; g.fillRect(12, ch - 14 - fs, tw + 12, fs + 4); g.fillStyle = 'rgba(232, 235, 224, 0.9)'; g.fillText(tx, 18, ch - 16); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false });
+    };
     buildings.forEach((B, i) => {
       if (B.type === 'hill') return;
-      B.roof.material = flatMat(B.gas ? 0x6e1d17 : B.type === 'house' ? CH_HOUSE_ROOF[i % CH_HOUSE_ROOF.length] : (B.parent && B.parent.type === 'house' ? CH_HOUSE_ROOF[0] /* c1542: 집 철창 방 (지붕은 안 보인다) */ : CH_DEF[(B.parent || B).type].roof));   /* c53: 방 지붕 = 그 건물 지붕 색 */
+      B.roof.material = CH_TYPEC && B.type === 'house' ? chTcRoof(B) : flatMat(B.gas ? 0x6e1d17 : B.type === 'house' ? CH_HOUSE_ROOF[i % CH_HOUSE_ROOF.length] : (B.parent && B.parent.type === 'house' ? CH_HOUSE_ROOF[0] /* c1542: 집 철창 방 (지붕은 안 보인다) */ : CH_DEF[(B.parent || B).type].roof));   /* c53: 방 지붕 = 그 건물 지붕 색 */
       if (B.type === 'house' || B.parent || CH_TUTT.has(B.type)) return;   /* c289 */
       B.sign = new THREE.Mesh(new THREE.PlaneGeometry(B.type === 'chk' ? 1.7 : 3.4, B.type === 'chk' ? 1.7 : 3.4), new THREE.MeshBasicMaterial({ map: CH_TEX[B.type], transparent: true, depthTest: false, depthWrite: false }));
       B.sign.quaternion.copy(camera.quaternion);
@@ -8583,7 +8650,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
   }
   function addSafe(S) {
-    const m = 2.2, cz = (S.z0 + S.z1) / 2, spots = S.station ? [[S.x0 + m, cz], [S.x1 - m, cz], [S.x0 + m, S.z1 - m], [S.x1 - m, S.z1 - m]] : [[rand(S.x0 + 2, S.x1 - 2), rand(S.z0 + 2, S.z1 - 2)]];   // 첫 마을 건물은 안 아무 자리 (v232)
+    const m = 2.2, cz = (S.z0 + S.z1) / 2, spots = S.station ? [[S.x0 + m, cz], [S.x1 - m, cz], [S.x0 + m, S.z1 - m], [S.x1 - m, S.z1 - m]] : [CH_TYPEC && (S.rooms || []).length ? chTcSafeAt(S) /* c1545 */ : [rand(S.x0 + 2, S.x1 - 2), rand(S.z0 + 2, S.z1 - 2)]];   // 첫 마을 건물은 안 아무 자리 (v232)
     const [x, z] = spots[Math.floor(Math.random() * spots.length)];
     const b = addBody('safe', x, z);
     b.mesh.geometry = safeGeo; b.mesh.material = new THREE.MeshBasicMaterial({ map: chestTex, color: 0xffffff, transparent: true, depthTest: false, depthWrite: false });   // v557: 금고 = 지붕 위 보물상자 그림과 같은 모양
@@ -9454,14 +9521,18 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const hs = chTcShuf(buildings.filter((B) => B.type === 'house')), empty = new Set(hs.slice(0, Math.round(hs.length / 3)));
     for (const B of buildings) {
       if (B.type === 'jail' && B.parent && B.parent.type === 'house') { chPrisoner(B); continue; }   /* c1542: 집 철창 수감자 1마리 */
-      if (B.type === 'store' || B.type === 'house' /* c1531: 집도 창고 인원 (빈집 없음) */) { for (const [type, lo, hi] of CH_INSIDE.store) { let k = R2(lo, hi); if (type === 'vig') k = chRedN(k); if (B.type === 'house') { const h = k / 2; k = Math.floor(h) + (Math.random() < h % 1 ? 1 : 0); } /* c1533: 집 안 인원 절반 */ for (let i = 0; i < k; i++) inPut(B, type); } continue; }
+      if (B.type === 'store' || B.type === 'house' /* c1531: 집도 창고 인원 (빈집 없음) */) { let got = 0; for (const [type, lo, hi] of CH_INSIDE.store) { let k = R2(lo, hi); if (type === 'vig') k = chRedN(k); if (B.type === 'house') { const h = k / 2 * (B.x1 - B.x0) * (B.z1 - B.z0) / 28 /* c1545: 건물 넓이에 비례 (소 2 · 중 3 · 특대 8명쯤) */; k = Math.floor(h) + (Math.random() < h % 1 ? 1 : 0); } /* c1533: 집 안 인원 절반 */ for (let i = 0; i < k; i++) inPut(B, type); got += k; } if (!got) inPut(B, 'attacker');   /* c1545: 빈 건물은 없다 */ continue; }
       if (B.type !== 'house' || empty.has(B)) continue;
       const base = Math.max(1, Math.round((B.x1 - B.x0) * (B.z1 - B.z0) / CH_ROOM)), k = Math.max(1, base + Math.floor(Math.random() * 3) - 1);
       for (let i = 0; i < k; i++) { const q = Math.random(), t = q < 0.15 ? 'attacker' : q < 0.15 + 0.15 * CH_RED_K ? 'vig' : ''; B.res.push(inPut(B, t)); if (t === '' && Math.random() < 1 / 3) B.res.push(inPut(B, '')); }
     }
   }
+  function chTcSafeAt(S) {                    // c1545: 철창이 있는 건물의 상자 자리 — 철창과 그 문 앞 (2.4칸) 을 피해서. 다 못 피하면 가장 먼 자리
+    let best = null, bc = -1e9; for (let t = 0; t < 80 && bc < 2.4; t++) { const x = rand(S.x0 + 2, S.x1 - 2), z = rand(S.z0 + 2, S.z1 - 2), c = Math.min(...S.rooms.map((R) => Math.max(R.x0 - x, x - R.x1, R.z0 - z, z - R.z1))); if (c > bc) { bc = c; best = [x, z]; } }
+    return best;
+  }
   function chTcSafes() {                        // 상자 — 맵 전체에 딱 6개 · 건물 안 · 한 구역에 0~3개 (가능한 나눔 중 아무거나)
-    const Z = [[], [], [], []]; for (const B of buildings) { B.safe = null; if (B.type === 'house' || B.type === 'store') Z[(B.x0 + B.x1 > 0 ? 2 : 0) + (B.z0 + B.z1 > 0 ? 1 : 0)].push(B); }
+    const Z = [[], [], [], []]; for (const B of buildings) { B.safe = null; if ((B.type === 'house' || B.type === 'store') && !((B.rooms || []).length && (B.x1 - B.x0) * (B.z1 - B.z0) < 45) /* c1545: 철창이 있는 중 건물은 뺀다 */) Z[(B.x0 + B.x1 > 0 ? 2 : 0) + (B.z0 + B.z1 > 0 ? 1 : 0)].push(B); }
     const cap = Z.map((L) => Math.min(3, L.length)), all = [];
     for (let a = 0; a <= cap[0]; a++) for (let b = 0; b <= cap[1]; b++) for (let c = 0; c <= cap[2]; c++) { const d = 4 /* c1535: 상자 4개 (전 6) */ - a - b - c; if (d >= 0 && d <= cap[3]) all.push([a, b, c, d]); }
     const N = all.length ? all[Math.floor(Math.random() * all.length)] : cap;
@@ -11423,7 +11494,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   // ── c822: 연출 — 흔들림 · 불길 · 전기 스파크 ──
   let chShA = 0, chShT = 0, chShD = 9, chShX = 0, chShZ = 0, chShP = 0;   /* c831: 방향 (0이면 사방) · 위상 */
   function chShake(k, x, z) { if (!CHAPTER || !me) return; if (x !== undefined && Math.hypot(x - me.foot.x, z - me.foot.z) > 14) return; const a = typeof k === 'number' ? k /* c829: 숫자면 그 크기 */ : (k === 's' ? 0.09 : k === 'b' ? 0.5 : 0.22) * 3 /* c828: c827 되돌림 · c825 */; if (a > chShA) { chShX = chShZ = 0; if (x !== undefined) { const dx = me.foot.x - x, dz = me.foot.z - z, l = Math.hypot(dx, dz); if (l > 0.05) { chShX = dx / l; chShZ = dz / l; chShP = 0; } }   /* c832: 터진 곳이 있으면 그 방향 일자 */ chShA = a; chShD = typeof k === 'number' ? (k <= 0.35 ? 7 : k <= 0.8 ? 5 : 3.2) : k === 's' ? 7 : k === 'b' ? 3.2 : 5; } }   // 작게 s · 보통 n · 강하게 b
-  const chEmit = [], CH_ELEC = new Set(['pc', 'tv', 'atm', 'radio', 'vending', 'scope', 'server', 'monitor']);
+  const chEmit = [], CH_ELEC = new Set(['pc', 'tv', 'atm', 'radio', 'vending', 'scope', 'server', 'monitor', 'gen', 'ctrl' /* c1545: 발전기 · 제어반 */]);
   function chFlame(x, z, k) { const a = Math.random() * Math.PI * 2, r = rand(0, 0.45) * k; puff(x + Math.cos(a) * r, 0.3, z + Math.sin(a) * r, Math.random() < 0.5 ? 0xff7a1a : 0xffc23a, rand(0.5, 0.8) * k, rand(1.2, 1.8) * k, rand(0.4, 0.65), rand(-0.3, 0.3), rand(1.6, 2.6), rand(-0.3, 0.3), 0.9); }
   function chSmoke(x, z, k) { puff(x + rand(-0.3, 0.3) * k, 0.9, z + rand(-0.3, 0.3) * k, 0x2e2e2e, rand(0.6, 0.9) * k, rand(2.2, 3.2) * k, rand(1.6, 2.4), rand(-0.3, 0.3), rand(0.8, 1.4), rand(-0.3, 0.3), 0.55); }
   function chFire(x, z, dur, k = 1) { chEmit.push({ x, z, t: 0, dur, k, acc: 0, sm: 0 }); }   // 불길 — dur초 동안 (끝 40%에서 사그라짐) · Infinity면 계속
@@ -14251,7 +14322,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     { const fill = Math.min(0.85, 66 / Math.max(1, chBays.length));   // c83: 건물이 공터로 옮겨 와 주차 칸이 줄었다 (112 → 92) — 공터에 선 차 수는 c82 그대로(평균 23.6대) 두려고 채우는 비율을 올린다 (0.5 → 0.72)
       for (const q of chBays) if (Math.random() < fill) chDecoPut(chCarPick(), q.x, q.z, q.h + (Math.random() < 0.5 ? Math.PI : 0), null, 'lot'); }
     for (const B of buildings) {               // 집 앞 한두 대 — 가로로도 세로로도
-      if (B.parent || B.type !== 'house') continue;
+      if (B.parent || B.type !== 'house' || CH_TYPEC /* c1545 */) continue;
       const r = Math.random(), n = r < 0.16 ? 2 : r < 0.72 ? 1 : 0; if (!n) continue;
       const sides = Math.random() < 0.5 ? front(B).concat(others(B)) : others(B).concat(front(B));
       if (!chDecoBeside(B, civ(n), Math.random() < 0.45, sides) && n === 2) chDecoBeside(B, civ(1), Math.random() < 0.45, sides);
@@ -14293,6 +14364,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chDot = (g, x, y, r, fill) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); g.lineWidth = 6; g.strokeStyle = 'rgba(0, 0, 0, 0.85)'; g.stroke(); };
   // 둥근 몸 — r = 부딪힘 반지름, w·h = 그림 크기(칸), hits = 체력(내 기본 공격 몇 대), f = 미는 힘(좀비 = 1), store = 보관함
   for (const k of CH_ENH_K) CH_BITS['eb_' + k] = CH_ENH[k].bits;
+  CH_BITS.yel = [0xf2b21c, 0xc98f12, 0x2b2b2b, 0x8e949c]; CH_BITS.brass = [0xc9a34a, 0x8a6a2a, 0x5d6b3a, 0x2b2b2b];   /* c1545: 노란 장비 · 놋쇠 탄 조각 */
   const chEbDraw = (k, big) => (g, w, h) => {  // 강화제 박스 — 뚜껑 달린 단단한 상자. 모양은 다섯 종류가 같고 색만 다르다 (c674: 가운데 표식 없음)
     const [c0, c1, c2] = CH_ENH[k].box, lid = Math.round(h * 0.27), top = 7, by = top + lid - 3, bh = h - by - 7, sx = Math.round(w * 0.21), sw = Math.round(w * 0.085), sh = Math.round(bh * 0.2);
     chBx(g, 9, by, w - 18, bh, c0);                                             // 몸통
@@ -14468,6 +14540,29 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     CH_PROP['ebM_' + k] = { r: 0.555, w: 1.245, h: 1.095,   /* c707: 25% 작게 */ hits: 3.75 / 3, f: 1.2, bits: 'eb_' + k, px: [212, 188], draw: chEbDraw(k, false) };   /* c674: 크기 3분의 2 · 체력 = 보물상자의 3분의 1 */
     CH_PROP['ebL_' + k] = { r: 0.795, w: 1.8, h: 1.545,   /* c707: 25% 작게 */ hits: 3.75 * 2 / 3, f: 2, bits: 'eb_' + k, px: [308, 264], draw: chEbDraw(k, true) };   /* c674: 크기 3분의 2 · 체력 = 보물상자의 3분의 2 */
   }
+  if (CH_TYPEC) Object.assign(CH_PROP, {   /* c1545: 군수공장지대 사물 — 연료통 · 포탄 · 유도탄 · 포신 · 톱니 · 엔진 · 포탑 · 로봇 팔 · 발전기 · 용접기 · 공구함 · 전선 릴 · 제리캔 · 안전 가림막 · 지게차 · 장갑판 · 정비 중인 로봇 · 프레스 · 선반 · 제어반 · 총기 거치대 */
+    fdrum:  { r: 0.4, w: 0.78, h: 1.05, hits: 3, f: 1 / 2, bits: 'olive', px: [100, 134], draw: (g, w, h) => { chFl(g, 40, 3, 20, 9, '#22251a'); chBx(g, 12, 10, w - 24, h - 18, '#5d6b3a'); chFl(g, 12, 38, w - 24, 7, '#3d4726'); chFl(g, 12, 92, w - 24, 7, '#3d4726'); chFl(g, 12, 52, w - 24, 34, '#e2c84a'); chPoly(g, [[50, 54], [64, 69], [50, 84], [36, 69]], '#d42a1e', 4); chFl(g, 20, 16, 10, h - 30, 'rgba(255, 255, 255, 0.16)'); } },   // 연료 드럼
+    shells: { r: 0.45, w: 1.0, h: 1.05, hits: 3, f: 2 / 3, bits: 'brass', store: true, px: [128, 134], draw: (g, w, h) => { for (let i = 0; i < 4; i++) { const x = 13 + i * 27; chPoly(g, [[x, 54], [x + 3, 30], [x + 11, 8], [x + 19, 30], [x + 22, 54]], '#5d6b3a'); chFl(g, x + 1, 44, 20, 7, '#e2c84a'); chBx(g, x, 54, 22, 56, '#c9a34a'); chFl(g, x + 3, 58, 4, 48, 'rgba(255, 255, 255, 0.35)'); chFl(g, x, 100, 22, 5, '#8a6a2a'); } chBx(g, 6, 100, w - 12, 26, '#7a4f28'); chFl(g, 6, 100, w - 12, 7, '#9c6a3c'); } },   // 포탄 거치대
+    missile: { r: 0.6, w: 1.9, h: 0.85, hits: 4, f: 1.5, bits: 'steel', px: [243, 109], draw: (g, w, h) => { chDot(g, 62, 95, 10, '#1d2026'); chDot(g, 176, 95, 10, '#1d2026'); chBx(g, 32, 74, 176, 12, '#f2b21c'); chPoly(g, [[52, 74], [66, 58], [80, 74]], '#c98f12'); chPoly(g, [[158, 74], [172, 58], [186, 74]], '#c98f12'); chPoly(g, [[12, 10], [44, 30], [44, 58], [12, 78]], '#5d6b3a'); chBx(g, 36, 26, 150, 36, '#d9dde3'); chPoly(g, [[186, 26], [234, 44], [186, 62]], '#d42a1e'); chFl(g, 62, 26, 10, 36, '#5d6b3a'); chFl(g, 150, 26, 8, 36, '#22262c'); chFl(g, 40, 31, 142, 6, 'rgba(255, 255, 255, 0.55)'); chFl(g, 40, 54, 142, 6, 'rgba(0, 0, 0, 0.14)'); } },   // 운반 대차에 실린 미사일
+    barrels: { r: 0.6, w: 1.8, h: 0.9, hits: 4, f: 2, bits: 'steel', px: [230, 115], draw: (g, w, h) => { for (const x of [52, 168]) { chPole(g, x - 18, 108, x, 44, 7, '#8a5a30'); chPole(g, x + 18, 108, x, 44, 7, '#8a5a30'); } chBx(g, 34, 92, 152, 9, '#6b4426'); for (const [y, x0] of [[28, 8], [50, 18], [72, 8]]) { chBx(g, x0, y, 184, 14, '#4a4f5c'); chFl(g, x0 + 4, y + 2, 176, 4, 'rgba(255, 255, 255, 0.22)'); chBx(g, x0 + 176, y - 4, 26, 22, '#353944'); chFl(g, x0 + 183, y - 1, 4, 16, '#0d0f12'); chFl(g, x0 + 192, y - 1, 4, 16, '#0d0f12'); } } },   // 포신 거치대
+    gearp:  { r: 0.45, w: 1.0, h: 1.0, hits: 3, f: 1, bits: 'steel', px: [128, 128], draw: (g, w, h) => { chBx(g, 16, 106, 96, 14, '#8a5a30'); chFl(g, 30, 112, 14, 8, '#4a2f18'); chFl(g, 84, 112, 14, 8, '#4a2f18'); g.save(); g.translate(64, 58); for (let i = 0; i < 10; i++) { g.rotate(Math.PI / 5); chBx(g, -9, -50, 18, 16, '#6c7386'); } g.restore(); chDot(g, 64, 58, 39, '#8e949c'); chDot(g, 64, 58, 15, '#353944'); for (let i = 0; i < 5; i++) { const a = i * 1.2566 + 0.3; g.beginPath(); g.arc(64 + Math.cos(a) * 27, 58 + Math.sin(a) * 27, 5, 0, 7); g.fillStyle = '#4a4f5c'; g.fill(); } g.beginPath(); g.arc(64, 58, 33, 3.5, 4.6); g.lineWidth = 4; g.strokeStyle = 'rgba(255, 255, 255, 0.4)'; g.stroke(); } },   // 큰 톱니바퀴
+    engine: { r: 0.5, w: 1.15, h: 1.05, hits: 4, f: 1.5, bits: 'steel', px: [147, 134], draw: (g, w, h) => { chPole(g, 28, 122, 42, 88, 7, '#d9641a'); chPole(g, 119, 122, 105, 88, 7, '#d9641a'); chDot(g, 28, 124, 7, '#1d2026'); chDot(g, 119, 124, 7, '#1d2026'); chBx(g, 20, 86, 107, 10, '#f08a24'); for (let i = 0; i < 4; i++) chBx(g, 42 + i * 17, 6, 10, 18, '#c9a34a'); chBx(g, 34, 22, 80, 24, '#4a4f5c'); chBx(g, 28, 44, 92, 44, '#6c7386'); chFl(g, 28, 44, 92, 6, '#8e949c'); chLn(g, 54, 53, 98, 64, 4, '#0d0f12'); chLn(g, 54, 83, 98, 80, 4, '#0d0f12'); chDot(g, 54, 68, 15, '#353944'); chDot(g, 54, 68, 5, '#9aa3ad'); chDot(g, 98, 72, 8, '#353944'); } },   // 받침대 위 엔진
+    turretp: { r: 0.6, w: 1.6, h: 1.0, hits: 4, f: 2, bits: 'olive', px: [205, 128], draw: (g, w, h) => { chBx(g, 16, 106, 140, 14, '#8a5a30'); chFl(g, 32, 112, 14, 8, '#4a2f18'); chFl(g, 126, 112, 14, 8, '#4a2f18'); chBx(g, 96, 44, 92, 14, '#353944'); chBx(g, 178, 38, 20, 26, '#22262c'); chBx(g, 28, 86, 116, 20, '#3d4726'); g.beginPath(); g.moveTo(34, 88); g.quadraticCurveTo(38, 16, 86, 16); g.quadraticCurveTo(134, 16, 138, 88); g.closePath(); g.fillStyle = '#5d6b3a'; g.fill(); g.lineWidth = 7; g.strokeStyle = 'rgba(0, 0, 0, 0.85)'; g.stroke(); chFl(g, 52, 32, 10, 40, 'rgba(255, 255, 255, 0.16)'); chFl(g, 56, 74, 60, 6, '#e2c84a'); chDot(g, 106, 44, 7, '#d42a1e'); } },   // 조립 전 터렛
+    robarm: { r: 0.45, w: 1.4, h: 1.8, hits: 5, f: 1, fix: 1, bits: 'yel', px: [179, 230], draw: (g, w, h) => { chBx(g, 26, 198, 84, 24, '#4a4f5c'); chFl(g, 26, 212, 84, 10, '#1d2026'); for (let x = 30; x < 104; x += 22) chPoly(g, [[x, 222], [x + 9, 222], [x + 18, 212], [x + 9, 212]], '#f2c21c', 0); chBx(g, 44, 172, 48, 28, '#6c7386'); chPole(g, 68, 172, 50, 80, 22, '#f08a24'); chPole(g, 50, 80, 130, 46, 18, '#f08a24'); chLn(g, 62, 160, 48, 94, 4, 'rgba(255, 255, 255, 0.3)'); chPole(g, 130, 46, 150, 86, 9, '#6c7386'); chPole(g, 150, 88, 136, 112, 5, '#22262c'); chPole(g, 150, 88, 168, 110, 5, '#22262c'); chDot(g, 68, 172, 15, '#353944'); chDot(g, 50, 80, 14, '#353944'); chDot(g, 130, 46, 11, '#353944'); chDot(g, 68, 172, 5, '#9aa3ad'); chDot(g, 50, 80, 5, '#9aa3ad'); } },   // 산업용 로봇 팔
+    gen:    { r: 0.55, w: 1.3, h: 0.95, hits: 4, f: 2, bits: 'yel', px: [166, 122], draw: (g, w, h) => { chDot(g, 38, 108, 10, '#1d2026'); chDot(g, 128, 108, 10, '#1d2026'); chBx(g, 118, 6, 12, 26, '#353944'); chBx(g, 10, 28, 146, 72, '#f2b21c'); for (let i = 0; i < 5; i++) chFl(g, 22, 38 + i * 9, 62, 5, '#8a6410'); chBx(g, 98, 40, 46, 34, '#22262c'); chFl(g, 104, 46, 14, 8, '#7fe08a'); chDot(g, 132, 51, 4, '#d42a1e'); chFl(g, 104, 62, 34, 4, '#9aa3ad'); chFl(g, 10, 86, 146, 14, '#1d2026'); for (let x = 16; x < 146; x += 24) chPoly(g, [[x, 100], [x + 10, 100], [x + 20, 86], [x + 10, 86]], '#f2b21c', 0); } },   // 발전기
+    weld:   { r: 0.32, w: 0.7, h: 1.35, hits: 2, f: 1 / 2, bits: 'steel', px: [90, 173], draw: (g, w, h) => { chPole(g, 12, 22, 12, 150, 5, '#3a3f47'); chPole(g, 12, 22, 30, 14, 5, '#3a3f47'); chDot(g, 22, 158, 11, '#1d2026'); chBx(g, 30, 28, 10, 16, '#8e949c'); chBx(g, 22, 42, 26, 106, '#2f6fb5'); chBx(g, 60, 42, 10, 16, '#8e949c'); chBx(g, 52, 56, 26, 92, '#8f1c14'); chFl(g, 26, 48, 6, 94, 'rgba(255, 255, 255, 0.25)'); chFl(g, 56, 62, 6, 80, 'rgba(255, 255, 255, 0.2)'); chBx(g, 16, 146, 68, 10, '#3a3f47'); g.beginPath(); g.moveTo(35, 28); g.quadraticCurveTo(52, 2, 78, 34); g.lineWidth = 4; g.strokeStyle = '#1d2026'; g.stroke(); } },   // 용접 가스통 수레
+    toolc:  { r: 0.45, w: 0.95, h: 1.1, hits: 3, f: 1, bits: 'red', store: true, px: [122, 141], draw: (g, w, h) => { chDot(g, 26, 130, 8, '#1d2026'); chDot(g, 96, 130, 8, '#1d2026'); chBx(g, 10, 56, 102, 68, '#c8281d'); for (let i = 0; i < 4; i++) { chFl(g, 16, 62 + i * 15, 90, 11, '#8f1c14'); chFl(g, 46, 66 + i * 15, 30, 4, '#d9dde3'); } chBx(g, 18, 14, 86, 42, '#d42a1e'); chFl(g, 18, 14, 86, 10, '#e2574c'); chFl(g, 24, 34, 74, 10, '#8f1c14'); chFl(g, 46, 37, 30, 4, '#d9dde3'); } },   // 공구함
+    reel:   { r: 0.48, w: 1.0, h: 1.0, hits: 2, f: 1 / 2, bits: 'wood', px: [128, 128], draw: (g, w, h) => { chDot(g, 78, 66, 46, '#8a5a30'); g.save(); g.beginPath(); g.arc(78, 66, 43, 0, 7); g.clip(); chFl(g, 60, 0, 60, 128, '#1d2026'); for (let y = 24; y < 110; y += 9) chFl(g, 60, y, 60, 3, '#3a3f47'); g.restore(); chDot(g, 50, 66, 46, '#b98a54'); chDot(g, 50, 66, 11, '#3a2410'); for (let i = 0; i < 6; i++) { const a = i * 1.0472 + 0.4; g.beginPath(); g.arc(50 + Math.cos(a) * 30, 66 + Math.sin(a) * 30, 4, 0, 7); g.fillStyle = '#6b4426'; g.fill(); } g.beginPath(); g.arc(50, 66, 38, 3.4, 4.5); g.lineWidth = 4; g.strokeStyle = 'rgba(255, 255, 255, 0.3)'; g.stroke(); } },   // 케이블 릴
+    jerry:  { r: 0.36, w: 0.85, h: 0.7, hits: 1.5, f: 1 / 4, bits: 'olive', px: [109, 90], draw: (g, w, h) => { for (const [x, c] of [[6, '#5d6b3a'], [39, '#4d5a30'], [72, '#5d6b3a']]) { chBx(g, x + 3, 8, 9, 13, '#22251a'); chFl(g, x + 12, 9, 14, 6, '#22251a'); chBx(g, x, 20, 30, 62, c); g.strokeStyle = 'rgba(0, 0, 0, 0.35)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 5, 28); g.lineTo(x + 25, 74); g.moveTo(x + 25, 28); g.lineTo(x + 5, 74); g.stroke(); chFl(g, x + 3, 23, 4, 56, 'rgba(255, 255, 255, 0.15)'); } } },   // 연료통 셋
+    hbar:   { r: 0.5, w: 1.3, h: 0.75, hits: 3, f: 1.5, bits: 'yel', px: [166, 96], draw: (g, w, h) => { const P = [[22, 10], [144, 10], [158, 88], [8, 88]]; chPoly(g, P, '#f2c21c'); g.save(); g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip(); for (let x = -30; x < 180; x += 46) chPoly(g, [[x, 88], [x + 22, 88], [x + 54, 10], [x + 32, 10]], '#1d2026', 0); chFl(g, 0, 76, 166, 12, 'rgba(0, 0, 0, 0.22)'); g.restore(); chPoly(g, P, 'rgba(0, 0, 0, 0)'); } },   // 안전 방호벽
+    forklift: { r: 0.75, w: 1.8, h: 1.6, hits: 6, f: 3, bits: 'yel', px: [230, 205], draw: (g, w, h) => { chBx(g, 156, 20, 12, 162, '#353944'); chBx(g, 171, 30, 8, 152, '#4a4f5c'); chBx(g, 160, 170, 62, 9, '#22262c'); chPole(g, 52, 46, 52, 108, 6, '#353944'); chPole(g, 138, 46, 148, 112, 6, '#353944'); chBx(g, 44, 36, 102, 10, '#353944'); chBx(g, 70, 82, 34, 24, '#22262c'); chPole(g, 118, 104, 126, 80, 4, '#22262c'); chDot(g, 127, 78, 8, '#22262c'); chBx(g, 22, 104, 132, 60, '#f2b21c'); chBx(g, 14, 112, 26, 52, '#4a4f5c'); chFl(g, 62, 126, 60, 8, '#1d2026'); chFl(g, 40, 150, 114, 14, '#c98f12'); chDot(g, 54, 178, 21, '#1d2026'); chDot(g, 54, 178, 8, '#8e949c'); chDot(g, 134, 182, 17, '#1d2026'); chDot(g, 134, 182, 6, '#8e949c'); } },   // 지게차
+    plates: { r: 0.5, w: 1.2, h: 1.1, hits: 5, f: 2, bits: 'steel', px: [154, 141], draw: (g, w, h) => { chBx(g, 12, 124, 130, 10, '#6b4426'); chPole(g, 77, 16, 77, 124, 8, '#8a5a30'); for (const [o, c] of [[26, '#4a4f5c'], [13, '#6c7386'], [0, '#8e949c']]) { chPoly(g, [[84, 22 + o * 0.3], [98, 22 + o * 0.3], [118 + o, 124], [104 + o, 124]], c); chPoly(g, [[70, 22 + o * 0.3], [56, 22 + o * 0.3], [36 - o, 124], [50 - o, 124]], c); } chLn(g, 90, 34, 108, 112, 3, 'rgba(255, 255, 255, 0.35)'); chLn(g, 62, 34, 44, 112, 3, 'rgba(255, 255, 255, 0.35)'); } },   // 장갑판 거치대
+    mech:   { r: 0.5, w: 1.1, h: 1.7, hits: 4, f: 1.5, bits: 'olive', px: [141, 218], draw: (g, w, h) => { chBx(g, 10, 14, 12, 192, '#f2b21c'); chBx(g, 119, 14, 12, 192, '#f2b21c'); chBx(g, 6, 8, 129, 14, '#f2b21c'); chBx(g, 4, 200, 26, 12, '#353944'); chBx(g, 111, 200, 26, 12, '#353944'); chLn(g, 52, 22, 52, 60, 4, '#22262c'); chLn(g, 89, 22, 89, 60, 4, '#22262c'); chBx(g, 24, 116, 14, 44, '#4d5a30'); chBx(g, 103, 116, 14, 44, '#4d5a30'); chBx(g, 38, 94, 65, 66, '#5d6b3a'); chBx(g, 48, 58, 45, 38, '#4d5a30'); chFl(g, 54, 70, 33, 10, '#d42a1e'); chFl(g, 58, 72, 10, 4, '#ff8a7a'); chDot(g, 32, 106, 12, '#353944'); chDot(g, 109, 106, 12, '#353944'); chFl(g, 44, 104, 53, 8, '#e2c84a'); chDot(g, 70, 136, 10, '#22251a'); chBx(g, 52, 160, 37, 12, '#353944'); chLn(g, 60, 172, 56, 190, 4, '#22262c'); chLn(g, 80, 172, 86, 188, 4, '#22262c'); } },   // 조립대에 매달린 로봇 상체
+    press:  { r: 0.6, w: 1.3, h: 1.9, hits: 6, f: 3, fix: 1, bits: 'steel', px: [166, 243], draw: (g, w, h) => { chBx(g, 14, 206, 138, 30, '#3d5a48'); chBx(g, 22, 40, 22, 170, '#4c7a5a'); chBx(g, 122, 40, 22, 170, '#4c7a5a'); chBx(g, 62, 4, 42, 24, '#353944'); chBx(g, 14, 20, 138, 44, '#4c7a5a'); chFl(g, 14, 20, 138, 8, '#63957a'); chBx(g, 70, 64, 26, 52, '#c9ccd1'); chFl(g, 74, 66, 5, 48, 'rgba(255, 255, 255, 0.5)'); chBx(g, 52, 114, 62, 16, '#353944'); chBx(g, 44, 176, 78, 14, '#6c7386'); chBx(g, 62, 160, 42, 16, '#c9a34a'); chFl(g, 14, 222, 138, 14, '#1d2026'); for (let x = 18; x < 142; x += 26) chPoly(g, [[x, 236], [x + 11, 236], [x + 22, 222], [x + 11, 222]], '#f2c21c', 0); chDot(g, 133, 84, 6, '#d42a1e'); chDot(g, 133, 104, 6, '#3fbf6f'); } },   // 유압 프레스
+    lathe:  { r: 0.6, w: 1.7, h: 1.1, hits: 5, f: 3, bits: 'steel', px: [218, 141], draw: (g, w, h) => { chBx(g, 20, 96, 44, 38, '#3d5a48'); chBx(g, 154, 96, 44, 38, '#3d5a48'); chBx(g, 10, 78, 198, 20, '#4c7a5a'); chFl(g, 10, 78, 198, 5, '#63957a'); chBx(g, 14, 22, 56, 58, '#4c7a5a'); chFl(g, 22, 30, 24, 14, '#22262c'); chDot(g, 56, 38, 5, '#d42a1e'); chBx(g, 80, 50, 68, 12, '#c9a34a'); chFl(g, 82, 52, 64, 3, 'rgba(255, 255, 255, 0.45)'); chBx(g, 162, 40, 36, 40, '#4c7a5a'); chBx(g, 146, 52, 18, 8, '#8e949c'); chBx(g, 98, 62, 34, 18, '#353944'); chPole(g, 115, 62, 115, 44, 4, '#8e949c'); chDot(g, 78, 56, 15, '#8e949c'); chDot(g, 78, 56, 5, '#353944'); } },   // 선반 (깎는 기계)
+    ctrl:   { r: 0.45, w: 0.95, h: 1.3, hits: 3, f: 1, bits: 'steel', px: [122, 166], draw: (g, w, h) => { chBx(g, 54, 10, 14, 26, '#f08a24'); chFl(g, 57, 13, 4, 20, 'rgba(255, 255, 255, 0.45)'); chBx(g, 26, 100, 70, 58, '#4a4f5c'); chFl(g, 34, 112, 54, 5, '#353944'); chFl(g, 34, 124, 54, 5, '#353944'); chBx(g, 12, 36, 98, 66, '#6c7386'); chBx(g, 22, 44, 50, 34, '#0f2a1c'); g.strokeStyle = '#4cff7a'; g.lineWidth = 3; g.beginPath(); g.moveTo(26, 68); g.lineTo(38, 58); g.lineTo(48, 64); g.lineTo(66, 50); g.stroke(); for (const [x, y, c] of [[84, 50, '#d42a1e'], [98, 50, '#3fbf6f'], [84, 66, '#f2c21c'], [98, 66, '#4cc3ff']]) { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fillStyle = c; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(0, 0, 0, 0.7)'; g.stroke(); } for (let i = 0; i < 5; i++) chFl(g, 24 + i * 16, 86, 10, 8, '#22262c'); } },   // 제어반
+    wrack:  { r: 0.5, w: 1.3, h: 1.2, hits: 3, f: 1, bits: 'steel', store: true, px: [166, 154], draw: (g, w, h) => { chBx(g, 10, 20, 12, 126, '#4a4f5c'); chBx(g, 144, 20, 12, 126, '#4a4f5c'); for (let i = 0; i < 5; i++) { const x = 36 + i * 24; chBx(g, x, 10, 6, 72, '#22262c'); chFl(g, x + 6, 84, 9, 14, '#22262c'); chBx(g, x - 3, 78, 12, 26, '#353944'); chBx(g, x - 4, 102, 14, 28, '#8a5a30'); } chBx(g, 10, 54, 146, 8, '#6c7386'); chBx(g, 10, 126, 146, 20, '#353944'); } },   // 총기 거치대
+  });
   for (const P of Object.values(CH_PROP)) { P.geo = new THREE.PlaneGeometry(P.w, P.h); P.tex = chTexOf(P.px[0], P.px[1], P.draw); }
   // 네모 — L·W = 크기(칸), hp·mass = 큰 탁자(경찰차의 1/3)의 몇 배. 위에서 본 그림
   const CH_SLAB = {
@@ -14490,6 +14585,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     labtable2: { L: 1.95, W: 1.125, hp: 0.8, mass: 0.7, bits: 'white', px: [195, 112], draw: (g, w, h) => { chFl(g, 0, 0, w, h, '#4a4f5c'); chFl(g, 5, 5, w - 10, h - 10, '#eef1f3'); for (const [x, y, c] of [[44, 44, '#6fdc5a'], [92, 66, '#d42a1e'], [146, 42, '#9b59ff']]) { g.beginPath(); g.arc(x, y, 13, 0, 7); g.fillStyle = c; g.fill(); g.lineWidth = 4; g.strokeStyle = '#2a2e35'; g.stroke(); } } },   // c296: 첫 방 실험대 1.5배
     labtable: { L: 1.3, W: 0.75, hp: 0.6, mass: 0.5, bits: 'white', px: [130, 75], draw: (g, w, h) => { chFl(g, 0, 0, w, h, '#4a4f5c'); chFl(g, 4, 4, w - 8, h - 8, '#eef1f3'); for (const [x, y, c] of [[30, 30, '#6fdc5a'], [60, 44, '#d42a1e'], [96, 28, '#9b59ff']]) { g.beginPath(); g.arc(x, y, 9, 0, 7); g.fillStyle = c; g.fill(); g.lineWidth = 3; g.strokeStyle = '#2a2e35'; g.stroke(); } } },
     lbench: { L: 3.4 * 2 / 3, W: 1.0, hp: 1, mass: 1, bits: 'white', px: [227, 100], draw: (g, w, h) => { g.scale(w / 340, 1); w = 340;   /* c312: 길이 3분의 1 줄임 (그림도 같은 비율) */ chFl(g, 0, 0, w, h, '#4a4f5c'); chFl(g, 5, 5, w - 10, h - 10, '#eef1f3'); chFl(g, 40, 22, 56, 56, '#b9c3cc'); chFl(g, 48, 30, 40, 40, '#8e9aa6'); for (const [x, y, c] of [[150, 36, '#6fdc5a'], [182, 62, '#d42a1e'], [214, 34, '#f2c230'], [262, 58, '#9b59ff']]) { g.beginPath(); g.arc(x, y, 11, 0, 7); g.fillStyle = c; g.fill(); g.lineWidth = 3; g.strokeStyle = '#2a2e35'; g.stroke(); } g.fillStyle = 'rgba(160,20,20,0.55)'; g.beginPath(); g.ellipse(300, 30, 18, 9, 0.4, 0, 7); g.fill(); } },
+  });
+  if (CH_TYPEC) Object.assign(CH_SLAB, {   /* c1545: 위에서 본 네모 — 작업대 · 컨베이어 · 부품 선반 · 조립 중인 차체 · 포탄 팰릿 · 강판 더미 */
+    wbench: { L: 2.2, W: 0.85, hp: 1.2, mass: 1.5, bits: 'steel', px: [211, 82], draw: (g, w, h) => { chFl(g, 0, 0, w, h, '#15181c'); chFl(g, 5, 5, w - 10, h - 10, '#6c7386'); chFl(g, 9, 9, w - 18, h - 18, '#8f9aa6'); chFl(g, 14, 12, 32, 24, '#22262c'); chFl(g, 16, 14, 28, 20, '#4a4f5c'); chFl(g, 24, 36, 12, 16, '#353944'); chFl(g, 150, 14, 46, 28, '#22262c'); chFl(g, 152, 16, 42, 24, '#c8281d'); chFl(g, 152, 26, 42, 4, '#8f1c14'); chFl(g, 166, 20, 14, 4, '#d9dde3'); g.fillStyle = '#22262c'; g.beginPath(); g.arc(82, 52, 17, 0, 7); g.fill(); g.fillStyle = '#c9a34a'; g.beginPath(); g.arc(82, 52, 13, 0, 7); g.fill(); g.fillStyle = '#353944'; g.beginPath(); g.arc(82, 52, 5, 0, 7); g.fill(); chLn(g, 108, 22, 138, 30, 6, '#22262c'); chLn(g, 108, 22, 138, 30, 3, '#d9dde3'); chLn(g, 112, 60, 142, 54, 5, '#6b4426'); chFl(g, 138, 46, 12, 14, '#353944'); chFl(g, 58, 14, 36, 8, '#e2c84a'); for (let x = 62; x < 92; x += 6) chFl(g, x, 14, 1.5, 4, '#22262c'); } },   // 작업대
+    conv:   { L: 2.6, W: 0.8, hp: 1.3, mass: 2, bits: 'steel', px: [250, 77], draw: (g, w, h) => { chFl(g, 0, 0, w, h, '#15181c'); chFl(g, 4, 4, w - 8, h - 8, '#f2b21c'); for (let x = 8; x < w - 8; x += 30) { chFl(g, x, 4, 12, 8, '#1d2026'); chFl(g, x, h - 12, 12, 8, '#1d2026'); } chFl(g, 4, 12, w - 8, h - 24, '#2b2f36'); for (let x = 12; x < w - 8; x += 14) chFl(g, x, 12, 3, h - 24, '#41464f'); for (const x of [24, 98, 172]) { chFl(g, x - 2, 24, 68, 28, 'rgba(0, 0, 0, 0.55)'); chFl(g, x, 26, 34, 24, '#c9a34a'); chFl(g, x + 34, 26, 16, 24, '#5d6b3a'); g.fillStyle = '#5d6b3a'; g.beginPath(); g.moveTo(x + 50, 26); g.lineTo(x + 62, 38); g.lineTo(x + 50, 50); g.fill(); chFl(g, x + 30, 26, 5, 24, '#e2c84a'); chFl(g, x + 2, 29, 46, 4, 'rgba(255, 255, 255, 0.35)'); } } },   // 컨베이어 (포탄)
+    prack:  { L: 2.4, W: 0.7, hp: 1.2, mass: 1.5, bits: 'steel', store: true, px: [230, 67], draw: (g, w, h) => { chFl(g, 0, 0, w, h, '#15181c'); chFl(g, 5, 5, w - 10, h - 10, '#4a4f5c'); const C = ['#5d6b3a', '#c9a34a', '#2f6fb5', '#8e949c', '#c8281d', '#5d6b3a', '#8e949c']; for (let i = 0; i < 7; i++) { const x = 10 + i * 30.3; chFl(g, x, 10, 27, h - 20, C[i]); chFl(g, x + 3, 13, 21, h - 26, 'rgba(0, 0, 0, 0.3)'); for (const [a, b] of [[8, 20], [17, 27], [9, 36], [18, 45]]) { g.fillStyle = 'rgba(255, 255, 255, 0.6)'; g.beginPath(); g.arc(x + a, b, 3.2, 0, 7); g.fill(); } } } },   // 부품 선반
+    hull:   { L: 2.7, W: 1.6, hp: 2, mass: 4, bits: 'olive', px: [259, 154], draw: (g, w, h) => { for (const y of [4, h - 34]) { chFl(g, 4, y, w - 8, 30, '#0d0f12'); chFl(g, 7, y + 3, w - 14, 24, '#22262c'); for (let x = 12; x < w - 10; x += 12) chFl(g, x, y + 3, 4, 24, '#41464f'); } chFl(g, 18, 24, w - 36, h - 48, '#0d0f12'); chFl(g, 22, 28, w - 44, h - 56, '#5d6b3a'); chFl(g, 22, 28, w - 44, 7, '#70804a'); g.fillStyle = '#0d0f12'; g.beginPath(); g.arc(150, h / 2, 37, 0, 7); g.fill(); g.fillStyle = '#c9a34a'; g.beginPath(); g.arc(150, h / 2, 33, 0, 7); g.fill(); g.fillStyle = '#1b1e16'; g.beginPath(); g.arc(150, h / 2, 26, 0, 7); g.fill(); chFl(g, 138, h / 2 - 3, 24, 6, '#41464f'); chFl(g, 147, h / 2 - 12, 6, 24, '#41464f'); chFl(g, 32, 42, 66, h - 84, '#0d0f12'); chFl(g, 36, 46, 58, h - 92, '#6c7386'); for (let y = 52; y < h - 50; y += 11) chFl(g, 40, y, 50, 5, '#353944'); chFl(g, 204, 44, 26, h - 88, '#3d4726'); chFl(g, 212, 54, 10, 12, '#e2c84a'); chFl(g, 212, h - 66, 10, 12, '#e2c84a'); } },   // 정비 중인 차체 (포탑 없는 궤도 차량)
+    spal:   { L: 1.5, W: 1.1, hp: 1, mass: 1.5, bits: 'brass', store: true, px: [144, 106], draw: (g, w, h) => { chFl(g, 0, 0, w, h, '#2a1a0e'); chFl(g, 5, 5, w - 10, h - 10, '#9c6a3c'); for (let x = 28; x < w - 6; x += 28) chFl(g, x, 5, 3, h - 10, '#6b4426'); for (let r = 0; r < 4; r++) { const y = 11 + r * 22; chFl(g, 12, y - 2, 122, 20, 'rgba(0, 0, 0, 0.5)'); chFl(g, 14, y, 60, 16, '#c9a34a'); chFl(g, 74, y, 30, 16, '#5d6b3a'); g.fillStyle = '#5d6b3a'; g.beginPath(); g.moveTo(104, y); g.lineTo(130, y + 8); g.lineTo(104, y + 16); g.fill(); chFl(g, 70, y, 5, 16, '#e2c84a'); chFl(g, 16, y + 2, 86, 3, 'rgba(255, 255, 255, 0.35)'); } } },   // 포탄 팰릿
+    pstack: { L: 1.6, W: 1.1, hp: 2, mass: 3, bits: 'steel', px: [154, 106], draw: (g, w, h) => { chFl(g, 0, 0, w, h, '#0d0f12'); chFl(g, 4, 4, w - 8, h - 8, '#4a4f5c'); chFl(g, 10, 10, w - 26, h - 26, '#0d0f12'); chFl(g, 12, 12, w - 30, h - 30, '#6c7386'); chFl(g, 20, 20, w - 52, h - 52, '#0d0f12'); chFl(g, 22, 22, w - 56, h - 56, '#8e949c'); for (const [x, y] of [[32, 32], [w - 46, 32], [32, h - 46], [w - 46, h - 46]]) { g.fillStyle = '#353944'; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); } chFl(g, 26, 26, w - 64, 4, 'rgba(255, 255, 255, 0.35)'); chFl(g, w - 20, 12, 8, h - 24, '#f2c21c'); for (let y = 14; y < h - 14; y += 14) chFl(g, w - 20, y, 8, 6, '#1d2026'); } },   // 장갑판 더미
   });
   for (const S of Object.values(CH_SLAB)) S.tex = chTexOf(S.px[0], S.px[1], S.draw);
   const CH_SLAB_MASS = CAR_MASS * 2 / 3 / 3, CH_SLAB_HP = MY_DAMAGE * 9.5 / 3;   // 큰 탁자 = 경찰차의 1/3 (본게임 그대로)
@@ -14682,9 +14785,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const B of chFurnSpaces) chFurnOne(B);
     for (const B of buildings) if (B.bxPlan && B.bxPlan.length) chEbForce(B);   /* c672: 자리를 못 잡은 박스 */
     {                                          // c73: 5분의 1을 뺀다 — 아무거나 고르되, 탁자를 빼면 둘레 의자도, 책상을 빼면 그 앞 의자도 같이 뺀다
-      const P = chFurnPlan, want = Math.round(P.filter((e) => !e.box).length * (1 - 0.8 * 0.75))   /* c82: 25% 더 줄임 */, idx = P.map((e, i) => i); let cut = 0;
+      const P = chFurnPlan, want = Math.round(P.filter((e) => !e.box && !e.keep /* c1545 */).length * (1 - 0.8 * 0.75))   /* c82: 25% 더 줄임 */, idx = P.map((e, i) => i); let cut = 0;
       for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), q = idx[i]; idx[i] = idx[j]; idx[j] = q; }
-      for (const i of idx) { if (cut >= want) break; const e = P[i]; if (e.cut || e.box) continue;   /* c672: 강화제 박스는 안 뺀다 */ const kids = P.filter((q) => q.dep === e && !q.cut); if (cut + 1 + kids.length > want + 1) continue; e.cut = true; for (const q of kids) q.cut = true; cut += 1 + kids.length; }
+      for (const i of idx) { if (cut >= want) break; const e = P[i]; if (e.cut || e.box || e.keep /* c1545: 타입 C 건물 안은 안 뺀다 */) continue;   /* c672: 강화제 박스는 안 뺀다 */ const kids = P.filter((q) => q.dep === e && !q.cut); if (cut + 1 + kids.length > want + 1) continue; e.cut = true; for (const q of kids) q.cut = true; cut += 1 + kids.length; }
       for (const e of P) if (!e.cut) { if (e.slab) chAddSlab(e.type, e.x, e.z, e.h ? Math.PI / 2 : 0, e.S); else { const p = chAddProp(e.type, e.x, e.z); p.space = e.S; if (e.box) chEbInit(p, e); } }
       chFurnPlan = null;
     }
@@ -14869,8 +14972,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const doorKeep = (L, sgn, w) => { const cx = L.cx + L.nx * 0.6 * sgn, cz = L.cz + L.nz * 0.6 * sgn, hw = w / 2 + 0.2, hx = Math.abs(L.tx) * hw + Math.abs(L.nx) * 0.75, hz = Math.abs(L.tz) * hw + Math.abs(L.nz) * 0.75; keep.push([cx - hx, cz - hz, cx + hx, cz + hz]); };   // 문 안쪽 1.35칸
     for (const o of objs) { if (o.type !== 'door' || o.off) continue; if (o.B === S) doorKeep(o.L, -1, o.L.w || DOOR); else if (o.L.out === S) doorKeep(o.L, 1, o.L.w || DOOR); }
     for (const D of S.doors || []) doorKeep(D, -1, D.w || DOOR);
-    for (const R of S.rooms || []) keep.push([R.x0 - 0.55, R.z0 - 0.55, R.x1 + 0.55, R.z1 + 0.55]);
-    const sf = T.safe; if (sf && !sf.dead && (sf.room || T) === S) keep.push([sf.foot.x - sf.r - 0.6, sf.foot.z - sf.r - 0.6, sf.foot.x + sf.r + 0.6, sf.foot.z + sf.r + 0.6]);
+    for (const R of S.rooms || []) { const m = CH_TYPEC ? 0.2 /* c1545 */ : 0.55; keep.push([R.x0 - m, R.z0 - m, R.x1 + m, R.z1 + m]); }
+    const sf = T.safe; if (sf && !sf.dead && (sf.room || T) === S) { const m = CH_TYPEC ? 0.15 /* c1545 */ : 0.6; keep.push([sf.foot.x - sf.r - m, sf.foot.z - sf.r - m, sf.foot.x + sf.r + m, sf.foot.z + sf.r + m]); }
     if (S.garage) return chFurnGarage(S, I, keep, occ);
     const F = { S, I, keep, occ };
     const J = { x0: S.x0 + 0.15, z0: S.z0 + 0.15, x1: S.x1 - 0.15, z1: S.z1 - 0.15 };   // 벽에 붙여 놓을 수 있는 한계 (벽 한가운데 선에서 0.15칸)
@@ -14925,7 +15028,42 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const N = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), P = (p) => Math.random() < p;
     if (S.parent) { if (type === 'room' && !(sf && !sf.dead && sf.room === S)) { if (P(0.5)) { deskSet(P(0.5) ? 'pc' : 'desk'); wall('prop', 'cabinet', 1); } else { cluster(['box', 'crate'], N(2, 3)); wall('prop', 'locker', 1); } } return; }
     switch (type) {
-      case 'house': if (CH_TYPEC) { const q = Math.min(1, W * H / 30), Q = (a, b) => Math.max(1, Math.round(N(a, b) * q)); /* c1531: 타입 C 집 — 안은 창고 (집이 작은 만큼 수만 줄인다) */ wall('slab', 'pallet', Q(1, 2), 0.6); cluster(['box', 'box', 'crate'], Q(3, 4)); cluster(['box', 'crate'], Q(2, 4)); scatter('drum', Q(2, 3)); scatter('crate', Q(1, 2)); scatter('box', Q(1, 3)); break; } if (S.gas) { wall('slab', 'counter', 1, 0.8); wall('slab', 'cooler', 1, 0.8); wall('prop', 'vending', 1); if (P(0.6)) scatter('box', 1); break; }   /* c85: 주유소 사무실 */ wall('slab', P(0.75) ? 'bed' : 'sofa', 1, 0.7); wall('prop', 'wardrobe', 1); if (P(0.6)) deskSet(); if (P(0.4)) wall('slab', 'sofa', 1, 0.7); if (P(0.45)) wall('prop', 'tv', 1); if (P(0.4)) wall('prop', 'plant', 1); if (P(0.3)) scatter('box', 1); if (P(0.3)) wall('prop', 'fridge', 1); break;
+      case 'house': if (CH_TYPEC) {   /* c1545: 군수공장지대 — 건물 크기에 맞는 시설. 소 = 무기고 · 공구실 · 발전실 / 중 = 정비소 · 무기고 · 부품 창고 / 특대 = 조립동 (컨베이어 줄 + 프레스 + 로봇 팔 · 조립 중인 차체 · 둘레에 작업대와 설비). 여기서 놓은 것은 솎아 내지 않는다 (수를 여기서 정한다) */
+        const ar = (S.x1 - S.x0) * (S.z1 - S.z0), v3 = Math.floor(Math.random() * 3), i0 = chFurnPlan.length;
+        const drop = (type, n, aisle = 0.9) => { const D = CH_SLAB[type]; let done = 0; for (let t = 0; t < 40 * n && done < n; t++) { const h = (W >= H) === (Math.random() < 0.8) ? 0 : 1, hx = (h ? D.W : D.L) / 2 + 0.5, hz = (h ? D.L : D.W) / 2 + 0.5; if (W < 2 * hx || H < 2 * hz) continue; if (slab(type, rand(I.x0 + hx, I.x1 - hx), rand(I.z0 + hz, I.z1 - hz), h, aisle)) done++; } return done; };   // 네모를 안쪽 아무 데나 (긴 쪽을 방의 긴 쪽에 맞춰서)
+        const line = (type, nMax) => {             // 방의 긴 쪽으로 이어 붙인 줄 — 들어갈 자리를 다 훑어서: 길게 > 줄 끝에 프레스 자리 (pa) 가 있게 > 한쪽 벽에서 30% 쯤 (반대쪽을 넓게 비운다)
+          const D = CH_SLAB[type], ax = W >= H, A0 = ax ? I.x0 : I.z0, A1 = ax ? I.x1 : I.z1, B0 = ax ? I.z0 : I.x0, B1 = ax ? I.z1 : I.x1, bx = (a0, n, b) => ax ? [a0, b - D.W / 2, a0 + n * D.L, b + D.W / 2] : [b - D.W / 2, a0, b + D.W / 2, a0 + n * D.L], px = (a, b) => ax ? [a - 0.6, b - 0.6, a + 0.6, b + 0.6] : [b - 0.6, a - 0.6, b + 0.6, a + 0.6]; let best = null;
+          for (let n = nMax; n >= 1 && !best; n--) { const C = [];
+            for (let b = B0 + 0.55; b <= B1 - 0.55 + 1e-6; b += 0.2) { const fb = (b - B0) / (B1 - B0), off = Math.min(Math.abs(fb - 0.3), Math.abs(fb - 0.7));
+              for (let a0 = A0 + 0.6; a0 + n * D.L <= A1 - 0.6 + 1e-6; a0 += 0.1) { if (!free(bx(a0, n, b), 0.5)) continue; const hd = free(px(a0 - 0.75, b), 0.05), tl = free(px(a0 + n * D.L + 0.75, b), 0.05); C.push({ n, b, a0, pa: hd ? a0 - 0.75 : tl ? a0 + n * D.L + 0.75 : null, sc: (hd || tl ? 0 : 1) + off, sg: fb < 0.5 ? -1 : 1 }); } }
+            if (C.length) { const m = Math.min(...C.map((q) => q.sc)), T = C.filter((q) => q.sc <= m + 0.02); best = T[Math.floor(T.length / 2)]; } }
+          if (!best) return null; const { n, b, a0 } = best;
+          for (let i = 0; i < n; i++) { const a = a0 + (i + 0.5) * D.L, x = ax ? a : b, z = ax ? b : a; occ.push(slabBox(type, x, z, ax ? 0 : 1)); chFurnPlan.push({ S, slab: true, type, x, z, h: ax ? 0 : 1, dep: null }); }
+          return { ax, a0, b, n, L: D.L, W: D.W, sg: best.sg, pa: best.pa };   // sg = 가까운 벽 쪽
+        };
+        const snug = (ty) => { const r = CH_PROP[ty].r, d = r + 0.17, C = []; for (let a = J.x0 + r + 0.02; a <= J.x1 - r - 0.02; a += 0.15) C.push([a, S.z0 + d], [a, S.z1 - d]); for (let a = J.z0 + r + 0.02; a <= J.z1 - r - 0.02; a += 0.15) C.push([S.x0 + d, a], [S.x1 - d, a]); for (const [x, z] of chTcShuf(C)) if (prop(ty, x, z, 0.05)) return 1; return 0; };   // 벽에 바짝 — 둘레를 다 훑는다 (좁은 틈)
+        const fill = (types, n) => { const L = chTcShuf(types.slice()), cn = {}; for (let t = 0; t < 4 * L.length && chFurnPlan.length - i0 < n; t++) { const ty = L[t % L.length]; if ((cn[ty] || 0) >= 2) continue; if ((Math.random() < 0.5 ? wall('prop', ty, 1, 0.06) || scatter(ty, 1, 0.1) : scatter(ty, 1, 0.1) || wall('prop', ty, 1, 0.06)) || snug(ty)) cn[ty] = (cn[ty] || 0) + 1; } };   // 작은 것을 돌아가며 n개까지 채운다 (한 종류 2개까지 · 자리가 없으면 덜 놓인다 — 문이 둘이거나 철창 · 보물상자가 있는 방)
+        if (ar < 19) {                               // 소 — 문 앞을 비우면 벽 한두 쪽뿐이라 3개까지
+          if (v3 === 0) { wall('prop', 'wrack', 1, 0.06); fill(['ammo', 'shells', 'jerry'], 3); }   // 무기고
+          else if (v3 === 1) { wall('slab', 'wbench', 1, 0.3); fill(['toolc', 'weld', 'fdrum', 'jerry'], 3); }   // 공구실
+          else { wall('prop', 'gen', 1, 0.06); wall('prop', 'ctrl', 1, 0.06); fill(['fdrum', 'reel', 'jerry'], 3); }   // 발전실
+        } else if (ar < 45) {                        // 중 — 7~8개까지 (큰 것부터 놓는다)
+          if (v3 === 0) { wall('prop', 'lathe', 1, 0.15); scatter('engine', 1, 0.25); wall('slab', 'wbench', N(1, 2), 0.6); wall('prop', 'toolc', 1, 0.1); if (P(0.6)) wall('prop', 'ctrl', 1, 0.15); fill(['gearp', 'fdrum', 'weld', 'jerry'], 7); }   // 정비소
+          else if (v3 === 1) { wall('prop', 'wrack', 2, 0.1); drop('spal', 1, 0.5); wall('slab', 'prack', 1, 0.6); fill(['ammo', 'shells', 'ammo', 'jerry'], 8); }   // 무기고
+          else { scatter(P(0.5) ? 'plates' : 'barrels', 1, 0.25); wall('slab', 'prack', N(1, 2), 0.6); drop('pstack', 1, 0.5); fill(['gearp', 'reel', 'crate', 'ammo'], 8); }   // 부품 창고
+        } else {                                     // 특대 — 조립동 (20개까지)
+          const ln = line('conv', 3), at = (a, b) => ln.ax ? [a, b] : [b, a];
+          if (ln) { if (ln.pa !== null) { const [x, z] = at(ln.pa, ln.b); prop('press', x, z, 0.05); }   // 줄 끝에 프레스
+            for (let i = 0; i < ln.n; i++) { const a = ln.a0 + (i + 0.5) * ln.L; for (const s2 of [ln.sg, -ln.sg]) { const [x, z] = at(a, ln.b + s2 * (ln.W / 2 + 0.6)); if (prop('robarm', x, z, 0.05)) break; } }   // 컨베이어마다 로봇 팔 하나 (벽 쪽에 — 반대쪽은 차체 자리)
+            const hb = ln.b - ln.sg * (ln.W / 2 + 0.5 + CH_SLAB.hull.W / 2), hn = P(0.5) ? 2 : 1, c0 = ln.a0 + ln.n * ln.L / 2; let got = 0;   // 조립 중인 차체 — 줄 옆 넓은 쪽에 줄과 나란히
+            for (const o of hn > 1 ? [-1.6, 1.6] : P(0.5) ? [-0.8, 0.8, 0] : [0.8, -0.8, 0]) { if (got >= hn) break; const [x, z] = at(c0 + o, hb); if (slab('hull', x, z, ln.ax ? 0 : 1, 0.45)) got++; }
+            if (!got) drop('hull', 1, 0.8); } else drop('hull', 1, 0.8);
+          scatter('mech', 1, 0.3); scatter('turretp', 1, 0.3); scatter('engine', 1, 0.3);   // 정비 중인 로봇 · 포탑 · 엔진
+          wall('slab', 'wbench', 2, 0.6); wall('slab', 'prack', 2, 0.6); wall('prop', 'lathe', 1, 0.15); wall('prop', 'ctrl', 1, 0.15); if (P(0.7)) wall('prop', 'gen', 1, 0.15); wall('prop', 'toolc', N(1, 2), 0.1); wall('prop', 'wrack', 1, 0.1);
+          fill(['weld', 'gearp', 'ammo', 'crate', 'shells', 'fdrum'], 20);
+        }
+        for (let i = i0; i < chFurnPlan.length; i++) chFurnPlan[i].keep = true;
+        break; } if (S.gas) { wall('slab', 'counter', 1, 0.8); wall('slab', 'cooler', 1, 0.8); wall('prop', 'vending', 1); if (P(0.6)) scatter('box', 1); break; }   /* c85: 주유소 사무실 */ wall('slab', P(0.75) ? 'bed' : 'sofa', 1, 0.7); wall('prop', 'wardrobe', 1); if (P(0.6)) deskSet(); if (P(0.4)) wall('slab', 'sofa', 1, 0.7); if (P(0.45)) wall('prop', 'tv', 1); if (P(0.4)) wall('prop', 'plant', 1); if (P(0.3)) scatter('box', 1); if (P(0.3)) wall('prop', 'fridge', 1); break;
       case 'store': wall('slab', 'pallet', N(1, 2), 0.6); cluster(['box', 'box', 'crate'], N(3, 4)); cluster(['box', 'crate'], N(2, 4)); scatter('drum', N(2, 3)); scatter('crate', N(1, 2)); scatter('box', N(1, 3)); break;
       case 'bank': { const got = rows('counter', 2, 1.75, 2.4); if (got < 2) wall('slab', 'counter', 2 - got, 0.75); } wall('prop', 'atm', 2); wall('prop', 'cabinet', 2); deskSet('pc'); scatter('chair', N(3, 4)); wall('prop', 'plant', 2); break;
       case 'hospital': { const want = N(4, 6), got = rows('hbed', want, 1.75, 1.75); if (got < want) wall('slab', 'hbed', want - got, 0.75); } wall('prop', 'monitor', N(2, 3));   /* c822 */ wall('slab', 'counter', 1, 0.8); scatter('iv', N(2, 4), 0.1); scatter('cart', 2); wall('prop', 'cabinet', 2); scatter('chair', N(2, 3)); break;
