@@ -1,0 +1,1 @@
+C1606_R = [('        P.atk = HIT_EVERY * 4; P.shT = 0; P.shAt = z; P.rc = 0; } }', "        P.atk = HIT_EVERY * 4 * (P.me1 && CH_DIF !== 'e' ? 1.25 /* c1606: 저격 터렛 2개일 때 공격 속도 20% ↓ (간격 1.25배) */ : 1); P.shT = 0; P.shAt = z; P.rc = 0; } }")]
