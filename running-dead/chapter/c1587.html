@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1586</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1587</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5763,7 +5763,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const ARMOR_KB = 2.3, ARMOR_KT = 0.4;       // v295: 덩치에 맞으면 처음 이 속도(칸/초)로 밀려나 이 시간 동안 점점 느려진다 — v300: 거리 2배, v301: 0.32 → 0.46칸 (1.5배, 2 → 2.3칸/초 · 0.25 → 0.4초)
   function landHit(a, v, dmg = DAMAGE) {
     /* c1534: 방패 군인 정면 피해 1/3 없앰 */   /* c1515: 방패 군인 — 방패를 든 동안 앞에서 오는 피해 1/3 */
-    if (CHAPTER && a && (a.tcU === 'tr' || a.tcU === 'trbot')) dmg *= 0.8;   /* c1581: 훈련병 · 훈련 로봇 피해 20% 줄임 */
+    if (CHAPTER && a && (a.tcU === 'tr' || a.tcU === 'trbot')) dmg *= 0.8 * 0.85 /* c1587: 15% 더 */;   /* c1581: 훈련병 · 훈련 로봇 피해 20% 줄임 */
     if (CHAPTER && a && a.tcJack && !a.splashing && v && isZombie(v)) chTcJackSplash(a, v, dmg);
     if (CHAPTER && a && a.tcSh && !a.splashing && v && isZombie(v)) chTcShSplash(a, v, dmg);   /* c1540: 방패 군인 — 덩치 스플래시 5단계 */   /* c1515: 건잭 펀치 — 덩치 범위 공격 · 넉백 */
     if (CH_TBG && v === me) return;   /* c1402: 무적 테스트 — 맞아도 아무 반응 없음 */
@@ -9512,6 +9512,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return best;
   }
   let chTcOutS = null;   // c1558: 구역 밖 보물상자 자리 (nearSafe가 같이 본다)
+  let chTcBoxTr = null;
   function chTcOutSafes() {
     chTcOutS = [];                     // c1556: 구역마다 건물 밖 빈 땅에 보물상자 하나 — 무기나 장비 랜덤
     const W = CH_TC_W, Q = CH_TC_B;
@@ -9519,7 +9520,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const x0 = sx > 0 ? W : -Q, x1 = sx > 0 ? Q : -W, z0 = sz > 0 ? W : -Q, z1 = sz > 0 ? Q : -W;
       for (let t = 0; t < 900; t++) { const m = t < 300 ? 1.6 : t < 600 ? 1.1 : 0.7, x = CH_TD ? sx * (Q - 1.3) : rand(x0 + 1.4, x1 - 1.4), z = CH_TD ? sz * (Q - 1.3) : rand(z0 + 1.4, z1 - 1.4) /* c1571: 타입 D — 구역 바깥 모서리 끝 */, ok = (dx, dz) => !spaceOf(x + dx, z + dz) && freeSpot(x + dx, z + dz, null);
         if (CH_TD) {} else if (!ok(0, 0) || !ok(m, 0) || !ok(-m, 0) || !ok(0, m) || !ok(0, -m) || chSwNear(x, z, 2, chSwA).some((o) => Math.hypot(o.foot.x - x, o.foot.z - z) < 2)) continue;
-        const S = { x0: x - 2, x1: x + 2, z0: z - 2, z1: z + 2, out: true }; addSafe(S); const s = S.safe; s.B = null; s.room = null; const P = ['bomb', 'mutate', 'taser', 'awaken', 'cash', 'fury', 'gas', 'book', 'bag', 'rage', 'crowbar', 'vest', 'shoes'].filter((k) => !chFull(k)); (chTcOutS = chTcOutS || []).push(S); s.loot = P.length ? P[Math.floor(Math.random() * P.length)] : null; s.dud = !s.loot; break; }
+        const S = { x0: x - 2, x1: x + 2, z0: z - 2, z1: z + 2, out: true }; addSafe(S); if (CH_TD) (chTcBoxTr = chTcBoxTr || []).push([x - sx * 1.6, z]);   /* c1587: 타입 D — 상자 옆에 훈련병 하나 */ const s = S.safe; s.B = null; s.room = null; const P = ['bomb', 'mutate', 'taser', 'awaken', 'cash', 'fury', 'gas', 'book', 'bag', 'rage', 'crowbar', 'vest', 'shoes'].filter((k) => !chFull(k)); (chTcOutS = chTcOutS || []).push(S); s.loot = P.length ? P[Math.floor(Math.random() * P.length)] : null; s.dud = !s.loot; break; }
     }
   }
   function chTcSafes() {                        // 상자 — 맵 전체에 딱 6개 · 건물 안 · 한 구역에 0~3개 (가능한 나눔 중 아무거나)
@@ -9927,7 +9928,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTcDispatch(M) {
     const hunt = (c) => { c.mopHunt = true; return c; };
     const k = CH_TC_LV[chTcStg()];   /* c1552: 모습 단계로 읽는다 · c1540: 증원 단계별 병력 — 0 훈련병 · 1 훈련병 + 군사 로봇 · 2 군인 + 군사 로봇 · 3 방패 군인 + 훈련병 · 4 방패 군인 + 저격수 (방패 군인과 같이 나온 한 명은 따까리) · 전투군인은 안 나온다 */
-    if (k <= 3) { const F = k === 3 ? ['robot', 'tr', 'tr', 'tr', 'trbot'] /* c1582: 2차 변신 후 — 군사 로봇 + 훈련병 3 + 훈련 로봇 */ : k === 0 ? (Math.random() < 0.5 ? ['tr', 'tr'] : ['tr', 'trbot']) /* c1565: 0단계는 군사 로봇 대신 훈련 로봇 */ /* c1552: 첫 단계 — 반반 훈련병 2 / 훈련병 + 군사 로봇 */ : k === 1 ? ['tr', 'robot'] : Math.random() < 0.5 ? ['tr', 'tr', 'trbot'] : ['soldier'] /* c1584: 반반 훈련병 2 + 훈련 로봇 / 군인 1 */ /* c1582: 1차 변신 후 — 반반 훈련병 2 + 훈련 로봇 / 군인 + 훈련병 2 */ /* c1579: 반반 군인 / 군사 로봇 + 훈련병 2 + 훈련 로봇 */ /* c1578: 1차 변신 후 — 반반 군인 + 군사 로봇 + 훈련병 2 / 군인 + 훈련병 2 + 훈련 로봇 */ /* c1566: 2단계 반반 */; F.forEach((t, i) => { const [x, z] = chTcPut(M, i, F.length); hunt(t === 'tr' ? chTcTrainee(x, z) : t === 'trbot' ? chTcTrBot(x, z) : chTcGun(x, z, t)); }); }
+    if (k <= 3) { const F = k === 3 ? ['robot', 'tr', 'tr', 'tr', 'trbot'] /* c1582: 2차 변신 후 — 군사 로봇 + 훈련병 3 + 훈련 로봇 */ : k === 0 ? (Math.random() < 0.5 ? ['tr', 'tr'] : ['tr', 'trbot']) /* c1565: 0단계는 군사 로봇 대신 훈련 로봇 */ /* c1552: 첫 단계 — 반반 훈련병 2 / 훈련병 + 군사 로봇 */ : k === 1 ? ['tr', 'robot'] : Math.random() < 0.7 ? ['tr', 'tr', 'trbot'] : ['soldier'] /* c1587: 70 / 30% */ /* c1584: 반반 훈련병 2 + 훈련 로봇 / 군인 1 */ /* c1582: 1차 변신 후 — 반반 훈련병 2 + 훈련 로봇 / 군인 + 훈련병 2 */ /* c1579: 반반 군인 / 군사 로봇 + 훈련병 2 + 훈련 로봇 */ /* c1578: 1차 변신 후 — 반반 군인 + 군사 로봇 + 훈련병 2 / 군인 + 훈련병 2 + 훈련 로봇 */ /* c1566: 2단계 반반 */; F.forEach((t, i) => { const [x, z] = chTcPut(M, i, F.length); hunt(t === 'tr' ? chTcTrainee(x, z) : t === 'trbot' ? chTcTrBot(x, z) : chTcGun(x, z, t)); }); }
     else { const [x, z] = chTcPut(M, 0, 1), Ld = chTcShield(x, z), F = k === 3 ? ['tr', 'tr', 'tr', 'trbot'] : ['sniper', 'tr', 'tr', 'tr'];   /* c1578: 2차 — 방패 군인 + 훈련병 3 + 훈련 로봇 · 3차 — 방패 군인 + 저격수 + 훈련병 3 */
       Ld.tbPv.x = x - M.ux * 1.2; Ld.tbPv.z = z - M.uz * 1.2;
       F.forEach((t, i) => { const [bx, bz] = chTcW(M, M.hx + 1.3, (i - (F.length - 1) / 2) * 0.9), c = t === 'tr' ? chTcTrainee(bx, bz) : t === 'trbot' ? chTcTrBot(bx, bz) : chTcGun(bx, bz, t); c.slotA = Math.random() * Math.PI * 2; c.slotK = rand(0.2, 0.75); c.tbLd = Ld; Ld.tbF.push(c); });
@@ -10212,6 +10213,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CH_TBG && me) { me.hp = me.maxHp; me.knockT = 0; me.stunT = 0; }   // 무적 테스트
     const live = !chSf.won && !chRunOver;
     if (live) { C.T += dt; chB.actT += dt; }
+    if (chTcBoxTr) { for (const [x, z] of chTcBoxTr) { const c = chTcTrainee(x, z); c.met = false; c.sleep = true; }   /* 상자를 지킨다 — 가까이 가면 깬다 */ chTcBoxTr = null; }   /* c1587 */
     if (C.mid && C.T >= 60) { for (const c of C.mid) if (c.kind === 'citizen' && c.hp > 0 && bodies.includes(c)) { c.met = true; c.sleep = false; c.mopHunt = true; } C.mid = null; }   /* c1572: 1분 뒤 가운데 무리가 나에게 돌진 */
     const D = CH_TC_D0 + (CH_TC_D1 - CH_TC_D0) * Math.min(1, C.T / CH_TC_MOVE), mv = live && C.T < CH_TC_MOVE, spd = (CH_TC_D0 - CH_TC_D1) / CH_TC_MOVE;   // 3분 동안 굴러와 큰 사각형 바깥선에 등을 대고 선다
     if ((chB.hT -= dt) <= 0) { chB.hT = 0.4; chTbHorde(); }
