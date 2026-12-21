@@ -1,0 +1,1 @@
+C1586_R = [('M.tcW = C.fac.indexOf(M) * 7.5 /* c1584: 7.5초 터울 */;', 'M.tcW = C.fac.indexOf(M) * CH_TC_FCD / 4 /* c1586: 터울 = 쿨타임 ÷ 4 (지금 10초) */;'), ('M.tcW += 40 /* c1585: 쿨타임 40초 */ * K;', 'M.tcW += CH_TC_FCD * K;'), ('  function chTcDispatch(M) {', '  const CH_TC_FCD = 40;   /* c1585: 공장 출동 쿨타임 40초 */\n  function chTcDispatch(M) {')]
