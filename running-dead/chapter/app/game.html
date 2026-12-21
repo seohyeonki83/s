@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1587</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1588</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9659,7 +9659,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chTcLvLook(M, k) {                   // c1544: 단계 k의 겉모습으로 굳힌다 — 크기 · 몸통 길이 · 바퀴 · 배기관 · 덧댄 장갑 · 지붕 색
     const H = CH_TC_FAC_S / 2, n = k, d = CH_TC_HX[k] - H;
-    if (k > (M.hpLv || 0)) { const up = CH_TC_LV.filter((j) => j > (M.hpLv || 0) && j <= k).length; M.hpLv = k; for (const b of [M.body].concat(M.tur)) if (b && b.kind === 'citizen' && b.hp > 0) { b.hp0 = b.hp0 || b.maxHp; const a = b.hp0 * 0.1 * up; b.maxHp += a; b.hp += a; } }   /* c1564: 변신마다 최대 체력 +10% (처음 체력 기준) · 늘어난 만큼 회복 */
+    if (k > (M.hpLv || 0)) { const up = CH_TC_LV.filter((j) => j > (M.hpLv || 0) && j <= k).length; M.hpLv = k; { const b = M.body; if (b && b.kind === 'citizen' && b.hp > 0) { b.hp0 = b.hp0 || b.maxHp; const a = b.hp0 * 0.05 * up; b.maxHp += a; b.hp += a; } }   /* c1588: 몸통 변신마다 +5% */
+      for (const b of M.tur) if (b && b.kind === 'citizen' && b.hp > 0) { b.hp0 = b.hp0 || b.maxHp; const m = b.hp0 * ({ 2: 800, 3: 1000, 4: 1200 })[k] / 2240, a = m - b.maxHp; b.maxHp = m; b.hp = Math.max(1, b.hp + a); } }   /* c1588: 앞 기관포 = 1차 800 · 2차 1000 · 3차 1200 (스테이지 1 쉬움 기준 고정값) */   /* c1564: 변신마다 최대 체력 +10% (처음 체력 기준) · 늘어난 만큼 회복 */
     M.lv = k; M.sc = CH_TC_SC[k]; M.g.scale.setScalar(M.sc); M.g.position.set(M.x, 0.05, M.z); chTcLen(M, CH_TC_HX[k]); M.body.r = Math.min(H * 1.05, M.hx + 0.1) * M.sc;
     M.wset.forEach((Gw, j) => { Gw.visible = Gw.sm.visible = j === n; for (const w of Gw.ws) w.position.z = w.sz * (H + 0.44); });
     M.wh = M.wset[n].ws.map((w) => w.tr); M.wr = n ? CH_TC_WX[n][0] : 0.7 - CH_TC_HX[k] /* 바퀴가 없으면 몸통 뒤 끝이 끌린다 */; M.wz = n ? H + 0.44 : H * 0.85; M.hz = H + (n ? 0.9 : 0.1) /* 옆 폭의 절반 — 바퀴까지 (바퀴가 없으면 몸통만) */;
@@ -9685,7 +9686,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const [x, z] = chTcW(M, t.tcLx, t.tcLz), c = addCitizen(x, z, square(x, z), 'robot');
     c.robot = true; chRobotAny = true; c.fixed = true; c.noLure = true; c.met = true; c.sleep = false; c.noMaster = true; c.master = null; c.evadeR = 0; c.tcGd = t; c.tcAn = M; c.pin = [x, z];
     if (c.aimGun) { c.mesh.remove(c.aimGun); c.aimGun = null; } if (c.tracer) c.tracer.visible = false; c.mesh.geometry = chREmpty; c.mesh.traverse((m) => { if (m !== c.mesh && m.isMesh) m.visible = false; }); c.r = CH_TC_GD_R * M.sc; c.halfH = 0.5;
-    c.hp = c.maxHp = CH_HP_CAP * 3 * chObjK() * CH_TB_SH_HPK * 2; chTbBossBar(c); if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }
+    c.hp = c.maxHp = CH_HP_CAP * 3 * chObjK() * CH_TB_SH_HPK * 2 * 1000 / 4469 /* c1588: 기관포 장갑 1000 (스테이지 1 쉬움 기준) */; chTbBossBar(c); if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }
     const G = new THREE.Group(), R = CH_TC_GD_R - 0.19, A = CH_TC_GD_A, arc = (r0, r1, a, col, ro) => G.add(chTbFlat(new THREE.RingGeometry(r0, r1, 30, 1, -a, a * 2).rotateX(-Math.PI / 2), col, ro)), dot = (r, a, col, ro) => { const m = chTbFlat(new THREE.CircleGeometry(r, 10).rotateX(-Math.PI / 2), col, ro); m.position.set(Math.cos(a) * R, 0, Math.sin(a) * R); G.add(m); };
     arc(R - 0.19, R + 0.19, A + 0.03, 0x0e151c, -0.43595); arc(R - 0.12, R + 0.12, A, 0x86a9c6, -0.4359);   /* c1548: 검은 테 + 강철빛 판 한 덩어리 */
     G.position.set(t.tcFx, 0, t.tcLz); M.gF.add(G); c.tcGdG = G;
@@ -9927,7 +9928,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const k = chTcStg(); if (k > C.stg) { C.stg = k; chSf.hide = true; chSf.hideT = 8; teamsSpawned++; chBanner.push('tc' + k); }
   }
   const chTcKind = () => { const t = Math.min(3, Math.max(0, chC.T - CH_TC_EARLY) / 80 /* c1524: 4분 기준 · c1525: 30초 뒤부터 */), w = [(3 - t) / 3, t < 1 ? t : (3 - t) / 2, t < 2 ? t / 2 : 3 - t, t / 3]; let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < 4; i++) if ((r -= w[i]) < 0) return i; return 3; };   // 0 분대 · 1 소대 · 2 전투군인 · 3 방패대
-  const CH_TR_COL = 0xb88b35;   /* c1525: 훈련병 색 — 군인 색에 노랑 25% */
+  const CH_TR_COL = 0x9be36a /* c1588: 훈련병 = 살짝 밝은 연두 */;   /* c1525: 훈련병 색 — 군인 색에 노랑 25% */
   const CH_TC_EARLY = 30;   /* c1525: 처음 30초는 비율 없이 훈련병 · 전투군인 반반 */
   let chTrGunM = null;   /* c1540: 훈련병 총 — 약간 어두운 회색 (다른 총은 검정 그대로) */
   const chTrGun = (c) => { if (!c.aimGun) return; if (!chTrGunM) { chTrGunM = chGunMat.clone(); chTrGunM.color.setHex(0x6b7078); } c.aimGun.traverse((m) => { if (m.isMesh) m.material = chTrGunM; }); };
@@ -9940,7 +9941,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     g.position.z = 0.012; c.mesh.add(g); c.aimGun = g; c.tcFist = P; c.r = BODY * 1.35 * CH_UK * 1.2; c.halfH = RADIUS * 1.35; c.mesh.scale.setScalar(1.35) /* 몸 크기 = 군사 로봇 */; chRoboBody(c); for (const m of g.children) { if (m.geometry === chRBodyOut) m.geometry = chTrbSqO; else if (m.geometry === chRBodyIn) m.geometry = chTrbSqI; } return c;   /* c1582: 훈련 로봇 몸 = 정사각형 (군사 로봇 틀이 덮던 것을 바꿔 낀다) */
   }
   function chTcTrainee(x, z) { const c = chTcGun(x, z, 'police'); c.tcU = 'tr'; c.hp = c.maxHp = c.maxHp * 0.8 * 2 / 3 /* c1538: 체력 3분의 1 더 줄임 */; c.sight *= 0.85 * 2 / 3 * 0.8 * 2 / 3 /* c1565: 3분의 1 더 줄임 */ /* c1540: 20% 더 줄임 · c1526: 체력 80% · 사거리 85% · c1537: 사거리 3분의 1 더 줄임 */; c.mesh.material.color.setHex(CH_TR_COL); c.baseCol = CH_TR_COL; chTrGun(c); return c; }   /* c1525: 훈련병 — 경찰 그대로 · 색만 군인 (노랑 살짝) */
-  const CH_TC_FCD = 40;   /* c1585: 공장 출동 쿨타임 40초 */
+  const CH_TC_FCD = 50;   /* c1588: 공장 출동 쿨타임 50초 (터울 = ÷ 4 = 12.5초) */
   function chTcDispatch(M) {
     const hunt = (c) => { c.mopHunt = true; return c; };
     const k = CH_TC_LV[chTcStg()];   /* c1552: 모습 단계로 읽는다 · c1540: 증원 단계별 병력 — 0 훈련병 · 1 훈련병 + 군사 로봇 · 2 군인 + 군사 로봇 · 3 방패 군인 + 훈련병 · 4 방패 군인 + 저격수 (방패 군인과 같이 나온 한 명은 따까리) · 전투군인은 안 나온다 */
@@ -10039,7 +10040,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const z of zombies.slice()) { if (z === v || !isZombie(z) || !(z === me || z.hp > 0) || !chSameSp(z.space, a.space)) continue; const dx = z.foot.x - a.foot.x, dz = z.foot.z - a.foot.z, d = Math.hypot(dx, dz); if (d > R || d < 1e-3 || (dx * fx + dz * fz) / (d * fl) < cs) continue; landHit(a, z, dmg); }
     a.splashing = false;
   }
-  function chTcJackSplash(a, v, dmg) {          // 덩치 범위 공격 (무기 강화 끝 = 범위 2배) — 맞은 좀비 앞쪽 70도 안 다른 좀비도 같은 피해 · 모두 넉백
+  function chTcJackSplash(a, v, dmg) {
+    if (chC) { const hx = v.foot.x, hz = v.foot.z;   /* c1588: 건잭 펀치 — 맞은 자리에서 충격파 (굵은 흰 고리 + 안쪽 노란 고리 + 번쩍) */
+      for (const [r0, col, R, o] of [[0.72, 0xffffff, 1.9, 0.95], [0.86, 0xffd27a, 1.3, 0.8]]) { const ring = chTbFlat(new THREE.RingGeometry(r0, 1, 40).rotateX(-Math.PI / 2), col, -0.17, o); ring.position.set(hx, 0.07, hz); ring.scale.setScalar(0.2); scene.add(ring); chC.fx.push({ m: ring, t: 0, r: R }); }
+      { const f = puffA(hx, 0.6, hz, 0xfff4d8, 0.7, 1.8, 0.18, 0, 0, 0, 1); f.s.material.map = flashTex; f.peak = true; } }          // 덩치 범위 공격 (무기 강화 끝 = 범위 2배) — 맞은 좀비 앞쪽 70도 안 다른 좀비도 같은 피해 · 모두 넉백
     const R = (MELEE + (BODY * 1.5 * CH_UK - BODY)) * 1.2 * 2 * 2 /* c1531: 범위는 전 크기 기준 그대로 */, fx = v.foot.x - a.foot.x, fz = v.foot.z - a.foot.z, fl = Math.hypot(fx, fz) || 1, cs = Math.cos(35 * Math.PI / 180);
     a.splashing = true;
     for (const z of zombies) { if (z === v || !isZombie(z) || !(z === me || z.hp > 0)) continue; const dx = z.foot.x - a.foot.x, dz = z.foot.z - a.foot.z, d = Math.hypot(dx, dz); if (d > R || d < 1e-3 || (dx * fx + dz * fz) / (d * fl) < cs) continue; landHit(a, z, dmg); chKnock(z, a.foot.x, a.foot.z, CH_TC_JK_KB); }
@@ -10421,11 +10425,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (k === 'taser') chTbTaser(c); else if (k === 'meat') chTbMeat(c); else if (k === 'heal') chTbHealGas(c); else chTbWave(c);
   }
   function chTbTaser(c) {                       // 테이저건 10단계 — 내 인지거리 안의 나 · 동료 6명 (가까운 순) 2초 감전
-    const R = chTbSense(), L = [];
+    const R = chTbSense(), L = [], TZ = CH_TB_TZ_T * (CH_TYPEC ? 0.5 : 1) /* c1588: 타입 C 보스만 감전 절반 (타입 B 핵은 그대로) */;
     for (const z of zombies) { if (z === me || z.mad || !(z.hp > 0) || z.tbStun > 0) continue; const d = Math.hypot(z.foot.x - c.foot.x, z.foot.z - c.foot.z); if (d <= R) L.push([d, z]); }
-    if (me && isZombie(me) && me.hp > 0 && !(me.tbStun > 0) && !CH_TBG && Math.hypot(me.foot.x - c.foot.x, me.foot.z - c.foot.z) <= R) { me.tbStun = CH_TB_TZ_T; me.tbEnd = clock + CH_TB_TZ_T; me.tbStunFx = 0; me.vel.set(0, 0); if (me.mode === 'pounce') stopPounce(me); zaps.push({ to: me, t: 0.45, from: { x: c.foot.x, z: c.foot.z } }); chSparks(me.foot.x, me.foot.z, 8, 0.7, 0.7); c.tzMe = 1; } else c.tzMe = 0;   /* c1423: 나도 10마리 안에 센다 */   /* c1422: 나도 감전 (피해 없음 · 2초 · 동료 6명과 별도) — 전엔 나는 목록에 없어서 안 걸렸다 */
+    if (me && isZombie(me) && me.hp > 0 && !(me.tbStun > 0) && !CH_TBG && Math.hypot(me.foot.x - c.foot.x, me.foot.z - c.foot.z) <= R) { me.tbStun = TZ; me.tbEnd = clock + TZ; me.tbStunFx = 0; me.vel.set(0, 0); if (me.mode === 'pounce') stopPounce(me); zaps.push({ to: me, t: 0.45, from: { x: c.foot.x, z: c.foot.z } }); chSparks(me.foot.x, me.foot.z, 8, 0.7, 0.7); c.tzMe = 1; } else c.tzMe = 0;   /* c1423: 나도 10마리 안에 센다 */   /* c1422: 나도 감전 (피해 없음 · 2초 · 동료 6명과 별도) — 전엔 나는 목록에 없어서 안 걸렸다 */
     L.sort((a, b) => a[0] - b[0]);
-    for (const [, z] of L.slice(0, CH_TB_TZ_N - c.tzMe)) { z.tbStun = CH_TB_TZ_T; z.tbEnd = clock + CH_TB_TZ_T; z.tbStunFx = 0; z.vel.set(0, 0); if (z.mode === 'pounce') stopPounce(z); zaps.push({ to: z, t: 0.45, from: { x: c.foot.x, z: c.foot.z } }); chSparks(z.foot.x, z.foot.z, 8, 0.7, 0.7); }
+    for (const [, z] of L.slice(0, CH_TB_TZ_N - c.tzMe)) { z.tbStun = TZ; z.tbEnd = clock + TZ; z.tbStunFx = 0; z.vel.set(0, 0); if (z.mode === 'pounce') stopPounce(z); zaps.push({ to: z, t: 0.45, from: { x: c.foot.x, z: c.foot.z } }); chSparks(z.foot.x, z.foot.z, 8, 0.7, 0.7); }
     if (!L.length) chSparks(c.foot.x, c.foot.z, 10, 1.0, 1);
     chB.tzN = Math.min(L.length, CH_TB_TZ_N - c.tzMe) + c.tzMe;
   }
