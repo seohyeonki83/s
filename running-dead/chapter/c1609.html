@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1608</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1609</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -11882,7 +11882,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     });
   }
   const chCopies = (k) => (chHas(k) ? 1 + lv(k) : 0) + pickups.filter((p) => p.kind === k).length + pendingAward.filter((x) => x === k).length + fxQueue.filter((e) => e.t === 'award' && e.k === k).length;
-  const chWpnStop = (k) => CHAPTER && !CH_TYPEB && CH_WPN5.includes(k) && chToolCap() >= SLOT_A.length && items.filter((it) => CH_WPN5.includes(it.kind)).length >= SLOT_A.length && !items.some((it) => it.kind === k);   /* c1607 · c1608: 무기 칸이 다 차면 새 무기만 그만 (가진 무기 강화 · 장비는 그대로 — 강화가 끝까지 찬 것은 원래대로 빠진다) */
+  const chWpnStop = (k) => CHAPTER && !CH_TYPEB && CH_WPN5.includes(k) && items.filter((it) => CH_WPN5.includes(it.kind)).length >= chToolCap() && !items.some((it) => it.kind === k);   /* c1607 · c1608: 무기 칸이 다 차면 새 무기만 그만 (가진 무기 강화 · 장비는 그대로 — 강화가 끝까지 찬 것은 원래대로 빠진다) */
   const chFull = (k) => chWpnStop(k) || chCopies(k) >= 1 + chLvMax(k);   // 가진 것 + 바닥에 떨어진 것 + 획득창을 기다리는 것까지 쳐서 끝까지 찼나
   function chFinal(b) {                       // c21: 금고를 깨는 순간 — 끝까지 올린 아이템(가방 4개 등)이 들어 있었으면 그 건물에서 나올 수 있는 다른 아이템으로 바꾼다
     if (!chFull(b.loot)) return b.loot;

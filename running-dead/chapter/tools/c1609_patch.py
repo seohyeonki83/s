@@ -1,0 +1,1 @@
+C1609_R = [('chToolCap() >= SLOT_A.length && items.filter((it) => CH_WPN5.includes(it.kind)).length >= SLOT_A.length && !items.some', 'items.filter((it) => CH_WPN5.includes(it.kind)).length >= chToolCap() && !items.some')]
