@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1598</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1599</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -10264,7 +10264,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (live && C.T >= 10) { C.vt = (C.vt === undefined ? 0 : C.vt) - dt; if (C.vt <= 0) { C.vt += CH_TD ? 30 : 40 /* c1558: 40초마다 · c1567: 타입 D 30초 */; const L = C.fac.filter((q) => !q.dead); if (L.length) { const Q = L[Math.floor(Math.random() * L.length)], [x, z] = chTcW(Q, Q.hx + 3.6, 0); { chBossSpawn({ at: [x, z] }, 'gbike'); const car = cars[cars.length - 1], q = new THREE.Sprite(new THREE.SpriteMaterial({ map: SAFE_Q, transparent: true, depthTest: false, depthWrite: false })); q.renderOrder = UI - 1; q.scale.set(2.7 / car.kl, 1.35, 1); q.position.set(0, 1.6, 0); car.g.add(q); car.qm = q; } Q.pop = 0.6;   /* c1558: 수송차처럼 물음표 */ } } }   /* c1555: 10초부터 30초마다 건바이크 — 살아 있는 공장 중 랜덤 */
     if (live) { const L = C.fac.filter((M) => !M.dead);
       { const K = C.dn >= 3 ? 0.8 * Math.pow(0.9, Math.floor((C.T - (C.t1 ??= C.T)) / 30)) /* c1580: 마지막 하나 — 30초마다 10%씩 계속 빨라진다 */ : [1, 0.9, 0.85][C.dn] /* c1580: 공장이 하나 터질 때마다 10 · 15 · 20% 빨라진다 */;   /* c1580: 공장마다 30초 주기 · 10초 터울 · 한 번에 1.5초 간격으로 3번 (시간이 지나도 안 빨라진다) */
-        for (const M of L) { if (M.tcW === undefined) M.tcW = C.fac.indexOf(M) * CH_TC_FCD / 4 /* c1586: 터울 = 쿨타임 ÷ 4 (지금 10초) */; if ((M.tcW -= dt) <= 0) { M.tcW += CH_TC_FCD * K; M.tcB = 2 /* c1583: 한 번에 2번 */; M.tcBt = 0; }
+        for (const M of L) chTcZapFx(M, dt);   /* c1599: 감전된 보스 — 덩치 전체에 감전 이펙트 */
+    for (const M of L) { if (M.tcW === undefined) M.tcW = C.fac.indexOf(M) * CH_TC_FCD / 4 /* c1586: 터울 = 쿨타임 ÷ 4 (지금 10초) */; if ((M.tcW -= dt) <= 0) { M.tcW += CH_TC_FCD * K; M.tcB = 2 /* c1583: 한 번에 2번 */; M.tcBt = 0; }
           if (M.tcB > 0 && (M.tcBt -= dt) <= 0) { M.tcB--; M.tcBt = 1.5; chTcDispatch(M); } } } }
     { const al = (c) => c.kind === 'citizen' && c.hp > 0 && !isZombie(c) && bodies.includes(c);   /* c1519: 중간 보스 드롭 — 죽은 자리에 무기 */
       for (let i = C.dr.length - 1; i >= 0; i--) { const d = C.dr[i]; if (al(d.c) || (d.p && d.c.hp > 0 && !d.c.tcNoDr)) continue; C.dr.splice(i, 1); if (d.p && d.c.tcNoDr) continue; chTcDrop(d.c.foot.x, d.c.foot.z, d.w); } }
@@ -11538,6 +11539,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chFlame(x, z, k) { const a = Math.random() * Math.PI * 2, r = rand(0, 0.45) * k; puff(x + Math.cos(a) * r, 0.3, z + Math.sin(a) * r, Math.random() < 0.5 ? 0xff7a1a : 0xffc23a, rand(0.5, 0.8) * k, rand(1.2, 1.8) * k, rand(0.4, 0.65), rand(-0.3, 0.3), rand(1.6, 2.6), rand(-0.3, 0.3), 0.9); }
   function chSmoke(x, z, k) { puff(x + rand(-0.3, 0.3) * k, 0.9, z + rand(-0.3, 0.3) * k, 0x2e2e2e, rand(0.6, 0.9) * k, rand(2.2, 3.2) * k, rand(1.6, 2.4), rand(-0.3, 0.3), rand(0.8, 1.4), rand(-0.3, 0.3), 0.55); }
   function chFire(x, z, dur, k = 1) { chEmit.push({ x, z, t: 0, dur, k, acc: 0, sm: 0 }); }   // 불길 — dur초 동안 (끝 40%에서 사그라짐) · Infinity면 계속
+  function chTcZapFx(M, dt) {                  // c1599: 감전된 보스 몸 — 몸 전체가 하늘색으로 깜빡 + 몸 위 여기저기 스파크 (몸 그림이 따로라 몸통 색 깜빡임이 안 보였다)
+    const B = M.body, on = !!(B && B.stunT > 0 && B.hp > 0);
+    if (!M.zapG) { if (!on) return; const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8fe3ff, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.y = 1.6; m.renderOrder = 5; M.g.add(m); M.zapG = m; M.zapT = 0; }
+    const m = M.zapG; m.visible = on && Math.floor(clock * 14) % 2 === 0; if (!on) return;
+    m.scale.set(M.hx + 0.15, 1, (M.hz || 1.2) + 0.15);
+    if ((M.zapT -= dt) <= 0) { M.zapT = 0.07; const [x, z] = chTcW(M, rand(-M.hx, M.hx), rand(-(M.hz || 1.2), M.hz || 1.2)); chSparks(x, z, 3, rand(0.6, 1.4), 0.8); }
+  }
   function chSparks(x, z, n, y = 0.6, k = 1) {   // 전기 스파크 — 하얀 파란 섬광 + 사방으로 튀는 불티
     const f = puff(x, y, z, 0xcff6ff, 0.6 * k, 3.2 * k, 0.14, 0, 0, 0, 1); f.s.material.map = flashTex; f.peak = true;
     for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, sp = rand(4, 9) * k; const g = puff(x, y, z, Math.random() < 0.5 ? 0xffffff : 0x8fe3ff, 0.22 * k, 0.04, rand(0.16, 0.3), Math.cos(a) * sp, rand(1, 4), Math.sin(a) * sp, 1); g.s.material.map = flashTex; g.peak = true; }
