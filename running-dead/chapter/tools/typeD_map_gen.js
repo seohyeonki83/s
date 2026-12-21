@@ -40,7 +40,7 @@ function gen() {
 const SH = { sq: [[0,0]], h: [[0,0],[1,0]], v: [[0,0],[0,1]], L1: [[0,0],[1,0],[0,1]], L2: [[0,0],[1,0],[1,1]], L3: [[0,0],[0,1],[1,1]], L4: [[1,0],[0,1],[1,1]] };
 const KEYS = Object.keys(SH);
 const D4 = { n: [0, 1], s: [0, -1], e: [1, 0], w: [-1, 0] };
-const PX = 4, PY = 4;
+const PX = 5, PY = 5;
 // cells adjacent inside room
 const nb = (R, x, y) => Object.values(D4).filter(([dx, dy]) => R.set.has((x + dx) + ',' + (y + dy))).length;
 const terms = (R) => R.cells.length === 1 || R.battle ? [R.cells[0]] : R.cells.filter(([x, y]) => nb(R, x, y) <= 1);
@@ -61,7 +61,10 @@ function realize(m, N = 60) {
     const ins = new Map(); for (const [a, b, t] of m.E) { const A = U[a + ''], B = U[b + '']; if (t === 'n') ins.set(B, A); }
     for (const R of m.rooms) { const T = terms(R); R.T = T; R.ent = null; R.ex = null; }
     const cor = new Set(), lines = []; let fail = false, tot = 0, worst = 0, south = false;
-    const cost = (x, y) => { if (x < -1 || y < -1 || x > C * PX + 1 || y > RMAX * PY + 2) return Infinity; const k = x + ',' + y; if (occ.has(k) || cor.has(k)) return Infinity; let c = 1; for (const [dx, dy] of Object.values(D4)) { const q = (x + dx) + ',' + (y + dy); if (occ.has(q) || cor.has(q)) c += 1.5; } return c; };
+    let OK = new Set(), ENDS = new Set(); const TOPY = Math.max(...m.rooms.flatMap((R) => R.cells.map((c) => c[1])));   // rooms a corridor may touch (its own two)
+    const cost = (x, y) => { if (x < -1 || y < -1 || x > C * PX + 1 || y > TOPY) return Infinity; const k = x + ',' + y; if (occ.has(k) || cor.has(k)) return Infinity;
+      for (const [dx, dy] of Object.values(D4)) { const q = (x + dx) + ',' + (y + dy); if (cor.has(q)) return Infinity; const o = occ.get(q); if (o && !(OK.has(o) && ENDS.has(k))) return Infinity; }
+      return 1; };
     // Dijkstra with direction, from start cell s (outside door, dir d0) to goal cell g (outside door, must arrive moving dg)
     const route = (s, d0, g, dg, northLink) => {
       if (!isFinite(cost(...s)) || !isFinite(cost(...g))) return null;
@@ -73,7 +76,7 @@ function realize(m, N = 60) {
       while (H.length) { const [cd, x, y, d] = pop(); const k = key(x, y, d); if (cd > dist.get(k)) continue;
         if (x === g[0] && y === g[1] && d === gi) { const p = []; let q = k; while (q !== undefined) { const dd = q % 4, r = (q - dd) / 4; p.push([Math.floor(r / 200) - 5, (r % 200) - 5]); q = prev.get(q); } return p.reverse(); }
         for (let nd = 0; nd < 4; nd++) { const [dx, dy] = D4[DN[nd]]; const [px, py] = D4[DN[d]]; if (px === -dx && py === -dy) continue; const nx = x + dx, ny = y + dy; if (nx < x0 || nx > x1 || ny < y0 || ny > y1) continue; let c = cost(nx, ny); if (!isFinite(c)) continue;
-          if (nd !== d) c += 4; if (DN[nd] === 's') c += 12;
+          if (nd !== d) c += 8; if (DN[nd] === 's') c += 12;
           const nk = key(nx, ny, nd), v = cd + c; if (v < (dist.get(nk) ?? Infinity)) { dist.set(nk, v); prev.set(nk, k); push([v, nx, ny, nd]); } } }
       return null;
     };
@@ -83,9 +86,10 @@ function realize(m, N = 60) {
     const connect = (A, cas, B, cbs, northLink) => {
       let best = null;
       for (const ca of cas) for (const sa of free(A, ca, ['n', 'e', 'w'])) for (const cb of cbs) for (const sb of free(B, cb, ['s', 'e', 'w'])) {
-        const s = [ca[0] + D4[sa][0], ca[1] + D4[sa][1]], g = [cb[0] + D4[sb][0], cb[1] + D4[sb][1]];
-        if (s + '' === g + '') { const v = 0; if (!best || v < best.v) best = { v, p: [s], ca, sa, cb, sb }; continue; }
-        const p = route(s, sa, g, opp[sb], northLink); if (!p) continue;
+        const s = [ca[0] + D4[sa][0], ca[1] + D4[sa][1]], g = [cb[0] + D4[sb][0], cb[1] + D4[sb][1]]; ENDS = new Set([s + '', g + '']);
+        OK = new Set([A, B]); if (s + '' === g + '') { if (!isFinite(cost(...s))) continue; const v = 0; if (!best || v < best.v) best = { v, p: [s], ca, sa, cb, sb }; continue; }
+        OK = new Set([A, B]); const p = route(s, sa, g, opp[sb], northLink); if (!p) continue;
+        { let st = false; for (let i = 0; i < p.length && !st; i++) for (let j = i + 2; j < p.length; j++) if (Math.abs(p[i][0] - p[j][0]) + Math.abs(p[i][1] - p[j][1]) === 1) { st = true; break; } if (st) continue; }
         let v = 0; for (let i = 1; i < p.length; i++) v += 1; for (let i = 2; i < p.length; i++) { const d1 = [p[i-1][0]-p[i-2][0], p[i-1][1]-p[i-2][1]], d2 = [p[i][0]-p[i-1][0], p[i][1]-p[i-1][1]]; if (d1 + '' !== d2 + '') v += 4; }
         if (D4[sa][0] !== 0 && northLink) v += 0.5;
         if (!best || v < best.v) best = { v, p, ca, sa, cb, sb };
@@ -171,11 +175,11 @@ function parts(R, X, Y) {
 }
 function svg(m, Rz, ox, label) {
   const S = SS, maxY = Math.max(...m.rooms.flatMap((R) => R.cells.map((c) => c[1]))) + 2;
-  const X = (x) => ox + 24 + x * S, Y = (y) => 40 + (maxY - y) * S;
+  const X = (x) => ox + 60 + x * S, Y = (y) => 40 + (maxY - y) * S;
   let s = `<text x="${ox + 24 + 10 * S}" y="26" fill="#cfd6e0" font-size="15" font-weight="800" text-anchor="middle">${label}</text>`;
-  for (const pts of Rz.lines) s += `<polyline points="${pts.map(([x, y]) => X(x) + ',' + Y(y)).join(' ')}" fill="none" stroke="#7d8796" stroke-width="${S * 0.42}" stroke-linejoin="miter" stroke-linecap="butt"/>`;
+  for (const pts of Rz.lines) for (const [x, y] of pts.slice(1, -1)) s += `<rect x="${X(x - 0.5)}" y="${Y(y + 0.5)}" width="${S + 0.5}" height="${S + 0.5}" fill="#6a5a45"/>`;
   for (const R of m.rooms) {
-    const col = R.r === 0 ? '#3fbf6a' : R.battle ? '#e0313f' : '#3a4352';
+    const col = R.r === 0 ? '#3fbf6a' : R.battle ? '#e0313f' : '#3d4b63';
     for (const [x, y] of R.cells) s += `<rect x="${X(x)}" y="${Y(y + 1)}" width="${S + 0.5}" height="${S + 0.5}" fill="${col}"/>`;
     if (!R.battle && R.r !== 0) s += parts(R, X, Y);
     const cx = R.cells.reduce((a, c) => a + c[0], 0) / R.cells.length + 0.5, cy = R.cells.reduce((a, c) => a + c[1], 0) / R.cells.length + 0.5;
@@ -185,8 +189,8 @@ function svg(m, Rz, ox, label) {
 }
 function one() { for (;;) { const m = gen(); const z = realize(m); if (z) return [m, z]; } }
 if (process.argv[2] === 'chk') { let fails = 0, tot = 0, w = []; for (let i = 0; i < 40; i++) { const m = gen(); tot++; const z = realize(m); if (!z) fails++; else w.push(z.worst); } w.sort((a, b) => a - b); console.log('fail', fails, '/', tot, 'detour median', w[w.length >> 1].toFixed(1), 'max', w[w.length - 1].toFixed(1)); process.exit(0); }
-const W = 2, PW = 620; let out = '', HH = 0;
+const W = 2, PW = 740; let out = '', HH = 0;
 for (let i = 0; i < W; i++) { const [m, z] = one(); const [s, h] = svg(m, z, i * PW, '예시 ' + (i + 1)); out += s; HH = Math.max(HH, h); }
 HH += 30;
-out = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * PW}" height="${HH}"><rect width="100%" height="100%" fill="#151a21"/>${out}<text x="20" y="${HH - 12}" fill="#9aa6b8" font-size="15">↑ 북쪽 진행 · 칸 한 개 = 보스 크기 · 결전 = 2×2 · 회색 = 복도 · 주황 = 칸막이 (부술 수 있는 벽 · 끊긴 곳 = 문 · 밝은 작은 칸 = 칸막이 방)</text></svg>`;
+out = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * PW}" height="${HH}"><rect width="100%" height="100%" fill="#151a21"/>${out}<text x="20" y="${HH - 12}" fill="#9aa6b8" font-size="15">↑ 북쪽 진행 · 칸 한 개 = 보스 크기 · 결전 = 2×2 · 갈색 바닥 = 복도 (폭 = 방 폭) · 남색 바닥 = 방 · 주황 = 칸막이 (부술 수 있는 벽 · 끊긴 곳 = 문 · 밝은 작은 칸 = 칸막이 방)</text></svg>`;
 (async () => { const { chromium } = require('playwright'); const b = await chromium.launch(); const p = await b.newPage({ deviceScaleFactor: 2, viewport: { width: W * PW, height: HH } }); await p.setContent('<body style="margin:0">' + out + '</body>'); await p.screenshot({ path: '/home/user/s/running-dead/chapter/tools/typeD_map.png' }); await b.close(); })();
