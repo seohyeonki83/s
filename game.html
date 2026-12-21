@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1630</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1631</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -6032,6 +6032,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && a && (a.tcTur || a.tcRoof)) dmg *= 0.85 * 1.1 /* c1601: 10% 올림 */ * 1.2 /* c1612: 20% 더 */ * 0.9 /* c1626: 10% 낮춤 */;   /* c1592: 보스에 달린 터렛 공격력 15% 낮춤 */
     if (CHAPTER && a && (a.tcU === 'tr' || a.tcU === 'trbot')) dmg *= 0.8 * 0.85 /* c1587: 15% 더 */ * (a.tcU === 'trbot' ? 1.15 : 1) /* c1614: 훈련 로봇 공격력 15% 올림 (체력 그대로) */ * (a.tcU === 'tr' ? 0.9 : 1) /* c1626: 훈련병 10% 낮춤 */;   /* c1581: 훈련병 · 훈련 로봇 피해 20% 줄임 */
     if (CHAPTER && a && a.tcJack && !a.splashing && v && isZombie(v)) chTcJackSplash(a, v, dmg);
+    if (CHAPTER && a && a.tcSh && !a.splashing) dmg *= 2;   /* c1631: 방패 군인 몽둥이 데미지 2배 */
     if (CHAPTER && a && a.tcSh && !a.splashing && v && isZombie(v)) chTcShSplash(a, v, dmg);   /* c1540: 방패 군인 — 덩치 스플래시 5단계 */   /* c1515: 건잭 펀치 — 덩치 범위 공격 · 넉백 */
     if (CH_TBG && v === me) return;   /* c1402: 무적 테스트 — 맞아도 아무 반응 없음 */
     if (CHAPTER && a && a.conf && v && !isZombie(v)) { chConfHit(a, v, dmg); return; }   // c1088: 혼란 — 제 편을 쳤다
@@ -10581,7 +10582,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           if (M.tcB > 0 && (M.tcBt -= dt) <= 0) { M.tcB--; M.tcBt = 1.5; chTcDispatch(M); } } } }
     { const al = (c) => c.kind === 'citizen' && c.hp > 0 && !isZombie(c) && bodies.includes(c);   /* c1519: 중간 보스 드롭 — 죽은 자리에 무기 */
       for (let i = C.dr.length - 1; i >= 0; i--) { const d = C.dr[i]; if (al(d.c) || (d.p && d.c.hp > 0 && !d.c.tcNoDr)) continue; C.dr.splice(i, 1); if (d.p && d.c.tcNoDr) continue; chTcDrop(d.c.foot.x, d.c.foot.z, d.w); } }
-    for (let i = C.sh2.length - 1; i >= 0; i--) if (chTcHwFly(C.sh2[i], dt)) C.sh2.splice(i, 1);   // 곡사포 포탄
+    for (let i = C.sh2.length - 1; i >= 0; i--) { const S = C.sh2[i], o = S.c; if (!(o && o.kind === 'citizen' && o.hp > 0 && bodies.includes(o))) { scene.remove(S.ret); if (S.shell) scene.remove(S.shell); C.sh2.splice(i, 1); continue; } /* c1631: 박격포가 죽는 순간 조준점 · 날아가던 포탄 전부 사라진다 */ if (chTcHwFly(S, dt)) C.sh2.splice(i, 1); }   // 곡사포 포탄
     for (let i = C.fx.length - 1; i >= 0; i--) { const f = C.fx[i]; f.t += dt; const u = Math.min(1, f.t / 0.4); f.m.scale.setScalar(f.r * (0.2 + 0.8 * u)); f.m.material.opacity = 0.9 * (1 - u); if (u >= 1) { scene.remove(f.m); C.fx.splice(i, 1); } }   // 충격파 고리
     for (let i = C.hw.length - 1; i >= 0; i--) { const c = C.hw[i]; if (c.kind !== 'citizen' || !(c.hp > 0) || !bodies.includes(c)) { chTcHowOff(c, false); C.hw.splice(i, 1); } }   // 죽은 박격포 로봇 — 땅에 박힌 자국을 지운다
     for (let i = C.sh.length - 1; i >= 0; i--) { const c = C.sh[i], m = c.tcShM;   // 방패 그림 — 든 동안 앞쪽 · 내리면 안 보인다 · 죽거나 좀비가 되면 치운다
