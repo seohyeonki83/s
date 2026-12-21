@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1625</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1626</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -6053,8 +6053,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const ARMOR_KB = 2.3, ARMOR_KT = 0.4;       // v295: 덩치에 맞으면 처음 이 속도(칸/초)로 밀려나 이 시간 동안 점점 느려진다 — v300: 거리 2배, v301: 0.32 → 0.46칸 (1.5배, 2 → 2.3칸/초 · 0.25 → 0.4초)
   function landHit(a, v, dmg = DAMAGE) {
     /* c1534: 방패 군인 정면 피해 1/3 없앰 */   /* c1515: 방패 군인 — 방패를 든 동안 앞에서 오는 피해 1/3 */
-    if (CHAPTER && a && (a.tcTur || a.tcRoof)) dmg *= 0.85 * 1.1 /* c1601: 10% 올림 */ * 1.2 /* c1612: 20% 더 */;   /* c1592: 보스에 달린 터렛 공격력 15% 낮춤 */
-    if (CHAPTER && a && (a.tcU === 'tr' || a.tcU === 'trbot')) dmg *= 0.8 * 0.85 /* c1587: 15% 더 */ * (a.tcU === 'trbot' ? 1.15 : 1) /* c1614: 훈련 로봇 공격력 15% 올림 (체력 그대로) */;   /* c1581: 훈련병 · 훈련 로봇 피해 20% 줄임 */
+    if (CHAPTER && a && (a.tcTur || a.tcRoof)) dmg *= 0.85 * 1.1 /* c1601: 10% 올림 */ * 1.2 /* c1612: 20% 더 */ * 0.9 /* c1626: 10% 낮춤 */;   /* c1592: 보스에 달린 터렛 공격력 15% 낮춤 */
+    if (CHAPTER && a && (a.tcU === 'tr' || a.tcU === 'trbot')) dmg *= 0.8 * 0.85 /* c1587: 15% 더 */ * (a.tcU === 'trbot' ? 1.15 : 1) /* c1614: 훈련 로봇 공격력 15% 올림 (체력 그대로) */ * (a.tcU === 'tr' ? 0.9 : 1) /* c1626: 훈련병 10% 낮춤 */;   /* c1581: 훈련병 · 훈련 로봇 피해 20% 줄임 */
     if (CHAPTER && a && a.tcJack && !a.splashing && v && isZombie(v)) chTcJackSplash(a, v, dmg);
     if (CHAPTER && a && a.tcSh && !a.splashing && v && isZombie(v)) chTcShSplash(a, v, dmg);   /* c1540: 방패 군인 — 덩치 스플래시 5단계 */   /* c1515: 건잭 펀치 — 덩치 범위 공격 · 넉백 */
     if (CH_TBG && v === me) return;   /* c1402: 무적 테스트 — 맞아도 아무 반응 없음 */
@@ -9987,7 +9987,6 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (has(1) || has(4)) for (const t of M.rts) out.push({ g: t.tcG.G2, s: t.tcG.G2.scale.x, t });   // 들어갈 것 — 1단계: 가운데 터렛 · 4단계: 뒤 양옆 터렛
       if (has(1)) for (const sd of (CH_DIF === 'e' ? [0] : [-1, 1]) /* c1597: 쉬움 1개 · c1603: 보통 · 어려움 2개 */) { const t = chTcRoofTur(M, -0.45, sd * 0.98, 1); inn.push({ g: t.tcG.G2, s: 1, at: [t.tcLx, t.tcLz] }); }
       if (has(2)) for (const sd of [-1, 1]) { const t = M.mkGun(sd); inn.push({ g: t.tcG.G2, s: 1, at: [t.tcLx, t.tcLz], slide: 1.1, px: t.tcG.G2.position.x }); }
-      if (M.lv >= 2) for (const sd of [-1, 1]) if (!M.tur.some((t) => t.kind === 'citizen' && t.hp > 0 && (bodies.includes(t) || t.tcGdBy) && Math.sign(t.tcLz) === sd)) { const t = M.mkGun(sd); inn.push({ g: t.tcG.G2, s: 1, at: [t.tcLx, t.tcLz], slide: 1.1, px: t.tcG.G2.position.x }); }   /* c1610: 변신하면 부서진 앞 기관포가 새로 생긴다 */
       if (has(3)) for (const t of M.tur) { if (t.kind !== 'citizen' || !(t.hp > 0) || !bodies.includes(t)) continue; const c = chTcGdMk(M, t); inn.push({ g: c.tcGdG, s: 1, at: [t.tcLx, t.tcLz], spin: t.tcLz > 0 ? 2.4 : -2.4 }); }   // 살아 있는 기관포마다 장갑 하나
       if (has(4)) for (const sd of (CH_DIF === 'e' ? [0] : [-1, 1]) /* c1597: 저격 터렛도 같은 수 · c1603 */) { const P = chTcSnMk(M, sd); inn.push({ g: P.T, s: P.ts, at: [P.lx, P.lz] }); }
     } finally { chNoMix = nm; chSfTag = sv; M.sc = s0; chTcLen(M, h0); }
