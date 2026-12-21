@@ -1,0 +1,1 @@
+C1581_R = [('    if (CHAPTER && a && a.tcJack && !a.splashing && v && isZombie(v)) chTcJackSplash(a, v, dmg);', "    if (CHAPTER && a && (a.tcU === 'tr' || a.tcU === 'trbot')) dmg *= 0.8;   /* c1581: 훈련병 · 훈련 로봇 피해 20% 줄임 */\n    if (CHAPTER && a && a.tcJack && !a.splashing && v && isZombie(v)) chTcJackSplash(a, v, dmg);")]
