@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1624</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1625</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2666,26 +2666,61 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     M.tdFloor = []; M.tdArrows = [];
     m.rooms.forEach((Q, i) => {   // 방 — 칸마다 네모. 같은 방 칸끼리는 통째로 트이고, 복도 쪽은 좁은 문 자리
       const cells = Z.cells[i], set = new Set(cells.map((c) => c + '')), kind = Q.r === 0 ? 'start' : Q.battle ? 'battle' : 'room', DR = Z.doors[i];
-      const PT = new Map(), MID = new Map();   /* c1623: 칸막이 — 문과 문 사이 길 위에만 · 방마다 1~2개 · 절반쯤은 벽 끝까지 꽉 (부숴야 통과) · 나머지는 한쪽 끝 35% 틈 (돌아가기) · 체력 = 튜토리얼 방 구간 벽 (집 벽) */
-      if (kind === 'room') { const cand = [], hasD = (c, sd) => DR.some((d) => d[0] + '' === c + '' && d[1] === sd);
+      const PT = new Map(), MID = new Map(), CL = new Map(), busy = new Set();   /* c1623: 칸막이 — 문과 문 사이 길 위에만 · 방마다 1~2개 · 절반쯤은 꽉 (부숴야 통과) · 나머지는 한쪽 끝 35% 틈 · 체력 = 튜토리얼 방 구간 벽 (집 벽) */   /* c1625: 칸막이는 칸 경계에서 한쪽 칸 안으로 4분의 1 들어가 (벽 줄과 같은 줄에 안 놓인다) · ㄴ자 칸 (모서리 두 면 벽 + 두 면 칸막이 · 상자 자리) 방마다 0~1개 */
+      const hasD = (c, sd) => DR.some((d) => d[0] + '' === c + '' && d[1] === sd), inR = (c, sd) => set.has((c[0] + D4[sd][0]) + ',' + (c[1] + D4[sd][1])), onPath = new Set(DR.map((d) => d[0] + ''));
+      if (kind === 'room') { const cand = [];
         for (let a = 0; a < DR.length; a++) for (let b2 = a + 1; b2 < DR.length; b2++) { const [ca, sa] = DR[a], [cb, sb] = DR[b2];
           if (ca + '' === cb + '') { const ax = (sa === 'n' || sa === 's') ? 'h' : 'v'; if (sb !== opp[sa]) continue; const per = ax === 'h' ? ['e', 'w'] : ['n', 's'];
             if (per.some((sd) => hasD(ca, sd) || set.has((ca[0] + D4[sd][0]) + ',' + (ca[1] + D4[sd][1])))) continue; cand.push(['m', ca + '', ax]); continue; }
           const prev = new Map([[ca + '', null]]), q = [ca]; while (q.length) { const u = q.shift(); for (const [dx, dy] of Object.values(D4)) { const v = [u[0] + dx, u[1] + dy]; if (set.has(v + '') && !prev.has(v + '')) { prev.set(v + '', u); q.push(v); } } }
           let v = cb; while (prev.get(v + '')) { const u = prev.get(v + ''); cand.push(['b', u + '', v + '']); v = u; } }
         const seen = new Set(), C2 = cand.filter((k) => { const t = k.join('|'); if (seen.has(t)) return false; seen.add(t); return true; }).sort(() => R() - 0.5);
+        for (const k of cand) if (k[0] === 'b') { onPath.add(k[1]); onPath.add(k[2]); }
         for (const k of C2.slice(0, 1 + ri(2))) { const full = chance(0.45), gp = chance(0.5) ? 0 : 1;
-          if (k[0] === 'm') MID.set(k[1], { ax: k[2], full, gp });
-          else { const a = k[1].split(',').map(Number), b2 = k[2].split(',').map(Number), sd = Object.keys(D4).find((d) => D4[d][0] === b2[0] - a[0] && D4[d][1] === b2[1] - a[1]); PT.set(k[1] + sd, { full, gp }); PT.set(k[2] + opp[sd], { skip: true }); /* 칸막이 벽은 한 겹만 */ } } }
+          if (k[0] === 'm') { if (busy.has(k[1])) continue; busy.add(k[1]); MID.set(k[1], { ax: k[2], full, gp }); continue; }
+          const a = k[1].split(',').map(Number), b2 = k[2].split(',').map(Number), sd = Object.keys(D4).find((d) => D4[d][0] === b2[0] - a[0] && D4[d][1] === b2[1] - a[1]);
+          const hs = [[k[1], sd, k[2]], [k[2], opp[sd], k[1]]].filter((q) => !busy.has(q[0])); if (!hs.length) continue;
+          const [h, hsd, o] = hs[ri(hs.length)]; busy.add(h); PT.set(h + hsd, { full, gp, host: true }); PT.set(o + opp[hsd], { skip: true }); }
+        if (chance(0.5)) {   // ㄴ자 칸 — 모서리 두 면이 그냥 벽인 칸 (지나가는 길 아닌 칸 먼저)
+          const CC = [];
+          for (const c of cells) { if (busy.has(c + '')) continue;
+            for (const v of ['n', 's']) for (const hh of ['e', 'w']) { if (inR(c, v) || hasD(c, v) || inR(c, hh) || hasD(c, hh)) continue;
+              const opts = [1, 2].filter((op) => op === 1 ? !hasD(c, opp[hh]) : !hasD(c, opp[v])); if (opts.length) CC.push([onPath.has(c + '') ? 1 : 0, c, v, hh, opts[ri(opts.length)]]); } }
+          if (CC.length) { const mn = Math.min(...CC.map((q) => q[0])), C3 = CC.filter((q) => q[0] === mn), [, c, v, hh, op] = C3[ri(C3.length)]; busy.add(c + ''); CL.set(c + '', { v, h: hh, op }); } } }
       const gapAt = (c, sd, gp) => { const x0 = wx(c[0]) - U / 2, z0 = wz(c[1]) - U / 2, t = (gp ? 1 - 0.175 : 0.175) * U; return sd === 'n' || sd === 's' ? x0 + t : z0 + t; };
-      for (const c of cells) { const open = [], ow = {}, at = {}, brk = [];
+      const part = (c, x0, x1, z0, z1, IN, brk) => {   // 칸 조각 하나 — IN = 칸 안쪽 면 (열림 · 벽), 나머지 면은 칸 바깥 면 그대로 (같은 방 = 통째로 트임 · 문 = 칸 한가운데 좁은 문 · 벽)
+        const open = [], ow = {}, at = {}, cx = wx(c[0]), cz = wz(c[1]);
+        for (const sd of ['n', 's', 'e', 'w']) { const hz = sd === 'n' || sd === 's', len = hz ? x1 - x0 : z1 - z0, mid = hz ? (x0 + x1) / 2 : (z0 + z1) / 2;
+          if (IN[sd] !== undefined) { const q = IN[sd]; if (q) { open.push(sd); ow[sd] = q.w === undefined ? len : q.w; at[sd] = q.at === undefined ? mid : q.at; } continue; }
+          if (inR(c, sd)) { open.push(sd); ow[sd] = len; at[sd] = mid; continue; }
+          if (hasD(c, sd)) { const cc = hz ? cx : cz, lo = hz ? x0 : z0, hi = hz ? x1 : z1; if (lo <= cc - 0.2 * U + 1e-6 && hi >= cc + 0.2 * U - 1e-6) { open.push(sd); at[sd] = cc; } } }
+        b.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0, doors: [], open, ow, at, locks: [], brk, kinds: {}, local: b.length, block: -1, t: 'lab', zone: 0, tdK: kind }); };
+      for (const c of cells) {
         if (MID.has(c + '')) { const P = MID.get(c + ''), h = P.ax === 'h', s1 = h ? 'n' : 'w', s2 = h ? 's' : 'e';   // 한 칸 방 — 가운데 칸막이로 반씩
           for (const [half, outS, inS] of [[-1, s1, s2], [1, s2, s1]]) { const o = [outS], w2 = {}, a2 = {}; if (half > 0) { o.push(inS); w2[inS] = U; } else if (!P.full) { o.push(inS); w2[inS] = 0.35 * U; a2[inS] = gapAt(c, inS, P.gp); }
             const cx = wx(c[0]) + (h ? 0 : half * U / 4), cz = wz(c[1]) + (h ? half * U / 4 : 0);
             b.push({ x: cx, z: cz, w: h ? U : U / 2, d: h ? U / 2 : U, doors: [], open: o, ow: w2, at: a2, locks: [], brk: half > 0 ? [] : [inS], kinds: {}, local: b.length, block: -1, t: 'lab', zone: 0, tdK: kind }); }
           M.tdFloor.push([wx(c[0]), wz(c[1]), kind]); continue; }
-        for (const sd of ['n', 's', 'e', 'w']) { if (set.has((c[0] + D4[sd][0]) + ',' + (c[1] + D4[sd][1]))) { const P = PT.get(c + '' + sd); if (!P || P.skip) { open.push(sd); ow[sd] = U; } else { brk.push(sd); if (!P.full) { open.push(sd); ow[sd] = 0.35 * U; at[sd] = gapAt(c, sd, P.gp); } } } else if (DR.some((d) => d[0] + '' === c + '' && d[1] === sd)) open.push(sd); }
-        add(c[0], c[1], 'lab', open, ow, [], kind); Object.assign(b[b.length - 1], { at, brk }); M.tdFloor.push([wx(c[0]), wz(c[1]), kind]); }
+        const X0 = wx(c[0]) - U / 2, X1 = X0 + U, Z0 = wz(c[1]) - U / 2, Z1 = Z0 + U, OPN = {};
+        M.tdFloor.push([wx(c[0]), wz(c[1]), kind]);
+        const HS = ['n', 's', 'e', 'w'].find((sd) => { const P = PT.get(c + '' + sd); return P && P.host; });
+        if (HS) {   // 칸막이 — 경계에서 이 칸 안으로 4분의 1
+          const P = PT.get(c + '' + HS), t = 0.25 * U, wall = P.full ? null : { w: 0.35 * U, at: gapAt(c, HS, P.gp) };
+          const R1 = { n: [X0, X1, Z0, Z0 + t], s: [X0, X1, Z1 - t, Z1], w: [X0, X0 + t, Z0, Z1], e: [X1 - t, X1, Z0, Z1] }[HS], R2 = { n: [X0, X1, Z0 + t, Z1], s: [X0, X1, Z0, Z1 - t], w: [X0 + t, X1, Z0, Z1], e: [X0, X1 - t, Z0, Z1] }[HS];
+          part(c, ...R1, { [HS]: OPN, [opp[HS]]: OPN }, []); part(c, ...R2, { [HS]: wall }, [HS]); continue; }
+        if (CL.has(c + '')) {   // ㄴ자 칸 — 모서리 반 칸 (두 면 = 방 벽 · 두 면 = 칸막이)
+          const { v, h, op } = CL.get(c + ''), k = U / 2, xs = h === 'w' ? [X0, X0 + k] : [X1 - k, X1], xo = h === 'w' ? [X0 + k, X1] : [X0, X1 - k], zs = v === 'n' ? [Z0, Z0 + k] : [Z1 - k, Z1], zo = v === 'n' ? [Z0 + k, Z1] : [Z0, Z1 - k];
+          if (op === 1) {   // 남은 자리 = v 반대쪽 가로 띠 + 옆 네모
+            part(c, ...xs, ...zs, { [opp[v]]: OPN, [opp[h]]: null }, [opp[h]]);
+            part(c, X0, X1, ...zo, { [v]: { w: k, at: (xo[0] + xo[1]) / 2 } }, [v]);
+            part(c, ...xo, ...zs, { [h]: OPN, [opp[v]]: OPN }, []);
+          } else {          // 남은 자리 = h 반대쪽 세로 띠 + 위아래 네모
+            part(c, ...xs, ...zs, { [opp[h]]: OPN, [opp[v]]: null }, [opp[v]]);
+            part(c, ...xo, Z0, Z1, { [h]: { w: k, at: (zo[0] + zo[1]) / 2 } }, [h]);
+            part(c, ...xs, ...zo, { [v]: OPN, [opp[h]]: OPN }, []);
+          }
+          (M.tdBox = M.tdBox || []).push([(xs[0] + xs[1]) / 2, (zs[0] + zs[1]) / 2]); continue; }
+        part(c, X0, X1, Z0, Z1, {}, []); }
       if (Q.r === 0) M.tdStart = [wx(cells[0][0]), wz(cells[0][1])];
     });
     const XO = new Map(); for (const J of Z.joins) { XO.set(J.c1 + '', (XO.get(J.c1 + '') || []).concat(J.s1)); XO.set(J.c2 + '', (XO.get(J.c2 + '') || []).concat(J.s2)); }   /* c1623: 복도 중간 갈래 자리 */
@@ -3098,6 +3133,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const dc = v ? D.cz : D.cx, ec = v ? E.cz : E.cx, dh = (D.w || DOOR) / 2, eh = (E.w || DOOR) / 2, lo = Math.max(dc - dh, ec - eh), hi = Math.min(dc + dh, ec + eh);
       if (hi - lo > 0.05 && hi - lo < 2 * dh - 1e-3) { D.w = hi - lo; if (v) D.cz = (lo + hi) / 2; else D.cx = (lo + hi) / 2; } } } }   // c53: 방 쪽문 자리는 건물 바깥벽도 비운다
   const flatMat = (color) => new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false, depthWrite: false });
+  let chWoodTex = null;
+  function chWoodWall(s) {   /* c1625: 타입 D 칸막이 — 갈색 나무판 (벽보다 두껍게) */
+    if (!chWoodTex) { const c = document.createElement('canvas'); c.width = 128; c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#9a6a3c'; g.fillRect(0, 0, 128, 32); g.fillStyle = '#b98552'; g.fillRect(0, 14, 128, 3); g.fillStyle = '#6e4823'; for (const x of [0, 42, 85]) g.fillRect(x, 0, 3, 32); g.fillRect(0, 0, 128, 3); g.fillRect(0, 29, 128, 3); chWoodTex = new THREE.CanvasTexture(c); chWoodTex.colorSpace = THREE.SRGBColorSpace; chWoodTex.wrapS = THREE.RepeatWrapping; }
+    const [ax, az, bx, bz] = s, len = Math.hypot(bx - ax, bz - az), th = 0.55, t = chWoodTex.clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, len / 2.5), 1);
+    const mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false }), m = flat(len + th, th, (ax + bx) / 2, (az + bz) / 2, mat, -0.505);
+    s.r0 = -Math.atan2(bz - az, bx - ax); m.rotation.y = s.r0; s.mat0 = mat; return m;
+  }
   function flat(w, d, x, z, mat, order) {    // 바닥에 눕힌 네모 (원들 밑에 깔린다)
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), mat);
     m.position.set(x, 0.03, z);
@@ -3180,7 +3222,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       B.bang.renderOrder = -0.507;            // 어둠 위 (어둠 속에서도 보인다)
       scene.add(B.bang);
     }   // 좀비가 아무도 안 들어간 건물 안 = 어둠 (시야 밖 바닥과 같은 색, 문 너머로도 안 보인다)
-    for (const D of B.doors) doorGap(D).visible = true;   // v248: 노란 발판은 뺐다 — 뚫린 문 자리만   // v246: 발판을 지붕·벽·어둠 위로 + 문 자리 벽을 뚫어 보이게
+    for (const D of B.doors) if (!(CH_TL && D.w && Math.abs(D.w - DOOR) > 1e-6)) doorGap(D).visible = true;   /* c1625: 타입 D — 방 조각끼리 트인 자리 · 칸막이 틈은 문틀 없이 */   // v248: 노란 발판은 뺐다 — 뚫린 문 자리만   // v246: 발판을 지붕·벽·어둠 위로 + 문 자리 벽을 뚫어 보이게
   }
   const chBarMat = flatMat(0x2a2e35);          // c53: 방 안쪽 벽 · 철창 창살 — 건물 지붕이 열렸을 때만 보인다 (chRoomDraw)
   for (const R of chRooms) {
@@ -3228,7 +3270,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       }
       for (const w of segs) { old.add(w); const [ax, az, bx, bz] = w, n = Math.max(1, Math.round(sl(w) / LP)); for (let i = 0; i < n; i++) out.push([ax + (bx - ax) * i / n, az + (bz - az) * i / n, ax + (bx - ax) * (i + 1) / n, az + (bz - az) * (i + 1) / n]); }
       B.walls = out; B.wos = []; B.faces = {}; add.push(...out); chWallBs.push(B);
-      for (const q of out) { if (chOnJail(q) || chNearJail(B, q) || (B.brk && !B.brk.includes(q[1] === q[3] ? (Math.abs(q[1] - B.z0) < 1e-6 ? 'n' : 's') : (Math.abs(q[0] - B.x0) < 1e-6 ? 'w' : 'e')))) { q.noBrk = true; continue; }   /* c275: 철창에 붙은 바깥벽 토막은 안 부서진다 */ const sd = q[1] === q[3] ? (Math.abs(q[1] - B.z0) < 1e-6 ? 'n' : 's') : (Math.abs(q[0] - B.x0) < 1e-6 ? 'w' : 'e'), F = B.faces[sd] || (B.faces[sd] = { wHit: new Map(), wN: 0, wNF: -1, meT: -9 }); const o = { F, kind: 'obj', type: 'wall', B, seg: q, foot: new THREE.Vector3((q[0] + q[2]) / 2, 0, (q[1] + q[3]) / 2), hp: 1, maxHp: 1, dead: false, off: false, k: CH_WALL_T[B.type] || CH_WALL_T.house }; q.wo = o; B.wos.push(o); chWallObjs.push(o); }
+      for (const q of out) { if (chOnJail(q) || chNearJail(B, q) || (B.brk && !B.brk.includes(q[1] === q[3] ? (Math.abs(q[1] - B.z0) < 1e-6 ? 'n' : 's') : (Math.abs(q[0] - B.x0) < 1e-6 ? 'w' : 'e')))) { q.noBrk = true; continue; }   /* c275: 철창에 붙은 바깥벽 토막은 안 부서진다 */ const sd = q[1] === q[3] ? (Math.abs(q[1] - B.z0) < 1e-6 ? 'n' : 's') : (Math.abs(q[0] - B.x0) < 1e-6 ? 'w' : 'e'), F = B.faces[sd] || (B.faces[sd] = { wHit: new Map(), wN: 0, wNF: -1, meT: -9 }); const o = { F, kind: 'obj', type: 'wall', B, seg: q, foot: new THREE.Vector3((q[0] + q[2]) / 2, 0, (q[1] + q[3]) / 2), hp: 1, maxHp: 1, dead: false, off: false, k: CH_WALL_T[B.type] || CH_WALL_T.house }; q.wo = o; if (CH_TL && B.type === 'lab') q.wood = true; /* c1625: 타입 D 칸막이 = 나무 */ B.wos.push(o); chWallObjs.push(o); }
     }
     for (const R of chRooms) {                // c275: 방 안쪽 벽도 토막으로 (체력은 그 건물 벽과 같다) — 철창과 철창에 맞붙은 벽(0.3칸 안)은 뺀다
       const P = R.parent, kW = R.type === 'box' ? CH_WALL_T.house / 3 /* c1472: 튜토리얼 처음 가두는 박스 벽 체력 1/3 */ : P.type === 'labm' ? CH_WALL_T.house : CH_WALL_T[P.type];   /* c321: 방 구간 칸막이 = 집 벽 체력 */ if (R.type === 'jail' || !kW) continue;   /* c289: 박스 벽 = 집 벽 체력 */
@@ -3256,7 +3298,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chFenceCv = (() => { const c = document.createElement('canvas'); c.width = 32; c.height = 32; const g = c.getContext('2d'); g.strokeStyle = 'rgba(205,212,220,0.95)'; g.lineWidth = 2.2; g.beginPath(); for (const o of [-32, 0, 32]) { g.moveTo(o, 0); g.lineTo(o + 32, 32); g.moveTo(o + 32, 0); g.lineTo(o, 32); } g.stroke(); g.fillStyle = 'rgba(120,128,138,1)'; g.fillRect(0, 0, 32, 3); g.fillRect(0, 29, 32, 3); return c; })();   // c333: 철망 — 마름모 그물 + 위아래 테
   const chFenceMat = (L) => { const t = new THREE.CanvasTexture(chFenceCv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(Math.max(1, L / 0.45), 1); return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false }); };
   for (const B of buildings) if (B.fence) for (const sg of B.walls) { const [ax, az, bx, bz] = sg, L = Math.hypot(bx - ax, bz - az) + WALL; sg.m = flat(L, 0.34, (ax + bx) / 2, (az + bz) / 2, chFenceMat(L), -0.505); sg.m.rotation.y = -Math.atan2(bz - az, bx - ax); }   // c333: 철망 벽 그림
-  for (const sg of buildings.flatMap((B) => (B.type === 'hill' || B.parent || B.fence ? [] : B.walls))) { const [ax, az, bx, bz] = sg; if (ax !== bx && az !== bz) { sg.m = flat(Math.hypot(bx - ax, bz - az) + WALL, WALL, (ax + bx) / 2, (az + bz) / 2, wallMat, -0.505); sg.m.rotation.y = -Math.atan2(bz - az, bx - ax); continue; }   /* c322: 대각선 벽 = 돌려 눕힌 띠 */ sg.m = flat(Math.abs(bx - ax) + WALL, Math.abs(bz - az) + WALL, (ax + bx) / 2, (az + bz) / 2, wallMat, -0.505); }   /* c122: 벽 토막마다 그림을 기억한다 (뚫리면 지운다) */   // 벽은 어둠 위에 그린다 — 시야 가장자리가 벽 모서리와 딱 맞게
+  for (const sg of buildings.flatMap((B) => (B.type === 'hill' || B.parent || B.fence ? [] : B.walls))) { const [ax, az, bx, bz] = sg; if (ax !== bx && az !== bz) { sg.m = flat(Math.hypot(bx - ax, bz - az) + WALL, WALL, (ax + bx) / 2, (az + bz) / 2, wallMat, -0.505); sg.m.rotation.y = -Math.atan2(bz - az, bx - ax); continue; }   /* c322: 대각선 벽 = 돌려 눕힌 띠 */ sg.m = sg.wood ? chWoodWall(sg) : flat(Math.abs(bx - ax) + WALL, Math.abs(bz - az) + WALL, (ax + bx) / 2, (az + bz) / 2, wallMat, -0.505); }   /* c122: 벽 토막마다 그림을 기억한다 (뚫리면 지운다) */   // 벽은 어둠 위에 그린다 — 시야 가장자리가 벽 모서리와 딱 맞게
   // ── 챕터: 건물 종류 (c1) — 지붕 색 + 지붕 위 아이콘 (금고 건물의 보물상자처럼 어둠 위에 뜬다). 들어가면 지붕과 같이 사라지고, 잠식하면 X ──
   const CH_DEF = {
     bank: { name: '은행', col: '#2e9e5b', roof: 0x183a28 }, police: { name: '경찰서', col: '#3b6fd4', roof: 0x18264a }, fire: { name: '소방서', col: '#e2452c', roof: 0x471d16 },
@@ -13910,19 +13952,19 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   const chWallRedMat = flatMat(0xd42a1e), chWallFl = new Set();
   function chWallFlash(o) { const m = o.seg.m; if (!m || o.dead) return; m.material = chWallRedMat; o.flT = clock + 0.12; chWallFl.add(o); }   // c212: 맞으면 빨갛게 번쩍
-  function chWallFlashTick() { for (const o of chWallFl) if (o.dead || clock >= o.flT || clock < o.flT - 1) { if (o.seg.m) o.seg.m.material = wallMat; chWallFl.delete(o); } }
+  function chWallFlashTick() { for (const o of chWallFl) if (o.dead || clock >= o.flT || clock < o.flT - 1) { if (o.seg.m) o.seg.m.material = o.seg.mat0 || wallMat; chWallFl.delete(o); } }
   function chWallWarp(o, force) {              // c207: 데미지 30% 이상 = 살짝 뒤틀림 · 60% 이상 = 조금 더 (그림만)
     const st = o.hp <= o.maxHp * 0.4 ? 2 : o.hp <= o.maxHp * 0.7 ? 1 : 0;
     if (st === (o.warp || 0) && !force) return;
     o.warp = st; const m = o.seg.m; if (!m) return;
     if (o.wS === undefined) { o.wS = Math.random() < 0.5 ? -1 : 1; o.wP = Math.random() < 0.5 ? -1 : 1; }
     const s = o.seg, hz = s[1] === s[3], px = (s[0] + s[2]) / 2, pz = (s[1] + s[3]) / 2, off = [0, 0.03, 0.07][st] * o.wP;
-    m.rotation.y = [0, 0.045, 0.11][st] * o.wS;
+    m.rotation.y = (o.seg.r0 || 0) + [0, 0.045, 0.11][st] * o.wS;
     m.position.x = px + (hz ? 0 : off); m.position.z = pz + (hz ? off : 0);
   }
   function chWallRedraw(o) {                   // c200: 깎인 벽 토막 그림을 다시
     const s = o.seg; if (s.m) scene.remove(s.m);
-    s.m = flat(Math.abs(s[2] - s[0]) + WALL, Math.abs(s[3] - s[1]) + WALL, (s[0] + s[2]) / 2, (s[1] + s[3]) / 2, wallMat, -0.505);
+    s.m = s.wood ? chWoodWall(s) : flat(Math.abs(s[2] - s[0]) + WALL, Math.abs(s[3] - s[1]) + WALL, (s[0] + s[2]) / 2, (s[1] + s[3]) / 2, wallMat, -0.505);
     o.foot.set((s[0] + s[2]) / 2, 0, (s[1] + s[3]) / 2);
     if (o.B.parent) { o.B.inner = o.B.inner.filter((m) => m.parent); o.B.inner.push(s.m); s.m.visible = !!o.B.parent.open; }   // c275: 방 벽 그림은 건물 지붕이 열렸을 때만
     if (o.warp) chWallWarp(o, true);
@@ -15129,14 +15171,28 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
   }
   let chFog = null;                           // c290: 탐험 안개 — 0.25칸 칸마다 한 번이라도 시야(나 + 동료)에 들어왔나. 안 들어온 칸은 검정
+  function chTdFloor() {   /* c1625: 타입 D 바닥 — 칸마다 한 장 (조각난 칸도). 방 = 튜토리얼 하얀 타일 · 복도 = 연구소 복도 (벽 쪽 어두운 띠 + 이음매) */
+    const U = CH_TD_U, cache = {};
+    const roomT = () => cache.r || (cache.r = (() => { const t = chTexOf(64, 64, (g) => { g.fillStyle = '#c9d0d6'; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(80,95,110,0.35)'; g.fillRect(0, 0, 64, 2); g.fillRect(0, 0, 2, 64); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(U, U); return t; })());
+    for (const [x, z, k] of CH_MAP.tdFloor || []) { let t;
+      if (k !== 'cor') t = roomT();
+      else { const B = buildings.find((q) => q.type === 'labc' && Math.abs((q.x0 + q.x1) / 2 - x) < 0.01 && Math.abs((q.z0 + q.z1) / 2 - z) < 0.01); if (!B) continue;
+        const op = (sd) => B.doors.some((d) => d.side === sd) || B.locks.some((d) => d.side === sd), key = ['n', 's', 'e', 'w'].map((sd) => op(sd) ? 1 : 0).join('');
+        t = cache[key] || (cache[key] = chTexOf(160, 160, (g) => { const [n, s, e, w] = key.split('').map(Number), vert = n || s, hor = e || w;
+          g.fillStyle = '#a7b0b8'; g.fillRect(0, 0, 160, 160); g.fillStyle = '#98a1a9';
+          for (let i = 1; i < 3; i++) { if (vert || !hor) g.fillRect(0, i * 160 / 3 - 1, 160, 2); if (hor) g.fillRect(i * 160 / 3 - 1, 0, 2, 160); }
+          const bw = 19; g.fillStyle = '#8a939b'; if (!n) g.fillRect(0, 0, 160, bw); if (!s) g.fillRect(0, 160 - bw, 160, bw); if (!w) g.fillRect(0, 0, bw, 160); if (!e) g.fillRect(160 - bw, 0, bw, 160); })); }
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(U, U).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false })); m.position.set(x, 0.02, z); m.renderOrder = -0.595; scene.add(m); }
+  }
   function chFogInit() {
     const T = buildings.filter((q) => CH_TUTT.has(q.type)), cs = 0.25, x0 = Math.min(...T.map((q) => q.x0)) - 30, z0 = Math.min(...T.map((q) => q.z0)) - 30, w = Math.ceil((Math.max(...T.map((q) => q.x1)) + 30 - x0) / cs), h = Math.ceil((Math.max(...T.map((q) => q.z1)) + 30 - z0) / cs);   // c292: 튜토리얼 건물 전부 + 사방 30칸   // 사방 30칸 — 화면 밖까지 검게
     if (!chFog) {
       { const tex = chTexOf(96, 96, (g) => { g.beginPath(); g.moveTo(86, 48); g.lineTo(14, 10); g.lineTo(14, 86); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 8; g.strokeStyle = 'rgba(40,30,0,0.85)'; g.stroke(); g.fillStyle = '#ffd34d'; g.fill(); });   // c305 · c307: 문 앞에만 — 문마다 노란 세모 하나 (문 쪽을 가리킨다)
         const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.92, depthTest: false, depthWrite: false }), geo = new THREE.PlaneGeometry(1.2, 1.2).rotateX(-Math.PI / 2);
         if (!CH_TL) for (const B of T) for (const D of B.locks) { const off = B.local === 900 ? 2.25 : 0.75,   /* c310: 문 바로 앞 */ m = new THREE.Mesh(geo, mat);   // 첫 방 문은 막고 선 금고 앞
-          m.position.set(D.cx - D.nx * off, 0.025, D.cz - D.nz * off); m.rotation.y = Math.atan2(-D.nz, D.nx); m.renderOrder = -0.59; scene.add(m); } }
-      for (const B of T) { const t = chTexOf(64, 64, (g) => { g.fillStyle = B.type === 'lot' ? '#9aa0a7' :   /* c338: 주차장 바닥 밝게 (사람이 잘 보이게) */ B.type === 'lab' ? '#c9d0d6' : '#aab2ba'; g.fillRect(0, 0, 64, 64); if (B.type === 'lot') { for (let k = 0; k < 60; k++) { g.fillStyle = k % 2 ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.06)'; g.fillRect((k * 37) % 64, (k * 23) % 64, 2, 2); } return; }   /* c333: 주차장 = 아스팔트 */ g.fillStyle = 'rgba(80,95,110,0.35)'; g.fillRect(0, 0, 64, 2); g.fillRect(0, 0, 2, 64); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(B.x1 - B.x0, B.z1 - B.z0);   // c293: 하얀 타일 바닥 (복도는 조금 어둡게)
+          m.position.set(D.cx - D.nx * off, 0.025, D.cz - D.nz * off); m.rotation.y = Math.atan2(-D.nz, D.nx); m.renderOrder = -0.59; scene.add(m); }
+        if (CH_TL) { const g2 = new THREE.PlaneGeometry(2.2, 2.2).rotateX(-Math.PI / 2); for (const B of T) if (B.type === 'labc') for (const D of B.locks) for (const sg of [-1, 1]) { const m = new THREE.Mesh(g2, mat); m.position.set(D.cx + sg * D.nx * 1.7, 0.025, D.cz + sg * D.nz * 1.7); m.rotation.y = Math.atan2(sg * D.nz, -sg * D.nx); m.renderOrder = -0.59; scene.add(m); } }   /* c1625: 타입 D — 문 양쪽에 노란 세모 (문을 가리킨다) */ }
+      if (CH_TL) chTdFloor(); else for (const B of T) { const t = chTexOf(64, 64, (g) => { g.fillStyle = B.type === 'lot' ? '#9aa0a7' :   /* c338: 주차장 바닥 밝게 (사람이 잘 보이게) */ B.type === 'lab' ? '#c9d0d6' : '#aab2ba'; g.fillRect(0, 0, 64, 64); if (B.type === 'lot') { for (let k = 0; k < 60; k++) { g.fillStyle = k % 2 ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.06)'; g.fillRect((k * 37) % 64, (k * 23) % 64, 2, 2); } return; }   /* c333: 주차장 = 아스팔트 */ g.fillStyle = 'rgba(80,95,110,0.35)'; g.fillRect(0, 0, 64, 2); g.fillRect(0, 0, 2, 64); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(B.x1 - B.x0, B.z1 - B.z0);   // c293: 하얀 타일 바닥 (복도는 조금 어둡게)
         const m = new THREE.Mesh(new THREE.PlaneGeometry(B.x1 - B.x0, B.z1 - B.z0).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false })); m.position.set((B.x0 + B.x1) / 2, 0.02, (B.z0 + B.z1) / 2); m.renderOrder = -0.595; scene.add(m); }   // 지도 밖 어둠 판(-0.6) 위
       const data = new Uint8Array(w * h * 4), tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat); tex.magFilter = tex.minFilter = THREE.NearestFilter;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w * cs, h * cs).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
