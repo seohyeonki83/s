@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1609</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1610</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9175,11 +9175,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!cand.length) return false;
     const tks = chTanks.filter((t) => !t.wreck), drones = chDroneSeen();   /* c454 */
     const score = (x, z, sp) => { let sc = 0;
-      for (const c of nearIn(cCells, x, z, R, mutBuf)) { if (c.kind !== 'citizen' || c.space !== sp || Math.hypot(c.foot.x - x, c.foot.z - z) > R) continue; sc += c.boss ? 40 : CH_BOMB_PT[chTier(c)]; }
-      if (!sp) { for (const d of chDrones) if (!d.dead && Math.hypot(d.x - x, d.z - z) <= R + d.r) sc += 80; for (const tk of tks) if (Math.hypot(tk.x - x, tk.z - z) <= R + 1.4) sc += 80; }
+      for (const c of nearIn(cCells, x, z, R, mutBuf)) { if (c.kind !== 'citizen' || c.space !== sp || (CH_TYPEC && c.tcFac) || Math.hypot(c.foot.x - x, c.foot.z - z) > R) continue; sc += c.boss ? 40 : CH_BOMB_PT[chTier(c)]; }
+      if (CH_TYPEC && chC && !sp) for (const M of chC.fac) { const c = M.body; if (!M.dead && c && c.kind === 'citizen' && c.hp > 0 && chTcFacD(c, x, z) - (c.r || BODY) <= R) sc += 40; }   /* c1610: 군수공장 = 저격수와 같은 40점 · 직사각형 겉면까지 */
+      if (!sp) { for (const d of chDrones) if (!d.dead && Math.hypot(d.x - x, d.z - z) <= R + d.r) sc += 80; for (const tk of tks) if (Math.hypot(tk.x - x, tk.z - z) <= R + 1.4) sc += CH_TYPEC ? 40 : 80; }   /* c1610: 타입 C 보스 = 저격수 점수 */
       return sc; };
     const ts = [];   // 후보 적 {x, z, sp, c (사람) | d (드론) | tk}
-    for (const c of bodies) { if (c.kind !== 'citizen' || c.state === 'held') continue; const q = Math.hypot(c.foot.x - me.foot.x, c.foot.z - me.foot.z); if (q > me.sense || (c.space !== me.space && !(CHAPTER && linked(c.space, me.space))) || blocked(me.foot.x, me.foot.z, c.foot.x, c.foot.z)) continue; ts.push({ x: c.foot.x, z: c.foot.z, sp: c.space, c, q }); }
+    for (const c of bodies) { if (c.kind !== 'citizen' || c.state === 'held') continue; const q = CH_TYPEC && c.tcFac ? Math.max(0, chTcFacD(c, me.foot.x, me.foot.z) - (c.r || BODY)) /* c1610: 군수공장은 겉면까지 */ : Math.hypot(c.foot.x - me.foot.x, c.foot.z - me.foot.z); if (q > me.sense || (c.space !== me.space && !(CHAPTER && linked(c.space, me.space))) || blocked(me.foot.x, me.foot.z, c.foot.x, c.foot.z)) continue; ts.push({ x: c.foot.x, z: c.foot.z, sp: c.space, c, q }); }
     for (const d of drones) ts.push({ x: d.x, z: d.z, sp: null, d, q: Math.hypot(d.x - me.foot.x, d.z - me.foot.z) });
     for (const tk of tks) { const q = Math.max(0, Math.hypot(tk.x - me.foot.x, tk.z - me.foot.z) - CAR_L * CH_TK_KL / 2); if (q <= me.sense && !fireBlocked(me.foot.x, me.foot.z, tk.x, tk.z)) ts.push({ x: tk.x, z: tk.z, sp: null, tk, q }); }
     let T = null, bS = -1;
@@ -9710,6 +9711,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (has(1) || has(4)) for (const t of M.rts) out.push({ g: t.tcG.G2, s: t.tcG.G2.scale.x, t });   // 들어갈 것 — 1단계: 가운데 터렛 · 4단계: 뒤 양옆 터렛
       if (has(1)) for (const sd of (CH_DIF === 'e' ? [0] : [-1, 1]) /* c1597: 쉬움 1개 · c1603: 보통 · 어려움 2개 */) { const t = chTcRoofTur(M, -0.45, sd * 0.98, 1); inn.push({ g: t.tcG.G2, s: 1, at: [t.tcLx, t.tcLz] }); }
       if (has(2)) for (const sd of [-1, 1]) { const t = M.mkGun(sd); inn.push({ g: t.tcG.G2, s: 1, at: [t.tcLx, t.tcLz], slide: 1.1, px: t.tcG.G2.position.x }); }
+      if (M.lv >= 2) for (const sd of [-1, 1]) if (!M.tur.some((t) => t.kind === 'citizen' && t.hp > 0 && (bodies.includes(t) || t.tcGdBy) && Math.sign(t.tcLz) === sd)) { const t = M.mkGun(sd); inn.push({ g: t.tcG.G2, s: 1, at: [t.tcLx, t.tcLz], slide: 1.1, px: t.tcG.G2.position.x }); }   /* c1610: 변신하면 부서진 앞 기관포가 새로 생긴다 */
       if (has(3)) for (const t of M.tur) { if (t.kind !== 'citizen' || !(t.hp > 0) || !bodies.includes(t)) continue; const c = chTcGdMk(M, t); inn.push({ g: c.tcGdG, s: 1, at: [t.tcLx, t.tcLz], spin: t.tcLz > 0 ? 2.4 : -2.4 }); }   // 살아 있는 기관포마다 장갑 하나
       if (has(4)) for (const sd of (CH_DIF === 'e' ? [0] : [-1, 1]) /* c1597: 저격 터렛도 같은 수 · c1603 */) { const P = chTcSnMk(M, sd); inn.push({ g: P.T, s: P.ts, at: [P.lx, P.lz] }); }
     } finally { chNoMix = nm; chSfTag = sv; M.sc = s0; chTcLen(M, h0); }
