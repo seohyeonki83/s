@@ -1,0 +1,1 @@
+C1633_R = [("if ((on && !was) || (bad && !wasB)) { r.classList.remove('pop'); void r.offsetWidth; r.classList.add('pop'); } }", "if ((on && !was) || (bad && !wasB)) { r.classList.remove('pop'); void r.offsetWidth; r.classList.add('pop'); clearTimeout(r.popT); r.popT = setTimeout(() => r.classList.remove('pop'), 1100); /* c1633: 연출은 한 번만 — 초 표시가 매초 다시 그려도 반복되지 않게 */ } }")]
