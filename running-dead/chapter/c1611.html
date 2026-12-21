@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1610</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1611</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -13182,7 +13182,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (let i = 0; i < 1; i++) { const r = chMisEl.lastChild.children[i], on = !!chMis[i].done, t = chMisShort(i), bad = chMisBad(i), sec = CH_TYPEB ? -1 : Math.floor(chRunT), key = (on ? 1 : 0) + (bad ? 'x' : '') + t + '|' + sec;   /* c1199 */   /* c662 */
       if (r.dataset.k === key) continue;
       const was = r.dataset.on === '1', wasB = r.classList.contains('bad'); r.dataset.k = key; r.dataset.on = on ? '1' : '0';
-      r.innerHTML = '<span class="dm">' + CH_DIA(on, 13) + '</span>' + chMisIcon(i) + '<span>' + t + '</span>' + (sec >= 0 ? '<span style="margin-left:10px;opacity:.85">' + sec + '초</span>' : '') /* c1607: 판 시간 (표시만) */;   /* c691: 앞에 마름모 */   /* c662: 종류 아이콘 + 숫자 */   /* c644 */ r.classList.toggle('on', on); r.classList.toggle('bad', bad);
+      r.innerHTML = '<span class="dm">' + CH_DIA(on, 13) + '</span>' + chMisIcon(i) + '<span>' + t + '</span>' + (sec >= 0 ? '<span style="margin-left:14px;padding:2px 9px;border-radius:9px;background:rgba(0,0,0,.45);font-weight:800;font-size:1.25em;color:#fff">⏱ ' + sec + '초</span>' : '') /* c1607: 판 시간 (표시만) · c1611: 크게 · 따로 보이게 */;   /* c691: 앞에 마름모 */   /* c662: 종류 아이콘 + 숫자 */   /* c644 */ r.classList.toggle('on', on); r.classList.toggle('bad', bad);
       if ((on && !was) || (bad && !wasB)) { r.classList.remove('pop'); void r.offsetWidth; r.classList.add('pop'); } }
   }
   function chRunTick(dt) {                     // c505: 판 시간 · 서브 미션 · 끼인 특공대 풀기
@@ -14792,7 +14792,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CH_TUT) return;
     const tcH = (B) => CH_TYPEC && B.type === 'house' /* c1531: 타입 C 집 = 창고 규칙 */, Bs = buildings.filter((B) => !B.parent && (CH_EB_LM[B.type] !== undefined || tcH(B))), nA = Bs.filter((B) => B.type === 'army').length, nP = Bs.filter((B) => B.type === 'police').length, pBat = nA + nP ? nA / 2 / (nA / 2 + nP) : 0.5;   /* c1018: 군부대 폭발 가루가 반으로 */
     const sup = chEbStat.sup, free = [];
-    for (const B of Bs) { B.bxPlan = []; const f = CH_EB_LM[B.type], n0 = B.type === 'store' || tcH(B) ? Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 2), n = Math.floor(n0 * 4 / 3) + (Math.random() < (n0 * 4 / 3) % 1 ? 1 : 0);   /* c738: 3분의 1 더 */
+    for (const B of Bs) { B.bxPlan = []; const f = CH_EB_LM[B.type], n0 = B.type === 'store' || tcH(B) ? Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 2), n = tcH(B) ? (Math.random() < 0.3 ? 1 + Math.floor(Math.random() * 2) : 0) /* c1611: 타입 C 집 = 30% 확률로 강화제 박스 1~2개 */ : Math.floor(n0 * 4 / 3) + (Math.random() < (n0 * 4 / 3) % 1 ? 1 : 0);   /* c738: 3분의 1 더 */
       for (let i = 0; i < n; i++) { const q = { k: f ? f(pBat) : null, big: Math.random() < CH_EB_BIG }; B.bxPlan.push(q); chEbStat.n++; if (q.k) sup[q.k] += CH_EB_AVG[q.big ? 1 : 0]; else free.push(q); } }
     for (const B of Bs) if (CH_LM.has(B.type) && B.bxPlan.length) B.bxPlan[Math.floor(Math.random() * B.bxPlan.length)].eq = chEqPick(B.type);   /* c750: 랜드마크 박스 하나에 장비 하나 */
     for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; }
