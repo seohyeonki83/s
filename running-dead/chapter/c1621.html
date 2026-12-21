@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1620</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1621</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -3936,12 +3936,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const [x0, z0, x1, z1] of CH_MAP.lots) flat(x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2, lotMat, -0.93);   // c5: 공터 — 나중에 기물이 들어갈 자리 (지금은 흙빛 바닥만)
     for (const [x0, z0, x1, z1] of CH_MAP.roads) flat(x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2, roadMat, -0.9);   // 대로 — 어둠 밑에 깔린다
     if (CH_TL) {   /* c1616: 타입 D 바닥 — 방 (푸른 잿빛) · 복도 (흙빛) · 시작 방 (초록빛) · 결전의 방 (붉은빛) + 복도에 진행 방향 화살표 (옅게) */
-      const U = CH_TD_U, FM = { room: flatMat(0x3d4b63), cor: flatMat(0x6a5a45), start: flatMat(0x3f6b52), battle: flatMat(0x6b3d3d) };
-      for (const [x, z, k] of CH_MAP.tdFloor) flat(U, U, x, z, FM[k] || FM.room, -0.925);
-      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'); cx.strokeStyle = '#ffffff'; cx.lineWidth = 9; cx.lineCap = 'round'; cx.lineJoin = 'round';
-      cx.beginPath(); cx.moveTo(18, 12); cx.lineTo(44, 32); cx.lineTo(18, 52); cx.stroke();
-      const at = new THREE.CanvasTexture(cv); at.colorSpace = THREE.SRGBColorSpace; const am = new THREE.MeshBasicMaterial({ map: at, transparent: true, opacity: 0.22, depthTest: false, depthWrite: false });
-      for (const [x, z, dx, dz] of CH_MAP.tdArrows) { const m = flat(U * 0.42, U * 0.42, x, z, am, -0.92); m.rotation.y = -Math.atan2(dz, dx); }
+      /* c1621: 바닥은 튜토리얼 그대로 — chFogInit의 타일 바닥 */
     } else if (CH_TYPEC) {   /* c1548: 타입 C 바닥 — 덩어리로 나눈다. 십자 길 (잿빛) · 가운데 광장 (짙은 잿빛 네모) · 건물 구역 (모래빛) · 건물 안 (푸른 잿빛) 이 색으로 갈린다. 줄은 최소: 길 가장자리 노란 줄 하나 · 가운데 유도선과 꺾쇠 (검은 테 없음) · 광장의 흰 세모 넷 · 문 앞 노란 칸 · 적치장은 살짝 어두운 네모 */
       const W = CH_TC_W, Q = CH_TC_B, L = CH_TC_L, S = Q - W, zm = new THREE.MeshBasicMaterial({ color: 0xcdb98c, transparent: true, opacity: 0.5, depthTest: false, depthWrite: false }), yardMat = flatMat(0x7d8287), midMat = flatMat(0x5c6268);
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) flat(S, S, sx * (W + S / 2), sz * (W + S / 2), zm, -0.93);
@@ -15055,7 +15050,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.92, depthTest: false, depthWrite: false }), geo = new THREE.PlaneGeometry(1.2, 1.2).rotateX(-Math.PI / 2);
         if (!CH_TL) for (const B of T) for (const D of B.locks) { const off = B.local === 900 ? 2.25 : 0.75,   /* c310: 문 바로 앞 */ m = new THREE.Mesh(geo, mat);   // 첫 방 문은 막고 선 금고 앞
           m.position.set(D.cx - D.nx * off, 0.025, D.cz - D.nz * off); m.rotation.y = Math.atan2(-D.nz, D.nx); m.renderOrder = -0.59; scene.add(m); } }
-      if (!CH_TL) for (const B of T) { const t = chTexOf(64, 64, (g) => { g.fillStyle = B.type === 'lot' ? '#9aa0a7' :   /* c338: 주차장 바닥 밝게 (사람이 잘 보이게) */ B.type === 'lab' ? '#c9d0d6' : '#aab2ba'; g.fillRect(0, 0, 64, 64); if (B.type === 'lot') { for (let k = 0; k < 60; k++) { g.fillStyle = k % 2 ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.06)'; g.fillRect((k * 37) % 64, (k * 23) % 64, 2, 2); } return; }   /* c333: 주차장 = 아스팔트 */ g.fillStyle = 'rgba(80,95,110,0.35)'; g.fillRect(0, 0, 64, 2); g.fillRect(0, 0, 2, 64); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(B.x1 - B.x0, B.z1 - B.z0);   // c293: 하얀 타일 바닥 (복도는 조금 어둡게)
+      for (const B of T) { const t = chTexOf(64, 64, (g) => { g.fillStyle = B.type === 'lot' ? '#9aa0a7' :   /* c338: 주차장 바닥 밝게 (사람이 잘 보이게) */ B.type === 'lab' ? '#c9d0d6' : '#aab2ba'; g.fillRect(0, 0, 64, 64); if (B.type === 'lot') { for (let k = 0; k < 60; k++) { g.fillStyle = k % 2 ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.06)'; g.fillRect((k * 37) % 64, (k * 23) % 64, 2, 2); } return; }   /* c333: 주차장 = 아스팔트 */ g.fillStyle = 'rgba(80,95,110,0.35)'; g.fillRect(0, 0, 64, 2); g.fillRect(0, 0, 2, 64); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(B.x1 - B.x0, B.z1 - B.z0);   // c293: 하얀 타일 바닥 (복도는 조금 어둡게)
         const m = new THREE.Mesh(new THREE.PlaneGeometry(B.x1 - B.x0, B.z1 - B.z0).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false })); m.position.set((B.x0 + B.x1) / 2, 0.02, (B.z0 + B.z1) / 2); m.renderOrder = -0.595; scene.add(m); }   // 지도 밖 어둠 판(-0.6) 위
       const data = new Uint8Array(w * h * 4), tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat); tex.magFilter = tex.minFilter = THREE.NearestFilter;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w * cs, h * cs).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
