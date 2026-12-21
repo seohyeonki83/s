@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1626</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1627</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2477,179 +2477,168 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     return M;
   }
   const CH_TD_U = 10;   /* c1616: 타입 D 칸 한 변 (방 폭 = 복도 폭 = 보스 크기) */
-  function chWorldGenD(M) {   /* c1623: 복도 1~5칸 섞임 · 옆방 가로 문 · 복도 중간 갈래 · 칸막이 */   /* c1614: 타입 D — 연구소 갈래 맵. 칸 한 개 = 보스 크기 (방 폭 = 복도 폭). 북쪽으로 6줄 · 줄마다 방 5개까지 · 남쪽 구멍 없음 · 끝에 결전의 방. 방 · 복도는 칸마다 네모 (벽은 아무도 못 부순다) · 방과 복도 사이는 좁은 문 (부숴야 열린다) */
-    const U = CH_TD_U, TDL0 = 3 /* c1624: 복도 3분의 1 줄임 (최대 5 → 3칸 · 평균 3.4 → 2.4칸) */, C = 5, RMAX = 7, PX = 5, PY = 5, R = Math.random, ri = (n) => Math.floor(R() * n), chance = (p) => R() < p;
-    const SH = { sq: [[0, 0]], h: [[0, 0], [1, 0]], v: [[0, 0], [0, 1]], L1: [[0, 0], [1, 0], [0, 1]], L2: [[0, 0], [1, 0], [1, 1]], L3: [[0, 0], [0, 1], [1, 1]], L4: [[1, 0], [0, 1], [1, 1]] }, KEYS = Object.keys(SH);
+  function chWorldGenD(M) {   /* c1627: 타입 D 기본 맵 — 목업 규칙 그대로 (판마다 랜덤). 갈래가 오른쪽 · 왼쪽으로 퍼지고 세로 줄이 중간에 끊겨 T자로 갈라짐 · 방 = 최대 3칸 (정사각 · 가로 · 세로 · ㄱ자 같은 비율) · 방 옆문 · 결전의 방 입구 = 아래 · 왼쪽 · 오른쪽 · 어느 길로 가도 방 5~7개 · 갇히는 곳 없음 */   /* c1614: 타입 D — 연구소 갈래 맵. 칸 한 개 = 보스 크기. 방 · 복도는 칸마다 네모 · 방과 복도 사이는 좁은 문 (부숴야 열린다) */
+    const U = CH_TD_U, R = Math.random, ri = (n) => Math.floor(R() * n), chance = (p) => R() < p, pick = (a) => a[ri(a.length)];
     const D4 = { n: [0, 1], s: [0, -1], e: [1, 0], w: [-1, 0] }, opp = { n: 's', s: 'n', e: 'w', w: 'e' };
-    const gen = () => {   // 갈래 그래프 — 줄마다 방 (옆방 짝 · 북쪽 출구 · 결전의 방)
-      for (let t = 0; t < 200000; t++) {
-        const rooms = [{ r: 0, c: 2, n: false, lat: null, battle: false }], E = []; let entries = [2], ok = true, battles = 0, lastR = 0;
-        for (let r = 1; r < RMAX && entries.length; r++) {
-          lastR = r; const occ = new Map();
-          for (const c of entries) occ.set(c, { r, c, n: false, lat: null, battle: false, entry: true });
-          for (const c of [...entries]) { const A = occ.get(c); if (A.lat !== null || !chance(0.8)) continue; const d = chance(0.5) ? -1 : 1, c2 = c + d; if (c2 < 0 || c2 >= C || occ.has(c2)) continue; A.lat = c2; occ.set(c2, { r, c: c2, n: false, lat: c, battle: false, entry: false }); E.push([[r, c], [r, c2], 'w']); }
-          if (occ.size > 5) { ok = false; break; }
-          const last = r === RMAX - 1, next = [];
-          for (const Q of [...occ.values()]) {
-            if (Q.battle || (Q.lat !== null && occ.get(Q.lat) && occ.get(Q.lat).battle)) continue;
-            if (Q.lat === null) {
-              if (last || (r >= 3 && chance(0.28))) {
-                const sd = [Q.c - 1, Q.c + 1].filter((c2) => c2 >= 0 && c2 < C && !occ.has(c2));
-                if (sd.length && chance(0.5)) { const c2 = sd[ri(sd.length)]; Q.lat = c2; occ.set(c2, { r, c: c2, n: false, lat: Q.c, battle: true, entry: false }); E.push([[r, Q.c], [r, c2], 'w']); battles++; continue; }
-                Q.battle = true; battles++; continue; }
-              Q.n = true;
-            } else if (!Q.entry) Q.n = true;
-            else Q.n = last ? false : chance(0.75);
-            if (last && Q.n) ok = false;
+    const P = { SLOTS: 7, SW: 3, YT: 27, KMIN: 3, KMAX: 5, PROOM: 0.85, PBR: 0.35, RUNG0: 4, RUNG1: 3, PCUT: 0.8, LW: 2, PSIDE: 0.7 };
+    // 방 모양 (dx,dy) — 정사각형 · 세로 · 가로 · ㄱ자
+    /* 방 면적 = 최대 3칸 */
+    const SH={ sq:[[0,0]], v2:[[0,0],[0,1]], v3:[[0,0],[0,1],[0,2]], h2:[[0,0],[1,0]], h3:[[0,0],[1,0],[2,0]],
+      L1:[[0,0],[1,0],[0,1]], L2:[[0,0],[1,0],[1,1]], L3:[[0,0],[0,1],[1,1]], L4:[[1,0],[0,1],[1,1]] };
+    const KIND={sq:'정사각',v2:'세로',v3:'세로',h2:'가로',h3:'가로'}; for(const k in SH) if(k[0]==='L') KIND[k]='ㄱ자';
+    const BANDS=[[3,5],[7,9],[11,13],[15,17],[19,21],[23,25]], inBand=y=>BANDS.findIndex(([a,b])=>y>=a&&y<=b);   /* 방 줄 — 방은 이 줄 안에만, 갈래는 줄 사이 복도에서만 → 어느 길로 가도 줄마다 방 1개 */
+    const SHW={sq:2,v2:2,v3:2,h2:2,h3:2,L1:1,L2:1,L3:1,L4:1};
+    function make(){
+      const occ=new Map(), K=(x,y)=>x+','+y, at=(x,y)=>occ.get(K(x,y)); const rooms=[], cols=[], hor=[], junc=[], sideEdges=[]; const q2s=q=>q+'';
+      const put=(x,y,v)=>occ.set(K(x,y),v);
+      const lane=s=>2+s*P.SW;
+      const free=(x,y,ok)=>{ if(at(x,y)) return false; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const o=at(x+dx,y+dy); if(o&&!(ok&&ok(x+dx,y+dy,o))) return false; } return true; };
+      const S0=Math.floor(P.SLOTS/2), X0=lane(S0); put(X0,0,{t:'start'}); const want=P.SLOTS;
+      cols.push({s:S0,x:X0,y:1,prev:[X0,0],rooms:0,id:0}); const used=new Set([S0]);
+      for(let y=1;y<P.YT;y++){
+        for(const c of cols.slice()){ if(c.y!==y||c.done) continue;
+          if(y>=P.YT-1){ // 마지막 칸 = 복도, 위가 결전방
+            if(!free(c.x,y,(X,Y)=>X===c.prev[0]&&Y===c.prev[1])) return null; put(c.x,y,{t:'c',col:c.id}); c.done=true; c.top=[c.x,y]; continue; }
+          let placed=false;
+          // 방 놓기
+          const bi=inBand(y); c.bd=c.bd||{}; if(bi>=0 && !c.bd[bi] && R()<P.PROOM){
+            /* 종류 고르기 = 지금까지 제일 적게 나온 종류부터 (정사각 · 가로 · 세로 · ㄴ자 같은 비율) */
+            const kc={}; for(const kd of ['정사각','가로','세로','ㄱ자']) kc[kd]=rooms.filter(Q=>KIND[Q.k]===kd).length+R()*0.5;
+            const order=Object.keys(kc).sort((a,b)=>kc[a]-kc[b]);
+            const tries=[]; for(const kd of order){ const ks=Object.keys(SH).filter(k=>KIND[k]===kd); for(let i=0;i<6;i++) tries.push(pick(ks)); }
+            for(let tr=0;tr<tries.length&&!placed;tr++){
+              let k=tries[tr]; const sh=SH[k], SS=new Set(sh.map(q=>q+''));
+              const term=sh.filter(([u,v])=>[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>SS.has((u+a)+','+(v+b))).length<=1);
+              const bot=sh.filter(([u,v])=>!SS.has(u+','+(v-1))), top=sh.filter(([u,v])=>!SS.has(u+','+(v+1)));
+              /* 들어가기 = 아래 문 또는 옆문 (복도가 방 옆에 붙어 올라와서 옆으로 들어감) · 나가기 = 위 문 또는 옆문 (옆 복도로 나와서 위로) */
+              const sideIn=R()<P.PSIDE, sideOut=R()<P.PSIDE;
+              let en, dIn=0;
+              if(sideIn){ dIn=pick([-1,1]); const es=(term.length?term:sh).filter(([u,v])=>!SS.has((u-dIn)+','+v));   /* 옆문도 방 끝 칸에만 — 가운데 칸에 달면 끝 칸이 막다른 구석 */ if(!es.length) continue; en=pick(es); }
+              else { const ents=(term.length?term:sh).filter(q=>bot.some(b=>b+''===q+'')); if(!ents.length) continue; en=pick(ents); }
+              let ex, dOut=0;
+              if(sideOut){ dOut=pick([-1,1]); if(sideIn&&dOut===-dIn&&sh.length===1) dOut=dIn; const xs=(term.length?term:sh).filter(([u,v])=>!SS.has((u+dOut)+','+v)&&(sh.length===1||q2s([u,v])!==q2s(en))); if(!xs.length) continue; ex=pick(xs); }
+              else { const exs=(term.length?term:sh).filter(q=>top.some(b=>b+''===q+'')&&(sh.length===1||q+''!==en+'')); if(!exs.length) continue; ex=pick(exs); }
+              // 옆문으로 들어가면: 지금 칸(c.x,y) = 복도, 방 입구는 그 옆 칸
+              const ox=(sideIn?c.x+dIn:c.x)-en[0], oy=y-en[1]; const cells=sh.map(([u,v])=>[u+ox,v+oy]);
+              if(cells.some(([X,Y])=>Y<y||X<lane(c.s)-P.LW||X>lane(c.s)+P.LW||Y>=P.YT-1||inBand(Y)!==bi)) continue;
+              const EN=[en[0]+ox,en[1]+oy], EX=[ex[0]+ox,ex[1]+oy];
+              const pre=sideIn?[c.x,y]:null, post=sideOut?[EX[0]+dOut,EX[1]]:null;
+              if(pre&&!free(c.x,y,(X,Y)=>X===c.prev[0]&&Y===c.prev[1]||cells.some(q=>q[0]===X&&q[1]===Y)&&X===EN[0]&&Y===EN[1])) continue;
+              if(pre&&cells.some(([X,Y])=>Math.abs(X-c.x)+Math.abs(Y-y)===1&&!(X===EN[0]&&Y===EN[1]))) continue;
+              const enterFrom=pre||c.prev;
+              if(!cells.every(([X,Y])=>free(X,Y,(a,b,o)=>(a===enterFrom[0]&&b===enterFrom[1]&&X===(pre?EN[0]:c.x)&&Y===(pre?EN[1]:y))||cells.some(q=>q[0]===a&&q[1]===b)))) continue;
+              if(post){ if(at(post[0],post[1])||cells.some(q=>q[0]===post[0]&&q[1]===post[1])) continue;
+                if([[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>{ const X=post[0]+u,Y=post[1]+v; if(X===EX[0]&&Y===EX[1]) return false; return at(X,Y)||cells.some(q=>q[0]===X&&q[1]===Y)||(pre&&X===pre[0]&&Y===pre[1]); })) continue;
+                if(post[0]<lane(c.s)-P.LW-1||post[0]>lane(c.s)+P.LW+1) continue; }
+              if(pre) put(c.x,y,{t:'c',col:c.id});
+              const Q={id:rooms.length,k,cells,en:EN,ex:EX,col:c.id,blob:false,sideIn:dIn,sideOut:dOut}; rooms.push(Q); for(const [X,Y] of cells) put(X,Y,{t:'room',q:Q.id});
+              if(pre) sideEdges.push([c.x+','+y,EN+'']);
+              if(post){ put(post[0],post[1],{t:'c',col:c.id}); sideEdges.push([EX+'',post+'']); c.prev=post; c.x=post[0]; c.y=post[1]+1; }
+              else { c.prev=Q.ex; c.x=Q.ex[0]; c.y=Q.ex[1]+1; }
+              c.rooms++; c.bd[bi]=1; c.lastRoom=Q.ex[1]; placed=true; }
           }
-          for (const Q of occ.values()) if (Q.lat !== null && !Q.n && !occ.get(Q.lat).n && !Q.battle && !occ.get(Q.lat).battle) ok = false;   // 짝마다 북쪽 출구나 결전의 방 — 갇히지 않게
-          if (!ok) break;
-          for (const Q of occ.values()) { rooms.push(Q); if (Q.n) { next.push(Q.c); E.push([[r, Q.c], [r + 1, Q.c], 'n']); } }
-          entries = next;
+          if(placed) continue;
+          // 복도 한 칸
+          if(!free(c.x,y,(X,Y)=>X===c.prev[0]&&Y===c.prev[1])) return null;
+          put(c.x,y,{t:'c',col:c.id});
+          // 끊기 (세로 줄이 여기서 끝나고 양옆으로 갈라짐 — 옆 줄에 합류하거나 빈 줄에서 새로 올라감)
+          if(inBand(y)<0 && y>=4 && y<=Math.floor(P.YT*0.8) && c.s>0 && c.s<P.SLOTS-1 && R()<P.PCUT){
+            const plan=[]; for(const d of [-1,1]){ const s2=c.s+d; const e=cols.find(q=>q.s===s2&&!q.done&&used.has(s2));
+              if(e){ const o=at(e.x,y); if(!(o&&o.t==='c'&&o.col===e.id)||junc.some(j=>j[0]===e.x&&j[1]===y)||at(e.x,y+1)&&at(e.x,y+1).t==='room') { plan.length=0; break; }
+                const path=[]; for(let X=c.x+d;X!==e.x;X+=d) path.push([X,y]); if(!path.length){plan.length=0;break;} plan.push({d,path,merge:e}); }
+              else if(!used.has(s2)){ const cx=lane(s2); const path=[]; for(let X=c.x+d;X!==cx+d;X+=d) path.push([X,y]); plan.push({d,path,s2,cx}); }
+              else { plan.length=0; break; } }
+            const okAll=plan.length===2 && plan.every(p=>p.path.every(([X,Y],i)=>!at(X,Y)&&!at(X,Y+1)&&!at(X,Y-1)&&(p.merge||i<p.path.length-1||!at(X+p.d,Y))));
+            if(okAll){ for(const p of plan){ for(const [X,Y] of p.path) put(X,Y,{t:'b'}); hor.push({cells:p.path,a:[c.x,y],kind:'cut'});
+                if(p.merge) junc.push([p.merge.x,y]); else { used.add(p.s2); cols.push({s:p.s2,x:p.cx,y:y+1,prev:[p.cx,y],rooms:0,id:cols.length,from:c.id,by:y,bd:{...c.bd}}); } }
+              junc.push([c.x,y]); c.done=true; c.cut=y; used.delete(c.s); continue; } }
+          // 갈래 (옆 빈 줄로 꺾어 올라감)
+          if(cols.filter(q=>!q.done).length<want && inBand(y)<0 && y>=1 && y<=Math.floor(P.YT*0.6) && R()<P.PBR*(y<P.YT*0.3?2:1)){
+            const sides=[-1,1].filter(d=>c.s+d>=0&&c.s+d<P.SLOTS&&!used.has(c.s+d)); if(sides.length){ const d=pick(sides), s2=c.s+d, cx=lane(s2);
+              const path=[]; for(let X=c.x+d;X!==cx+d;X+=d) path.push([X,y]);
+              const okp=path.every(([X,Y],i)=>!at(X,Y)&&!at(X,Y+1)&&!at(X,Y-1)&&(i<path.length-1||!at(X+d,Y)));
+              if(okp){ for(const [X,Y] of path) put(X,Y,{t:'b'}); hor.push({cells:path,a:[c.x,y],kind:'branch'}); junc.push([c.x,y]); used.add(s2);
+                cols.push({s:s2,x:cx,y:y+1,prev:[cx,y],rooms:0,id:cols.length,from:c.id,by:y}); } } }
+          c.prev=[c.x,y]; c.y=y+1;
         }
-        if (!ok || entries.length) continue;
-        if (battles < 2 || battles > 4 || lastR < 5) continue; { const cnt = {}; for (const Q of rooms) cnt[Q.r] = (cnt[Q.r] || 0) + 1; if (Math.max(...Object.values(cnt)) < 4) continue; }
-        E.push([[0, 2], [1, 2], 'n']);
-        return { rooms, E, lastR };
       }
-      return null;
-    };
-    const nb = (Q, x, y) => Object.values(D4).filter(([dx, dy]) => Q.set.has((x + dx) + ',' + (y + dy))).length;
-    const terms = (Q) => Q.cells.length === 1 || Q.battle ? [Q.cells[0]] : Q.cells.filter(([x, y]) => nb(Q, x, y) <= 1);   // 긴 방 · ㄱ자 방의 양 끝 칸
-    let TDL = TDL0; const GH0 = 58; const realize = (m, N) => {   // 방 모양 · 자리 + 복도 길 찾기 (복도 = 칸 폭 · 남쪽으로 안 내려감 · 남의 방 · 복도에 안 붙음)
-      let BEST = null;
-      for (let att = 0; att < N; att++) {
-        const occ = new Map(), Ux = {};   /* c1623: 방을 먼저 깔지 않고, 복도 길이 (1~TDL칸 · 꺾임 0~1번) 를 먼저 정하고 그 끝에 방을 붙인다 — 복도가 짧은 것 · 중간 · 긴 것 섞이고 최대 TDL칸 */
-        for (const Q of m.rooms) { Ux[Q.r + ',' + Q.c] = Q; Q.doors = []; Q.used = new Set(); Q.cells = null; Q.set = new Set(); Q.T = []; Q.ent = null; Q.ex = null; }
-        const ins = new Map(); for (const [a, b, t] of m.E) if (t === 'n') ins.set(Ux[b + ''], Ux[a + '']);
-        const cor = new Set(), links = []; let fail = false, tot = 0, worst = 0, south = false, OK = new Set(), ENDS = new Set();
-        let TOPY = GH0; let OVR = null;
-        const D4V = Object.values(D4), GW = C * PX + 4, GH = 64, BG = new Uint8Array(GW * GH);
-        const base = () => { for (let x = -2; x < GW - 2; x++) for (let y = -2; y < GH - 2; y++) { const k = x + ',' + y; let b = 0;   // 0 = 빈칸 · 1 = 막힘 · 2 = 방 옆 (끝 칸이면 따로 따짐)
-            if (occ.has(k) || cor.has(k)) b = 1; else for (const [dx, dy] of D4V) { const q = (x + dx) + ',' + (y + dy); if (cor.has(q)) { b = 1; break; } if (occ.has(q)) b = 2; }
-            BG[(x + 2) * GH + y + 2] = b; } };
-        const corAdd = (x, y) => { cor.add(x + ',' + y); BG[(x + 2) * GH + y + 2] = 1; for (const [dx, dy] of D4V) { const X = x + dx + 2, Y = y + dy + 2; if (X >= 0 && X < GW && Y >= 0 && Y < GH) BG[X * GH + Y] = 1; } };
-        const cost = (x, y) => { if (x < -1 || y < -1 || x > C * PX + 1 || y > TOPY) return Infinity; const k = x + ',' + y; if (occ.has(k) || cor.has(k)) return Infinity;
-          for (const [dx, dy] of D4V) { const q = (x + dx) + ',' + (y + dy); if (cor.has(q)) return Infinity; const o = occ.get(q); if (o && !(OK.has(o) && ENDS.has(k))) return Infinity; }
-          return 1; };
-        const route = (s, d0, g, dg) => {   // 길 찾기 (꺾을 때 +8 · 남쪽 +12)
-          const cst = (x, y) => { if (OVR) { const o = OVR.get(x + ',' + y); if (o !== undefined) return o; } if (x < -1 || y < -1 || x > GW - 3 || y > TOPY) return Infinity; const b = BG[(x + 2) * GH + y + 2]; return b === 0 ? 1 : b === 1 || !ENDS.has(x + ',' + y) ? Infinity : cost(x, y); };
-          if (!isFinite(cst(...s)) || !isFinite(cst(...g))) return null;
-          const x0 = Math.min(s[0], g[0]) - 3, x1 = Math.max(s[0], g[0]) + 3, y0 = Math.min(s[1], g[1]) - 3, y1 = Math.max(s[1], g[1]) + 3, BW = x1 - x0 + 1, BH = y1 - y0 + 1;
-          const DN = ['n', 's', 'e', 'w'], DX = DN.map((d) => D4[d][0]), DY = DN.map((d) => D4[d][1]), key = (x, y, d) => ((x - x0) * BH + (y - y0)) * 4 + d;
-          const dist = new Float64Array(BW * BH * 4).fill(Infinity), prev = new Int32Array(BW * BH * 4).fill(-1), CC = new Float64Array(BW * BH).fill(-1), HV = [], HK = [];
-          const push = (v, k) => { HV.push(v); HK.push(k); let i = HV.length - 1; while (i) { const q = (i - 1) >> 1; if (HV[q] <= HV[i]) break; [HV[q], HV[i]] = [HV[i], HV[q]]; [HK[q], HK[i]] = [HK[i], HK[q]]; i = q; } };
-          const pop = () => { const k = HK[0], lv = HV.pop(), lk = HK.pop(); if (HV.length) { HV[0] = lv; HK[0] = lk; let i = 0; for (;;) { const a = 2 * i + 1, b = a + 1; let q = i; if (a < HV.length && HV[a] < HV[q]) q = a; if (b < HV.length && HV[b] < HV[q]) q = b; if (q === i) break; [HV[q], HV[i]] = [HV[i], HV[q]]; [HK[q], HK[i]] = [HK[i], HK[q]]; i = q; } } return k; };
-          const di = DN.indexOf(d0), gi = DN.indexOf(dg), k0 = key(s[0], s[1], di), kg = key(g[0], g[1], gi); dist[k0] = 0; push(0, k0);
-          while (HV.length) { const cd = HV[0], k = pop(); if (cd > dist[k]) continue;
-            if (k === kg) { const p = []; let q = k; while (q >= 0) { const r4 = q >> 2; p.push([Math.floor(r4 / BH) + x0, (r4 % BH) + y0]); q = prev[q]; } return p.reverse(); }
-            const d = k & 3, r4 = k >> 2, x = Math.floor(r4 / BH) + x0, y = (r4 % BH) + y0;
-            for (let nd = 0; nd < 4; nd++) { if (DX[d] === -DX[nd] && DY[d] === -DY[nd]) continue; const nx = x + DX[nd], ny = y + DY[nd]; if (nx < x0 || nx > x1 || ny < y0 || ny > y1) continue;
-              const ci = (nx - x0) * BH + (ny - y0); let c = CC[ci]; if (c < 0) { c = cst(nx, ny); CC[ci] = c; } if (c === Infinity) continue;
-              if (nd !== d) c += 8; if (nd === 1) c += 12;
-              const nk = ci * 4 + nd, v = cd + c; if (v < dist[nk]) { dist[nk] = v; prev[nk] = k; push(v, nk); } } }
-          return null;
-        };
-        const free = (Q, c, sides) => sides.filter((sd) => { const [dx, dy] = D4[sd]; return !Q.set.has((c[0] + dx) + ',' + (c[1] + dy)) && !Q.used.has(c + sd); });
-        const connect = (A, cas, B, cbs, SA = ['n', 'e', 'w'], SB = ['s', 'e', 'w']) => {   // A 출구 끝 칸 (북 · 동 · 서) → B 입구 끝 칸 (남 · 동 · 서) · c1623: 복도는 TDL칸까지
-          let best = null;
-          const CB = [];
-          for (const ca of cas) for (const sa of free(A, ca, SA)) for (const cb of cbs) for (const sb of free(B, cb, SB)) {
-            const s = [ca[0] + D4[sa][0], ca[1] + D4[sa][1]], g = [cb[0] + D4[sb][0], cb[1] + D4[sb][1]]; const md = Math.abs(s[0] - g[0]) + Math.abs(s[1] - g[1]); if (md + 1 <= TDL) CB.push([md, ca, sa, cb, sb, s, g]); }
-          CB.sort((a, b) => a[0] - b[0]);
-          for (const [lb, ca, sa, cb, sb, s, g] of CB) { if (best && best.v <= lb + 1) break; ENDS = new Set([s + '', g + '']); OK = new Set([A, B]);
-            if (s + '' === g + '') { if (!isFinite(cost(...s))) continue; if (!best || best.v > 0) best = { v: 0, p: [s], ca, sa, cb, sb }; continue; }
-            const p = route(s, sa, g, opp[sb]); if (!p || p.length > TDL) continue;
-            let st = false; for (let i = 0; i < p.length && !st; i++) for (let j = i + 2; j < p.length; j++) if (Math.abs(p[i][0] - p[j][0]) + Math.abs(p[i][1] - p[j][1]) === 1) { st = true; break; } if (st) continue;   // 복도가 자기 몸에 붙지 않게
-            let v = p.length; for (let i = 2; i < p.length; i++) if (p[i - 1][0] - p[i - 2][0] !== p[i][0] - p[i - 1][0] || p[i - 1][1] - p[i - 2][1] !== p[i][1] - p[i - 1][1]) v += 4;
-            if (!best || v < best.v) best = { v, p, ca, sa, cb, sb };
-          }
-          if (!best) return null;
-          for (let i = 1; i < best.p.length; i++) if (best.p[i][1] < best.p[i - 1][1]) south = true;
-          tot += best.v; worst = Math.max(worst, best.p.length / Math.max(1, Math.abs(best.p[0][0] - best.p[best.p.length - 1][0]) + Math.abs(best.p[0][1] - best.p[best.p.length - 1][1]) + 1));
-          for (const c of best.p) corAdd(c[0], c[1]); A.used.add(best.ca + best.sa); B.used.add(best.cb + best.sb); A.doors.push([best.ca, best.sa]); B.doors.push([best.cb, best.sb]);
-          best.A = A; best.B = B; links.push(best); return best;
-        };
-        const XMAX = C * PX - 1, put = (Q, cells, T, ent) => { Q.cells = cells; Q.set = new Set(cells.map((c) => c + '')); for (const c of cells) occ.set(c + '', Q); Q.T = T; Q.ent = ent; Q.ex = T.length > 1 ? T.find((c) => c + '' !== ent + '') : ent; };
-        const place = (A, B, first, second, valid) => {   // A 출구 → 복도 → B 자리 (남의 방 · 복도에 안 붙게)
-          for (let tr = 0; tr < 40; tr++) {
-            const sides = free(A, A.ex, first); if (!sides.length) return null;
-            const sa = sides[ri(sides.length)], L = 1 + ri(TDL); let d2 = sa, a1 = L;
-            if (L >= 2) { const o = second(sa); if (o) { d2 = o; a1 = 1 + ri(L - 1); } }
-            if (!valid(sa, d2)) continue;
-            const p = []; let x = A.ex[0], y = A.ex[1]; for (let i = 0; i < L; i++) { const d = i < a1 ? sa : d2; x += D4[d][0]; y += D4[d][1]; p.push([x, y]); }
-            const cb = [x + D4[d2][0], y + D4[d2][1]], sb = opp[d2], PS = new Set(p.map((c) => c + '')), g = p[L - 1] + '';
-            if (Math.abs(cb[0] - (B.c * PX + 2)) > 3) continue;   // 세로줄 순서 유지 (옆방이 뒤바뀌지 않게)
-            let bad = false;
-            for (let i = 0; i < L && !bad; i++) { const c = p[i], k = c + ''; if (c[0] < 0 || c[0] > XMAX || c[1] < 0 || c[1] > GH0 || occ.has(k) || cor.has(k)) { bad = true; break; }
-              for (const [dx, dy] of D4V) { const q = (c[0] + dx) + ',' + (c[1] + dy); if (cor.has(q)) { bad = true; break; } const o = occ.get(q); if (o && !(i === 0 && o === A)) { bad = true; break; } } }
-            if (bad) continue;
-            const sh = B.battle ? [[0, 0], [1, 0], [0, 1], [1, 1]] : SH[KEYS[ri(KEYS.length)]], SS = new Set(sh.map((c) => c + ''));
-            const tm = B.battle ? sh : sh.length === 1 ? sh : sh.filter(([u, v]) => Object.values(D4).filter(([dx, dy]) => SS.has((u + dx) + ',' + (v + dy))).length <= 1);
-            const t0 = tm[ri(tm.length)], cells = sh.map(([u, v]) => [u - t0[0] + cb[0], v - t0[1] + cb[1]]);
-            for (const c of cells) { const k = c + ''; if (c[0] < 0 || c[0] > XMAX || c[1] < 0 || c[1] > GH0 || occ.has(k) || cor.has(k) || PS.has(k)) { bad = true; break; }
-              for (const [dx, dy] of D4V) { const q = (c[0] + dx) + ',' + (c[1] + dy); if (cor.has(q) || (occ.has(q) && occ.get(q) !== B)) { bad = true; break; } if (PS.has(q) && !(k === cb + '' && q === g)) { bad = true; break; } } if (bad) break; }
-            if (bad) continue;
-            const ent = cells.find((c) => c + '' === cb + ''), CS = new Set(cells.map((c) => c + ''));
-            const T = B.battle ? [ent] : cells.length === 1 ? cells : cells.filter(([u, v]) => Object.values(D4).filter(([dx, dy]) => CS.has((u + dx) + ',' + (v + dy))).length <= 1);
-            put(B, cells, T, ent); for (const c of p) cor.add(c + '');
-            A.used.add(A.ex + sa); B.used.add(ent + sb); A.doors.push([A.ex, sa]); B.doors.push([ent, sb]); tot += L;
-            const lk = { p, ca: A.ex, sa, cb: ent, sb, A, B }; links.push(lk); return lk;
-          }
-          return null;
-        };
-        { const S0 = m.rooms[0], c0 = [S0.c * PX + 2, 0]; put(S0, [c0], [c0], c0); }
-        const edges = m.E.map(([a, b, t]) => ({ A: Ux[a + ''], B: Ux[b + ''], t, r: a[0] }));
-        for (let r = 0; r <= m.lastR && !fail; r++) {
-          for (const e of edges.filter((q) => q.t !== 'n' && q.r === r)) {   // 옆방
-            const X = ins.has(e.A) ? e.A : e.B, Y = X === e.A ? e.B : e.A, tw = Y.c > X.c ? 'e' : 'w';
-            if (!place(X, Y, [tw, 'n'], (sa) => sa === 'n' ? tw : chance(0.5) ? 'n' : null, (sa, d2) => sa === tw || d2 === tw)) { fail = true; break; }
-          }
-          if (fail) break;
-          for (const e of edges.filter((q) => q.t === 'n' && q.r === r)) {   // 북쪽
-            if (!place(e.A, e.B, ['n', 'e', 'w'], (sa) => sa === 'n' ? (chance(0.4) ? (chance(0.5) ? 'e' : 'w') : null) : 'n', (sa, d2) => sa === 'n' || d2 === 'n')) { fail = true; break; }
-          }
-        }
-        if (fail) continue;
-        TOPY = Math.max(...m.rooms.flatMap((Q) => Q.cells.map((c) => c[1]))); base();
-        const joins = [];
-        {   /* c1623: 갈래 — 같은 줄 옆방끼리 가로 문 (이미 이어진 짝 빼고) */
-          const linked = new Set(m.E.map(([a, b]) => [a + '', b + ''].sort().join('|')));
-          for (const Q of m.rooms) { const Y = Ux[Q.r + ',' + (Q.c + 1)]; if (!Y || Q.battle || Y.battle || Q.r === 0) continue;
-            if (linked.has([[Q.r, Q.c] + '', [Q.r, Q.c + 1] + ''].sort().join('|')) || !chance(0.75)) continue;
-            connect(Q, Q.cells, Y, Y.cells, ['e'], ['w']); }
-        }
-        {   /* c1623: 갈래 — 복도 중간끼리 짧은 복도로 잇는다 (문 없이 트임) */
-          const DN = ['n', 's', 'e', 'w'], okS = (s, c) => { if (s[1] < -1 || s[1] > TOPY || occ.has(s + '') || cor.has(s + '')) return false;
-            for (const [dx, dy] of D4V) { const q = [s[0] + dx, s[1] + dy]; if (q[0] === c[0] && q[1] === c[1]) continue; if (occ.has(q + '') || cor.has(q + '')) return false; } return true; };
-          const L0 = links.slice().sort(() => R() - 0.5), want = 2 + ri(2);
-          for (let i = 0; i < L0.length && joins.length < want; i++) for (let j = i + 1; j < L0.length && joins.length < want; j++) {
-            if ([L0[i].A, L0[i].B].some((q) => q === L0[j].A || q === L0[j].B)) continue;   // 방 하나 끼고 같은 길로 도는 고리는 빼기
-            const CJ = [];
-            for (const c1 of L0[i].p) for (const s1 of DN) { const s = [c1[0] + D4[s1][0], c1[1] + D4[s1][1]]; if (!okS(s, c1)) continue;
-              for (const c2 of L0[j].p) for (const s2 of DN) { const g = [c2[0] + D4[s2][0], c2[1] + D4[s2][1]], md = Math.abs(s[0] - g[0]) + Math.abs(s[1] - g[1]); if (md < 1 || md + 1 > TDL || !okS(g, c2)) continue; CJ.push([md + R(), c1, s1, s, c2, s2, g]); } }
-            CJ.sort((a, b) => a[0] - b[0]);
-            for (const [, c1, s1, s, c2, s2, g] of CJ.slice(0, 40)) {
-              OVR = new Map([[s + '', 1], [g + '', 1]]); ENDS = new Set(); const p = route(s, s1, g, opp[s2]); OVR = null;
-              if (!p || p.length > TDL) continue;
-              let st = false; for (let a = 0; a < p.length && !st; a++) for (let b = a + 2; b < p.length; b++) if (Math.abs(p[a][0] - p[b][0]) + Math.abs(p[a][1] - p[b][1]) === 1) { st = true; break; } if (st) continue;
-              for (const c of p) corAdd(c[0], c[1]); joins.push({ p, c1, s1, c2, s2 }); break; }
-          }
-        }
-        if (m.rooms.some((Q) => !Q.battle && Q.r > 0 && Q.T.length > 1 && !Q.T.every((t) => Q.doors.some((d) => d[0] + '' === t + '')))) continue;   // 양 끝 칸마다 문
-        if (!BEST || joins.length > BEST.joins.length) BEST = { tot, joins, links: links.map((q) => ({ p: q.p, ca: q.ca, sa: q.sa, cb: q.cb, sb: q.sb })), cells: m.rooms.map((Q) => Q.cells), doors: m.rooms.map((Q) => Q.doors.slice()) };
-        if (BEST && BEST.joins.length >= 2) break;   /* c1624: 복도 중간 갈래가 2개 이상 나올 때까지 다시 깐다 */
-      }
-      return BEST;
-    };
-    let m = null, Z = null;
-    const T0 = performance.now();
-    for (let t = 0; t < 400 && !Z; t++) { if (t && performance.now() - T0 > 1500 * (TDL - TDL0 + 1)) TDL++;   /* c1623: 오래 안 풀리면 (드묾) 최대 길이를 한 칸씩 늘린다 — 맵이 안 만들어지는 일은 없게 */ m = gen(); if (m) Z = realize(m, 80); }
-    M.tdL = TDL;
+      if(cols.filter(c=>c.cut==null).length<P.KMIN) return null;
+      // 결전방
+      /* 결전방 문 방향 = 아래 · 왼쪽 · 오른쪽 랜덤 (옆이면 복도가 한 칸 더 올라가서 꺾여 들어감) */
+      const bossEdges=[];
+      for(const c of cols){ if(c.cut!=null) continue; const [x,y]=c.top; let done=false;
+        const dc={S:0,L:0,R:0}; for(const q of cols) if(q.bossDir) dc[q.bossDir]++; const dirs=['S','L','R'].map(d=>[d,dc[d]+R()*0.9]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);   /* 제일 적게 나온 방향부터 */
+        for(const dir of dirs){ let path=[], box, door;
+          if(dir==='S'){ box=[x,y+1]; door=null; }
+          else { const d=dir==='L'?-1:1; path=[[x,y+1,'c'],[x+d,y+1,'b']]; box=[d<0?x-3:x+2,y+1]; door=[(x+d)+','+(y+1),(d<0?x-2:x+2)+','+(y+1)]; }
+          const bc=[[0,0],[1,0],[0,1],[1,1]].map(([u,v])=>[box[0]+u,box[1]+v]);
+          const mine=new Set([...path.map(p=>p[0]+','+p[1]),...bc.map(p=>p+''),x+','+y]);
+          const all=[...path.map(p=>[p[0],p[1]]),...bc];
+          if(all.some(([X,Y])=>at(X,Y))) continue;
+          if(all.some(([X,Y])=>[[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>{ const k=(X+u)+','+(Y+v); return at(X+u,Y+v)&&!mine.has(k); }))) continue;
+          for(const [X,Y,t] of path) put(X,Y,{t,col:c.id}); for(const [X,Y] of bc) put(X,Y,{t:'boss',col:c.id});
+          c.bossKey=door?door[1]:bc[0]+''; c.bossDir=dir; c.bossBox=box; if(door) bossEdges.push(door); done=true; break; }
+        if(!done) return null; }
+      // 가로 연결 (옆 줄끼리 · 줄 사이마다 3~5개 · 같은 칸 사이에선 2줄 이상 떨어짐)
+      const ss=[...Array(P.SLOTS).keys()]; const rungs=[];
+      for(let i=0;i+1<ss.length;i++){ if(ss[i+1]-ss[i]!==1) continue; const a=ss[i], b=ss[i+1]; const n=P.RUNG0+ri(P.RUNG1); const ys=[];
+        for(let t=0;t<200&&ys.length<n;t++){ const y=2+ri(P.YT-4); if(inBand(y)>=0) continue; if(ys.some(q=>Math.abs(q-y)<2)) continue;
+          // 왼쪽 줄에서 오른쪽 끝 칸, 오른쪽 줄에서 왼쪽 끝 칸 찾기
+          let L=null, Rr=null; for(let X=lane(a)+P.LW;X>=lane(a)-P.LW;X--){ const o=at(X,y); if(o&&(o.t==='c'||o.t==='room')){ L=[X,y,o]; break; } }
+          for(let X=lane(b)-P.LW;X<=lane(b)+P.LW;X++){ const o=at(X,y); if(o&&(o.t==='c'||o.t==='room')){ Rr=[X,y,o]; break; } }
+          if(!L||!Rr) continue;
+          const okEnd=([X,Y,o],d)=>{ if(at(X+d,Y)) return false; if(o.t==='room'){ return rooms[o.q].en+''===X+','+Y; }   /* 방 옆문은 들어오는 칸(바로 아래가 위로만 문)에만 — 다른 칸에 달면 들어오는 칸이 막다른 구석 */ return !junc.some(j=>j[0]===X&&j[1]===Y); };
+          if(!okEnd(L,1)||!okEnd(Rr,-1)) continue;
+          const path=[]; for(let X=L[0]+1;X<Rr[0];X++) path.push([X,y]); if(!path.length) continue;
+          if(!path.every(([X,Y])=>!at(X,Y)&&!at(X,Y+1)&&!at(X,Y-1))) continue;
+          for(const [X,Y] of path) put(X,Y,{t:'r'}); ys.push(y); rungs.push({cells:path,L,R:Rr}); if(L[2].t==='c') junc.push([L[0],y]); if(Rr[2].t==='c') junc.push([Rr[0],y]); } }
+      return {occ,at,rooms,cols,hor,rungs,junc,used,bossEdges,sideEdges};
+    }
+    // 그래프 · 검사 (정사각 방은 한 덩어리 — 안에서 보스를 돌아 피할 수 있음)
+    function graph(M){ const {occ,at,rooms}=M, N=k=>{ const o=occ.get(k); return o&&o.t==='room'&&rooms[o.q].blob?'Q'+o.q:k; };
+      const adj=new Map(), add=(a,b)=>{ a=N(a); b=N(b); if(a===b) return; if(!adj.has(a)) adj.set(a,new Set()); adj.get(a).add(b); }, two=(a,b)=>{add(a,b);add(b,a);};
+      for(const [k,o] of occ){ const [x,y]=k.split(',').map(Number); const U=at(x,y+1), E=at(x+1,y), Uk=x+','+(y+1), Ek=(x+1)+','+y;
+        if(o.t==='boss') continue;
+        if(U){ if(o.t==='room'&&U.t==='room'&&U.q===o.q) two(k,Uk);
+          else if(o.t==='room'&&U.t!=='room'){ if(rooms[o.q].ex+''===k&&!rooms[o.q].sideOut) add(k,Uk); }
+          else if(U.t==='room'){ if(rooms[U.q].en+''===Uk && !rooms[U.q].sideIn && (o.t==='c'||o.t==='start'||o.t==='b')) add(k,Uk); }
+          else if((o.t==='c'||o.t==='start'||o.t==='b')&&(U.t==='c'||U.t==='boss')) add(k,Uk); }
+        if(E){ if(o.t==='room'&&E.t==='room'){ if(o.q===E.q) two(k,Ek); }
+          else if(o.t!=='boss'&&E.t!=='boss'&&(o.t==='r'||E.t==='r'||o.t==='b'||E.t==='b')) two(k,Ek); } }
+      for(const [p,q] of (M.bossEdges||[])) add(p,q);
+      for(const [p,q] of (M.sideEdges||[])) two(p,q);   /* 방 옆문 = 양쪽 */
+      return adj; }
+    function check(M){ const adj=graph(M), {occ,rooms}=M; const isBoss=k=>{ const o=occ.get(k); return o&&o.t==='boss'; }, rq=k=>{ if(k[0]==='Q') return +k.slice(1); const o=occ.get(k); return o&&o.t==='room'?o.q:-1; };
+      let bad=false, mn=99, mx=0, steps=0; const memo=new Map();
+      const go=(u,vis,rs)=>{ if(++steps>4e5){ bad=true; return true; } if(isBoss(u)){ mn=Math.min(mn,rs.size); mx=Math.max(mx,rs.size); return true; }
+        let any=false; for(const w of adj.get(u)||[]){ if(vis.has(w)) continue; const v2=new Set(vis); v2.add(w); let r2=rs; const q=rq(w); if(q>=0&&!rs.has(q)){ r2=new Set(rs); r2.add(q);} if(go(w,v2,r2)) any=true; }
+        if(!any) bad=true; return any; };
+      const s0=[...occ].find(([k,o])=>o.t==='start')[0]; go(s0,new Set([s0]),new Set());
+      const seen=new Set([s0]), q=[s0]; while(q.length){ const u=q.shift(); for(const w of adj.get(u)||[]) if(!seen.has(w)){seen.add(w);q.push(w);} }
+      const allB=M.cols.every(c=>c.cut!=null||seen.has(c.bossKey));
+      return {bad,mn,mx,allB,steps,adj}; }
+    function gen(){ for(let t=1;t<4000;t++){ const M=make(); if(!M) continue; const r=check(M); if(r.bad||!r.allB||r.mn<5||r.mx>7) continue;
+        const ks=new Set(M.rooms.map(Q=>KIND[Q.k])); if(ks.size<4) continue; if(M.cols.filter(c=>c.cut!=null).length<4) continue; M.r=r; M.tries=t; return M; } return null; }
+
+    let G = null; for (let t = 0; t < 50 && !G; t++) G = gen();
+    const { occ, rooms, cols } = G, adj = G.r.adj, Kc = (c) => c[0] + ',' + c[1], cellOf = (k) => k.split(',').map(Number);
+    const edge = (a, b) => (adj.get(a) && adj.get(a).has(b)) || (adj.get(b) && adj.get(b).has(a));
+    const isCor = (o) => o.t === 'c' || o.t === 'b' || o.t === 'r', JS = new Set(G.junc.map((j) => j + ''));
+    const grp = (k, o) => o.t === 'room' ? 'q' + o.q : o.t === 'boss' ? 'B' + o.col : o.t === 'start' ? 'S' : null;
+    // 방 목록 (시작 · 방 · 결전의 방) + 칸마다 문 자리
+    const RM = new Map(); for (const [k, o] of occ) { const g = grp(k, o); if (!g) continue; if (!RM.has(g)) RM.set(g, { kind: o.t === 'start' ? 'start' : o.t === 'boss' ? 'battle' : 'room', cells: [], DR: [] }); RM.get(g).cells.push(cellOf(k)); }
+    const LK = new Map(), NO = new Map(), addTo = (m, k, v) => m.set(k, (m.get(k) || []).concat(v));   // 복도 칸 — 잠긴 문 · 좁은 열린 자리
+    for (const [k, o] of occ) { const c = cellOf(k);
+      for (const sd of ['n', 'e']) { const q = [c[0] + D4[sd][0], c[1] + D4[sd][1]], qk = Kc(q), p = occ.get(qk); if (!p) continue;
+        const ga = grp(k, o), gb = grp(qk, p); if (ga && ga === gb) continue; if (!edge(k, qk)) continue;
+        if (ga && gb) continue;   // 방끼리는 벽
+        if (ga || gb) { const [rk, rc, rs, ck] = ga ? [ga, c, sd, qk] : [gb, q, opp[sd], k]; RM.get(rk).DR.push([rc, rs]); addTo(LK, ck, opp[rs]); continue; }
+        if (sd === 'n' && JS.has(qk)) { addTo(LK, qk, 's'); addTo(NO, k, 'n'); continue; }   // 옆에서 들어오는 자리 바로 아래 = 아래에서 위로만 여는 문
+        addTo(NO, k, sd + '!'); addTo(NO, qk, opp[sd] + '!'); } }
     const b = M.b, wx = (gx) => (gx + 0.5) * U, wz = (gy) => -(gy + 0.5) * U, add = (gx, gy, t, open, ow, locks, kind) => b.push({ x: wx(gx), z: wz(gy), w: U, d: U, doors: [], open, ow, locks, kinds: {}, local: b.length, block: -1, t, zone: 0, tdK: kind });
     M.tdFloor = []; M.tdArrows = [];
-    m.rooms.forEach((Q, i) => {   // 방 — 칸마다 네모. 같은 방 칸끼리는 통째로 트이고, 복도 쪽은 좁은 문 자리
-      const cells = Z.cells[i], set = new Set(cells.map((c) => c + '')), kind = Q.r === 0 ? 'start' : Q.battle ? 'battle' : 'room', DR = Z.doors[i];
+    for (const Q of RM.values()) {   // 방 — 칸마다 네모. 같은 방 칸끼리는 통째로 트이고, 복도 쪽은 좁은 문 자리
+      const cells = Q.cells, set = new Set(cells.map((c) => c + '')), kind = Q.kind, DR = Q.DR;
       const PT = new Map(), MID = new Map(), CL = new Map(), busy = new Set();   /* c1623: 칸막이 — 문과 문 사이 길 위에만 · 방마다 1~2개 · 절반쯤은 꽉 (부숴야 통과) · 나머지는 한쪽 끝 35% 틈 · 체력 = 튜토리얼 방 구간 벽 (집 벽) */   /* c1625: 칸막이는 칸 경계에서 한쪽 칸 안으로 4분의 1 들어가 (벽 줄과 같은 줄에 안 놓인다) · ㄴ자 칸 (모서리 두 면 벽 + 두 면 칸막이 · 상자 자리) 방마다 0~1개 */
       const hasD = (c, sd) => DR.some((d) => d[0] + '' === c + '' && d[1] === sd), inR = (c, sd) => set.has((c[0] + D4[sd][0]) + ',' + (c[1] + D4[sd][1])), onPath = new Set(DR.map((d) => d[0] + ''));
       if (kind === 'room') { const cand = [];
@@ -2705,25 +2694,12 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           }
           (M.tdBox = M.tdBox || []).push([(xs[0] + xs[1]) / 2, (zs[0] + zs[1]) / 2]); continue; }
         part(c, X0, X1, Z0, Z1, {}, []); }
-      if (Q.r === 0) M.tdStart = [wx(cells[0][0]), wz(cells[0][1])];
-    });
-    const XO = new Map(); for (const J of Z.joins) { XO.set(J.c1 + '', (XO.get(J.c1 + '') || []).concat(J.s1)); XO.set(J.c2 + '', (XO.get(J.c2 + '') || []).concat(J.s2)); }   /* c1623: 복도 중간 갈래 자리 */
-    for (const J of Z.joins) { const p = J.p;   // c1623: 복도 중간끼리 잇는 짧은 복도 — 문 없이 트임
-      p.forEach((c, i) => { const open = [], ow = {};
-        for (const q of [p[i - 1], p[i + 1]]) if (q) { const sd = Object.keys(D4).find((k) => D4[k][0] === q[0] - c[0] && D4[k][1] === q[1] - c[1]); open.push(sd); ow[sd] = U; }
-        if (i === 0) { open.push(opp[J.s1]); ow[opp[J.s1]] = U; } if (i === p.length - 1) { open.push(opp[J.s2]); ow[opp[J.s2]] = U; }
-        add(c[0], c[1], 'labc', [...new Set(open)], ow, [], 'cor'); M.tdFloor.push([wx(c[0]), wz(c[1]), 'cor']); }); }
-    for (const L of Z.links) {   // 복도 — 칸 폭. 양 끝은 방 쪽으로 잠긴 문
-      const p = L.p;
-      p.forEach((c, i) => { const open = [], ow = {}, locks = [];
-        for (const q of [p[i - 1], p[i + 1]]) if (q) { const sd = Object.keys(D4).find((k) => D4[k][0] === q[0] - c[0] && D4[k][1] === q[1] - c[1]); open.push(sd); ow[sd] = U; }
-        for (const sd of XO.get(c + '') || []) { open.push(sd); ow[sd] = U; }
-        if (i === 0) locks.push(opp[L.sa]); if (i === p.length - 1) locks.push(opp[L.sb]);
-        add(c[0], c[1], 'labc', open, ow, locks, 'cor'); M.tdFloor.push([wx(c[0]), wz(c[1]), 'cor']);
-        const dx = (p[i + 1] ? p[i + 1][0] : c[0] - D4[L.sb][0]) - c[0], dy = (p[i + 1] ? p[i + 1][1] : c[1] - D4[L.sb][1]) - c[1];
-        if (i % 2 === 0 || (p[i - 1] && (c[0] - p[i - 1][0] !== dx || c[1] - p[i - 1][1] !== dy))) M.tdArrows.push([wx(c[0]), wz(c[1]), dx, -dy]);   // 진행 방향 화살표 (두 칸에 하나 + 꺾이는 칸)
-      });
+      if (kind === 'start') M.tdStart = [wx(cells[0][0]), wz(cells[0][1])];
     }
+    for (const [k, o] of occ) { if (!isCor(o)) continue; const c = cellOf(k), open = [], ow = {};   // 복도 — 칸 폭. 방 쪽은 잠긴 문
+      for (const s of NO.get(k) || []) { const sd = s[0]; open.push(sd); if (s[1] === '!') ow[sd] = U; }
+      add(c[0], c[1], 'labc', open, ow, LK.get(k) || [], 'cor'); M.tdFloor.push([wx(c[0]), wz(c[1]), 'cor']);
+      if (o.t === 'c' && c[1] % 2 === 0) { const up = Kc([c[0], c[1] + 1]); if (adj.get(k) && adj.get(k).has(up) && !(adj.get(up) && adj.get(up).has(k))) M.tdArrows.push([wx(c[0]), wz(c[1]), 0, -1]); } }   // 진행 방향 화살표 (위로만 가는 세로 복도)
     const xs = b.map((q) => q.x), zs = b.map((q) => q.z);
     M.mm = { x0: Math.min(...xs) - U, z0: Math.min(...zs) - U, x1: Math.max(...xs) + U, z1: Math.max(...zs) + U };
     return M;
@@ -12925,7 +12901,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (c.fbT < 0) c.fbT = rand(2, 5);                         // 없어진 순간부터 2~5초
     if ((c.fbT -= dt) <= 0) { c.fb = false; c.sight = c.sight0; if (c.chaseR > c.sight0) c.chaseR = c.sight0; }   // 다시 1배 — 더 못 보면 쫓기를 그만둔다 (경찰이 늘어난 시야로 쫓던 거리도 같이 줄인다)
   }
-  function chTier(c) { return c.sniper ? 6 : c.soldier ? 5 : c.police ? 4 : c.vig || c.boss ? 3 : c.attacker ? 2 : c.guard ? 1 : 0; }   // c55: 위험 티어 — 저격수 > 군인 > 경찰 > 자경단(빨강·분홍) > 주황 > 노랑 > 하양
+  function chTier(c) { return c.sniper || c.tcJack || c.tcHow /* c1627: 타입 C 중간 보스 (건잭 · 박격포) = 저격수와 같은 점수 (산성 폭발 · 테이저 · 동료) */ ? 6 : c.soldier ? 5 : c.police ? 4 : c.vig || c.boss ? 3 : c.attacker ? 2 : c.guard ? 1 : 0; }   // c55: 위험 티어 — 저격수 > 군인 > 경찰 > 자경단(빨강·분홍) > 주황 > 노랑 > 하양
   function chMeRing(on) {                      // c56: 내가 변이했을 때만 검은 테두리 — 변이한 동료들 사이에서 나를 알아보게
     if (me.ring) { me.mesh.remove(me.ring); me.ring = null; }
     if (!on) return;
