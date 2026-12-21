@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1613</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1614</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5765,7 +5765,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function landHit(a, v, dmg = DAMAGE) {
     /* c1534: 방패 군인 정면 피해 1/3 없앰 */   /* c1515: 방패 군인 — 방패를 든 동안 앞에서 오는 피해 1/3 */
     if (CHAPTER && a && (a.tcTur || a.tcRoof)) dmg *= 0.85 * 1.1 /* c1601: 10% 올림 */ * 1.2 /* c1612: 20% 더 */;   /* c1592: 보스에 달린 터렛 공격력 15% 낮춤 */
-    if (CHAPTER && a && (a.tcU === 'tr' || a.tcU === 'trbot')) dmg *= 0.8 * 0.85 /* c1587: 15% 더 */;   /* c1581: 훈련병 · 훈련 로봇 피해 20% 줄임 */
+    if (CHAPTER && a && (a.tcU === 'tr' || a.tcU === 'trbot')) dmg *= 0.8 * 0.85 /* c1587: 15% 더 */ * (a.tcU === 'trbot' ? 1.15 : 1) /* c1614: 훈련 로봇 공격력 15% 올림 (체력 그대로) */;   /* c1581: 훈련병 · 훈련 로봇 피해 20% 줄임 */
     if (CHAPTER && a && a.tcJack && !a.splashing && v && isZombie(v)) chTcJackSplash(a, v, dmg);
     if (CHAPTER && a && a.tcSh && !a.splashing && v && isZombie(v)) chTcShSplash(a, v, dmg);   /* c1540: 방패 군인 — 덩치 스플래시 5단계 */   /* c1515: 건잭 펀치 — 덩치 범위 공격 · 넉백 */
     if (CH_TBG && v === me) return;   /* c1402: 무적 테스트 — 맞아도 아무 반응 없음 */
@@ -9827,7 +9827,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (z) { const dx = z.foot.x - ax, dz = z.foot.z - az, d = Math.hypot(dx, dz) || 1; P.ux = dx / d; P.uz = dz / d;
       P.gun.rotation.y = -Math.atan2(dz, dx);   // 그림 받침이 공장 회전을 이미 되돌려 놨다
       if (P.atk <= 0) { const b = M.body, f = [b.sniper, b.police, b.robot, b.military, b.soldier], fx = b.foot.x, fz = b.foot.z;   // 공장 몸이 저격수처럼 쏜다 (총구 불꽃이 총열 끝에서 나게 자리만 잠깐 옮긴다)
-        b.sniper = true; b.police = true; b.robot = false; b.military = true; b.soldier = false; b.foot.x = ax + P.ux * (MZ - RADIUS); b.foot.z = az + P.uz * (MZ - RADIUS); b.tcSn4 = !!P.me1; b.tcHalf = (P.me1 ? 0.5 * 0.7 * 0.85 * 1.1 * 1.2 /* c1605: 데미지 1.2배 */ /* c1601: 10% 올림 */ /* c1592: 보스 저격 터렛 15% 낮춤 */ : 0.7) * 2 /* c1612: 보스 저격 터렛 데미지 2배 */;
+        b.sniper = true; b.police = true; b.robot = false; b.military = true; b.soldier = false; b.foot.x = ax + P.ux * (MZ - RADIUS); b.foot.z = az + P.uz * (MZ - RADIUS); b.tcSn4 = !!P.me1; b.tcHalf = (P.me1 ? 0.5 * 0.7 * 0.85 * 1.1 * 1.2 * 1.5 /* c1614: 마지막 저격 터렛 데미지 1.5배 */ /* c1605: 데미지 1.2배 */ /* c1601: 10% 올림 */ /* c1592: 보스 저격 터렛 15% 낮춤 */ : 0.7) * 2 /* c1612: 보스 저격 터렛 데미지 2배 */;
         try { shoot(b, z); } finally { [b.sniper, b.police, b.robot, b.military, b.soldier] = f; b.foot.x = fx; b.foot.z = fz; b.recoilT = -1; b.shotT = -1; b.shotAt = null; b.tcHalf = false; b.tcSn4 = false; }
         P.atk = HIT_EVERY * 4 * (P.me1 && CH_DIF !== 'e' ? 1.25 /* c1606: 저격 터렛 2개일 때 공격 속도 20% ↓ (간격 1.25배) */ : 1); P.shT = 0; P.shAt = z; P.rc = 0; } }
     P.mz.set(ax + P.ux * MZ, 0.1, az + P.uz * MZ);   // 총열 끝 (레이저 · 총알 선이 시작하는 자리)
