@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1639</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1640</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -857,7 +857,7 @@
       S[g] = col[c].t = C[Math.floor(Math.random() * C.length)]; } };
   const chBrGen = (ch) => {   // 갈래 지도 한 장 — 1칸은 하나, 2~8칸은 1~3줄 (앞 · 대각선으로만 이어지고 선은 안 엇갈린다), 9칸 = 대보스
     const R = (a) => a[Math.floor(Math.random() * a.length)], near = (x, S) => S.filter((y) => Math.abs(x - y) <= 1);
-    const col = [null, { L: [1] }], E = {};
+    const col = [null, { L: [0, 1, 2] /* c1640: 1스테이지부터 3갈래 (튜토리얼 다음 바로) */ }], E = {};
     for (let c = 1; c < 9; c++) {
       const A = col[c].L; let ok = false;
       for (let t = 0; t < 300 && !ok; t++) {
@@ -875,14 +875,15 @@
     for (let c = 1; c <= 8; c++) col[c].n = ((c - 1) % 4) + 1; chMtFill(col, ch, () => false);   /* c1619 */   // 같은 번호 = 같은 맵 타입 (지금은 A · B 둘) · A는 지금 있는 스테이지 1~4를 돌려 쓴다
     col[9].t = 'A'; col[9].n = 4;   // 대보스 (임시: 스테이지 4 어려움)
     const sp = chBrSpGen(col, ch);   // c1468: 칸마다 스페셜 (캐릭터는 3칸마다)
-    return { ch, col, E, sp, spv: 5, tv: 3 /* c1622 */ /* c1619 */, pk: {}, got: {}, last: '1_1' }; };
-  const chBrSpGen = (col, ch) => { const R = (a) => a[Math.floor(Math.random() * a.length)], sp = {}, m = 1 + 0.05 * ((ch || 1) - 1) /* c1470: 챕터마다 5% (복리 아님) */, q = (n) => Math.round(n * m);   /* c1469: 보석 30 · 특성 포인트 5 · 강화제 50 · 촉매제 3 — 챕터마다 1%씩 (복리 아님, 반올림) */   /* c1468: 유전자는 절대 스탯이라 스페셜에서 뺀다 · 보석 60 / 특성 포인트 10 / 강화제 200 / 촉매제 2 (대략 보석 50~60어치) */
-    for (let c = 1; c <= 8; c++) { const P = [{ k: 'gem', n: q(30) }, { k: 'tp', n: q(5) }, { k: 'enh', n: q(50) }, { k: 'cat', n: q(3) }], G = CH_CG_K.slice();   /* c1483: 캐릭터 줄도 안 겹친다 */   /* c1470: 한 줄(칸) 안에서는 같은 보상이 안 겹친다 (캐릭터 줄은 빼고) */
-      for (const l of col[c].L) sp[c + '_' + l] = c % 3 === 0 ? { k: 'chr', g: G.splice(Math.floor(Math.random() * G.length), 1)[0] } : P.splice(Math.floor(Math.random() * P.length), 1)[0]; }
+    return { ch, col, E, sp, spv: 6, tv: 3 /* c1622 */ /* c1619 */, pk: {}, got: {}, last: '1_1' }; };
+  const chBrSpGen = (col, ch, ex) => { const R = (a) => a[Math.floor(Math.random() * a.length)], sp = {}, own = new Set(chChars().flatMap((q) => q.g)), ex0 = new Set(ex || []), mix = (a) => a.map((g) => [Math.random(), g]).sort((x, y) => x[0] - y[0]).map((e) => e[1]), mkQ = () => { const A = CH_CG_K.filter((g) => !ex0.has(g)); return mix(A.filter((g) => !own.has(g))).concat(mix(A.filter((g) => own.has(g)))); }; let Q = mkQ(); const pkC = () => { if (!Q.length) { ex0.clear(); Q = mkQ(); } return Q.shift(); },   /* c1640: 한 지도 안에서 캐릭터 안 겹침 · 안 가진 캐릭터 먼저 */ m = 1 + 0.05 * ((ch || 1) - 1) /* c1470: 챕터마다 5% (복리 아님) */, q = (n) => Math.round(n * m);   /* c1469: 보석 30 · 특성 포인트 5 · 강화제 50 · 촉매제 3 — 챕터마다 1%씩 (복리 아님, 반올림) */   /* c1468: 유전자는 절대 스탯이라 스페셜에서 뺀다 · 보석 60 / 특성 포인트 10 / 강화제 200 / 촉매제 2 (대략 보석 50~60어치) */
+    for (let c = 1; c <= 8; c++) { const P = [{ k: 'gem', n: q(30) }, { k: 'tp', n: q(5) }, { k: 'enh', n: q(50) }, { k: 'cat', n: q(3) }], G = null;   /* c1483: 캐릭터 줄도 안 겹친다 */   /* c1470: 한 줄(칸) 안에서는 같은 보상이 안 겹친다 (캐릭터 줄은 빼고) */
+      for (const l of col[c].L) sp[c + '_' + l] = c % 3 === 1 /* c1640: 캐릭터 = 1 · 4 · 7칸 (첫 스테이지 끝나면 바로, 그다음 3칸마다 · 대보스 빼고) */ ? { k: 'chr', g: pkC() } : P.splice(Math.floor(Math.random() * P.length), 1)[0]; }
     return sp; };
   const chBrM = () => { if (!CH_SV.br || !CH_SV.br.col) { CH_SV.br = chBrGen(1); chSave(); }
     if (!(CH_SV.br.spv >= 4)) { const B = CH_SV.br, o = B.sp || {}; B.sp = chBrSpGen(B.col, B.ch); for (const k in o) if (B.got[k]) B.sp[k] = o[k]; B.spv = 4; chSave(); }
     if (CH_SV.br.spv === 4) { const B = CH_SV.br; for (let c = 3; c <= 8; c += 3) { const ks = B.col[c].L.map((l) => c + '_' + l).filter((k) => B.sp[k] && B.sp[k].k === 'chr'), used = new Set(ks.filter((k) => B.got[k]).map((k) => B.sp[k].g)); for (const k of ks) { if (!B.got[k] && used.has(B.sp[k].g)) { const G = CH_CG_K.filter((g) => !used.has(g)); B.sp[k] = { k: 'chr', g: G[Math.floor(Math.random() * G.length)] }; } used.add(B.sp[k].g); } } B.spv = 5; chSave(); }   /* c1483: 이미 있는 지도 — 겹친 캐릭터만 다른 캐릭터로 (받은 칸 · 먼저 나온 칸은 그대로) */   /* c1468: 이미 있는 지도도 새 스페셜로 (받은 칸은 그대로) */
+    if (CH_SV.br.spv === 5) { const B = CH_SV.br, N = chBrSpGen(B.col, B.ch, Object.keys(B.sp).filter((k) => B.sp[k] && B.sp[k].k === 'chr' && Object.keys(B.got).some((q) => B.got[q] && q.split('_')[0] === k.split('_')[0])).map((k) => B.sp[k].g)); for (let c = 1; c <= 8; c++) { const ks = B.col[c].L.map((l) => c + '_' + l); if (ks.some((k) => B.got[k])) continue; for (const k of ks) B.sp[k] = N[k]; } B.spv = 6; chSave(); }   /* c1640: 이미 있는 지도 — 받은 줄은 그대로, 나머지 줄만 새 배치 (캐릭터 1 · 4 · 7칸) */
     if (!(CH_SV.br.tv >= 1)) { const B = CH_SV.br, fx = (c) => B.pk[c] !== undefined || B.col[c].L.some((l) => ['e', 'n', 'h'].some((q) => CH_SV.clr['b' + B.ch + '_' + c + '_' + l + q]));   /* c1515: 이미 있는 지도 — 아직 고르지도 깨지도 않은 칸만 A · B · C로 다시 (앞뒤 칸과 같은 타입 없이) */
       for (let c = 1; c <= 8; c++) { if (fx(c)) continue; const T = CH_MAP_T.filter((t) => (c === 1 || t !== B.col[c - 1].t) && (c === 8 || !fx(c + 1) || t !== B.col[c + 1].t)); B.col[c].t = T[Math.floor(Math.random() * T.length)]; } B.tv = 1; chSave(); }
     if (!(CH_SV.br.tv >= 2)) { const B = CH_SV.br, fx = (c) => B.pk[c] !== undefined || B.col[c].L.some((l) => ['e', 'n', 'h'].some((q) => CH_SV.clr['b' + B.ch + '_' + c + '_' + l + q])); chMtFill(B.col, B.ch, fx); B.tv = 2; chSave(); }
@@ -931,7 +932,8 @@
 #outg .hd.br .r{margin-left:auto;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #outg .pn .cd.cl.brc{padding:5px 8px 5px 12px}#outg .pn .cd.cl.brc img{width:100px;height:58px}
 #outg .pn .cd.sl{padding:4px 12px}#outg .pn .cd.sl .gi{white-space:nowrap;margin-left:auto}#outg .pn .cd.sl .lb.l0{flex:none}
-#outg .spc{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:0 8px 0 2px;height:30px;border-radius:10px;border:2px solid #ffd34d;background:rgba(255,211,77,.12);font:900 13px system-ui,sans-serif;color:#ffd34d;white-space:nowrap;flex:none;min-width:0;overflow:hidden}
+#outg .spc{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:0 8px 0 2px;height:30px;border-radius:10px;border:2px solid #ffd34d;background:rgba(255,211,77,.12);font:900 13px system-ui,sans-serif;color:#ffd34d;white-space:nowrap;flex:none;min-width:0;overflow:hidden;animation:spc .8s cubic-bezier(.2,1.6,.4,1);transform-origin:left center}
+@keyframes spc{0%{transform:scale(1);filter:none}25%{transform:scale(1.35);filter:drop-shadow(0 0 8px #fff3a0) drop-shadow(0 0 16px #ffd34d) brightness(1.7)}50%{transform:scale(0.92);filter:drop-shadow(0 0 6px #ffd34d) brightness(1.3)}75%{transform:scale(1.08)}100%{transform:scale(1);filter:none}}   /* c1640: 위쪽 스페셜 보상도 칸 누를 때마다 반짝 · 팡 */
 #outg .map .in.brm{margin-left:0;aspect-ratio:auto;min-width:0;height:100%;flex:none;position:relative}
 #outg .brm svg.bgl{position:absolute;left:0;top:0}
 #outg .brm .bgp{position:absolute;transform:translate(-50%,-50%);display:flex;gap:9px;padding:5px;border-radius:30px;background:rgba(10,16,10,.4)}
@@ -944,12 +946,15 @@
 #outg .brm .bdc.lkd{opacity:.7}
 #outg .brm .bdc.lkd::after{content:'🔒';font-size:17px}
 #outg .brm .bdc.sp{border-color:#ffd34d;background:#231c08}
-.bdc.sp.spop{animation:spop .75s cubic-bezier(.2,1.6,.4,1);z-index:9}
-@keyframes spop{0%{transform:scale(1);filter:none}25%{transform:scale(1.9);filter:drop-shadow(0 0 10px #fff3a0) drop-shadow(0 0 22px #ffd34d) brightness(1.8)}50%{transform:scale(0.85);filter:drop-shadow(0 0 8px #ffd34d) brightness(1.3)}75%{transform:scale(1.15);filter:drop-shadow(0 0 5px #ffd34d)}100%{transform:scale(1);filter:none}}   /* c1639: 칸을 누를 때마다 어려움 보상이 빛나며 팡 */
+.bdc.sp.spop{z-index:9}
+.bdc.sp.spop .ic{animation:spop .75s cubic-bezier(.2,1.6,.4,1)}   /* c1640: 테두리는 그대로 · 안의 보상만 · 반짝임 세기 · 크기 · 시간 절반 */
+@keyframes spop{0%{scale:1;filter:none}25%{scale:1.9;filter:drop-shadow(0 0 5px #fff3a0) drop-shadow(0 0 11px #ffd34d) brightness(1.4)}40%{filter:none}50%{scale:0.85}75%{scale:1.15}100%{scale:1;filter:none}}   /* c1639: 칸을 누를 때마다 어려움 보상이 빛나며 팡 */
 #outg .brm .bdc.sp.lkd{opacity:1}
 #outg .brm .bdc.sp.lkd::after{display:none}
 #outg .brm .bdc.sp.on{background:#2e9e5b;border-color:#8dffbd}
 #outg .brm .bdc .ic{display:flex;align-items:center;justify-content:center}
+#outg .brm .bdc .ic.chb svg{width:62px;height:62px}
+#outg .brm .bdc .ic.chb{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));z-index:2}
 #outg .brm .bdc.on .ic,#outg .brm .bdc.got .ic{opacity:.35}
 #outg .brm .bdc .ct{position:absolute;right:-10px;top:-8px;min-width:20px;padding:1px 4px;border-radius:9px;background:#11161e;border:1.5px solid #ffd34d;font:900 10.5px system-ui,sans-serif;color:#ffd34d;text-align:center;box-sizing:border-box}
 #outg .brm .bdc .gm{position:absolute;right:-7px;bottom:-7px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
@@ -1801,13 +1806,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       for (let c = 1; c < 9; c++) for (const [a, b] of B.E[c] || []) { const st = B.pk[c] === a && B.pk[c + 1] === b ? 'done' : B.pk[c] === a && B.pk[c + 1] === undefined && chBrC(c + '_' + a, 'e') ? 'next' : reach[c].includes(a) && reach[c + 1].includes(b) ? 'far' : 'dim'; s += ln(gr(c), LY[a], gl(c + 1), LY[b], st); }
       s += '</svg>';
       let h = s + `<div class="nd tn${!brS && selN === 0 ? ' seln' : ''}" data-tn="1" style="left:60px;top:${mid}px"><div class="nm">생체 연구소</div><div class="cbx"><i class="cb ${pre.tut ? '' : 'on'}${!brS && selN === 0 ? ' sel' : ''}" data-cb="t"></i></div></div>`;
-      h += `<div class="nd tbn" data-tb="1" style="left:40px;top:8px;transform:none;flex-direction:row;align-items:center;gap:3px;padding:3px 5px;background:rgba(0,0,0,0.62);border-radius:14px;border:1px solid rgba(255,255,255,0.25)"><div style="font:900 10px system-ui,sans-serif;white-space:nowrap;color:#ffd34d">C 테스트</div>${['e', 'n', 'h', 'g'].map((q) => `<i class="tbd" data-tbd="${q}" style="width:24px;height:24px;border-radius:50%;box-sizing:border-box;border:2px solid ${(CH_SV.tcc || {})[q] ? '#ffd34d' : '#9aa3b0'};background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;font:900 10px system-ui,sans-serif;font-style:normal;color:#fff;cursor:pointer">${{ e: '쉬', n: '보', h: '어', g: '무' }[q]}</i>`).join('')}</div>`;
-      h += `<div class="nd tbn" data-tb="2" style="left:40px;top:40px;transform:none;flex-direction:row;align-items:center;gap:3px;padding:3px 5px;background:rgba(0,0,0,0.62);border-radius:14px;border:1px solid rgba(255,255,255,0.25)"><div style="font:900 10px system-ui,sans-serif;white-space:nowrap;color:#ffd34d">D 테스트</div>${['e', 'n', 'h', 'g'].map((q) => `<i class="tbd" data-tbd="${q}" style="width:24px;height:24px;border-radius:50%;box-sizing:border-box;border:2px solid ${false ? '#ffd34d' : '#9aa3b0'};background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;font:900 10px system-ui,sans-serif;font-style:normal;color:#fff;cursor:pointer">${{ e: '쉬', n: '보', h: '어', g: '무' }[q]}</i>`).join('')}</div>`;
+      h += `<div class="nd tbn" data-tb="1" style="left:40px;top:6px;transform:none;flex-direction:row;align-items:center;gap:2px;padding:2px 3px;background:rgba(0,0,0,0.62);border-radius:12px;border:1px solid rgba(255,255,255,0.25)">${['e', 'n', 'h', 'g'].map((q) => `<i class="tbd" data-tbd="${q}" style="width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:2px solid ${(CH_SV.tcc || {})[q] ? '#ffd34d' : '#9aa3b0'};background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;font:900 10px system-ui,sans-serif;font-style:normal;color:#fff;cursor:pointer">${{ e: '쉬', n: '보', h: '어', g: '무' }[q]}</i>`).join('')}</div>`;
+      h += `<div class="nd tbn" data-tb="2" style="left:40px;top:38px;transform:none;flex-direction:row;align-items:center;gap:2px;padding:2px 3px;background:rgba(0,0,0,0.62);border-radius:12px;border:1px solid rgba(255,255,255,0.25)">${['e', 'n', 'h', 'g'].map((q) => `<i class="tbd" data-tbd="${q}" style="width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:2px solid ${false ? '#ffd34d' : '#9aa3b0'};background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;font:900 10px system-ui,sans-serif;font-style:normal;color:#fff;cursor:pointer">${{ e: '쉬', n: '보', h: '어', g: '무' }[q]}</i>`).join('')}</div>`;
       for (let c = 1; c <= 9; c++) { const col = B.col[c];
         for (const l of col.L) { const k = c + '_' + l, s2 = B.sp[k], st = B.pk[c] === l ? 'pk' : chBrAv(c, l) ? 'av' : reach[c].includes(l) ? 'far' : 'skip', Q = c === 9 ? ['h'] : ['e', 'n', 'h'];
           h += `<div class="bgp ${st}${c === 9 ? ' boss' : ''}" style="left:${cx(c)}px;top:${LY[l]}px">` + Q.map((q) => { const on = chBrC(k, q), sp = q === 'h' && (s2 || c === 9);
             const cls = 'bdc d' + q + (on ? ' on' : '') + (!on && !chBrOk(k, q) && st !== 'skip' ? ' lkd' : '') + (sp ? ' sp' : '') + (sp && B.got[k] ? ' got' : '') + (k === brS && q === selD ? ' sel' : '');
-            const inn = c === 9 ? '<span class="ic">💀</span>' : sp ? `<span class="ic">${chBrSpI(s2, 30)}</span>` : '';
+            const inn = c === 9 ? '<span class="ic">💀</span>' : sp ? (s2.k === 'chr' ? `<span class="ic chb">${chBrSpI(s2, 62)}</span>` : `<span class="ic">${chBrSpI(s2, 30)}</span>`)   /* c1640: 캐릭터는 칸 밖으로 크게 */ : '';
             return `<i class="${cls}" data-bk="${k}" data-bq="${q}">${inn}${st === 'skip' ? '' : `<span class="gm">${CH_DIA(!chMisNeed(chBrK(k) + q), 19)}</span>`}</i>`; }).join('') + '</div>'; } }
       I.style.width = W + 'px'; I.innerHTML = h;
       if (!m.dataset.bs && m.clientWidth /* c1497: 화면에 붙은 뒤에만 (붙기 전엔 너비 0 — 옮겨지지 않는데 표시만 남아서 늘 맨 왼쪽에서 열렸다) */) { m.dataset.bs = '1'; const q = I.querySelector('.bdc.sel') || I.querySelector('.nd.tn'), g = q && q.closest('.bgp, .nd'); if (g) m.scrollLeft = Math.max(0, parseFloat(g.style.left) - m.clientWidth / 2); } };
