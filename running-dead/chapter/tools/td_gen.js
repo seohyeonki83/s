@@ -1,5 +1,5 @@
   function chWorldGenD(M) {   /* c1623: 복도 1~5칸 섞임 · 옆방 가로 문 · 복도 중간 갈래 · 칸막이 */   /* c1614: 타입 D — 연구소 갈래 맵. 칸 한 개 = 보스 크기 (방 폭 = 복도 폭). 북쪽으로 6줄 · 줄마다 방 5개까지 · 남쪽 구멍 없음 · 끝에 결전의 방. 방 · 복도는 칸마다 네모 (벽은 아무도 못 부순다) · 방과 복도 사이는 좁은 문 (부숴야 열린다) */
-    const U = CH_TD_U, TDL0 = 5 /* c1623: 복도 최대 길이 = 그전 평균 (4.7칸) */, C = 5, RMAX = 7, PX = 5, PY = 5, R = Math.random, ri = (n) => Math.floor(R() * n), chance = (p) => R() < p;
+    const U = CH_TD_U, TDL0 = 3 /* c1624: 복도 3분의 1 줄임 (최대 5 → 3칸 · 평균 3.4 → 2.4칸) */, C = 5, RMAX = 7, PX = 5, PY = 5, R = Math.random, ri = (n) => Math.floor(R() * n), chance = (p) => R() < p;
     const SH = { sq: [[0, 0]], h: [[0, 0], [1, 0]], v: [[0, 0], [0, 1]], L1: [[0, 0], [1, 0], [0, 1]], L2: [[0, 0], [1, 0], [1, 1]], L3: [[0, 0], [0, 1], [1, 1]], L4: [[1, 0], [0, 1], [1, 1]] }, KEYS = Object.keys(SH);
     const D4 = { n: [0, 1], s: [0, -1], e: [1, 0], w: [-1, 0] }, opp = { n: 's', s: 'n', e: 'w', w: 'e' };
     const gen = () => {   // 갈래 그래프 — 줄마다 방 (옆방 짝 · 북쪽 출구 · 결전의 방)
@@ -150,7 +150,7 @@
             for (const c1 of L0[i].p) for (const s1 of DN) { const s = [c1[0] + D4[s1][0], c1[1] + D4[s1][1]]; if (!okS(s, c1)) continue;
               for (const c2 of L0[j].p) for (const s2 of DN) { const g = [c2[0] + D4[s2][0], c2[1] + D4[s2][1]], md = Math.abs(s[0] - g[0]) + Math.abs(s[1] - g[1]); if (md < 1 || md + 1 > TDL || !okS(g, c2)) continue; CJ.push([md + R(), c1, s1, s, c2, s2, g]); } }
             CJ.sort((a, b) => a[0] - b[0]);
-            for (const [, c1, s1, s, c2, s2, g] of CJ.slice(0, 8)) {
+            for (const [, c1, s1, s, c2, s2, g] of CJ.slice(0, 40)) {
               OVR = new Map([[s + '', 1], [g + '', 1]]); ENDS = new Set(); const p = route(s, s1, g, opp[s2]); OVR = null;
               if (!p || p.length > TDL) continue;
               let st = false; for (let a = 0; a < p.length && !st; a++) for (let b = a + 2; b < p.length; b++) if (Math.abs(p[a][0] - p[b][0]) + Math.abs(p[a][1] - p[b][1]) === 1) { st = true; break; } if (st) continue;
@@ -158,14 +158,14 @@
           }
         }
         if (m.rooms.some((Q) => !Q.battle && Q.r > 0 && Q.T.length > 1 && !Q.T.every((t) => Q.doors.some((d) => d[0] + '' === t + '')))) continue;   // 양 끝 칸마다 문
-        if (!BEST || tot < BEST.tot) BEST = { tot, joins, links: links.map((q) => ({ p: q.p, ca: q.ca, sa: q.sa, cb: q.cb, sb: q.sb })), cells: m.rooms.map((Q) => Q.cells), doors: m.rooms.map((Q) => Q.doors.slice()) };
-        if (BEST) break;
+        if (!BEST || joins.length > BEST.joins.length) BEST = { tot, joins, links: links.map((q) => ({ p: q.p, ca: q.ca, sa: q.sa, cb: q.cb, sb: q.sb })), cells: m.rooms.map((Q) => Q.cells), doors: m.rooms.map((Q) => Q.doors.slice()) };
+        if (BEST && BEST.joins.length >= 2) break;   /* c1624: 복도 중간 갈래가 2개 이상 나올 때까지 다시 깐다 */
       }
       return BEST;
     };
     let m = null, Z = null;
     const T0 = performance.now();
-    for (let t = 0; t < 400 && !Z; t++) { if (t && performance.now() - T0 > 1500 * (TDL - TDL0 + 1)) TDL++;   /* c1623: 오래 안 풀리면 (드묾) 최대 길이를 한 칸씩 늘린다 — 맵이 안 만들어지는 일은 없게 */ m = gen(); if (m) Z = realize(m, 12); }
+    for (let t = 0; t < 400 && !Z; t++) { if (t && performance.now() - T0 > 1500 * (TDL - TDL0 + 1)) TDL++;   /* c1623: 오래 안 풀리면 (드묾) 최대 길이를 한 칸씩 늘린다 — 맵이 안 만들어지는 일은 없게 */ m = gen(); if (m) Z = realize(m, 80); }
     M.tdL = TDL;
     const b = M.b, wx = (gx) => (gx + 0.5) * U, wz = (gy) => -(gy + 0.5) * U, add = (gx, gy, t, open, ow, locks, kind) => b.push({ x: wx(gx), z: wz(gy), w: U, d: U, doors: [], open, ow, locks, kinds: {}, local: b.length, block: -1, t, zone: 0, tdK: kind });
     M.tdFloor = []; M.tdArrows = [];
