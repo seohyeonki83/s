@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1590</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1591</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9670,7 +9670,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const [x, z] = chTcW(M, t.tcLx, t.tcLz), c = addCitizen(x, z, square(x, z), 'robot');
     c.robot = true; chRobotAny = true; c.fixed = true; c.noLure = true; c.met = true; c.sleep = false; c.noMaster = true; c.master = null; c.evadeR = 0; c.tcGd = t; c.tcAn = M; c.pin = [x, z];
     if (c.aimGun) { c.mesh.remove(c.aimGun); c.aimGun = null; } if (c.tracer) c.tracer.visible = false; c.mesh.geometry = chREmpty; c.mesh.traverse((m) => { if (m !== c.mesh && m.isMesh) m.visible = false; }); c.r = CH_TC_GD_R * M.sc; c.halfH = 0.5;
-    c.hp = c.maxHp = CH_HP_CAP * 3 * chObjK() * CH_TB_SH_HPK * 2 * 1000 / 4469 /* c1588: 기관포 장갑 1000 (스테이지 1 쉬움 기준) */; chTbBossBar(c); if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }
+    c.hp = c.maxHp = CH_HP_CAP * 3 * chObjK() * CH_TB_SH_HPK * 2 * 500 / 4469 /* c1591: 기관포 장갑 500 */ /* c1588: 기관포 장갑 1000 (스테이지 1 쉬움 기준) */; chTbBossBar(c); if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }
     const G = new THREE.Group(), R = CH_TC_GD_R - 0.19, A = CH_TC_GD_A, arc = (r0, r1, a, col, ro) => G.add(chTbFlat(new THREE.RingGeometry(r0, r1, 30, 1, -a, a * 2).rotateX(-Math.PI / 2), col, ro)), dot = (r, a, col, ro) => { const m = chTbFlat(new THREE.CircleGeometry(r, 10).rotateX(-Math.PI / 2), col, ro); m.position.set(Math.cos(a) * R, 0, Math.sin(a) * R); G.add(m); };
     arc(R - 0.19, R + 0.19, A + 0.03, 0x0e151c, -0.43595); arc(R - 0.12, R + 0.12, A, 0x86a9c6, -0.4359);   /* c1548: 검은 테 + 강철빛 판 한 덩어리 */
     G.position.set(t.tcFx, 0, t.tcLz); M.gF.add(G); c.tcGdG = G;
@@ -10819,7 +10819,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const gooPuMat = new THREE.SpriteMaterial({ map: flashTex, color: 0xb24dff, transparent: true, depthTest: false, depthWrite: false });   // c673: 끈적임 — 보라 덩어리
   const chGooM = (i) => CHAPTER && chEu('bomb_stk') && i === 1 ? gooPuMat : gooMat;   // 셋 중 하나는 보라
   function gooOn(c, T) {
-    if (CHAPTER && c.tbFac) return;   /* c1429: 공장 = 사물 — 자폭 산성 안 묻는다 */                         // 영구: 좀비가 될 때까지 이동·공격 20% 느리게 + 초당 1 데미지
+    if (CHAPTER && c.tbFac && !c.tcFac) return;   /* c1591: 군수공장은 기계 — 산성 묻는다 */ /* c1429: 공장 = 사물 — 자폭 산성 안 묻는다 */                         // 영구: 좀비가 될 때까지 이동·공격 20% 느리게 + 초당 1 데미지
     c.gooLeft = Math.max(c.goo ? c.gooLeft : 0, T ?? chGooT());   /* c430: T = 흡수 좀비 */   /* c420: 잔류제 */   // c286: 남은 시간과 새 시간 중 긴 쪽   // c123: 10초, 강화마다 +1초 (다시 맞으면 시간만 새로)
     if (c.acid) c.acid.length = 0;   // c287: 산성 폭발은 자폭 산성으로 교체
     if (c.goo) return;
@@ -10858,7 +10858,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const b of nearIn(cCells, x, zz, R + 1.5, chAcBuf)) { if (b.kind !== 'safe' || b.dead || b.inv || (b.space || null) !== (sp || null)) continue; if (Math.hypot(b.foot.x - x, b.foot.z - zz) - (b.r || 0.4) > R) continue; chAcidObj(b, 'safe', T, b.foot.x, b.foot.z); }
   }
   function chAcidOn(e, T) {                    // c224: 산성 한 겹 (겹마다 따로 시간이 간다)
-    if (e.goo || (CHAPTER && e.tbFac) /* c1429: 공장 = 사물 — 산성 안 묻는다 */) return;   // c287: 자폭 산성이 묻어 있으면 산성 폭발은 안 묻는다
+    if (e.goo || (CHAPTER && e.tbFac && !e.tcFac) /* c1591: 군수공장은 기계 — 산성 묻는다 */ /* c1429: 공장 = 사물 — 산성 안 묻는다 */) return;   // c287: 자폭 산성이 묻어 있으면 산성 폭발은 안 묻는다
     if (!e.acid) e.acid = []; if (e.acid.length) e.acid[0] = Math.max(e.acid[0], T); else e.acid.push(T);   /* c261: 겹치지 않음 */ if (e.acidT === undefined) e.acidT = 0;
     if (!chAcidL.includes(e)) chAcidL.push(e);
     if (!e.acidS && e.mesh) { const s = new THREE.Sprite(chAcidMat); s.position.set(-0.15, 0.18, 0.025); s.scale.setScalar(0.34 * CH_ACID_SZ / (e.mesh.scale.x || 1));   /* c945: 몸 크기와 상관없이 인간 기준 크기 · 15% 작게 */ s.renderOrder = 1; e.mesh.add(s); e.acidS = s; }
