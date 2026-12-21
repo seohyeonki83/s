@@ -1,0 +1,1 @@
+C1597_R = [('if (has(1)) for (const sd of [-1, 1]) { const t = chTcRoofTur(M, -0.45, sd * 0.98, 1);', 'if (has(1)) for (const sd of [0] /* c1597: 지붕 터렛은 처음부터 끝까지 1개 */) { const t = chTcRoofTur(M, -0.45, sd * 0.98, 1);'), ('if (has(4)) for (const sd of [-1, 1]) { const P = chTcSnMk(M, sd);', 'if (has(4)) for (const sd of [0] /* c1597: 저격 터렛도 1개 */) { const P = chTcSnMk(M, sd);')]
