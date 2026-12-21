@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1597</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1598</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8496,7 +8496,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         if (cross && !(linked(me.space, c.space) && (CHAPTER || zSeen(c)))) continue;   /* c379: 챕터 — 내 시야만 (동료 눈은 안 빌린다 · 아래 공격선 검사가 내 눈) */   // v296: 다른 공간은 좀비 편이 보고 있을 때만   // v196: 감전 중인 적은 안 쏜다 (풀리면 다시 쏠 수 있다)
         const d = Math.hypot(c.foot.x - me.foot.x, c.foot.z - me.foot.z);
         if (d > me.sense || fireBlocked(me.foot.x, me.foot.z, c.foot.x, c.foot.z)) continue;   // 사거리 = 내 시야 원 전체 (인지거리 = 시야 반지름)   // v297: 공격선이 벽에 막히면 안 쏜다 (열린 문 틈으로는 OK)
-        cand.push({ c, k: CHAPTER && (c.marked || c.state === 'held' || (c.maxHp > 0 && c.hp <= 0)) ? -1 /* c883: 맨 뒤 */ : CHAPTER && c.boss ? 99 : DANGER(c), d });   /* c120: 변이 좀비가 될 사람(분홍)이 맨 먼저 — 저격수보다 위 */
+        cand.push({ c, k: CHAPTER && (c.marked || c.state === 'held' || (c.maxHp > 0 && c.hp <= 0)) ? -1 /* c883: 맨 뒤 */ : CHAPTER && c.boss ? 99 : CHAPTER && c.tcFac ? 6 /* c1598: 보스(군수공장) 몸통 = 저격수와 같은 감전 1순위 */ : DANGER(c), d });   /* c120: 변이 좀비가 될 사람(분홍)이 맨 먼저 — 저격수보다 위 */
       }
       if (CHAPTER) for (const T of chTanks) if (!T.wreck && !(T.stunT > 0)) {   /* c454 */   /* c194: 건물 안이어도 (공격선만 본다) */ const d = Math.max(0, Math.hypot(T.x - me.foot.x, T.z - me.foot.z) - CAR_L * CH_TK_KL / 2);   /* c195: 몸 둘레부터 */ if (d <= me.sense && !fireBlocked(me.foot.x, me.foot.z, T.x, T.z)) cand.push({ c: T, k: 98, d }); }   // c191: 보스도 감전
       if (CHAPTER) for (const d of chDrones) { if (d.dead || d.stunT > 0) continue; const q = Math.hypot(d.x - me.foot.x, d.z - me.foot.z); if (q <= me.sense && !fireBlocked(me.foot.x, me.foot.z, d.x, d.z)) cand.push({ c: d, k: 999, d: q }); }   // c374 · c379: 드론은 무조건 1순위 (변이될 사람보다도 먼저)
@@ -9967,7 +9967,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTcPart(par, geo, mat, x, y, o) { const m = new THREE.Mesh(geo, typeof mat === 'number' ? chTcRmat(mat) : mat); m.position.set(x, y, o * 0.0002); par.add(m); return m; }   // 층은 깊이로 쌓는다 (그리는 순서는 몸과 같은 0 — 앞에 선 좀비가 로봇 전체를 가린다)
   function chTcJack(x, z) {
     const nm = chNoMix; chNoMix = true; const c = addCitizen(x, z, square(x, z), 'attacker'); chNoMix = nm;
-    chVig(c); c.robot = true; chRobotAny = true; c.tcJack = true; if (chC) chC.dr.push({ c, w: true }) /* c1519: 죽으면 무기 */; c.hp = c.maxHp = chTcBigHp(); chTbBossBar(c); if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }   /* c1547: 보스급 체력바 = 다른 보스처럼 빨강 한 줄 */ c.tcSpd = CH_TB_LD_SPD; c.dmgK = 1.5 / 0.759 / 3 /* 로봇이라 빠지는 배수를 되돌린다 · c1531: 데미지 3분의 1 — 실제 한 방 = 빨강 × 0.5 */;
+    chVig(c); c.robot = true; chRobotAny = true; c.tcJack = true; if (chC) chC.dr.push({ c, w: true }) /* c1519: 죽으면 무기 */; c.hp = c.maxHp = chTcBigHp() * 0.85 /* c1598: 건잭 HP 15% ↓ */; chTbBossBar(c); if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }   /* c1547: 보스급 체력바 = 다른 보스처럼 빨강 한 줄 */ c.tcSpd = CH_TB_LD_SPD; c.dmgK = 1.5 / 0.759 / 3 /* 로봇이라 빠지는 배수를 되돌린다 · c1531: 데미지 3분의 1 — 실제 한 방 = 빨강 × 0.5 */;
     const K = CH_TC_JK_K, R = (w, h) => new THREE.PlaneGeometry(w, h), Ci = (r, n = 20) => new THREE.CircleGeometry(r, n);
     c.mesh.geometry = chREmpty; c.mesh.material.color.setHex(0x566371); c.baseCol = 0x566371; c.mesh.scale.setScalar(1);
     c.r = Math.min(1.5, BODY * K * CH_UK) /* 몸끼리 부딪히는 반지름 */; c.wr = BODY * 1.5 * CH_UK /* 벽 · 문은 예전 크기로 지난다 — 집 문(2.3칸)에 끼지 않게 */; c.jkR = c.r - BODY * 1.5 * CH_UK /* 커진 만큼 더 멀리서 닿는다 */; c.halfH = CH_TC_JK_H * K / 2;
@@ -10071,7 +10071,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTcHow(x, z) {
     const nm = chNoMix; chNoMix = true; const c = addCitizen(x, z, square(x, z), 'robot'); chNoMix = nm;
     if (c.aimGun) { c.mesh.remove(c.aimGun); c.aimGun = null; } if (c.tracer) c.tracer.visible = false;
-    c.police = false; c.soldier = false; c.military = false; c.tcHow = true; c.hp = c.maxHp = chTcBigHp(); chTbBossBar(c); if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }   /* c1547: 보스급 체력바 = 다른 보스처럼 빨강 한 줄 */ c.tcSpd = CH_TB_LD_SPD; c.noLure = true; c.sleep = false; c.met = true; c.mopHunt = true /* c1570: 멀리 있으면 잠들어서 공장 앞에 서 있던 문제 — 건잭처럼 출동 표시 (안 잔다) */;
+    c.police = false; c.soldier = false; c.military = false; c.tcHow = true; c.hp = c.maxHp = chTcBigHp() * 0.85 /* c1598: 곡사포 HP 15% ↓ */; chTbBossBar(c); if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }   /* c1547: 보스급 체력바 = 다른 보스처럼 빨강 한 줄 */ c.tcSpd = CH_TB_LD_SPD; c.noLure = true; c.sleep = false; c.met = true; c.mopHunt = true /* c1570: 멀리 있으면 잠들어서 공장 앞에 서 있던 문제 — 건잭처럼 출동 표시 (안 잔다) */;
     c.mesh.geometry = chREmpty; c.mesh.material.color.setHex(0x5b6347); c.baseCol = 0x5b6347; c.mesh.scale.setScalar(1); c.r = 1.0; c.halfH = 1.0;
     const R = (w, h) => new THREE.PlaneGeometry(w, h), Ci = (r, n = 20) => new THREE.CircleGeometry(r, n), oct = (hx, hy, k) => chTcPoly([[-hx + k, -hy], [hx - k, -hy], [hx, -hy + k], [hx, hy - k], [hx - k, hy], [-hx + k, hy], [-hx, hy - k], [-hx, -hy + k]]);
     const G = new THREE.Group(), K = CH_TC_HW_K; G.scale.setScalar(K); G.position.y = -c.halfH; c.mesh.add(G);   // 원점 = 발 (화면에서) — 세상의 (dx · 높이 · dz) 는 여기서 (dx , 높이 × cos − dz × sin)
