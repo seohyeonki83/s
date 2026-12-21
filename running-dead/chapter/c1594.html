@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1593</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1594</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9844,7 +9844,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       [[-0.9, -0.9, 'trbot'], [0.9, 0.9, 'trbot'], [-0.9, 0.9, 'tr'], [0.9, -0.9, 'tr']].forEach(([dx, dz, t]) => { const c = t === 'tr' ? chTcTrainee(mx + dx, mz + dz) : chTcTrBot(mx + dx, mz + dz); c.met = false; c.sleep = true; chC.mid.push(c); }); }
   }
   function chTcDrop(x, z, w) {   /* c1519: 무기(w) 또는 장비 · 무기 중 랜덤 하나 — 끝까지 찬 것은 뺀다 */
-    const P = (w ? CH_WPN5 : CH_ITEMS).filter((k) => !chFull(k)); if (!P.length) return null;
+    const P = (w === 'g' ? CH_ITEMS.filter((k) => !CH_WPN5.includes(k)) /* c1595: 장비만 */ : w ? CH_WPN5 : CH_ITEMS).filter((k) => !chFull(k)); if (!P.length) return null;
     const k = P[Math.floor(Math.random() * P.length)]; dropPickup(k, x, z, null); return k;
   }
   function chTcSet(c, t) { c.met = true; c.sleep = false; c.noMaster = true; c.master = null; c.tcU = t; c.disc = true /* c1530: 처음 발견 보정에서 뺀다 (건잭이 바뀌었다) */; return c; }
@@ -9903,7 +9903,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTcPut(M, k, n) { const [x0, z0] = chTcW(M, M.hx /* c1544: 몸통 앞 끝 */ + 1.9 /* c1527: 출구 터렛 사이를 지나 방패 로봇 사이에서 */, 0), px = -M.uz, pz = M.ux, o = (k - (n - 1) / 2) * 0.85; let x = x0 + px * o, z = z0 + pz * o; if (!freeSpot(x, z, null)) { x = x0; z = z0; } return [x, z]; }   // 출고 문 앞 — 옆으로 나란히
   function chTcGun(x, z, t) { const nm = chNoMix; chNoMix = true; const c = addCitizen(x, z, square(x, z), t); chNoMix = nm; return chTcSet(c, t); }
   const CH_TC_ST0 = 15, CH_TC_STP = 160 / 3 /* c1552: 3번 — 약 68 · 121 · 175초 (전 40초마다 4번) */, CH_TC_LV = [0, 2, 3, 4] /* c1552: 변신 단계 → 보스 모습 단계 (1단계 모습은 건너뛴다) */;   /* c1540: 0:15에 증원 시계가 돌기 시작 · 1분마다 한 단계 (1:15 · 2:15 · 3:15 · 4:15) */
-  const CH_TC_STT = [60, 130, 200] /* c1574: 변신 60 · 130 · 200초 */, chTcStg = () => !chC ? 0 : CH_TC_STT.filter((t) => chC.T >= t).length;
+  const CH_TC_STT = [50, 140, 230] /* c1594: 변신 간격 50 · 90 · 90초 */ /* c1574: 변신 60 · 130 · 200초 */, chTcStg = () => !chC ? 0 : CH_TC_STT.filter((t) => chC.T >= t).length;
   const chTcBnr = (k) => k[2] === 'b' ? ({ b: ['건트럭 출동', '건트럭이 온다'], j: ['건잭 출동', '건잭이 온다'], h: ['박격포 로봇 출동', '박격포 로봇이 온다'] })[k[3]] : ['보스 변신 ' + k.slice(2) + '단계', '보스가 더 강해진다'];   // c1540: 알람 글씨
   function chTcStgTick(dt) {                    // c1540: 군수공장 증원 — 타입 A 특공대 시계 · 알람과 같은 연출 (이름 · 초만 다르다) · 공장 파괴 5초 뒤 중간 보스 알람
     if (!chC || chSf.won || chRunOver) return; const C = chC;
@@ -9931,8 +9931,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTcDispatch(M) {
     const hunt = (c) => { c.mopHunt = true; return c; };
     const k = CH_TC_LV[chTcStg()];   /* c1552: 모습 단계로 읽는다 · c1540: 증원 단계별 병력 — 0 훈련병 · 1 훈련병 + 군사 로봇 · 2 군인 + 군사 로봇 · 3 방패 군인 + 훈련병 · 4 방패 군인 + 저격수 (방패 군인과 같이 나온 한 명은 따까리) · 전투군인은 안 나온다 */
-    if (k <= 3) { const F = k === 3 ? ['robot', 'tr', 'tr', 'tr', 'trbot'] /* c1582: 2차 변신 후 — 군사 로봇 + 훈련병 3 + 훈련 로봇 */ : k === 0 ? (Math.random() < 0.5 ? ['tr', 'tr'] : ['tr', 'trbot']) /* c1565: 0단계는 군사 로봇 대신 훈련 로봇 */ /* c1552: 첫 단계 — 반반 훈련병 2 / 훈련병 + 군사 로봇 */ : k === 1 ? ['tr', 'robot'] : Math.random() < 0.7 ? ['tr', 'tr', 'trbot'] : ['soldier'] /* c1587: 70 / 30% */ /* c1584: 반반 훈련병 2 + 훈련 로봇 / 군인 1 */ /* c1582: 1차 변신 후 — 반반 훈련병 2 + 훈련 로봇 / 군인 + 훈련병 2 */ /* c1579: 반반 군인 / 군사 로봇 + 훈련병 2 + 훈련 로봇 */ /* c1578: 1차 변신 후 — 반반 군인 + 군사 로봇 + 훈련병 2 / 군인 + 훈련병 2 + 훈련 로봇 */ /* c1566: 2단계 반반 */; F.forEach((t, i) => { const [x, z] = chTcPut(M, i, F.length); hunt(t === 'tr' ? chTcTrainee(x, z) : t === 'trbot' ? chTcTrBot(x, z) : chTcGun(x, z, t)); }); }
-    else { const [x, z] = chTcPut(M, 0, 1), Ld = chTcShield(x, z), F = k === 3 ? ['tr', 'tr', 'tr', 'trbot'] : ['sniper', 'tr', 'tr', 'tr'];   /* c1578: 2차 — 방패 군인 + 훈련병 3 + 훈련 로봇 · 3차 — 방패 군인 + 저격수 + 훈련병 3 */
+    const r4 = Math.random();   /* c1594: 3차 변신 후 — 30% 방패 군인 + 훈련병 3 · 30% 저격수 + 훈련병 3 · 40% 훈련병 3 + 훈련 로봇 */
+    if (k <= 3 || r4 >= 0.3) { const F = k === 4 ? (r4 < 0.6 ? ['sniper', 'tr', 'tr', 'tr'] : ['tr', 'tr', 'tr', 'trbot']) : k === 3 ? (Math.random() < 0.5 ? ['robot', 'tr', 'tr', 'tr', 'trbot'] : ['tr', 'tr', 'tr', 'trbot']) /* c1594: 2차 변신 후 반반 */ /* c1582: 2차 변신 후 — 군사 로봇 + 훈련병 3 + 훈련 로봇 */ : k === 0 ? (Math.random() < 0.5 ? ['tr', 'tr'] : ['tr', 'trbot']) /* c1565: 0단계는 군사 로봇 대신 훈련 로봇 */ /* c1552: 첫 단계 — 반반 훈련병 2 / 훈련병 + 군사 로봇 */ : k === 1 ? ['tr', 'robot'] : Math.random() < 0.7 ? ['tr', 'tr', 'trbot'] : ['soldier'] /* c1587: 70 / 30% */ /* c1584: 반반 훈련병 2 + 훈련 로봇 / 군인 1 */ /* c1582: 1차 변신 후 — 반반 훈련병 2 + 훈련 로봇 / 군인 + 훈련병 2 */ /* c1579: 반반 군인 / 군사 로봇 + 훈련병 2 + 훈련 로봇 */ /* c1578: 1차 변신 후 — 반반 군인 + 군사 로봇 + 훈련병 2 / 군인 + 훈련병 2 + 훈련 로봇 */ /* c1566: 2단계 반반 */; F.forEach((t, i) => { const [x, z] = chTcPut(M, i, F.length); hunt(t === 'tr' ? chTcTrainee(x, z) : t === 'trbot' ? chTcTrBot(x, z) : chTcGun(x, z, t)); }); }
+    else { const [x, z] = chTcPut(M, 0, 1), Ld = chTcShield(x, z), F = k === 3 ? ['tr', 'tr', 'tr', 'trbot'] : ['tr', 'tr', 'tr'] /* c1594: 방패 군인 + 훈련병 3 */;   /* c1578: 2차 — 방패 군인 + 훈련병 3 + 훈련 로봇 · 3차 — 방패 군인 + 저격수 + 훈련병 3 */
       Ld.tbPv.x = x - M.ux * 1.2; Ld.tbPv.z = z - M.uz * 1.2;
       F.forEach((t, i) => { const [bx, bz] = chTcW(M, M.hx + 1.3, (i - (F.length - 1) / 2) * 0.9), c = t === 'tr' ? chTcTrainee(bx, bz) : t === 'trbot' ? chTcTrBot(bx, bz) : chTcGun(bx, bz, t); c.slotA = Math.random() * Math.PI * 2; c.slotK = rand(0.2, 0.75); c.tbLd = Ld; Ld.tbF.push(c); });
     }
@@ -10224,7 +10225,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const D = CH_TC_D0 + (CH_TC_D1 - CH_TC_D0) * Math.min(1, C.T / CH_TC_MOVE), mv = live && C.T < CH_TC_MOVE, spd = (CH_TC_D0 - CH_TC_D1) / CH_TC_MOVE;   // 3분 동안 굴러와 큰 사각형 바깥선에 등을 대고 선다
     if ((chB.hT -= dt) <= 0) { chB.hT = 0.4; chTbHorde(); }
     for (const M of C.fac) {
-      if (M.dead) { if (!M.gone) { M.gone = true; C.dn++; C.q = C.q.filter((q) => q !== M); chTcFacEnd(M); chTcFacGone(M); chTcDrop(M.x, M.z, true) /* 공장 — 무기 하나 확정 */; } continue; }
+      if (M.dead) { if (!M.gone) { M.gone = true; C.dn++; C.q = C.q.filter((q) => q !== M); chTcFacEnd(M); chTcFacGone(M); chTcDrop(M.x - 0.8, M.z, true); chTcDrop(M.x + 0.8, M.z, 'g') /* c1595: 보스 몸통 — 무기 하나 + 장비 하나 */ /* 공장 — 무기 하나 확정 */; } continue; }
       const b = M.body; M.x = -M.ux * D; M.z = -M.uz * D; b.foot.x = M.x; b.foot.z = M.z; b.vel.set(0, 0);
       for (const t of M.tur) { if (t.tcOut) { const gd = t.tcGdBy; if (gd && gd.kind === 'citizen' && gd.hp > 0 && bodies.includes(gd)) { chTcRoofTick1(M, t, dt, live); continue; } chTcGdOff(t); } /* c1544: 장갑에 싸인 기관포 — 몸 목록 밖이라 안 맞는다 · 사격은 지붕 터렛과 같은 틱 */ const G3 = t.tcG, ok = t.kind === 'citizen' && t.hp > 0 && bodies.includes(t); if (G3 && !ok && !G3.off) { G3.off = true; G3.gun.visible = false; G3.pl.material.color.setHex(0x1c1a18); } if (!ok) continue; const [tx, tz] = chTcW(M, t.tcLx, t.tcLz); t.foot.x = tx; t.foot.z = tz; t.pin = [tx, tz]; if (G3) { const q = t.burstN > 0 && t.burstZ ? t.burstZ : t.foe; if (q && q.foot) G3.gun.rotation.y = -Math.atan2(q.foot.z - tz, q.foot.x - tx) - M.g.rotation.y; } }   /* c1534: 납작한 공장 기관포 — 노리는 쪽으로 돈다 · 부서지면 포좌만 그을려 남는다 */   // 출구 옆 터렛도 같이
       M.g.position.x = M.x + (mv ? rand(-0.025, 0.025) : 0); M.g.position.z = M.z + (mv ? rand(-0.025, 0.025) : 0);   // 덜컹덜컹
