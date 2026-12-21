@@ -1,0 +1,1 @@
+C1584_R = [("Math.random() < 0.5 ? ['tr', 'tr', 'trbot'] : ['soldier', 'tr', 'tr'] /* c1582", "Math.random() < 0.5 ? ['tr', 'tr', 'trbot'] : ['soldier'] /* c1584: 반반 훈련병 2 + 훈련 로봇 / 군인 1 */ /* c1582"), ('if (M.tcW === undefined) M.tcW = C.fac.indexOf(M) * 10;', 'if (M.tcW === undefined) M.tcW = C.fac.indexOf(M) * 7.5 /* c1584: 7.5초 터울 */;')]
