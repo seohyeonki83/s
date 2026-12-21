@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1606</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1607</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -11898,7 +11898,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     });
   }
   const chCopies = (k) => (chHas(k) ? 1 + lv(k) : 0) + pickups.filter((p) => p.kind === k).length + pendingAward.filter((x) => x === k).length + fxQueue.filter((e) => e.t === 'award' && e.k === k).length;
-  const chFull = (k) => chCopies(k) >= 1 + chLvMax(k);   // 가진 것 + 바닥에 떨어진 것 + 획득창을 기다리는 것까지 쳐서 끝까지 찼나
+  const chWpnStop = (k) => CHAPTER && !CH_TYPEB && CH_WPN5.includes(k) && chToolCap() >= SLOT_A.length && items.filter((it) => CH_WPN5.includes(it.kind)).length >= SLOT_A.length;   /* c1607: 무기 칸 최대까지 다 들었으면 무기는 그만 */
+  const chFull = (k) => chWpnStop(k) || chCopies(k) >= 1 + chLvMax(k);   // 가진 것 + 바닥에 떨어진 것 + 획득창을 기다리는 것까지 쳐서 끝까지 찼나
   function chFinal(b) {                       // c21: 금고를 깨는 순간 — 끝까지 올린 아이템(가방 4개 등)이 들어 있었으면 그 건물에서 나올 수 있는 다른 아이템으로 바꾼다
     if (!chFull(b.loot)) return b.loot;
     const un = CH_ITEMS.filter((k) => !chCopies(k) && !chFull(k)), upg = CH_ITEMS.filter((k) => !chFull(k));   /* c618: 끝까지 올린 것은 다시 안 나온다 — 아직 없는 것 먼저, 그다음 강화할 수 있는 것, 다 찼으면 하트나 유전자 */
@@ -13192,10 +13193,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CH_TYPEB && chTbtEl) { const r = chTbtEl, v = chTbLeft(), t = chTbMs(v);   /* c1392: 가운데 위 · 분:초 */
       if (r.dataset.k !== t) { r.dataset.k = t; r.innerHTML = '<span class="me">💀</span><span class="n">' + t + '</span>'; r.classList.toggle('bad', v <= 30); r.classList.toggle('hot', v <= 15);   /* c1424: 15초부터 빨갛고 크게 — 초마다 팡 */
         const o = starsEl.querySelector('.obj'), b = o && o.getBoundingClientRect(); if (b && b.height > 0) { const y = Math.round(b.bottom - stage.getBoundingClientRect().top + 5) + 'px'; if (r.style.top !== y) r.style.top = y; } } }   /* 경보 게이지 · 목표 상자 바로 아래 */
-    for (let i = 0; i < 1; i++) { const r = chMisEl.lastChild.children[i], on = !!chMis[i].done, t = chMisShort(i), bad = chMisBad(i), key = (on ? 1 : 0) + (bad ? 'x' : '') + t;   /* c1199 */   /* c662 */
+    for (let i = 0; i < 1; i++) { const r = chMisEl.lastChild.children[i], on = !!chMis[i].done, t = chMisShort(i), bad = chMisBad(i), sec = CH_TYPEB ? -1 : Math.floor(chRunT), key = (on ? 1 : 0) + (bad ? 'x' : '') + t + '|' + sec;   /* c1199 */   /* c662 */
       if (r.dataset.k === key) continue;
       const was = r.dataset.on === '1', wasB = r.classList.contains('bad'); r.dataset.k = key; r.dataset.on = on ? '1' : '0';
-      r.innerHTML = '<span class="dm">' + CH_DIA(on, 13) + '</span>' + chMisIcon(i) + '<span>' + t + '</span>';   /* c691: 앞에 마름모 */   /* c662: 종류 아이콘 + 숫자 */   /* c644 */ r.classList.toggle('on', on); r.classList.toggle('bad', bad);
+      r.innerHTML = '<span class="dm">' + CH_DIA(on, 13) + '</span>' + chMisIcon(i) + '<span>' + t + '</span>' + (sec >= 0 ? '<span style="margin-left:10px;opacity:.85">' + sec + '초</span>' : '') /* c1607: 판 시간 (표시만) */;   /* c691: 앞에 마름모 */   /* c662: 종류 아이콘 + 숫자 */   /* c644 */ r.classList.toggle('on', on); r.classList.toggle('bad', bad);
       if ((on && !was) || (bad && !wasB)) { r.classList.remove('pop'); void r.offsetWidth; r.classList.add('pop'); } }
   }
   function chRunTick(dt) {                     // c505: 판 시간 · 서브 미션 · 끼인 특공대 풀기
