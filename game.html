@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1629</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1630</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -10575,7 +10575,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (C.dn >= 4 && !chSf.won && !chRunOver) chSf.won = true;   // 공장 4곳을 다 부쉈다 — 클리어
     if (live && C.T >= 10) { C.vt = (C.vt === undefined ? 0 : C.vt) - dt; if (C.vt <= 0) { C.vt += CH_TD ? 30 : 40 /* c1558: 40초마다 · c1567: 타입 D 30초 */; const L = C.fac.filter((q) => !q.dead); if (L.length) { const Q = L[Math.floor(Math.random() * L.length)], [x, z] = chTcW(Q, Q.hx + 3.6, 0); { chBossSpawn({ at: [x, z] }, 'gbike'); const car = cars[cars.length - 1], q = new THREE.Sprite(new THREE.SpriteMaterial({ map: SAFE_Q, transparent: true, depthTest: false, depthWrite: false })); q.renderOrder = UI - 1; q.scale.set(2.7 / car.kl, 1.35, 1); q.position.set(0, 1.6, 0); car.g.add(q); car.qm = q; } Q.pop = 0.6;   /* c1558: 수송차처럼 물음표 */ } } }   /* c1555: 10초부터 30초마다 건바이크 — 살아 있는 공장 중 랜덤 */
     if (live) { const L = C.fac.filter((M) => !M.dead);
-      { const K = C.dn >= 3 ? 0.8 * Math.pow(0.9, Math.floor((C.T - (C.t1 ??= C.T)) / 30)) /* c1580: 마지막 하나 — 30초마다 10%씩 계속 빨라진다 */ : [1, 0.9, 0.85][C.dn] /* c1580: 공장이 하나 터질 때마다 10 · 15 · 20% 빨라진다 */;   /* c1580: 공장마다 30초 주기 · 10초 터울 · 한 번에 1.5초 간격으로 3번 (시간이 지나도 안 빨라진다) */
+      { const K = [1, 0.9, 0.85, 0.8][Math.min(3, C.dn)] * (chTcStg() >= 3 ? Math.pow(0.75, Math.floor((C.T - (C.t4 ??= C.T)) / 30)) : 1) /* c1630: 4단계 (마지막 변신) 뒤부터 30초마다 남은 쿨타임의 25%씩 빨라진다 (0은 안 된다) */ /* c1580: 공장이 하나 터질 때마다 10 · 15 · 20% 빨라진다 */;   /* c1580: 공장마다 30초 주기 · 10초 터울 · 한 번에 1.5초 간격으로 3번 (시간이 지나도 안 빨라진다) */
         for (const M of L) chTcZapFx(M, dt);   /* c1599: 감전된 보스 — 덩치 전체에 감전 이펙트 */
     for (const M of L) { if (M.tcW === undefined) M.tcW = C.fac.indexOf(M) * CH_TC_FCD / 4 /* c1586: 터울 = 쿨타임 ÷ 4 (지금 10초) */; if ((M.tcW -= dt) <= 0) { M.tcW += CH_TC_FCD * K; M.tcB = 2 /* c1583: 한 번에 2번 */; M.tcBt = 0; }
           if (M.tcB > 0 && (M.tcBt -= dt) <= 0) { M.tcB--; M.tcBt = 1.5; chTcDispatch(M); } } } }
