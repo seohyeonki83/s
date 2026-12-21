@@ -1,0 +1,1 @@
+C1592_R = [("    if (CHAPTER && a && (a.tcU === 'tr' || a.tcU === 'trbot')) dmg *=", "    if (CHAPTER && a && (a.tcTur || a.tcRoof)) dmg *= 0.85;   /* c1592: 보스에 달린 터렛 공격력 15% 낮춤 */\n    if (CHAPTER && a && (a.tcU === 'tr' || a.tcU === 'trbot')) dmg *="), ('b.tcHalf = P.me1 ? 0.5 * 0.7 : 0.7;', 'b.tcHalf = P.me1 ? 0.5 * 0.7 * 0.85 /* c1592: 보스 저격 터렛 15% 낮춤 */ : 0.7;')]
