@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1675</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1676</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -13786,7 +13786,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     } else {   /* c617: 모든 난이도 — 보스가 살아 있는 동안 15초마다 군인 2 · 보스와 그 군인을 다 잡으면 클리어 */
       chSf.T += dt;
       const alive = chBossAlive();
-      if (CH_TYPEE && chSf.bossOut && alive && chSf.T - chSfAt(chBossN()) >= CH_TEC.sn[0] + chSf.snN * CH_TEC.sn[1]) { chSf.snN++; teamWait.push({ comp: Array(CH_TEC.sn[2]).fill(S_), t: 0, first: false, seg: teamSeg() }); }   /* c1675: 타입 E 보스전 — 저격수 (특공대와 같은 방식) */
+      if (CH_TYPEE && chSf.bossOut && alive && chSf.T - chSfAt(chBossN()) >= CH_TEC.sn[0] + chSf.snN * CH_TEC.sn[1]) { chSf.snN++; teamWait.push({ comp: Array(CH_TEC.sn[2]).fill(S_), t: 0, first: false, seg: teamSeg(), tk: true /* c1676: 잔당 처리 대상 */ }); }   /* c1675: 타입 E 보스전 — 저격수 (특공대와 같은 방식) */
       if (chSf.bossOut && alive && (chSf.waveT += dt) >= CH_SF_WAVE) { chSf.waveT -= CH_SF_WAVE; chSf.wn = (chSf.wn || 0) + 1; teamWait.push({ comp: CH_DIF === 'e' ? [G_] : CH_DIF === 'h' ? [G_, 'robot'] : [G_, G_] /* c821 */, t: 0, first: false, seg: teamSeg(), tk: true }); }   // 보스가 살아 있는 동안 15초마다 (c821: 쉬움 군인 1 · 보통 군인 2 · 어려움 군인 1 + 사각 1)
       if (chSf.bossOut && !alive && !chSf.won && !chRunOver && chSf.mopT !== undefined && (chSf.mopT -= dt) <= 0) { chSf.mopT = 0; chRunResult(false); }   /* c1003: 잔당 처리 — 못 하면 실패 · c1005: 시계는 아래 확인에서 남은 적이 있을 때만 켠다 */
       if (chSf.bossOut && !chSf.won && (chSf.hk = (chSf.hk || 0) - dt) <= 0) { chSf.hk = 0.5;   /* c1254: 미니맵에 해골로 나오는 적은 무조건 나에게로 (0.5초마다 내 자리) */
