@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1654</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1655</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -10387,12 +10387,21 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTcTrainee(x, z) { const c = chTcGun(x, z, 'police'); c.tcU = 'tr'; c.hp = c.maxHp = c.maxHp * 0.8 * 2 / 3 /* c1538: 체력 3분의 1 더 줄임 */ * 0.85 /* c1651: 15% 낮춤 */; c.sight *= 0.85 * 2 / 3 * 0.8 * 2 / 3 /* c1565: 3분의 1 더 줄임 */ /* c1540: 20% 더 줄임 · c1526: 체력 80% · 사거리 85% · c1537: 사거리 3분의 1 더 줄임 */; c.mesh.material.color.setHex(CH_TR_COL); c.baseCol = CH_TR_COL; chTrGun(c); return c; }   /* c1525: 훈련병 — 경찰 그대로 · 색만 군인 (노랑 살짝) */
   const CH_TC_TURK = 0.9;   /* c1648: 보스에 붙은 터렛 전부 — 공격력 배율 */
   const CH_TC_FCD = 50;   /* c1588: 공장 출동 쿨타임 50초 (터울 = ÷ 4 = 12.5초) */
+  const CH_TC_OUT = {   /* c1655: 모습 단계 → [확률, 나오는 묶음] · shield = 방패 군인 (나머지는 따까리) */
+    0: [[0.5, ['tr', 'tr', 'tr']], [0.5, ['tr', 'tr', 'trbot']]],
+    2: [[0.7, ['tr', 'tr', 'trbot']], [0.3, ['soldier']]],
+    3: [[0.5, ['soldier', 'tr', 'tr', 'tr', 'trbot']], [0.5, ['tr', 'tr', 'tr', 'trbot']]],
+    4: [[0.3, ['shield', 'tr', 'tr', 'tr']], [0.3, ['robot', 'tr', 'tr', 'tr']], [0.4, ['tr', 'tr', 'tr', 'trbot']]] };
+  const CH_TC_REP = 2;   /* c1655: 한 공장에서 같은 묶음이 이만큼 이어지면 다음엔 다른 묶음 */
+  function chTcOutPick(M, k) {
+    const all = CH_TC_OUT[k], id = (e) => e[1].join(), q = M.outN >= CH_TC_REP ? all.filter((e) => id(e) !== M.outK) : all, L = q.length ? q : all;
+    let r = Math.random() * L.reduce((a, e) => a + e[0], 0), e = L[L.length - 1]; for (const x of L) if ((r -= x[0]) < 0) { e = x; break; }
+    M.outN = id(e) === M.outK ? M.outN + 1 : 1; M.outK = id(e); return e[1];
+  }
   function chTcDispatch(M) {
-    const hunt = (c) => { c.mopHunt = true; return c; };
-    const k = CH_TC_LV[chTcStg()];   /* c1552: 모습 단계로 읽는다 · c1540: 증원 단계별 병력 — 0 훈련병 · 1 훈련병 + 군사 로봇 · 2 군인 + 군사 로봇 · 3 방패 군인 + 훈련병 · 4 방패 군인 + 저격수 (방패 군인과 같이 나온 한 명은 따까리) · 전투군인은 안 나온다 */
-    const r4 = Math.random();   /* c1594: 3차 변신 후 — 30% 방패 군인 + 훈련병 3 · 30% 군사 로봇 + 훈련병 3 (c1648) · 40% 훈련병 3 + 훈련 로봇 */
-    if (k <= 3 || r4 >= 0.3) { const F = k === 4 ? (r4 < 0.6 ? ['robot', 'tr', 'tr', 'tr'] /* c1648: 저격수 → 군사 로봇 */ : ['tr', 'tr', 'tr', 'trbot']) : k === 3 ? (Math.random() < 0.5 ? ['soldier', 'tr', 'tr', 'tr', 'trbot'] /* c1648: 군인만 */ : ['tr', 'tr', 'tr', 'trbot']) /* c1594: 2차 변신 후 반반 */ /* c1582: 2차 변신 후 — 군사 로봇 + 훈련병 3 + 훈련 로봇 */ : k === 0 ? (Math.random() < 0.5 ? ['tr', 'tr', 'tr'] : ['tr', 'tr', 'trbot']) /* c1652: 하나씩 더 */ /* c1565: 0단계는 군사 로봇 대신 훈련 로봇 */ /* c1552: 첫 단계 — 반반 훈련병 2 / 훈련병 + 군사 로봇 */ : k === 1 ? ['tr', 'robot'] : Math.random() < 0.7 ? ['tr', 'tr', 'trbot'] : ['soldier'] /* c1587: 70 / 30% */ /* c1584: 반반 훈련병 2 + 훈련 로봇 / 군인 1 */ /* c1582: 1차 변신 후 — 반반 훈련병 2 + 훈련 로봇 / 군인 + 훈련병 2 */ /* c1579: 반반 군인 / 군사 로봇 + 훈련병 2 + 훈련 로봇 */ /* c1578: 1차 변신 후 — 반반 군인 + 군사 로봇 + 훈련병 2 / 군인 + 훈련병 2 + 훈련 로봇 */ /* c1566: 2단계 반반 */; F.forEach((t, i) => { const [x, z] = chTcPut(M, i, F.length); hunt(t === 'tr' ? chTcTrainee(x, z) : t === 'trbot' ? chTcTrBot(x, z) : chTcGun(x, z, t)); }); }
-    else { const [x, z] = chTcPut(M, 0, 1), Ld = chTcShield(x, z), F = k === 3 ? ['tr', 'tr', 'tr', 'trbot'] : ['tr', 'tr', 'tr'] /* c1594: 방패 군인 + 훈련병 3 */;   /* c1578: 2차 — 방패 군인 + 훈련병 3 + 훈련 로봇 · 3차 — 방패 군인 + 저격수 + 훈련병 3 */
+    const hunt = (c) => { c.mopHunt = true; return c; }, F0 = chTcOutPick(M, CH_TC_LV[chTcStg()]);
+    if (F0[0] !== 'shield') F0.forEach((t, i) => { const [x, z] = chTcPut(M, i, F0.length); hunt(t === 'tr' ? chTcTrainee(x, z) : t === 'trbot' ? chTcTrBot(x, z) : chTcGun(x, z, t)); });
+    else { const [x, z] = chTcPut(M, 0, 1), Ld = chTcShield(x, z), F = F0.slice(1);
       Ld.tbPv.x = x - M.ux * 1.2; Ld.tbPv.z = z - M.uz * 1.2;
       F.forEach((t, i) => { const [bx, bz] = chTcW(M, M.hx + 1.3, (i - (F.length - 1) / 2) * 0.9), c = t === 'tr' ? chTcTrainee(bx, bz) : t === 'trbot' ? chTcTrBot(bx, bz) : chTcGun(bx, bz, t); c.slotA = Math.random() * Math.PI * 2; c.slotK = rand(0.2, 0.75); c.tbLd = Ld; Ld.tbF.push(c); });
     }
