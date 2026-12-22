@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1653</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1654</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9248,7 +9248,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const c = o.car;
       if (CHAPTER && c.tr && c.tr.mode !== 'left') chTrExit(c);   // c71: 탄 채로 부서지면 먼저 내린다
       c.wreck = true;
-      if (CHAPTER && CH_TYPEC && c.gt && !c.gbike /* c1562: 건바이크는 chGtBoom에서 하나만 */ && !c.tcDrop) { c.tcDrop = true; chTcDrop(c.x, c.z, true); }   /* c1519: 건바이크 — 무기 */
+      if (CHAPTER && CH_TYPEC && c.gt && !c.gbike /* c1562: 건바이크는 chGtBoom에서 하나만 */ && !c.tcDrop) { c.tcDrop = true; chTcDrop2(c.x, c.z) /* c1654: 장비도 하나 */; }   /* c1519: 건바이크 — 무기 */
       if (c.tank) chTankDead(c);   // c122
       if (CHAPTER && CH_RUN && c.tank && !c.gbike /* c1562: 건바이크는 보스 강화제 없음 (무기 · 장비 하나만) */ && !(CH_TYPEE && c.teW) /* c1642: 타입 E 불도저(중간 보스)는 강화제 없음 */ && !c.bossLoot) { c.bossLoot = true; const cnt = {}; const hf = !!c.dozer || !!c.gt /* c1154: 건트럭도 2대 — 대당 절반 */; for (let i = 0; i < (hf ? 5 : 10); i++) { const k = CH_ENH_K[Math.floor(Math.random() * CH_ENH_K.length)]; cnt[k] = (cnt[k] || 0) + 1; } for (const k in cnt) chEnhDrop(k, cnt[k], c.x, c.z, null, 1.6, 3.4); for (let i = 0; i < (hf ? 1 : 2); i++) chEqDrop(chEqPick().slice(0, -1) + '0', c.x, c.z, null); }   /* c918: 불도저는 절반 · c916: 보스 → 가루 10 (종류 섞임) + 일반 장비 2 */
       if (CHAPTER && c.loot) chLootDrop(c);   // c80
@@ -10300,6 +10300,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chC.mid = []; for (const M of chC.fac) { const mx = M.x / 2, mz = M.z / 2;   /* c1572: 보스와 나 사이 가운데 — 훈련 로봇 2 · 훈련병 2 (서 있다가 1분 뒤 나에게 돌진 · 그 전에 다가가면 싸운다) */
       [[-0.9, -0.9, 'trbot'], [0.9, 0.9, 'trbot'], [-0.9, 0.9, 'tr'], [0.9, -0.9, 'tr']].forEach(([dx, dz, t]) => { const c = t === 'tr' ? chTcTrainee(mx + dx, mz + dz) : chTcTrBot(mx + dx, mz + dz); c.met = false; c.sleep = true; chC.mid.push(c); }); }
   }
+  const chTcDrop2 = (x, z) => { chTcDrop(x - 0.8, z, true); chTcDrop(x + 0.8, z, 'g'); };   /* c1654: 무기 하나 + 장비 하나 (공장 몸통 · 중간 보스) */
   function chTcDrop(x, z, w) {   /* c1519: 무기(w) 또는 장비 · 무기 중 랜덤 하나 — 끝까지 찬 것은 뺀다 */
     const P = (w === 'g' ? CH_ITEMS.filter((k) => !CH_WPN5.includes(k)) /* c1595: 장비만 */ : w ? CH_WPN5 : CH_ITEMS).filter((k) => !chFull(k)); if (!P.length) return null;
     const k = P[Math.floor(Math.random() * P.length)]; dropPickup(k, x, z, null); return k;
@@ -10737,7 +10738,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const D = CH_TC_D0 + (CH_TC_D1 - CH_TC_D0) * Math.min(1, C.T / CH_TC_MOVE), mv = live && C.T < CH_TC_MOVE, spd = (CH_TC_D0 - CH_TC_D1) / CH_TC_MOVE;   // 3분 동안 굴러와 큰 사각형 바깥선에 등을 대고 선다
     if ((chB.hT -= dt) <= 0) { chB.hT = 0.4; chTbHorde(); }
     for (const M of C.fac) {
-      if (M.dead) { if (!M.gone) { M.gone = true; C.dn++; C.q = C.q.filter((q) => q !== M); chTcFacEnd(M); chTcFacGone(M); chTcDrop(M.x - 0.8, M.z, true); chTcDrop(M.x + 0.8, M.z, 'g') /* c1595: 보스 몸통 — 무기 하나 + 장비 하나 */; chTcDrop(M.x, M.z + 1.4, false) /* c1653: + 무기 · 장비 중 랜덤 하나 */ /* 공장 — 무기 하나 확정 */; } continue; }
+      if (M.dead) { if (!M.gone) { M.gone = true; C.dn++; C.q = C.q.filter((q) => q !== M); chTcFacEnd(M); chTcFacGone(M); chTcDrop2(M.x, M.z) /* c1595: 보스 몸통 — 무기 하나 + 장비 하나 */; chTcDrop(M.x, M.z + 1.4, false) /* c1653: + 무기 · 장비 중 랜덤 하나 */ /* 공장 — 무기 하나 확정 */; } continue; }
       const b = M.body; M.x = -M.ux * D; M.z = -M.uz * D; b.foot.x = M.x; b.foot.z = M.z; b.vel.set(0, 0);
       const bz = b.stunT > 0 && b.hp > 0, liveT = live && !bz;   /* c1600: 보스가 감전되면 붙은 터렛 전부 (앞 기관포 · 지붕 · 저격) 같이 멈춘다 */
       for (const t of M.tur) t.tcBossZ = bz ? b.stunT : 0;
@@ -10766,7 +10767,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const M of L) { if (M.tcW === undefined) M.tcW = C.fac.indexOf(M) * CH_TC_FCD / 4 /* c1586: 터울 = 쿨타임 ÷ 4 (지금 10초) */; if ((M.tcW -= dt) <= 0) { M.tcW += CH_TC_FCD * K; M.tcB = 2 /* c1583: 한 번에 2번 */; M.tcBt = 0; }
           if (M.tcB > 0 && (M.tcBt -= dt) <= 0) { M.tcB--; M.tcBt = 1.5; chTcDispatch(M); } } } }
     { const al = (c) => c.kind === 'citizen' && c.hp > 0 && !isZombie(c) && bodies.includes(c);   /* c1519: 중간 보스 드롭 — 죽은 자리에 무기 */
-      for (let i = C.dr.length - 1; i >= 0; i--) { const d = C.dr[i]; if (al(d.c) || (d.p && d.c.hp > 0 && !d.c.tcNoDr)) continue; C.dr.splice(i, 1); if (d.p && d.c.tcNoDr) continue; chTcDrop(d.c.foot.x, d.c.foot.z, d.w); } }
+      for (let i = C.dr.length - 1; i >= 0; i--) { const d = C.dr[i]; if (al(d.c) || (d.p && d.c.hp > 0 && !d.c.tcNoDr)) continue; C.dr.splice(i, 1); if (d.p && d.c.tcNoDr) continue; if (d.w === true) chTcDrop2(d.c.foot.x, d.c.foot.z); /* c1654: 중간 보스 */ else chTcDrop(d.c.foot.x, d.c.foot.z, d.w); } }
     for (let i = C.sh2.length - 1; i >= 0; i--) { const S = C.sh2[i], o = S.c; if (!(o && o.kind === 'citizen' && o.hp > 0 && bodies.includes(o))) { scene.remove(S.ret); if (S.shell) scene.remove(S.shell); C.sh2.splice(i, 1); continue; } /* c1631: 박격포가 죽는 순간 조준점 · 날아가던 포탄 전부 사라진다 */ if (chTcHwFly(S, dt)) C.sh2.splice(i, 1); }   // 곡사포 포탄
     for (let i = C.fx.length - 1; i >= 0; i--) { const f = C.fx[i]; f.t += dt; const u = Math.min(1, f.t / 0.4); f.m.scale.setScalar(f.r * (0.2 + 0.8 * u)); f.m.material.opacity = 0.9 * (1 - u); if (u >= 1) { scene.remove(f.m); C.fx.splice(i, 1); } }   // 충격파 고리
     for (let i = C.hw.length - 1; i >= 0; i--) { const c = C.hw[i]; if (c.kind !== 'citizen' || !(c.hp > 0) || !bodies.includes(c)) { chTcHowOff(c, false); C.hw.splice(i, 1); } }   // 죽은 박격포 로봇 — 땅에 박힌 자국을 지운다
