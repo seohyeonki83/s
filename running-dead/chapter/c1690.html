@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1689</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1690</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -499,8 +499,9 @@
   const CH_GEM_CLR = { e: 30, n: 40, h: 50 } /* c1038: 첫 클리어 보석 30 · 40 · 50 */ /* c994: 첫 클리어 보석 쉬움 10 · 보통 20 · 어려움 30 */, CH_GEM_SUB = 10 /* c1032: 서브 미션 보석 10 */, CH_GEM_TUT = 30 /* c1037: 튜토리얼 첫 클리어 보석 */;   /* c875: 보석 — 어려움 첫 클리어 30 · 서브 미션 하나 5 (어느 난이도든) */
   const chTpSub = (n, d = CH_DIF) => CH_TP_SUB * ({ e: 1, n: 2, h: 3 }[d] || 1);   /* c660: 난이도별 쉬움 1 · 보통 2 · 어려움 3 */   // c610: 서브 미션 특성 = 챕터 번호만큼 (1 · 2 · 3 · 4)   // c594: 스테이지 첫 클리어 특성 5 · 서브 미션 특성 1
   const chTpAll = () => (CH_SV.tpB || 0) /* c1468: 스페셜 보상 특성 포인트 */ + chUpLv('hp') + chUpLv('ahp') + chUpLv('atk') + Object.keys(CH_SV.clr || {}).reduce((t, k) => t + chClrRw(k).tp, 0) /* c1645 */ + Object.keys(CH_SV.sub || {}).reduce((t, k) => t + chSubRw1(k.slice(0, -1), k.slice(-1)).tp, 0);   /* c660 */   /* c610 */
-  const chTpSpent = () => CH_TR_ON.reduce((n, k) => { const lv = chTrG(k); return n + 6 * lv + lv * (lv - 1) / 2; }, 0);   /* c1452: 특성에 쓴 포인트 (초기화하면 이만큼 돌려받는다) */
-  const chTpLeft = () => Math.max(0, chTpAll() - CH_TR_ON.reduce((n, k) => { const lv = chTrG(k); return n + 6 * lv + lv * (lv - 1) / 2; }   /* c1041 */, 0));   /* c655 */   /* c618: 지금 있는 4개만 (옛 특성에 쓴 포인트는 돌려받는다) */   /* c615 */
+  const chTrSum = (lv) => { let t = 0; for (let i = 0; i < lv; i++) t += chTrCost(i); return t; };   /* c1690: 0 → lv칸까지 든 포인트 — 비용 식은 chTrCost 하나 */
+  const chTpSpent = () => CH_TR_ON.reduce((n, k) => n + chTrSum(chTrG(k)), 0);   /* c1690 · c1452: 특성에 쓴 포인트 (초기화하면 이만큼 돌려받는다) */
+  const chTpLeft = () => Math.max(0, chTpAll() - chTpSpent());   /* c1690 */   /* c655 */   /* c618: 지금 있는 4개만 (옛 특성에 쓴 포인트는 돌려받는다) */   /* c615 */
   if (CH_SV.tk > 0) { CH_SV.gem = (CH_SV.gem || 0) + CH_SV.tk * 10; CH_SV.tk = 0; chSave(); }   /* c1078: 뽑기권 → 보석 */
   const CH_PASS_GEM = 5, CH_PASS_N = 3;   /* c1079: 프리미엄 패스 보석 — 클리어 · 소탕 한 번에 5, 하루 3번까지 */
   const chPassGem = () => { const S = CH_SV.shop; if (!S || !S.pass) return 0; const d = new Date().toDateString(); if (!S.pg || S.pg.d !== d) S.pg = { d, n: 0 }; if (S.pg.n >= CH_PASS_N) return 0; S.pg.n++; CH_SV.gem = (CH_SV.gem || 0) + CH_PASS_GEM; return CH_PASS_GEM; };
@@ -793,6 +794,7 @@
   const chClrRw = (key) => { const d = key.slice(-1), k = chHalfK(CH_SV.clr || {}, key), f = (T) => (T[d] || 0) + T.n * k; return { g: f(CH_CLR_G), gem: f(CH_GEM_CLR), fund: f(CH_FUND_G), tp: CH_TP_CLR * (1 + k) }; };   /* 첫 클리어 */
   const chSubRw1 = (key, t) => { const d = key.slice(-1), k = chHalfK(CH_SV.sub || {}, key, t); return { g: CH_SUB_G * (1 + k), gem: CH_GEM_SUB * (1 + k), tp: chTpSub(0, d) + chTpSub(0, 'n') * k }; };   /* 서브 미션 반쪽 (t = '0' · '1') */
   const chSubRw = (key) => { const S = CH_SV.sub || {}, all = S[key + '0'] && S[key + '1'], o = { g: 0, gem: 0, tp: 0 }; for (const t of ['0', '1']) if (all || !S[key + t]) { const r = chSubRw1(key, t); for (const q in o) o[q] += r[q]; } return o; };   /* 아직 받을 몫 (다 받았으면 전체 — 표시용) */
+  if (!CH_SV.t1690) { const d = chTpSpent() - chTpAll(); if (d > 0) CH_SV.tpB = (CH_SV.tpB || 0) + d; CH_SV.t1690 = 1; chSave(); }   /* c1690: 옛 비용으로 올려 둔 특성은 그대로 두고, 모자란 만큼은 한 번만 메워 준다 (새로 얻는 포인트가 빚으로 사라지지 않게) */
   const chStgNm = () => { const c = CH_BR ? +CH_BR.k.split('_')[0] : CH_STG; return c > 8 ? '대보스' : '스테이지 ' + c; };   /* c1689 */
   const chRunKey = () => CH_BR ? chBrK(CH_BR.k) + CH_BR.d : (CH_TB ? 'tb' : CH_STG) + CH_DIF;
   if (!CH_SV.d2) {   /* c1645: 난이도 셋 → 둘 — 이미 깬 칸에 얹힌 몫을 한 번 준다 (특성 포인트는 기록으로 세니까 저절로) */
@@ -1609,7 +1611,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       { id: 'week', nm: '주간 보급', won: 3900, lim: 'wk', rw: { gem: 80, en: 45, genes: 500 /* c1099 */ } },
       { id: 'day', nm: '일일 특가', won: 1200, lim: 'day', rw: { gem: 15, en: 15 } } ];
     const SH_LTO = { won: 3900, rw: { gem: 150, genes: 1000 /* c1099 */, enh: 150 } };   /* c1078: 스테이지 첫 클리어 뒤 3시간 한정 */
-    const CH_FUND_WON = 5900 /* c1079: 12,000 → 5,900 */, chFundN = () => { let got = 0, all = 0; for (let st = 1; st <= 4; st++) for (const q of CH_DIFS) { all++; if (CH_SV.clr[st + q]) got++; } return { got, all }; };   /* c1078: 성장 기금 */
+    const CH_FUND_WON = 5900 /* c1079: 12,000 → 5,900 */, chFundN = () => Object.keys(CH_SV.clr).filter((k) => CH_SV.clr[k] && chClrRw(k).fund > 0).length;   /* c1690: 지급 계산과 같은 목록 */   /* c1078: 성장 기금 */
     const SH_GEMX = [   // 보석으로 사는 것 (하루 횟수 제한)
       { id: 'g1', rw: { genes: 700 }, gem: 20, n: 3 }, { id: 'g2', rw: { genes: 2200 }, gem: 60, n: 2 },   /* c1099: 유전자 1/3 (2000 · 6500 → 700 · 2200) */
       { id: 'e1', rw: { enh: 60 /* c1100: 100 → 60 */ }, gem: 15, n: 3 }, { id: 'c1', rw: { cat: 1 }, gem: 30, n: 3 } /* c1460: 융합 촉매제 (임시 가격) */ ];   /* c1079 */
@@ -1659,7 +1661,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         (() => { const S = shS(), lt = S.lto && S.lto.until > Date.now() ? S.lto : null; return lt ? `<div class="sl">기간 한정</div><div class="pk lto"><div class="pn2">${lt.nm || '스테이지 ' + lt.st} 클리어 기념<small>남은 시간 <em class="ltm" data-lto="${lt.until}">${chHMS(lt.until - Date.now())}</em></small></div><div class="pr">${shIcons(SH_LTO.rw)}</div><button class="sb won" data-lto="1">₩${SH_LTO.won.toLocaleString('ko-KR')}</button></div>` : ''; })() +
         `<div class="sl slx"><span>보급</span><button class="gci" data-gci="1" aria-label="뽑기 정보">${CH_MIS_MAG0}</button></div>` + spBlocks() +   /* c1080: 상점에서 바로 뽑는다 */
         `<div class="sl">카드 · 패스</div>` +
-        (() => { const S = shS(), n = chFundN(); return `<div class="pk cd2${S.fund ? ' on' : ''}"><div class="pn2">성장 기금<small>스테이지를 처음 깰 때마다 💎 (${CH_DIFS.map((q) => CH_DIF_NM[q] + ' ' + (CH_FUND_G[q] + CH_FUND_G.n / 2)).join(' · ')})${S.fund ? ` · 받은 ${n.got}/${n.all}` : ` · 지금까지 깬 ${n.got}개 바로 지급`}</small></div>${S.fund ? '<button class="sb" disabled data-why="이미 구매했습니다">적용 중</button>' : `<button class="sb won" data-fund="1">₩${CH_FUND_WON.toLocaleString('ko-KR')}</button>`}</div>`; })() +
+        (() => { const S = shS(), n = chFundN(); return `<div class="pk cd2${S.fund ? ' on' : ''}"><div class="pn2">성장 기금<small>스테이지를 처음 깰 때마다 💎 (${CH_DIFS.map((q) => CH_DIF_NM[q] + ' ' + (CH_FUND_G[q] + CH_FUND_G.n / 2)).join(' · ')})${S.fund ? ` · 지금까지 ${n}번 받음` : ` · 지금까지 깬 ${n}개 바로 지급`}</small></div>${S.fund ? '<button class="sb" disabled data-why="이미 구매했습니다">적용 중</button>' : `<button class="sb won" data-fund="1">₩${CH_FUND_WON.toLocaleString('ko-KR')}</button>`}</div>`; })() +
         card('mc', '월간 카드', 5900, '즉시 💎50 · 30일 동안 매일 💎15', mc, mcAct) +
         card('lf', '평생 카드', 29000, '즉시 💎150 · 매일 💎15 · 광고 없이 보상', S.life, lfAct) +
         card('ps', '프리미엄 패스', 19000, '영구 · 클리어 · 소탕 보상 +50% · 하루 3번 💎5', S.pass, psAct) +
@@ -2028,7 +2030,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     };
     const CH_TR2 = {   // c692: 특성 설명 · 지금/다음 · 단계별 (S = 단계 0 ~ 10 · L = 칸 0 ~ 30)
       start: { ds: '동료를 데리고 시작할 수 있습니다.', v: (S) => { const n = Math.ceil(S / 2), m = S && S % 2 === 0 ? 1 : 0; return `일반 좀비 ${n}마리 · 새끼 좀비 ${m}마리`; } },
-      str: { ds: '충격에 더 잘 버티고 강한 힘으로 밀어붙입니다.', v: (S) => `미는 힘 ${S} · 버티는 힘 ${S}` },
+      str: { ds: '충격에 더 잘 버티고 강한 힘으로 밀어붙입니다.', v: (S) => { const q = +(4 * S / 10).toFixed(1); return S ? `미는 힘 +${q} · 버티는 힘 +${q}` : '없음'; } }   /* c1690: 실제 값 (10단계 +4 — chStrB · chKbN) */,
       amp: { ds: '유전자를 얻을 때 보너스 유전자를 얻습니다.', v: (S) => `+${2 * S}%` },
       luck: { ds: '상자를 부술 때 추가 보상을 얻을 확률이 생깁니다.', v: (S) => `추가 보상 확률 ${chLuckP(S * 3).toFixed(1)}%` },   /* c835 */
       gear: { ds: '장비 하나를 가지고 시작합니다. 빼고 싶은 장비를 고르면 나머지 중 하나가 나옵니다.', v: (S) => (S ? `장비 1개 · 제외 ${S}개 (후보 ${CH_GEAR.length - S}종)` : '없음') },   /* c1089 */
@@ -2084,7 +2086,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     };
     const ehSheet = (pop) => {   // c693
       const have = (k) => (CH_SV.enh || {})[k] || 0;
-      const bar = `<div class="ehw">${CH_EU_TABS.map((k) => `<span class="${k === ehSel ? 'on' : ''}" data-h="${k}">${chEnhImg(k, 22)}<b>${have(k)}</b></span>`).join('')}<button class="ehq" data-ehq="h">${ZM}</button></div>`;   /* c995: 돋보기 */
+      const bar = `<div class="ehw">${CH_EU_TABS.map((k) => `<span class="${k === ehSel ? 'on' : ''}" data-h="${k}">${chEnhImg(k, 22)}<b${have(k) > 999 ? ' style="font-size:10px;letter-spacing:-.3px"' : ''}>${have(k) > 9999 ? Math.floor(have(k) / 1000) / 10 + '만' : have(k)}</b></span>`).join('')}<button class="ehq" data-ehq="h">${ZM}</button></div>`;   /* c995: 돋보기 */
       const tabs = `<div class="eht">${CH_EU_TABS.map((k) => { const n = CH_EU[k].filter((u, i) => chEuOpen(k, i) && chEu(u.id) < 10 && have(k) >= chEuCost(chEu(u.id))).length; return `<button class="${k === ehSel ? 'on' : ''}" data-ehw="${k}">${chWpnI(k, 30)}${n || chEuFree(k) ? '<i></i>' : ''}</button>`; }).join('')}<button class="ehq" data-ehq="w">${ZM}</button></div>`;   /* c995: 돋보기 */
       const card = (u, i) => { const on = chEuOpen(ehSel, i); if (on && !ehU) ehU = u.id; const L = chEu(u.id), mx = L >= 10, T = CH_EU2[ehSel][i], why = chEuWhy(ehSel, i), Bn = on ? Math.min(10 - L, chEuBMe()[u.id] || 0) : 0, E = L + Bn;   /* c1479: 캐릭터 보너스 (파란 칸) */   /* c1330: 네 칸 모두 보이고, 체크한 것만 쓴다 */
         const ck = `<button class="ck${on ? ' on' : ''}" data-ck="${i}" ${why ? `disabled data-why="${why}"` : ''}><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
@@ -11464,7 +11466,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (o.hp <= 0) breakObj(o); } }
   function chAcidSpread(x, zz, R, T, sp) {   /* c823: 산성피가 닿은 벽 · 문 · 차 · 바리케이트 · 사물 */
     const p = { foot: { x, z: zz }, r: BODY, space: sp };
-    for (const L of [objs, chDecoObjs]) for (const o of L) { if (o.dead || o.off || o.type === 'table') continue; const ox = o.car ? o.car.x : o.foot ? o.foot.x : 0, oz = o.car ? o.car.z : o.foot ? o.foot.z : 0; if (Math.abs(ox - x) > R + 4 || Math.abs(oz - zz) > R + 4) continue; if (objGap(o, p) > R) continue; const [px, pz] = objPoint(o, p), dl = Math.hypot(x - px, zz - pz) || 1, qx = px + (x - px) / dl * Math.min(0.25, dl), qz = pz + (zz - pz) / dl * Math.min(0.25, dl); if (blocked(x, zz, qx, qz)) continue; chAcidObj(o, 'obj', T, px, pz); }
+    for (const L of [objs, chDecoObjs]) for (const o of L) { if (o.dead || o.off || o.type === 'table' || (o.car && chTanks.includes(o.car)) /* c1690: 보스 차량은 chAcidOn에서 한 번만 */) continue; const ox = o.car ? o.car.x : o.foot ? o.foot.x : 0, oz = o.car ? o.car.z : o.foot ? o.foot.z : 0; if (Math.abs(ox - x) > R + 4 || Math.abs(oz - zz) > R + 4) continue; if (objGap(o, p) > R) continue; const [px, pz] = objPoint(o, p), dl = Math.hypot(x - px, zz - pz) || 1, qx = px + (x - px) / dl * Math.min(0.25, dl), qz = pz + (zz - pz) / dl * Math.min(0.25, dl); if (blocked(x, zz, qx, qz)) continue; chAcidObj(o, 'obj', T, px, pz); }
     for (const o of chWallObjs) { if (o.dead) continue; const q = o.seg; if (Math.min(q[0], q[2]) > x + R + 0.5 || Math.max(q[0], q[2]) < x - R - 0.5 || Math.min(q[1], q[3]) > zz + R + 0.5 || Math.max(q[1], q[3]) < zz - R - 0.5) continue; const n = nearestOn(q, x, zz); if (Math.hypot(n.x - x, n.y - zz) > R) continue; chAcidObj(o, 'wall', T, n.x, n.y); }
     for (const b of nearIn(cCells, x, zz, R + 1.5, chAcBuf)) { if (b.kind !== 'safe' || b.dead || b.inv || (b.space || null) !== (sp || null)) continue; if (Math.hypot(b.foot.x - x, b.foot.z - zz) - (b.r || 0.4) > R) continue; chAcidObj(b, 'safe', T, b.foot.x, b.foot.z); }
   }
@@ -11529,7 +11531,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (gone || !e.acid.length) { if (e.acidS) { (e.mesh || e.g).remove(e.acidS); e.acidS = null; } e.acid.length = 0; e.acidT = 0; chAcidL.splice(i, 1); continue; }
       if ((e.acidT += dt) < CH_DOT_T) continue;
       e.acidT -= CH_DOT_T; const d = (CH_ACID_DOT + chAcidB()) * CH_UPK.atk;   /* c607 */   /* c478 */   // c259 · c261: 한 겹만 — 1 + 산성 강도
-      if (car) { const o = e.obj; if (o && o.hp > d) { o.hp -= d; chDotPop(e.x + 0.9, e.z, CH_ACID_DOT + chAcidB(), 2.2); } continue; }   /* c608: 화면은 공격력 성장 빼고 */   // c265
+      if (car) { const o = e.obj; if (o && !o.dead && o.hp > 0) { o.hp -= d; chDotPop(e.x + 0.9, e.z, CH_ACID_DOT + chAcidB(), 2.2); if (o.hp <= 0) breakObj(o); /* c1690: 마무리도 여기서 (전: 사물 쪽 도트가 했다) */ } continue; }   /* c608: 화면은 공격력 성장 빼고 */   // c265
       if (e.hp <= 0) continue;
       e.hp = Math.max(0, e.hp - d); if (e.mesh.visible) chDotPop(e.foot.x + 0.6, e.foot.z, CH_ACID_DOT + chAcidB());   // c265
       if (e.hp <= 0 && !e.police && e.state !== 'held') enterPanic(e, null, true);
@@ -11816,7 +11818,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   // 노숙자 — 1초마다 내 공격거리 안 모두에게 부식 1 (공격력 성장 · 사람 · 기계 · 건물 · 사물)
   function chHomTick(dt) {
     if ((chHomT += dt) < CH_DOT_T) return; chHomT -= CH_DOT_T;
-    const d = 1 * HPK * CH_UPK.atk, R = chReach(me), mx = me.foot.x, mz = me.foot.z;
+    const d = CH_UPK.atk /* c1690: 초당 1 (화면 숫자 그대로 · 공격력 성장만 곱한다) */, R = chReach(me), mx = me.foot.x, mz = me.foot.z;
     for (const c of bodies) {
       if (c.kind !== 'citizen' || c.hp <= 0 || c.dead || c.mad || isZombie(c) || c.space !== me.space) continue;
       const dx = c.foot.x - mx, dz = c.foot.z - mz; if (Math.abs(dx) > 6 || Math.abs(dz) > 6 || Math.hypot(dx, dz) - (c.r || BODY) > R) continue;
@@ -12500,7 +12502,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (false && CHAPTER && CH_BRANCH[kind] && lv(kind) > 6 && !chBr[kind]   /* c468: 갈림길 없음 */ && !pendingAward.includes('br:' + kind)) pendingAward.push('br:' + kind);   // c422: 갈림길 고르기              // 얻었거나 강화한 바로 그때 적용할 것
     if (kind === 'blood' && isZombie(me)) {   // 혈액팩: 나만 최대 체력 +10% (기본 체력 기준 — 얻을 때, 그리고 강화할 때마다)
       const d = (CHAPTER && me.mhp0 ? me.mhp0 /* c1007: 판 시작 최대 체력 기준 (표기대로) */ : MY_HP * CH_UPK.hp) * (CHAPTER ? CH_GMAX.blood / 400 /* c1313: 먹을 때마다 25% (4번 = 100%) */ : 0.10);   /* c505: 성장한 체력 기준 */   /* c504: 강화는 6%씩 (10단계) · c198: 12%씩 */
-      if (me.baseMaxHp) { me.baseMaxHp += d; me.maxHp += d * 3; me.hp = Math.min(me.maxHp, me.hp + d * 3); } else { me.maxHp += d; me.hp = Math.min(me.maxHp, me.hp + d); }
+      if (me.baseMaxHp) { me.baseMaxHp += d; me.maxHp += d * 3; me.hp = Math.min(me.maxHp, me.hp + d * 3); } else { const q = d * (me.catK || 1) /* c1690: 각성 중이면 촉매제 배수만큼 더해야 풀릴 때 d가 남는다 */; me.maxHp += q; me.hp = Math.min(me.maxHp, me.hp + q); }
     }
     if (kind === 'shoes') for (const b of bodies) if (isZombie(b)) b.speed = b === me ? meSpeed() : SPEED * legK() * (b.mut === 'armor' ? MUT_SPEED : 1);   /* c313 */   // c224: 나·동료·변이 다
     chSlots(); refreshBadges(); refreshItems();
