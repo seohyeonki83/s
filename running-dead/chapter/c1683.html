@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1682</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1683</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -770,12 +770,12 @@
   };
   const CH_BOSS_D = { e: ['건트럭 2대', '터렛을 싣고 무리 둘레를 맴도는 군용 트럭', 'gtruck'], n: ['불도저 2대', '벽을 부수며 돌진하는 불도저', 'dozer'], h: ['장갑차', '기관총을 쏘며 밀고 오는 장갑차', 'tank'] };   /* c617: 챕터 A형 — 쉬움 건트럭 · 보통 불도저 · 어려움 장갑차 (군인차 부대는 빠짐) */
   const CH_B_STG = 0;   /* c1057: Type B 스테이지 없음 (2도 A형) */
-  const CH_TEC = { street: 2, wav: [{ d: 1, g: 2 } /* c1663 */, { d: 2, h: 1 }], boss: { b: 1 /* c1672: 탱크 */, h: 1 } /* c1682: 건잭 뺌 */, midNm: '불도저 군단', bossNm: '탱크 군단', sn: [50, 15, 1 /* c1680: 2 → 1 */] /* 보스 출동 뒤 몇 초부터 · 몇 초마다 · 저격수 몇 명 (걸어서) */ /* c1661: 차례마다 오는 것 (d 불도저 · g 건트럭 · h 박격포 · j 건잭 · t 장갑차) */, white: 0.5 /* c1644: 처음 길거리에 깔린 노랑 · 주황 · 빨강 · 경찰 중 하양으로 바꿀 몫 */, drop2: 0.5 /* c1661: 중간 보스가 2개 떨굴 확률 (아니면 1개) */, rb: { 2: [0, 0], 3: [0, 0], 4: [1, 1], 5: [1, 1] }, rbOn: [2, 1] /* c1670: 60부터 전부 2 · 1 · c1669: 동료 수 10단위를 처음 넘을 때 [군사 로봇, 진압 로봇] · rbOn = 표 뒤로 10마리마다 끝없이 */, at: [100, 195, 320] /* c1665: 차례마다 나오는 시간 (초) — 중간 보스 1 · 2 · 보스 */, loop: [[60, 3, 4], [50, 3, 3], [30, 1, 2]] /* c1672: 22초 루프 — [동료 몇부터, 군사 로봇, 진압 로봇] */, whiteY: 1 / 4 /* c1672: 길거리 하양 중 노랑으로 바꿀 몫 */, crowd: 1.3 * 1.25 /* c1661: 25% 더 */ * 0.75 /* c1672: 길거리 전체 4분의 1 줄임 (색마다 같은 비율) */ * 1.05 /* c1681: 5% 올림 */ /* c1644: 길거리 인구 전체 배수 (색 비율 그대로 · 건물 안은 그대로) */, cars: 3 * 1.5 /* c1661: 50% 더 · c1644: 돌아다니는 차 배수 (일반 차 · 아이템 차 같이) */ };   /* c1642: 타입 E — 길거리 하양 · 노랑 배수 · 경찰(진압 로봇 포함) 출동 배수 · 특공대 차례에 오는 불도저 수 · 보스 장갑차 수 */
-  const CH_TE_DIF = { e: 'n' };   /* c1644: 타입 E — 화면의 난이도 → 쓰는 규칙 표 (쉬움 = 전의 보통 규칙 그대로) */
+  const CH_TEC = { street: 2, wav: { n: [{ d: 1, g: 2 } /* c1663 */, { d: 2, h: 1 }], h: [{ d: 2 }, { d: 2, h: 2 }] } /* c1683: 규칙 표(n 보통 · h 어려움)마다 */, boss: { n: { b: 1 /* c1672: 탱크 */, h: 1 } /* c1682: 건잭 뺌 */, h: { b: 1, h: 2 } }, midNm: '불도저 군단', bossNm: '탱크 군단', sn: [50, 15, 1 /* c1680: 2 → 1 */] /* 보스 출동 뒤 몇 초부터 · 몇 초마다 · 저격수 몇 명 (걸어서) */ /* c1661: 차례마다 오는 것 (d 불도저 · g 건트럭 · h 박격포 · j 건잭 · t 장갑차) */, white: 0.5 /* c1644: 처음 길거리에 깔린 노랑 · 주황 · 빨강 · 경찰 중 하양으로 바꿀 몫 */, drop2: 0.5 /* c1661: 중간 보스가 2개 떨굴 확률 (아니면 1개) */, rb: { 2: [0, 0], 3: [0, 0], 4: [1, 1], 5: [1, 1] }, rbOn: [2, 1] /* c1670: 60부터 전부 2 · 1 · c1669: 동료 수 10단위를 처음 넘을 때 [군사 로봇, 진압 로봇] · rbOn = 표 뒤로 10마리마다 끝없이 */, at: [100, 195, 320] /* c1665: 차례마다 나오는 시간 (초) — 중간 보스 1 · 2 · 보스 */, loop: [[60, 3, 4], [50, 3, 3], [30, 1, 2]] /* c1672: 22초 루프 — [동료 몇부터, 군사 로봇, 진압 로봇] */, whiteY: 1 / 4 /* c1672: 길거리 하양 중 노랑으로 바꿀 몫 */, crowd: 1.3 * 1.25 /* c1661: 25% 더 */ * 0.75 /* c1672: 길거리 전체 4분의 1 줄임 (색마다 같은 비율) */ * 1.05 /* c1681: 5% 올림 */ /* c1644: 길거리 인구 전체 배수 (색 비율 그대로 · 건물 안은 그대로) */, cars: 3 * 1.5 /* c1661: 50% 더 · c1644: 돌아다니는 차 배수 (일반 차 · 아이템 차 같이) */ };   /* c1642: 타입 E — 길거리 하양 · 노랑 배수 · 경찰(진압 로봇 포함) 출동 배수 · 특공대 차례에 오는 불도저 수 · 보스 장갑차 수 */
+  const CH_TE_DIF = { e: 'n', h: 'h' /* c1683: 어려움 */ };   /* c1644: 타입 E — 화면의 난이도 → 쓰는 규칙 표 (쉬움 = 전의 보통 규칙 그대로) */
   const chTeDifNm = () => CH_DIF_NM[Object.keys(CH_TE_DIF).find((q) => CH_TE_DIF[q] === CH_DIF)];
-  const CH_TE_NM = { d: '불도저', g: '건트럭', h: '박격포', j: '건잭', t: '장갑차', b: '탱크' }, chTeTxt = (o) => Object.keys(o).map((k) => CH_TE_NM[k] + ' ' + o[k] + '대').join(' · '), chTeWav = (n) => CH_TEC.wav[Math.min(CH_TEC.wav.length, n) - 1];   /* c1661 */
-  const CH_TE_BOSS = [CH_TEC.bossNm, chTeTxt(CH_TEC.boss), 'btank'];
-  const chBossI = (n, d) => CH_TE ? CH_TE_BOSS /* c1642 */ : n === CH_B_STG ? CH_STG_INFO[2].boss : CH_BOSS_D[d];   /* c654 */
+  const CH_TE_NM = { d: '불도저', g: '건트럭', h: '박격포', j: '건잭', t: '장갑차', b: '탱크' }, chTeTxt = (o) => Object.keys(o).map((k) => CH_TE_NM[k] + ' ' + o[k] + '대').join(' · '), chTeWav = (n) => CH_TEC.wav[CH_DIF][Math.min(CH_TEC.wav[CH_DIF].length, n) - 1];   /* c1661 */
+  const chTeBossI = () => [CH_TEC.bossNm, chTeTxt(CH_TEC.boss[CH_DIF]), 'btank'];
+  const chBossI = (n, d) => CH_TE ? chTeBossI() /* c1642 */ : n === CH_B_STG ? CH_STG_INFO[2].boss : CH_BOSS_D[d];   /* c654 */
   const chJosa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
   const CH_STORY = { t: '차가운 수조 속에서 눈을 떴다. 몸이 예전 같지 않다. 나를 이렇게 만든 건 저 흰 가운의 인간들이다. 문을 부수고, 길을 막는 자는 모두 물어뜯어라. 이곳을 빠져나가는 것, 그게 복수의 시작이다.',   /* c553 */
     1: '실험실을 빠져나온 감염은 조용한 도시로 번지기 시작했다. 도시를 지키려 특공대가 몰려온다. 그들마저 우리 무리로 만들어라.',
@@ -13663,7 +13663,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chCvy = [];                            // c505: 스테이지 1 보스 — 군인차 부대
   let chSfTag = 0;
   const chSfLast = () => CH_DIF === 'e' ? 3 : 4;
-  const chBossN = () => !CH_RUN ? 4 : CH_DIF === 'e' ? 2 : CH_DIF === 'n' ? 3 : 4;   /* c617: 보스가 나오는 차례 */
+  const chBossN = () => CH_TYPEE ? CH_TEC.at.length /* c1683: 타입 E는 난이도와 상관없이 중간 보스 2 + 보스 */ : !CH_RUN ? 4 : CH_DIF === 'e' ? 2 : CH_DIF === 'n' ? 3 : 4;   /* c617: 보스가 나오는 차례 */
   const chBossKind = () => !CH_RUN ? 'dozer' : CH_DIF === 'e' ? 'gtruck' : CH_DIF === 'n' ? 'dozer' : 'tank';
   const chSfLeft = (w) => teamWait.some((x) => x.sfw === w) || cars.some((c) => c.sfw === w && !c.wreck && !c.crewOut) || bodies.some((b) => b.kind === 'citizen' && b.sfw === w);
   const chSfDone = () => { let k = 0; for (let w = 1; w <= chSfLast(); w++) if (chSf.n >= w && !chSfLeft(w)) k++; return k; };
@@ -14715,7 +14715,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     teamsSpawned++; chBanner.push('tedz' + chSf.n); chTeQ(chTeWav(chSf.n), {});
   }
   function chTeBossQ() {   // c1642: 보스 차례 · c1661: 장갑차 + 박격포 + 건잭
-    teamsSpawned++; chBanner.push('boss'); chTeQ(CH_TEC.boss, { boss: true });
+    teamsSpawned++; chBanner.push('boss'); chTeQ(CH_TEC.boss[CH_DIF], { boss: true });
   }
   function chTeSpawn(w) {   /* c1661 */
     if (w.boss) chSf.bossOut = true;
