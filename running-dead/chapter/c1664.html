@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1663</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1664</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -17752,13 +17752,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const hiDim = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
   hiDim.renderOrder = HI; hiDim.frustumCulled = false; hiDim.visible = false;
   scene.add(hiDim);
-  let hiSaved = [], hiT0 = 0, hiAnim = false, hiDur = HI_T;
+  let hiSaved = [], hiObj = null, hiVis = true, hiT0 = 0, hiAnim = false, hiDur = HI_T;
   function hiOn(obj, T) {
     hiDim.quaternion.copy(camera.quaternion);
     hiDim.position.set(0, 0, -1).applyQuaternion(camera.quaternion).add(camera.position);   // 카메라 바로 앞 — 화면을 다 덮는다
     hiDim.scale.set(100, 100, 1);
     hiDim.material.opacity = 0; hiDim.visible = true;
-    hiSaved = [];
+    hiSaved = []; hiObj = obj; hiVis = obj ? obj.visible : true; if (obj) obj.visible = true;   /* c1664: 가려져서 꺼진 그림도 켠다 */
     if (obj) { let i = 0; obj.traverse((o) => { hiSaved.push([o, o.renderOrder]); o.renderOrder = HI + 1 + 0.01 * i++; }); }
     stage.classList.add('hiDim');
     hiT0 = performance.now(); hiDur = T || HI_T; stage.classList.toggle('hiFast', !!T); hiAnim = true;
@@ -17771,8 +17771,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function hiOff() {                          // 원래 그리는 순서로
     for (const [o, r] of hiSaved) o.renderOrder = r;
+    if (hiObj) hiObj.visible = hiVis; hiObj = null;   /* c1664 */
     hiSaved = []; hiAnim = false; hiDim.visible = false;
     stage.classList.remove('hiDim'); stage.classList.remove('hiFast');
+  }
+  function chTutPop() {                       // c1664: 다음 소개 — 기다리는 사이 죽거나 감염된 적은 건너뛴다 (다음에 볼 때 다시 소개)
+    while (tutQueue.length) { const q = tutQueue.shift(), b = q.b; if (!b || !b.kind || (b.kind === 'citizen' && !b.dead && bodies.includes(b))) return q; tutSeen[q.k] = false; if (CHAPTER && CH_SV.seen) { delete CH_SV.seen[q.k]; chSave(); } }
+    return null;
   }
   function showTut(item) {
     tutOpen = true; paused = true; stopInput();
@@ -17785,6 +17790,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       const [, cy] = toStage(P);
       const hh = cy - toStage(tQ.copy(P).addScaledVector(UP, S ? BANG_H / 2 : RADIUS))[1];   // 대상의 화면 반높이 (px)
       const gh = S ? hh * bangFill : hh;      // 느낌표는 판보다 글자가 작다 — 보이는 높이 기준
+      if (b && b.kind) b.mesh.position.copy(b.foot).addScaledVector(UP, b.halfH || RADIUS);   /* c1664: 꺼져 있던 동안 멈춘 자리 */
       hiOn(S ? S.bang : b ? b.mesh : null, HI_T * CH_TUT_FX);
       const ov = document.createElement('div');
       ov.id = 'tut';
@@ -17800,7 +17806,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         if (!e.target.closest('.close') || ov.dataset.done) return;
         ov.dataset.done = '1';
         ov.remove(); hiOff(); renderer.render(scene, camera);   // 닫기 → 글·어둠이 바로 사라지고 카메라가 돌아온다 (돌아오는 동안 멈춤)
-        if (tutQueue.length) { showTut(tutQueue.shift()); return; }   // v522: 줄 선 발견이 더 있으면 나에게 돌아오지 않고 바로 다음 대상으로
+        { const q = chTutPop(); if (q) { showTut(q); return; } }   // v522: 줄 선 발견이 더 있으면 나에게 돌아오지 않고 바로 다음 대상으로
         panTut(0, 0, () => { tutOpen = false; paused = false; last = 0; });
       });
     });
@@ -17999,7 +18005,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (busy || victoryOn || menuOv) return;   // v284: 일시정지·설명창 동안도 기다린다
     if (!goalShown) { if (chLdxWait) return; if (CH_TUT ? now - chGoalAt >= 500 : spawnFrames >= 3) showGoal(); return; }   /* c346: 튜토리얼 — 시작 0.5초 뒤 목표 창 */   // 판 시작 → 첫 장면을 몇 프레임 그린 뒤 목표 (v202)
     if (now < fxGapUntil) return;
-    if (tutQueue.length) { showTut(tutQueue.shift()); return; }
+    { const q = chTutPop(); if (q) { showTut(q); return; } }
     if (CH_RUN && chSf.won && chSf.wonAt === undefined) chSf.wonAt = clock;   /* c917 */
     if ((CH_RUN || CH_TUT) && !chRunOver && ((CH_RUN && chSf.won && clock - chSf.wonAt >= 4 /* c917: 4초 뒤 */) || (CH_TUT && chTutGate && chTutGate.dead && me.foot.z < chTutGateZ - 0.5))) { chRunResult(true); return; }   // c505: 클리어 → 결과 창
     if ((((stationDown || (CHAPTER && chSf.won)) && !(CHAPTER && !CH_TUT))   /* c453: 챕터는 승리 없음 — 계속 한다 */ || (CH_TUT && chTutGate && chTutGate.dead && me.foot.z < chTutGateZ - 0.5)) && !victoryOn) { showVictory(); return; }   /* c333: 튜토리얼 — 철망 문을 부수고 나가면 클리어 */   // 경찰서 다 파괴 → 승리 (v201)
