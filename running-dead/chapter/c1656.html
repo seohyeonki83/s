@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1655</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1656</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9234,7 +9234,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       c.wreck = true;
       if (CHAPTER && CH_TYPEC && c.gt && !c.gbike /* c1562: 건바이크는 chGtBoom에서 하나만 */ && !c.tcDrop) { c.tcDrop = true; chTcDrop2(c.x, c.z) /* c1654: 장비도 하나 */; }   /* c1519: 건바이크 — 무기 */
       if (c.tank) chTankDead(c);   // c122
-      if (CHAPTER && CH_RUN && c.tank && !c.gbike /* c1562: 건바이크는 보스 강화제 없음 (무기 · 장비 하나만) */ && !(CH_TYPEE && c.teW) /* c1642: 타입 E 불도저(중간 보스)는 강화제 없음 */ && !c.bossLoot) { c.bossLoot = true; const cnt = {}; const hf = !!c.dozer || !!c.gt /* c1154: 건트럭도 2대 — 대당 절반 */; for (let i = 0; i < (hf ? 5 : 10); i++) { const k = CH_ENH_K[Math.floor(Math.random() * CH_ENH_K.length)]; cnt[k] = (cnt[k] || 0) + 1; } for (const k in cnt) chEnhDrop(k, cnt[k], c.x, c.z, null, 1.6, 3.4); for (let i = 0; i < (hf ? 1 : 2); i++) chEqDrop(chEqPick().slice(0, -1) + '0', c.x, c.z, null); }   /* c918: 불도저는 절반 · c916: 보스 → 가루 10 (종류 섞임) + 일반 장비 2 */
+      if (CHAPTER && CH_RUN && c.tank && !c.gbike /* c1562: 건바이크는 보스 강화제 없음 (무기 · 장비 하나만) */ && !(CH_TYPEE && c.teW) /* c1642: 타입 E 불도저(중간 보스)는 강화제 없음 */ && !c.bossLoot) { c.bossLoot = true; const hf = !!c.dozer || !!c.gt /* c1154: 건트럭도 2대 — 대당 절반 */; chBossEnh(c.x, c.z, hf ? CH_BOSS_ENH / 2 : CH_BOSS_ENH); for (let i = 0; i < (hf ? 1 : 2); i++) chEqDrop(chEqPick().slice(0, -1) + '0', c.x, c.z, null); }   /* c918: 불도저는 절반 · c916: 보스 → 가루 10 (종류 섞임) + 일반 장비 2 */
       if (CHAPTER && c.loot) chLootDrop(c);   // c80
       c.g.children[0].material.color.setHex(0x26221f); c.g.children[1].material.color.setHex(0x151515);
       c.red.color.setHex(0x1c1c1c); c.blue.color.setHex(0x1c1c1c);
@@ -10731,7 +10731,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const D = CH_TC_D0 + (CH_TC_D1 - CH_TC_D0) * Math.min(1, C.T / CH_TC_MOVE), mv = live && C.T < CH_TC_MOVE, spd = (CH_TC_D0 - CH_TC_D1) / CH_TC_MOVE;   // 3분 동안 굴러와 큰 사각형 바깥선에 등을 대고 선다
     if ((chB.hT -= dt) <= 0) { chB.hT = 0.4; chTbHorde(); }
     for (const M of C.fac) {
-      if (M.dead) { if (!M.gone) { M.gone = true; C.dn++; C.q = C.q.filter((q) => q !== M); chTcFacEnd(M); chTcFacGone(M); chTcDrop2(M.x, M.z) /* c1595: 보스 몸통 — 무기 하나 + 장비 하나 */; chTcDrop(M.x, M.z + 1.4, false) /* c1653: + 무기 · 장비 중 랜덤 하나 */ /* 공장 — 무기 하나 확정 */; } continue; }
+      if (M.dead) { if (!M.gone) { M.gone = true; C.dn++; C.q = C.q.filter((q) => q !== M); chTcFacEnd(M); chTcFacGone(M); if (C.dn >= C.fac.length) chBossEnh(M.x, M.z); /* c1656: 마지막 공장 — 타입 A 보스처럼 강화제만 */ else { chTcDrop2(M.x, M.z); /* c1595: 보스 몸통 — 무기 하나 + 장비 하나 */ chTcDrop(M.x, M.z + 1.4, false); /* c1653: + 무기 · 장비 중 랜덤 하나 */ } } continue; }
       const b = M.body; M.x = -M.ux * D; M.z = -M.uz * D; b.foot.x = M.x; b.foot.z = M.z; b.vel.set(0, 0);
       const bz = b.stunT > 0 && b.hp > 0, liveT = live && !bz;   /* c1600: 보스가 감전되면 붙은 터렛 전부 (앞 기관포 · 지붕 · 저격) 같이 멈춘다 */
       for (const t of M.tur) t.tcBossZ = bz ? b.stunT : 0;
@@ -17282,6 +17282,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chRunEnh = { awaken: 0, mutate: 0, taser: 0, cash: 0, bomb: 0, fury: 0, gas: 0 /* c1088 */ }, chEnhTexC = {};
   let chEnhEl = null;
   const chEnhTex = (k) => chEnhTexC[k] || (chEnhTexC[k] = chTexOf(96, 96, (g) => chEnhDraw(g, k, 96)));
+  const CH_BOSS_ENH = 10;   /* c916: 보스 → 강화제 10 (종류 섞임) */
+  function chBossEnh(x, z, n = CH_BOSS_ENH) { const cnt = {}; for (let i = 0; i < n; i++) { const k = CH_ENH_K[Math.floor(Math.random() * CH_ENH_K.length)]; cnt[k] = (cnt[k] || 0) + 1; } for (const k in cnt) chEnhDrop(k, cnt[k], x, z, null, 1.6, 3.4); }   /* c1656: 타입 A 보스 · 타입 C 마지막 공장이 같이 쓴다 */
   function chEnhDrop(k, n, x, z, space, r0, r1) { if (CH_LIM) return;   /* c1320 */   // n개가 사방으로 — r0~r1칸 (박스는 좁게 · 수송차는 넓게). 벽 · 다른 건물 · 강 너머로는 안 튄다
     const a0 = Math.random() * 6.283, E = CH_ENH[k];
     for (let i = 0; i < n; i++) {
