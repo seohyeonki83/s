@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1662</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1663</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -785,10 +785,10 @@
   };
   const CH_BOSS_D = { e: ['건트럭 2대', '터렛을 싣고 무리 둘레를 맴도는 군용 트럭', 'gtruck'], n: ['불도저 2대', '벽을 부수며 돌진하는 불도저', 'dozer'], h: ['장갑차', '기관총을 쏘며 밀고 오는 장갑차', 'tank'] };   /* c617: 챕터 A형 — 쉬움 건트럭 · 보통 불도저 · 어려움 장갑차 (군인차 부대는 빠짐) */
   const CH_B_STG = 0;   /* c1057: Type B 스테이지 없음 (2도 A형) */
-  const CH_TEC = { street: 2, wav: [{ d: 2 }, { d: 2, h: 2 }], boss: { t: 3, h: 2, j: 2 } /* c1661: 차례마다 오는 것 (d 불도저 · h 박격포 · j 건잭 · t 장갑차) */, white: 0.5 /* c1644: 처음 길거리에 깔린 노랑 · 주황 · 빨강 · 경찰 중 하양으로 바꿀 몫 */, drop2: 0.5 /* c1661: 중간 보스가 2개 떨굴 확률 (아니면 1개) */, late: { first: 20, boss: 30 } /* c1661: 첫 불도저 · 보스를 타입 A 시간보다 늦추는 초 */, crowd: 1.3 * 1.25 /* c1661: 25% 더 */ /* c1644: 길거리 인구 전체 배수 (색 비율 그대로 · 건물 안은 그대로) */, cars: 3 * 1.5 /* c1661: 50% 더 · c1644: 돌아다니는 차 배수 (일반 차 · 아이템 차 같이) */ };   /* c1642: 타입 E — 길거리 하양 · 노랑 배수 · 경찰(진압 로봇 포함) 출동 배수 · 특공대 차례에 오는 불도저 수 · 보스 장갑차 수 */
+  const CH_TEC = { street: 2, wav: [{ d: 1, g: 2 } /* c1663 */, { d: 2, h: 2 }], boss: { t: 3, h: 2, j: 2 } /* c1661: 차례마다 오는 것 (d 불도저 · g 건트럭 · h 박격포 · j 건잭 · t 장갑차) */, white: 0.5 /* c1644: 처음 길거리에 깔린 노랑 · 주황 · 빨강 · 경찰 중 하양으로 바꿀 몫 */, drop2: 0.5 /* c1661: 중간 보스가 2개 떨굴 확률 (아니면 1개) */, late: { first: 20, boss: 30 } /* c1661: 첫 불도저 · 보스를 타입 A 시간보다 늦추는 초 */, crowd: 1.3 * 1.25 /* c1661: 25% 더 */ /* c1644: 길거리 인구 전체 배수 (색 비율 그대로 · 건물 안은 그대로) */, cars: 3 * 1.5 /* c1661: 50% 더 · c1644: 돌아다니는 차 배수 (일반 차 · 아이템 차 같이) */ };   /* c1642: 타입 E — 길거리 하양 · 노랑 배수 · 경찰(진압 로봇 포함) 출동 배수 · 특공대 차례에 오는 불도저 수 · 보스 장갑차 수 */
   const CH_TE_DIF = { e: 'n' };   /* c1644: 타입 E — 화면의 난이도 → 쓰는 규칙 표 (쉬움 = 전의 보통 규칙 그대로) */
   const chTeDifNm = () => CH_DIF_NM[Object.keys(CH_TE_DIF).find((q) => CH_TE_DIF[q] === CH_DIF)];
-  const CH_TE_NM = { d: '불도저', h: '박격포', j: '건잭', t: '장갑차' }, chTeTxt = (o) => Object.keys(o).map((k) => CH_TE_NM[k] + ' ' + o[k] + '대').join(' · '), chTeWav = (n) => CH_TEC.wav[Math.min(CH_TEC.wav.length, n) - 1];   /* c1661 */
+  const CH_TE_NM = { d: '불도저', g: '건트럭', h: '박격포', j: '건잭', t: '장갑차' }, chTeTxt = (o) => Object.keys(o).map((k) => CH_TE_NM[k] + ' ' + o[k] + '대').join(' · '), chTeWav = (n) => CH_TEC.wav[Math.min(CH_TEC.wav.length, n) - 1];   /* c1661 */
   const CH_TE_BOSS = [chTeTxt(CH_TEC.boss), chTeTxt(CH_TEC.boss), 'tank'];
   const chBossI = (n, d) => CH_TE ? CH_TE_BOSS /* c1642 */ : n === CH_B_STG ? CH_STG_INFO[2].boss : CH_BOSS_D[d];   /* c654 */
   const chJosa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
@@ -14573,7 +14573,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chTeSpawn(w) {   /* c1661 */
     if (w.boss) chSf.bossOut = true;
-    if (w.teK === 'd' || w.teK === 't') { chBossSpawn(w.seg, w.teK === 't' ? 'tank' : undefined); return; }
+    const cv = { d: 'dozer', t: 'tank', g: 'gtruck' }[w.teK]; if (cv) { chBossSpawn(w.seg, cv); return; }
     chU ??= { hw: [], sh2: [], fx: [], dr: [], fz: [] };
     const p = teamSpot(w.seg), c = w.teK === 'h' ? chTcHow(p.x, p.z) : chTcJack(p.x, p.z); c.mopHunt = true; c.teU = true;
   }
