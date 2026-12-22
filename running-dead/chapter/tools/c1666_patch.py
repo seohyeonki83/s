@@ -1,0 +1,1 @@
+C1666_R = [('  const chXp0 = (L) => Math.max(1, Math.round(15 + 0.1 * L * L - 10 * Math.exp(-L / 5)));   // 원래 곡선', '  const CH_XP_0 = 5, CH_XP_UP = 2;   // c1666: 첫 레벨업에 필요한 수 · 레벨마다 더 필요한 수'), ('(L <= 6 ? chXp0(L) : Math.max(12, chXp0(6) - 2 * (L - 6))) ', 'CH_XP_0 + CH_XP_UP * L /* c1666: 5 · 7 · 9 · 11 … 계속 2씩 */ ')]
