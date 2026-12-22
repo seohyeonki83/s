@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1670</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1671</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -2935,8 +2935,71 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
 
   // 바닥 = 1유닛 격자 (유니티 Grid.png와 같은 방식: 칸마다 위·왼쪽 변에 선, 폰에서 보이게 조금 진하게)
   // ── c1642: 타입 E — 대도시 테마. 건물 · 안쪽은 그대로, 바닥 · 길 · 공원 · 길거리 소품만 차분한 잿빛 석재 느낌으로 (세기는 타입 A만큼 — 사람 · 좀비가 먼저 보이게) ──
-  const CH_TE_COL = { pave: '#a4a8ac', band: '#9a9fa4', joint: '#90959b', road: 0x72767c, lot: 0x8b9096, kerb: 0xc2c6ca, strip: 0x93989e, edge: 0xf1f1ec, tact: 0xd9b63c };
+  const CH_TE_COL = { pave: '#9b9fa6', band: '#8d9199', joint: '#83878f', road: 0x50545b, lot: 0x6e737b, kerb: 0xc6cace, strip: 0x868b93, /* c1671: 대도시 — 아스팔트는 짙게 */ edge: 0xf1f1ec, tact: 0xd9b63c };
   const CH_TE_K = { tile: 4, strip: 0.8, kerb: 0.13, minRoad: 9, minEdge: 1.2 };   // 보도 무늬 한 벌 (칸) · 길가 짙은 띠 폭 · 경계석 폭 · 차선을 긋는 길의 최소 길이 · 가장자리 줄 토막의 최소 길이
+  // ── c1671: 타입 A — 낡은 미국 시골 마을. 집 둘레 = 흙바닥 · 도로 = 물 빠진 헌 아스팔트 · 길가 = 번져 들어온 흙과 풀 ──
+  const CH_TYPEA = CH_RUN && !CH_TYPEB && !CH_TYPEC && !CH_TYPEE && !CH_LIM && !!CH_MAP.zones;
+  const CH_TA_COL = { dirt: '#8f7d63', dirtD: '80, 62, 40', dirtL: '196, 176, 140', grass: ['#76804c', '#69753f', '#838a55'], road: '#827f79', patch: 'rgba(58, 56, 52, 0.1)', lot: 0xa08d6e, line: 0xd8c27a };
+  const CH_TA_K = { tile: 16, px: 64, spill: 0.75, spillL: 12, dash: 0.32, zebra: 0.36 };   // 바닥 무늬 한 벌 (칸) · 칸당 점 · 길가 흙띠 폭 · 흙띠 무늬 길이 · 가운데 줄 · 횡단보도 진하기
+  const chSeedR = (sd) => () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  const chWrap = (S, x, y, r, f) => { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) if (x + ox > -r && x + ox < S + r && y + oy > -r && y + oy < S + r) f(x + ox, y + oy); };   // 이어 붙는 무늬 — 가장자리에 걸친 것은 반대쪽에도
+  const chTuft = (g, x, y, k, rs, cols) => { g.lineCap = 'round'; for (let i = 0; i < 6; i++) { const a = -1.57 + (i - 2.5) * 0.36 + rs() * 0.2, l = k * (0.6 + rs() * 0.5); g.strokeStyle = cols[i % cols.length]; g.lineWidth = k * 0.17; g.beginPath(); g.moveTo(x + (i - 2.5) * k * 0.09, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } };
+  const chTileTex = (P, px, draw) => { const S = P * px, c = document.createElement('canvas'); c.width = c.height = S; draw(c.getContext('2d'), S, px); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
+  function chTaGroundTex() {
+    const rs = chSeedR(1671), P = CH_TA_K.tile, t = chTileTex(P, CH_TA_K.px, (g, S, u) => {
+      g.fillStyle = CH_TA_COL.dirt; g.fillRect(0, 0, S, S);
+      for (let i = 0; i < 46; i++) { const x = rs() * S, y = rs() * S, r = (0.8 + rs() * 1.8) * u, d = i % 2; chWrap(S, x, y, r, (a, b) => { const q = g.createRadialGradient(a, b, 0, a, b, r), c = d ? CH_TA_COL.dirtD : CH_TA_COL.dirtL; q.addColorStop(0, 'rgba(' + c + ', 0.17)'); q.addColorStop(1, 'rgba(' + c + ', 0)'); g.fillStyle = q; g.fillRect(a - r, b - r, r * 2, r * 2); }); }   // 얼룩
+      for (let i = 0; i < 420; i++) { g.fillStyle = 'rgba(' + (i % 3 ? CH_TA_COL.dirtD : CH_TA_COL.dirtL) + ', 0.26)'; g.fillRect(rs() * S, rs() * S, 2 + rs() * 5, 2 + rs() * 2); }   // 흙 알갱이
+      for (let i = 0; i < 34; i++) { const x = rs() * S, y = rs() * S, r = 2 + rs() * 3.5; g.beginPath(); g.ellipse(x, y + 1.5, r * 1.25, r, 0, 0, 6.283); g.fillStyle = 'rgba(' + CH_TA_COL.dirtD + ', 0.45)'; g.fill(); g.beginPath(); g.ellipse(x, y, r * 1.2, r * 0.9, 0, 0, 6.283); g.fillStyle = '#a89a83'; g.fill(); }   // 잔돌
+      for (let i = 0; i < 5; i++) { const x = rs() * S, y = rs() * S; for (let k = 0; k < 7; k++) { const a = x + (rs() - 0.5) * 1.5 * u, b = y + (rs() - 0.5) * 1.1 * u; chWrap(S, a, b, 24, (p, q) => chTuft(g, p, q, 15 + (k % 3) * 3, rs, CH_TA_COL.grass)); } }   // 풀 무더기
+      for (let i = 0; i < 12; i++) { const a = rs() * S, b = rs() * S; chWrap(S, a, b, 20, (p, q) => chTuft(g, p, q, 12, rs, CH_TA_COL.grass)); }
+      for (let i = 0; i < 7; i++) { const x = u + rs() * (S - 2 * u), y = u + rs() * (S - 2 * u), c = ['#f0ead6', '#e8c65a', '#d99ab0'][i % 3]; for (let k = 0; k < 5; k++) { const a = x + (rs() - 0.5) * u, b = y + (rs() - 0.5) * u * 0.7; chTuft(g, a, b, 10, rs, CH_TA_COL.grass); for (let m = 0; m < 5; m++) { const t = m * 1.257; g.beginPath(); g.arc(a + Math.cos(t) * 3.4, b - 10 + Math.sin(t) * 3.4, 2.3, 0, 6.283); g.fillStyle = c; g.fill(); } g.beginPath(); g.arc(a, b - 10, 2, 0, 6.283); g.fillStyle = '#9a6a1e'; g.fill(); } }   // 들꽃
+    });
+    t.repeat.set(GROUND / P, GROUND / P); return t;
+  }
+  function chTaRoadTex() {
+    const rs = chSeedR(77);
+    return chTileTex(CH_TA_K.tile, CH_TA_K.px, (g, S, u) => {
+      g.fillStyle = CH_TA_COL.road; g.fillRect(0, 0, S, S);
+      for (let i = 0; i < 26; i++) { const x = rs() * S, y = rs() * S, r = (1 + rs() * 1.6) * u; chWrap(S, x, y, r, (a, b) => { const q = g.createRadialGradient(a, b, 0, a, b, r), c = i % 2 ? '168, 156, 132' : '60, 58, 54'; q.addColorStop(0, 'rgba(' + c + ', 0.09)'); q.addColorStop(1, 'rgba(' + c + ', 0)'); g.fillStyle = q; g.fillRect(a - r, b - r, r * 2, r * 2); }); }   // 바랜 얼룩
+      for (let i = 0; i < 700; i++) { g.fillStyle = i % 2 ? 'rgba(200, 194, 180, 0.16)' : 'rgba(40, 38, 34, 0.15)'; g.fillRect(rs() * S, rs() * S, 2 + rs() * 2, 2); }
+      for (let i = 0; i < 3; i++) { const w = (0.7 + rs() * 1.1) * u, h = (0.5 + rs() * 0.8) * u, x = rs() * (S - w), y = rs() * (S - h); g.fillStyle = CH_TA_COL.patch; g.fillRect(x, y, w, h); }   // 때운 자리
+    });
+  }
+  const chWorldUV = (m, P) => { const a = m.geometry.attributes.position, uv = m.geometry.attributes.uv; for (let i = 0; i < a.count; i++) uv.setXY(i, (a.getX(i) + m.position.x) / P, -(a.getZ(i) + m.position.z) / P); uv.needsUpdate = true; };   // 이어진 길끼리 무늬가 끊기지 않게 — 자리로 무늬를 맞춘다
+  function chRoadSides(M, minL) {   // 길마다 양쪽 가장자리가 이어지는 구간 — 그쪽으로 다른 길이 뻗어 나가는 자리는 끊는다
+    const cut = (iv, lo, hi) => iv.flatMap(([a, b]) => hi <= a || lo >= b ? [[a, b]] : [[a, lo], [hi, b]].filter(([p, q]) => q - p > minL)), O = [];
+    for (const r of M) for (const s of [-1, 1]) { let iv = [[r.a, r.b]];
+      for (const q of M) { if (q.h === r.h || q.c + q.hw < r.a + 0.01 || q.c - q.hw > r.b - 0.01) continue; if (s < 0 ? q.a < r.c - r.hw - 0.1 && q.b > r.c - r.hw - 0.05 : q.b > r.c + r.hw + 0.1 && q.a < r.c + r.hw + 0.05) iv = cut(iv, q.c - q.hw, q.c + q.hw); }
+      for (const [a, b] of iv) O.push({ h: r.h, s, e: r.c + s * r.hw, a, b }); }
+    return O;
+  }
+  function chTaSpill() {   // 길가 — 흙이 들쭉날쭉 번져 들어온 띠 (길 안쪽) + 풀
+    const L = CH_TA_K.spillL, W = CH_TA_K.spill, rs = chSeedR(913), px = 64, c = document.createElement('canvas'); c.width = L * px; c.height = Math.round(W * px); const g = c.getContext('2d'), w = c.width, h = c.height;
+    g.fillStyle = CH_TA_COL.dirt; g.beginPath(); g.moveTo(0, 0); const n = 48, y0 = 0.45; for (let i = 0; i <= n; i++) g.lineTo(i / n * w, i % n ? h * (0.2 + rs() * 0.55) : h * y0); g.lineTo(w, 0); g.closePath(); g.fill();
+    for (let i = 0; i < 90; i++) { g.fillStyle = i % 3 ? CH_TA_COL.dirt : '#9b8b72'; g.beginPath(); g.arc(rs() * w, rs() * h * 0.95, 1 + rs() * 3, 0, 6.283); g.fill(); }
+    for (let i = 0; i < 22; i++) chTuft(g, 14 + rs() * (w - 28), h * (0.3 + rs() * 0.25), 12 + rs() * 5, rs, CH_TA_COL.grass);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping;
+    const P = [], U = [], v = (r, u, k) => { const d = r.e - r.s * W * k; r.h ? P.push(u, 0, d) : P.push(d, 0, u); U.push(u / L, 1 - k); };
+    for (const r of chRoadSides(chTeRoadLines(), 0.6)) for (const [u, k] of [[r.a, 0], [r.a, 1], [r.b, 1], [r.a, 0], [r.b, 1], [r.b, 0]]) v(r, u, k);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2));
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); m.position.y = 0.031; m.renderOrder = -0.8925; m.frustumCulled = false; scene.add(m);
+  }
+  // ── c1671: 타입 E — 뉴욕. 초록 자전거 차로 · 네거리 노란 빗금 칸 · 지하철 환기구 · 네온 빛 웅덩이 ──
+  const CH_TN_K = { bus: 1.25, busAt: 0.5, box: 0.7, boxGap: 0.95, vent: 17, ventL: 2.4, ventW: 0.5 };   // 자전거 차로 폭 · 길가에서 띄움 · 빗금 칸 여백 · 빗금 간격 · 환기구 간격 · 길이 · 폭
+  function chTnStreet() {
+    const M = chTeRoadLines(), ring = CH_MAP.ring / 2, big = M.filter((r) => r.hw > ring + 0.1), bus = [], box = [], vent = [], vl = [];
+    const q = (P, x0, z0, x1, z1) => P.push(x0, 0, z0, x0, 0, z1, x1, 0, z1, x0, 0, z0, x1, 0, z1, x1, 0, z0);
+    const crossOf = (r) => M.filter((o) => o.h !== r.h && o.c + o.hw > r.a + 0.01 && o.c - o.hw < r.b - 0.01 && o.a < r.c + r.hw - 0.01 && o.b > r.c - r.hw + 0.01);
+    for (const r of big) { let iv = [[r.a, r.b]]; for (const o of crossOf(r)) iv = iv.flatMap(([a, b]) => { const lo = o.c - o.hw - 2.9, hi = o.c + o.hw + 2.9; return hi <= a || lo >= b ? [[a, b]] : [[a, lo], [hi, b]].filter(([x, y]) => y - x > 2); });
+      if (!r.h) for (const [a, b] of iv) for (const s of [1]) { const e = r.c + s * (r.hw - CH_TN_K.busAt), i = e - s * CH_TN_K.bus; q(bus, Math.min(e, i), a, Math.max(e, i), b); }
+      for (const o of crossOf(r)) if (!r.h && o.hw > ring + 0.1) { const x0 = r.c - r.hw + CH_TN_K.box, x1 = r.c + r.hw - CH_TN_K.box, z0 = o.c - o.hw + CH_TN_K.box, z1 = o.c + o.hw - CH_TN_K.box, t = 0.05;
+        q(box, x0, z0, x1, z0 + t * 2); q(box, x0, z1 - t * 2, x1, z1); q(box, x0, z0, x0 + t * 2, z1); q(box, x1 - t * 2, z0, x1, z1);
+        for (const sg of [1, -1]) for (let k = -20; k < 30; k++) { const c0 = k * CH_TN_K.boxGap; let P = []; const zAt = (x) => sg > 0 ? z0 + (x - x0) - c0 : z1 - (x - x0) + c0, xa = Math.max(x0, x0 + c0), xb = Math.min(x1, x0 + c0 + (z1 - z0)); if (xb - xa < 0.1) continue; const a = [xa, zAt(xa)], b = [xb, zAt(xb)], n = [t * 0.7, sg > 0 ? -t * 0.7 : t * 0.7]; box.push(a[0] + n[0], 0, a[1] + n[1], a[0] - n[0], 0, a[1] - n[1], b[0] - n[0], 0, b[1] - n[1], a[0] + n[0], 0, a[1] + n[1], b[0] - n[0], 0, b[1] - n[1], b[0] + n[0], 0, b[1] + n[1]); } } }
+    for (const r of chRoadSides(big, 4)) for (let u = r.a + 5; u + CH_TN_K.ventL < r.b - 3; u += CH_TN_K.vent) { const d0 = r.e + r.s * 0.22, d1 = d0 + r.s * CH_TN_K.ventW, lo = Math.min(d0, d1), hi = Math.max(d0, d1), box1 = r.h ? [u, lo, u + CH_TN_K.ventL, hi] : [lo, u, hi, u + CH_TN_K.ventL]; if (!chDecoStatic0(box1)) continue; q(vent, ...box1); for (let k = 0.12; k < CH_TN_K.ventL - 0.05; k += 0.2) r.h ? q(vl, u + k, lo + 0.05, u + k + 0.09, hi - 0.05) : q(vl, lo + 0.05, u + k, hi - 0.05, u + k + 0.09); }
+    for (const [P, col, op, o] of [[bus, 0x3f8a63, 0.55, -0.8965], [box, 0xf0c63a, 0.6, -0.8955], [vent, 0x4a4e54, 1, -0.9], [vl, 0x1d2025, 1, -0.899]]) { if (!P.length) continue; const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); m.position.y = 0.031; m.renderOrder = o; m.frustumCulled = false; scene.add(m); }
+  }
+  const chDecoStatic0 = (b) => !buildings.some((B) => b[0] < B.x1 + 0.2 && b[2] > B.x0 - 0.2 && b[1] < B.z1 + 0.2 && b[3] > B.z0 - 0.2) && !(CH_MAP.areas || []).some((A) => b[0] < A.r[2] && b[2] > A.r[0] && b[1] < A.r[3] && b[3] > A.r[1]);
   function chTeGroundTex() {   // 보도 — 1칸 판석 (줄눈은 타입 A보다 옅게) + 4칸마다 반 칸짜리 살짝 짙은 띠 (큰 격자)
     const P = CH_TE_K.tile, U = 128, c = document.createElement('canvas'); c.width = c.height = P * U;
     const g = c.getContext('2d');
@@ -3042,7 +3105,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     return t;
   }
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(GROUND, GROUND), new THREE.MeshBasicMaterial({ map: CH_TYPEE ? chTeGroundTex() /* c1642 */ : gridTexture() }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(GROUND, GROUND), new THREE.MeshBasicMaterial({ map: CH_TYPEE ? chTeGroundTex() /* c1642 */ : CH_TYPEA ? chTaGroundTex() /* c1671 */ : gridTexture() }));
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
 
@@ -3240,10 +3303,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false }), m = flat(len + th, th, (ax + bx) / 2, (az + bz) / 2, mat, -0.505);
     s.r0 = -Math.atan2(bz - az, bx - ax); m.rotation.y = s.r0; s.mat0 = mat; return m;
   }
-  function flat(w, d, x, z, mat, order) {    // 바닥에 눕힌 네모 (원들 밑에 깔린다)
+  function flat(w, d, x, z, mat, order, uvP = 0) {    // 바닥에 눕힌 네모 (원들 밑에 깔린다)
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), mat);
     m.position.set(x, 0.03, z);
-    m.renderOrder = order;
+    m.renderOrder = order; if (uvP) chWorldUV(m, uvP);   /* c1671 */
     chStat(m, Math.hypot(w, d) / 2);   /* c405: 단락 묶음에 */
     return m;
   }
@@ -4193,10 +4256,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const CH_HOUSE_ROOF = [0x26231f, 0x2a2622, 0x22252a, 0x2c241f, 0x25282b, 0x302a24, 0x1f2226];   // 집 지붕은 조금씩 다르게
   if (CHAPTER) {
     for (const k of [...Object.keys(CH_DEF), 'x', 'passH', 'passV']) { CH_ICON[k] = chIcon(k); CH_TEX[k] = new THREE.CanvasTexture(CH_ICON[k]); CH_TEX[k].colorSpace = THREE.SRGBColorSpace; }
-    const roadMat = flatMat(CH_TYPEE ? CH_TE_COL.road : 0x858585), lotMat = flatMat(CH_TYPEE ? CH_TE_COL.lot : 0xa7a294);   /* c1642 */
+    const roadMat = CH_TYPEA ? Object.assign(flatMat(0xffffff), { map: chTaRoadTex() }) /* c1671 */ : flatMat(CH_TYPEE ? CH_TE_COL.road : 0x858585), lotMat = flatMat(CH_TYPEE ? CH_TE_COL.lot : CH_TYPEA ? CH_TA_COL.lot : 0xa7a294);   /* c1642 */
     if (CH_TYPEE) chTeFloor();
     for (const [x0, z0, x1, z1] of CH_MAP.lots) flat(x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2, lotMat, -0.93);   // c5: 공터 — 나중에 기물이 들어갈 자리 (지금은 흙빛 바닥만)
-    for (const [x0, z0, x1, z1] of CH_MAP.roads) flat(x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2, roadMat, -0.9);   // 대로 — 어둠 밑에 깔린다
+    for (const [x0, z0, x1, z1] of CH_MAP.roads) flat(x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2, roadMat, -0.9, CH_TYPEA ? CH_TA_K.tile : 0 /* c1671 */);   // 대로 — 어둠 밑에 깔린다
     if (CH_TL) {   /* c1616: 타입 D 바닥 — 방 (푸른 잿빛) · 복도 (흙빛) · 시작 방 (초록빛) · 결전의 방 (붉은빛) + 복도에 진행 방향 화살표 (옅게) */
       /* c1621: 바닥은 튜토리얼 그대로 — chFogInit의 타일 바닥 */
     } else if (CH_TYPEC) {   /* c1548: 타입 C 바닥 — 덩어리로 나눈다. 십자 길 (잿빛) · 가운데 광장 (짙은 잿빛 네모) · 건물 구역 (모래빛) · 건물 안 (푸른 잿빛) 이 색으로 갈린다. 줄은 최소: 길 가장자리 노란 줄 하나 · 가운데 유도선과 꺾쇠 (검은 테 없음) · 광장의 흰 세모 넷 · 문 앞 노란 칸 · 적치장은 살짝 어두운 네모 */
@@ -7492,6 +7555,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       B.open = B.everOpen || B.tkCut || eyeSp.has(B) || B.doors.some(doorSeen) || (CH_TL && CH_TUTT.has(B.type)) /* c1616: 타입 D — 연구소는 지붕 없이 */ || (CH_TUT && (CH_TUTT.has(B.type) || B.type === 'box' || (B.parent && CH_TUTT.has(B.parent.type))));   /* c290: 튜토리얼은 지붕 대신 탐험 안개 */   /* c154 */ if (CHAPTER && B.open) B.everOpen = true;   /* c193: 한 번 열리면 계속 */ if (B.type === 'jail') B.open = B.parent.open;   /* c53: 방 안에 있어도 건물 지붕은 열린다 · 방문은 복도에서 본다 · 철창은 건물과 같이 열린다 */   // v357: 밖에서 열린 문을 보고 있으면 지붕도 열린다
       B.roof.visible = !B.open && B.type !== 'jail';
       if (B.bang) B.bang.visible = !B.open && !B.down;
+      if (B.neon) for (const m of B.neon) m.visible = !B.open;   /* c1671 */
       if (B.sign) { B.sign.visible = !B.open; const tx = CH_TEX[B.done ? 'x' : B.type]; if (B.sign.material.map !== tx) { B.sign.material.map = tx; B.sign.material.needsUpdate = true; } }   // c1: 지붕 아이콘 — 들어가면 사라지고, 잠식하면 X
       if (B.qm) B.qm.visible = !B.open && !!B.safe && !B.safe.dead && !B.safe.hidden;   /* v506: 숨은 금고는 물음표 없음 */   // v288: 금고 지붕 물음표 — 좀비가 들어가거나 금고가 깨지면 사라진다
       for (const D of B.doors) if (D.see) {   // v251: 밖에서 이 문을 보는 좀비가 있으면 문틈도 시야
@@ -7611,7 +7675,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     camera.position.x += camOff.x;            // 명령 컨트롤키를 누르는 동안 화살표 방향으로 살짝 옮겨 간다
     camera.position.z += camOff.y;
     if (chShA > 0.004) { const now = performance.now(), d = Math.min(0.05, Math.max(0, (now - (chShT || now)) / 1000)); chShT = now; chShA *= Math.exp(-d * chShD);   /* c825 */ if (chShX || chShZ) { chShP += d * 38; const o = Math.cos(chShP) * chShA; camera.position.x += chShX * o; camera.position.z += chShZ * o; } else { camera.position.x += (Math.random() * 2 - 1) * chShA; camera.position.z += (Math.random() * 2 - 1) * chShA * 0.7; } }   /* c831 */ else { chShA = 0; chShT = 0; }   /* c822 */
-    { const gq = CH_TYPEE ? CH_TE_K.tile : 1;   /* c1642: 타입 E 보도 무늬는 4칸이 한 벌 */ ground.position.set(Math.round(me.foot.x / gq) * gq, 0, Math.round(me.foot.z / gq) * gq); }  // 1칸 단위로만 옮겨서 격자는 제자리
+    { const gq = CH_TYPEE ? CH_TE_K.tile : CH_TYPEA ? CH_TA_K.tile /* c1671 */ : 1;   /* c1642: 타입 E 보도 무늬는 4칸이 한 벌 */ ground.position.set(Math.round(me.foot.x / gq) * gq, 0, Math.round(me.foot.z / gq) * gq); }  // 1칸 단위로만 옮겨서 격자는 제자리
     nearRing.position.set(areaX(), 0.012, areaZ());   // 영역 원은 영역 중심에 (숨겨져 있다)
     domainRing.position.set(areaX(), 0.012, areaZ());
     fightRing.position.set(areaX(), 0.012, areaZ());
@@ -14654,7 +14718,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   };
   const CH_CAR_MIX = [['compact', 30], ['sedan', 34], ['sports', 8], ['van', 17], ['truck', 11]];   // 길에서 보이는 비율
   const chCarPick = () => { let r = Math.random() * 100; for (const [k, w] of CH_CAR_MIX) if ((r -= w) < 0) return k; return 'sedan'; };
-  const chCarTexCache = new Map();
+  const chCarTexCache = new Map(), CH_TAXI = 0xf7b718;
+  if (CH_TYPEE) CH_CAR.sedan.col = [CH_TAXI, CH_TAXI, CH_TAXI, 0x1c1d21, 0xf0f0ee];   /* c1671: 대도시 — 세단 다섯 대 중 셋이 노란 택시 */
+  if (CH_TYPEA) { CH_CAR.sedan.col = [0x8a5a3c, 0x7d8a86, 0xb9ad90, 0x5d6b52, 0x6e3a30]; CH_CAR.compact.col = [0xc2b598, 0x6d8791, 0xa87a42, 0x7a8a5e, 0x94523f]; CH_CAR.truck.col = [0x8f4632, 0x5f7f86, 0xa88d4e, 0x6f6a5e]; }   /* c1671: 시골 — 물 빠진 색 */
   function chCarTex(type, col) {              // 위에서 본 차 그림 (오른쪽 = 앞)
     const key = type + ':' + col; let t = chCarTexCache.get(key); if (t) return t;
     const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
@@ -14724,6 +14790,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       else cabin(64, 184, 20, 108);
       lamps(18, 90);
     }
+    if (type === 'sedan' && col === CH_TAXI) { g.fillStyle = '#16181c'; for (const y of [18, 104]) for (let x = 66, i = 0; x < 182; x += 6, i++) g.fillRect(x, y + (i % 2) * 5, 6, 5); rr(112, 40, 24, 48, 4, '#16181c'); rr(116, 44, 16, 40, 3, '#fff3c0'); }   /* c1671: 택시 — 체크무늬 띠 · 지붕 등 */
     t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; chCarTexCache.set(key, t); return t;
   }
   function chCivCar(type, x, z, h, ci) {      // 민간 차 한 대 (서 있는 채로) — 경찰차와 같은 물건, 크기·체력·무게만 차종대로
@@ -14757,6 +14824,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const e of X.ends) if (e[0] === zi && e[1] === sd) { const s = u - e[2], t = (Math.abs(s) - X.fr) / X.wr; k = Math.max(k, (e[3] && s * e[3] > 0) || t <= 0 ? 1 : t >= 1 ? 0 : 0.5 * (1 + Math.cos(Math.PI * t))); }
     return k * X.ar; };
   const CH_OUT_KEEP = (CH_MAP.props || []).map(([t, x, z]) => { const r = (CH_MAP.pr || {})[t] || 0.4; return [x - r - 0.1, z - r - 0.1, x + r + 0.1, z + r + 0.1]; }).concat((CH_MAP.areas || []).map((A) => A.r));   // c85: 길거리 사물·자리 — 주차 칸과 주차된 차는 여기에 안 놓인다
+  const chHoles = [];   // c1671: 맨홀 자리
   const chZebras = [];   // c79: 횡단보도 자리 (네모)
   const CH_BAY_PITCH = 1.95, CH_BAY_LEN = 2.5;
   const chRoadRects = CH_MAP.roads.concat(CH_MAP.bridges), chBays = [];
@@ -14793,7 +14861,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       }
     }
     // 도로 가운데 점선 — 대로와 순환도로 (다리 앞·길목 앞 넓은 길은 빼고)
-    const dashMat = new THREE.MeshBasicMaterial({ color: 0xe6d27a, transparent: true, opacity: 0.6, depthTest: false, depthWrite: false }), dp = [];
+    const dashMat = new THREE.MeshBasicMaterial({ color: CH_TYPEA ? CH_TA_COL.line : 0xe6d27a, transparent: true, opacity: CH_TYPEA ? CH_TA_K.dash : 0.6, depthTest: false, depthWrite: false }), dp = [];
     const dq = (x0, z0, x1, z1) => dp.push(x0, 0, z0, x0, 0, z1, x1, 0, z1, x0, 0, z0, x1, 0, z1, x1, 0, z0);
     for (const [x0, z0, x1, z1] of CH_TYPEE ? [] /* c1642: 타입 E 차선은 chTeMarks가 긋는다 */ : CH_MAP.roads) { const w = x1 - x0, d = z1 - z0; if (Math.min(w, d) > 7 || Math.max(w, d) < 9) continue;   /* c83: 짧아진 순환도로 토막에도 */
       if (w > d) for (let x = x0 + 1; x < x1 - 1.6; x += 2.4) dq(x, (z0 + z1) / 2 - 0.06, x + 1.1, (z0 + z1) / 2 + 0.06); else for (let z = z0 + 1; z < z1 - 1.6; z += 2.4) dq((x0 + x1) / 2 - 0.06, z, (x0 + x1) / 2 + 0.06, z + 1.1); }
@@ -14804,7 +14872,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           if (on) { const ax = x + ux * s, az = z + uz * s, bx = x + ux * (s + step), bz = z + uz * (s + step); dp.push(ax + nx, 0, az + nz, bx + nx, 0, bz + nz, bx - nx, 0, bz - nz, ax + nx, 0, az + nz, bx - nx, 0, bz - nz, ax - nx, 0, az - nz); }
           s += step; left -= step; if (left <= 1e-6) { on = !on; left = on ? 1.1 : 1.3; } } }
     }
-    const zebraMat = new THREE.MeshBasicMaterial({ color: 0xf3f3ef, transparent: true, opacity: 0.74, depthTest: false, depthWrite: false }), zp = [];   // c79: 횡단보도 — 꾸밈만 (아무 일도 안 한다)
+    const zebraMat = new THREE.MeshBasicMaterial({ color: 0xf3f3ef, transparent: true, opacity: CH_TYPEA ? CH_TA_K.zebra /* c1671: 바랜 줄 */ : 0.74, depthTest: false, depthWrite: false }), zp = [];   // c79: 횡단보도 — 꾸밈만 (아무 일도 안 한다)
     const zq = (x0, z0, x1, z1) => zp.push(x0, 0, z0, x0, 0, z1, x1, 0, z1, x0, 0, z0, x1, 0, z1, x1, 0, z0);
     const zebra = (alongZ, c, hw, at) => {   // alongZ = 길이 z쪽으로 뻗는다 (건너는 쪽 = x). c·hw = 그 길 한가운데·반폭, at = 횡단보도 한가운데 (길 방향)
       let lo = c - hw, hi = c + hw;          // 그 자리에서 길이 더 넓으면 (다리 앞 넓은 길) 그 폭까지
@@ -14819,16 +14887,16 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
     {                                         // c85: 정지선 (교차로로 들어가는 쪽 차선, 횡단보도 바로 앞) · 맨홀 뚜껑 — 꾸밈만
       const stopL = (alongZ, c, hw, at, sg) => { const a0 = sg > 0 ? at + 0.95 : at - 1.2, a1 = a0 + 0.25, b0 = (alongZ ? sg > 0 : sg < 0) ? c + 0.12 : c - hw + 0.15, b1 = b0 + hw - 0.27; alongZ ? zq(b0, a0, b1, a1) : zq(a0, b0, a1, b1); };
-      const mh = [], hole = (x, z) => { if (chZebras.some((q) => x > q[0] - 2 && x < q[2] + 2 && z > q[1] - 2 && z < q[3] + 2)) return; for (let k = 0; k < 12; k++) { const a0 = k / 12 * Math.PI * 2, a1 = (k + 1) / 12 * Math.PI * 2; mh.push(x, 0, z, x + Math.cos(a1) * 0.34, 0, z + Math.sin(a1) * 0.34, x + Math.cos(a0) * 0.34, 0, z + Math.sin(a0) * 0.34); } };
+      const mh = [], hole = (x, z) => { if (chZebras.some((q) => x > q[0] - 2 && x < q[2] + 2 && z > q[1] - 2 && z < q[3] + 2)) return; chHoles.push([x, z]); for (let k = 0; k < 12; k++) { const a0 = k / 12 * Math.PI * 2, a1 = (k + 1) / 12 * Math.PI * 2; mh.push(x, 0, z, x + Math.cos(a1) * 0.34, 0, z + Math.sin(a1) * 0.34, x + Math.cos(a0) * 0.34, 0, z + Math.sin(a0) * 0.34); } };
       for (const A of CH_MAP.ave.flatMap((q) => [q].concat(q.more || []))) { const r = CH_MAP.ring / 2 + 1.25;
         if (A.V) { stopL(true, A.V.c, A.V.hw, A.V.a + r, 1); stopL(true, A.V.c, A.V.hw, A.V.b - r, -1); if (A.H) { stopL(true, A.V.c, A.V.hw, A.H.c - A.H.hw - 1.25, -1); stopL(true, A.V.c, A.V.hw, A.H.c + A.H.hw + 1.25, 1); }
           [0.16, 0.41, 0.66, 0.88].forEach((f, i) => hole(A.V.c + (i % 2 ? 1.3 : -1.3), A.V.a + (A.V.b - A.V.a) * f)); }
         if (A.H) { stopL(false, A.H.c, A.H.hw, A.H.a + r, 1); stopL(false, A.H.c, A.H.hw, A.H.b - r, -1); if (A.V) { stopL(false, A.H.c, A.H.hw, A.V.c - A.V.hw - 1.25, -1); stopL(false, A.H.c, A.H.hw, A.V.c + A.V.hw + 1.25, 1); }
           [0.22, 0.72].forEach((f, i) => hole(A.H.a + (A.H.b - A.H.a) * f, A.H.c + (i % 2 ? 1.2 : -1.2))); }
       }
-      if (mh.length) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(mh), 3)); const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x55565a, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); m.position.y = 0.031; m.renderOrder = -0.894; m.frustumCulled = false; scene.add(m); }
+      if (mh.length && !CH_TYPEA) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(mh), 3)); const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x55565a, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); m.position.y = 0.031; m.renderOrder = -0.894; m.frustumCulled = false; scene.add(m); }
     }
-    if (CH_TYPEE) chTeMarks(dq);   /* c1642 */
+    if (CH_TYPEE) { chTeMarks(dq);   /* c1642 */ chTnStreet(); } if (CH_TYPEA) chTaSpill();   /* c1671 */
     for (const [P, mat, o] of [[pos, lineMat, -0.89], [dp, dashMat, -0.895], [zp, zebraMat, -0.893]]) { if (!P.length) continue; const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); const m = new THREE.Mesh(geo, mat); m.position.y = 0.031; m.renderOrder = o; m.frustumCulled = false; scene.add(m); }
   }
   const chObjLists1 = [objs], chObjLists2 = [objs, chDecoObjs];
@@ -15015,7 +15083,79 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     planter: (g, w, h) => { chDot(g, 45, 36, 28, '#3f8a4a'); g.beginPath(); g.arc(37, 28, 11, 0, 6.283); g.fillStyle = '#57a35d'; g.fill(); chBx(g, 12, 60, 66, 42, '#bcc1c6'); chFl(g, 12, 60, 66, 8, '#9aa0a5'); },   // 콘크리트 화분 · 둥글게 다듬은 나무
     booth:   (g, w, h) => { chBx(g, 22, 236, 78, 14, '#3a3f47'); chBx(g, 30, 22, 62, 216, '#2a2e35'); chFl(g, 38, 36, 46, 112, '#5cc6df'); chFl(g, 44, 44, 34, 28, '#eaf5ff'); for (const y of [82, 96, 110, 124]) chFl(g, 44, y, y % 28 ? 34 : 22, 6, '#eaf5ff'); chFl(g, 38, 160, 46, 30, '#3a404a'); chDot(g, 61, 175, 7, '#5cc6df'); },   // 안내 키오스크 (화면)
   };
+  const chTx = (g, t, x, y, px, col, max) => { g.font = '900 ' + px + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(t, x, y + 1, max); };
+  const chUsFlag = (g, x, y, w, h) => { chBx(g, x, y, w, h, '#f2efe6'); for (let i = 0; i < 7; i += 2) chFl(g, x, y + h / 7 * i, w, h / 7, '#b23a34'); chFl(g, x, y, w * 0.45, h * 4 / 7, '#2f4478'); for (let i = 0; i < 6; i++) chFl(g, x + 5 + (i % 3) * w * 0.14, y + 6 + Math.floor(i / 3) * 12, 4, 4, '#f2efe6'); };
+  const CH_TA_PROP = {   // c1671: 타입 A — 낡은 시골 마을판 (그림만)
+    lamp:    (g, w, h) => { chPole(g, 36, 322, 36, 12, 9, '#7b5d40'); chPole(g, 8, 40, 66, 40, 6, '#6a4f36'); for (const x of [12, 60]) chFl(g, x, 26, 6, 11, '#9fc2c0'); chPole(g, 36, 84, 66, 76, 5, '#5a5e60'); chBx(g, 56, 78, 24, 10, '#5f6b66'); chFl(g, 60, 88, 16, 7, '#ffdf94'); },   // 나무 전봇대
+    tlight:  (g, w, h) => { chPole(g, 38, 298, 38, 100, 7, '#8a8578'); const R = 33, P = []; for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * Math.PI / 4; P.push([38.5 + Math.cos(a) * R, 56 + Math.sin(a) * R]); } chPoly(g, P, '#f0ebe0'); chPoly(g, P.map(([x, y]) => [38.5 + (x - 38.5) * 0.88, 56 + (y - 56) * 0.88]), '#b8362c', 0); chTx(g, 'STOP', 38.5, 56, 19, '#f0ebe0'); chFl(g, 20, 74, 9, 5, '#8a5a3a'); },   // 멈춤 표지판
+    bench:   (g, w, h) => { chBx(g, 26, 60, 12, 36, '#6d5238'); chBx(g, 154, 60, 12, 36, '#6d5238'); chBx(g, 12, 12, 168, 12, '#94805f'); chBx(g, 16, 31, 160, 12, '#887354'); chBx(g, 8, 52, 176, 14, '#9b8663'); for (const x of [52, 118]) chFl(g, x, 53, 3, 12, '#5d4a34'); },
+    bin:     (g, w, h) => { chBx(g, 13, 14, 51, 80, '#8a5a3c'); for (const y of [18, 48, 80]) chFl(g, 13, y, 51, 6, '#6c4329'); chFl(g, 40, 26, 14, 20, '#a4704a'); chOv(g, 38, 15, 25, 7, '#2b2622'); },   // 녹슨 드럼통
+    dumpster: (g, w, h) => { chDot(g, 44, 134, 9, '#1d2026'); chDot(g, 148, 134, 9, '#1d2026'); chPoly(g, [[14, 52], [178, 52], [166, 128], [26, 128]], '#6f7a58'); for (const [x, y, a, b] of [[34, 92, 30, 22], [120, 72, 34, 16], [92, 108, 22, 12]]) chFl(g, x, y, a, b, '#8d5b3a'); chPoly(g, [[8, 28], [184, 28], [180, 54], [12, 54]], '#59634a'); },
+    mailbox: (g, w, h) => { chBx(g, 20, 52, 10, 66, '#7b5d40'); chBx(g, 6, 18, 39, 30, '#b9b6a8'); chFl(g, 6, 18, 39, 8, '#d6d3c4'); chFl(g, 40, 6, 5, 20, '#b8362c'); chFl(g, 36, 6, 9, 7, '#b8362c'); },
+    postbox: (g, w, h) => { chFl(g, 16, 126, 9, 16, '#33475c'); chFl(g, 52, 126, 9, 16, '#33475c'); chBx(g, 12, 34, 53, 92, '#5a7590'); chOv(g, 38.5, 34, 26, 20, '#5a7590'); chFl(g, 16, 36, 45, 12, '#5a7590'); chFl(g, 22, 42, 33, 7, '#22303d'); chTx(g, 'MAIL', 38.5, 76, 16, '#e9e4d6'); chFl(g, 18, 104, 16, 9, '#8a5a3c'); },
+    hydrant: (g, w, h) => { chBx(g, 6, 40, 12, 12, '#a88a3a'); chBx(g, 40, 40, 12, 12, '#a88a3a'); chBx(g, 18, 26, 22, 56, '#b9503c'); chBx(g, 14, 12, 30, 16, '#a88a3a'); chFl(g, 12, 80, 34, 8, '#6e3226'); },
+    planter: (g, w, h) => { for (const [x, y] of [[26, 34], [46, 18], [66, 36]]) { chLn(g, x, y, 45, 74, 5, '#5f7a3c'); chDot(g, x, y, 13, '#e0ac32'); chDot(g, x, y, 5, '#4d3420'); } chBx(g, 12, 66, 66, 36, '#8a6844'); chFl(g, 12, 72, 66, 5, '#5b5348'); chFl(g, 12, 92, 66, 5, '#5b5348'); },   // 반 자른 통 · 해바라기
+    booth:   (g, w, h) => { chBx(g, 14, 28, 94, 220, '#8c4a3a'); chFl(g, 24, 50, 74, 150, '#b9c4b8'); for (const x of [46, 74]) chFl(g, x, 50, 4, 150, '#8c4a3a'); chFl(g, 24, 122, 74, 4, '#8c4a3a'); chBx(g, 48, 80, 28, 44, '#2f2b28'); chBx(g, 8, 10, 106, 24, '#a65a45'); chTx(g, 'PHONE', 61, 22, 17, '#f0ebe0'); },
+    gsign:   (g, w, h) => { chPole(g, 64, 372, 64, 130, 11, '#8d8778'); chBx(g, 44, 364, 40, 14, '#6c675b'); chDot(g, 64, 70, 56, '#efe8d6'); g.beginPath(); g.arc(64, 70, 46, 0, 6.283); g.fillStyle = '#b8402f'; g.fill(); chTx(g, 'GAS', 64, 70, 38, '#efe8d6'); chFl(g, 26, 92, 20, 8, '#8a5a3c'); chBx(g, 20, 142, 88, 40, '#efe8d6'); chTx(g, '1.29', 64, 162, 28, '#3a332b'); },
+    pump:    (g, w, h) => { chBx(g, 14, 172, 68, 14, '#77715f'); chBx(g, 20, 58, 56, 116, '#b8402f'); chFl(g, 20, 120, 56, 20, '#e6dcc4'); chBx(g, 28, 68, 40, 30, '#efe8d6'); chLn(g, 48, 90, 58, 76, 4, '#3a332b'); chDot(g, 48, 32, 24, '#efe8d6'); chTx(g, 'GAS', 48, 32, 17, '#b8402f'); g.beginPath(); g.moveTo(76, 100); g.quadraticCurveTo(94, 146, 74, 160); g.lineWidth = 5; g.strokeStyle = '#1d2026'; g.stroke(); },   // 둥근 머리 옛날 주유기
+    flag:    (g, w, h) => { chPole(g, 25, 366, 25, 16, 6, '#b9b3a2'); chBx(g, 10, 362, 30, 16, '#6c675b'); chDot(g, 25, 12, 7, '#c2a24a'); chUsFlag(g, 30, 22, 80, 50); },
+  };
+  const CH_TN_AD = [['SALE', '#e8353a', '#ffffff', '50%'], ['PIZZA', '#ffcf33', '#c22a22', '$1'], ['COFFEE', '#2a2522', '#ffd9a0', 'OPEN'], ['SHOW', '#5b2bd6', '#ffe14d', '8 PM']];
+  const chAdA = (n) => (g, w, h) => { const [t, bg, fg, t2] = CH_TN_AD[n]; chPole(g, 22, h - 10, 32, 22, 6, '#2a2e35'); chPole(g, w - 22, h - 10, w - 32, 22, 6, '#2a2e35'); chPoly(g, [[24, 10], [w - 24, 10], [w - 12, h - 26], [12, h - 26]], '#f6f6f2'); chPoly(g, [[30, 18], [w - 30, 18], [w - 21, h - 34], [21, h - 34]], bg, 0); chTx(g, t, w / 2, h * 0.32, 29, fg, w - 52); chTx(g, t2, w / 2, h * 0.58, 33, fg, w - 50); };   // 입간판
+  const CH_TN_PROP = {   // c1671: 타입 E — 뉴욕판 (그림만)
+    lamp:    (g, w, h) => { chPole(g, 36, 318, 36, 20, 6, '#23272d'); chPole(g, 36, 24, 74, 20, 5, '#23272d'); chBx(g, 56, 18, 28, 9, '#23272d'); chFl(g, 59, 27, 22, 7, '#eaf5ff'); chBx(g, 27, 304, 18, 22, '#23272d'); chBx(g, 41, 84, 34, 96, '#d8324a'); g.save(); g.translate(58, 132); g.rotate(-Math.PI / 2); chTx(g, 'CITY', 0, 0, 30, '#ffffff'); g.restore(); },   // 가로등 + 세로 현수막
+    tlight:  (g, w, h) => { chPole(g, 38, 296, 38, 60, 7, '#23272d'); chBx(g, 28, 284, 22, 18, '#23272d'); chBx(g, 19, 40, 39, 104, '#f2b21c'); chFl(g, 25, 46, 27, 92, '#1d2026'); chDot(g, 38.5, 62, 10, '#ff3b30'); chDot(g, 38.5, 92, 10, '#5f4a1c'); chDot(g, 38.5, 122, 10, '#1f5a38'); chBx(g, 4, 8, 69, 24, '#137a46'); chTx(g, '5 AVE', 38.5, 20, 18, '#ffffff'); },   // 노란 신호등 + 초록 거리 표지판
+    bin:     (g, w, h) => { chPoly(g, [[10, 16], [67, 16], [58, 94], [19, 94]], '#1f4a35'); g.strokeStyle = '#4f9a72'; g.lineWidth = 3; for (let x = -40; x < 90; x += 11) for (const s of [1, -1]) { g.save(); g.beginPath(); g.moveTo(13, 20); g.lineTo(64, 20); g.lineTo(56, 90); g.lineTo(21, 90); g.clip(); g.beginPath(); g.moveTo(s > 0 ? x : 77 - x, 20); g.lineTo(s > 0 ? x + 40 : 37 - x, 92); g.stroke(); g.restore(); } chBx(g, 8, 8, 61, 11, '#2f6f50'); },   // 초록 철망 쓰레기통
+    booth:   (g, w, h) => { chBx(g, 24, 238, 74, 12, '#23272d'); chBx(g, 26, 10, 70, 228, '#15181d'); const q = g.createLinearGradient(0, 20, 0, 170); q.addColorStop(0, '#ff3d8b'); q.addColorStop(1, '#5a35ff'); g.fillStyle = q; g.fillRect(33, 18, 56, 150); chTx(g, 'NEW', 61, 58, 25, '#ffffff'); chTx(g, 'YEAR', 61, 86, 22, '#ffffff'); chDot(g, 61, 128, 13, '#ffe14d'); chFl(g, 33, 178, 56, 34, '#2a2f38'); chFl(g, 40, 186, 42, 5, '#5cc6df'); chFl(g, 40, 198, 28, 5, '#5cc6df'); },   // 세로 전광판
+    mailbox: (g, w, h) => { chFl(g, 11, 98, 6, 20, '#23272d'); chFl(g, 34, 98, 6, 20, '#23272d'); chBx(g, 6, 22, 39, 78, '#e8353a'); chFl(g, 11, 34, 29, 30, '#e9eef2'); chFl(g, 14, 39, 23, 5, '#23272d'); chFl(g, 14, 48, 15, 3, '#6c7386'); chFl(g, 14, 54, 20, 3, '#6c7386'); chTx(g, 'NEWS', 25.5, 80, 12, '#ffffff'); },   // 신문 가판함
+    postbox: (g, w, h) => { chFl(g, 16, 126, 9, 16, '#122a4a'); chFl(g, 52, 126, 9, 16, '#122a4a'); chBx(g, 12, 34, 53, 92, '#1f4f9a'); chOv(g, 38.5, 34, 26, 20, '#1f4f9a'); chFl(g, 16, 36, 45, 12, '#1f4f9a'); chFl(g, 22, 42, 33, 7, '#0d1826'); chTx(g, 'MAIL', 38.5, 80, 17, '#ffffff'); },
+    hydrant: (g, w, h) => { chBx(g, 6, 40, 12, 12, '#c5cacf'); chBx(g, 40, 40, 12, 12, '#c5cacf'); chBx(g, 18, 26, 22, 56, '#24282e'); chBx(g, 14, 10, 30, 18, '#c5cacf'); chFl(g, 12, 80, 34, 8, '#15181d'); },   // 검은 몸 · 은색 머리
+    flag:    (g, w, h) => { chPole(g, 25, 366, 25, 16, 6, '#c9ccd1'); chBx(g, 10, 362, 30, 16, '#6c7386'); chDot(g, 25, 12, 7, '#e2c84a'); chUsFlag(g, 30, 22, 80, 50); },
+    gsign:   (g, w, h) => { chPole(g, 64, 372, 64, 180, 13, '#23272d'); chBx(g, 42, 362, 44, 16, '#23272d'); chBx(g, 14, 8, 100, 184, '#15181d'); chBx(g, 20, 14, 88, 40, '#e8353a'); chTx(g, 'GAS', 64, 34, 30, '#ffffff'); [['#ffe14d', '3.49'], ['#4dffb0', '3.79'], ['#5cd0ff', '4.09']].forEach(([c, t], i) => chTx(g, t, 64, 82 + i * 40, 32, c)); },
+  };
+  // 길거리에 있는 것만 바꾸는 종류 (건물 안 드럼통 · 나무 상자는 그대로) — 부딪힘 · 체력 · 무게 · 내용물은 원래 사물 것
+  const CH_AS = CH_TYPEE ? { drum: ['ad0', 'ad1', 'ad2', 'ad3'], crate: ['fcart'], box: ['news'], tires: ['ad1'] } : CH_TYPEA ? { drum: ['hay'], bags: ['hay'], crate: ['trough'] } : {};
+  const CH_AS_DEF = {
+    ad0: { w: 0.95, h: 1.25, px: [122, 160], draw: chAdA(0) }, ad1: { w: 0.95, h: 1.25, px: [122, 160], draw: chAdA(1) }, ad2: { w: 0.95, h: 1.25, px: [122, 160], draw: chAdA(2) }, ad3: { w: 0.95, h: 1.25, px: [122, 160], draw: chAdA(3) },
+    fcart: { w: 1.55, h: 1.9, px: [198, 243], draw: (g, w, h) => { chPole(g, 99, 130, 99, 60, 6, '#c9ccd1'); chDot(g, 48, 222, 14, '#1d2026'); chDot(g, 150, 222, 14, '#1d2026'); chBx(g, 20, 134, 158, 78, '#dfe4e8'); chFl(g, 20, 134, 158, 12, '#aeb5bc'); chBx(g, 34, 156, 130, 40, '#e8353a'); chTx(g, 'HOT DOG', 99, 176, 27, '#ffe14d', 120); for (let i = 0; i < 6; i++) { const x0 = 8 + i * 30.3; chPoly(g, [[99, 8], [x0, 70], [x0 + 30.3, 70]], i % 2 ? '#ffe14d' : '#e8353a', 0); } chPoly(g, [[99, 8], [190, 70], [8, 70]], 'rgba(0, 0, 0, 0)'); } },   // 핫도그 카트
+    news: { w: 0.9, h: 1.0, px: [115, 128], draw: (g, w, h) => { for (const [x, c] of [[10, '#2f6fe0'], [62, '#f2b21c']]) { chFl(g, x + 4, 104, 6, 20, '#23272d'); chFl(g, x + 33, 104, 6, 20, '#23272d'); chBx(g, x, 20, 43, 86, c); chFl(g, x + 6, 32, 31, 34, '#e9eef2'); chFl(g, x + 9, 38, 25, 6, '#23272d'); chFl(g, x + 9, 50, 17, 3, '#6c7386'); chFl(g, x + 9, 57, 22, 3, '#6c7386'); } } },
+    hay: { w: 1.05, h: 0.85, px: [134, 109], draw: (g, w, h) => { chBx(g, 8, 18, w - 16, h - 28, '#c9a548'); const rs = chSeedR(31); for (let i = 0; i < 46; i++) { const x = 12 + rs() * (w - 38), y = 24 + rs() * (h - 46); chLn(g, x, y, x + 8 + rs() * 8, y + (rs() - 0.5) * 6, 2, i % 2 ? '#e3c873' : '#a07f30'); } for (const x of [40, 90]) chFl(g, x, 18, 5, h - 28, '#7a5a34'); } },   // 건초 더미
+    trough: { w: 1.15, h: 0.8, px: [147, 102], draw: (g, w, h) => { chBx(g, 20, 70, 12, 26, '#5d4630'); chBx(g, w - 32, 70, 12, 26, '#5d4630'); chPoly(g, [[8, 26], [w - 8, 26], [w - 18, 78], [18, 78]], '#8a6844'); chFl(g, 16, 50, w - 32, 4, '#5d4630'); chOv(g, w / 2, 27, w / 2 - 10, 10, '#6f97a0'); } },   // 여물통 (물)
+  };
+  for (const [k, L] of Object.entries(CH_AS)) for (const n of L) if (!CH_PROP[n]) CH_PROP[n] = Object.assign({}, CH_PROP[k] || CH_PROP_OUT[k], CH_AS_DEF[n]);
+  const chAs = (t, i) => CH_AS[t] ? CH_AS[t][i % CH_AS[t].length] : t;
   if (CH_TYPEE) for (const k in CH_TE_PROP) CH_PROP_OUT[k].draw = CH_TE_PROP[k];
+  if (CH_TYPEE) for (const k in CH_TN_PROP) CH_PROP_OUT[k].draw = CH_TN_PROP[k];
+  if (CH_TYPEA) for (const k in CH_TA_PROP) CH_PROP_OUT[k].draw = CH_TA_PROP[k];
+  if (CH_TYPEA) {   // 시골 바닥 — 전부 납작한 그림 (걸리지 않는다)
+    const lay = (list, w, d, tex, o) => {   // 같은 그림 여러 장을 한 번에 — list = [x, z, 돌림]
+      if (!list.length) return; const P = [], U = []; for (const [x, z, a = 0] of list) { const c = Math.cos(a), n = Math.sin(a), v = (p, q) => { P.push(x + p * w * c - q * d * n, 0, z + p * w * n + q * d * c); U.push(p + 0.5, 0.5 - q); }; v(-0.5, -0.5); v(-0.5, 0.5); v(0.5, 0.5); v(-0.5, -0.5); v(0.5, 0.5); v(0.5, -0.5); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2)); tex.anisotropy = 4; const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); m.position.y = 0.031; m.renderOrder = o; m.frustumCulled = false; scene.add(m); };
+    const rs = chSeedR(4021), hitB = (b, L) => L.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
+    lay(chHoles, 0.95, 0.95, chTexOf(128, 128, (g) => { const c = (r, f) => { g.beginPath(); g.arc(64, 64, r, 0, 6.283); g.fillStyle = f; g.fill(); }; c(62, '#8f8b82'); c(55, '#3d3b38'); c(51, '#66625b'); g.save(); g.beginPath(); g.arc(64, 64, 42, 0, 6.283); g.clip(); g.fillStyle = '#4b4843'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#7d786f'; for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) g.fillRect(20 + i * 10.5, 20 + j * 10.5, 6.5, 6.5); g.restore(); g.lineWidth = 3; g.strokeStyle = '#3d3b38'; g.beginPath(); g.arc(64, 64, 42, 0, 6.283); g.stroke(); for (const x of [30, 98]) { g.beginPath(); g.ellipse(x, 64, 4, 7, 0, 0, 6.283); g.fillStyle = '#23211f'; g.fill(); } g.fillStyle = 'rgba(142, 88, 48, 0.28)'; g.beginPath(); g.arc(64, 64, 51, 0.4, 2.3); g.arc(64, 64, 34, 2.3, 0.4, true); g.fill(); }), -0.8935);   // 무늬 있는 쇠 맨홀 뚜껑 (살짝 녹)
+    const field = []; for (const A of CH_MAP.lots) { if (chBays.some((q) => q.x > A[0] && q.x < A[2] && q.z > A[1] && q.z < A[3])) continue; field.push(A); }
+    const ft = chTexOf(256, 256, (g) => { g.fillStyle = '#6f573c'; g.fillRect(0, 0, 256, 256); for (let r = 0; r < 4; r++) { const y = r * 64; g.fillStyle = '#5a4530'; g.fillRect(0, y + 44, 256, 20); g.fillStyle = '#82694a'; g.fillRect(0, y + 6, 256, 9); for (let i = 0; i < 5; i++) { const x = 26 + i * 51.2; for (let k = 0; k < 5; k++) { const a = k * 1.257 + r; g.beginPath(); g.ellipse(x + Math.cos(a) * 9, y + 24 + Math.sin(a) * 7, 9, 5, a, 0, 6.283); g.fillStyle = k % 2 ? '#7f9a48' : '#6a873c'; g.fill(); } g.beginPath(); g.arc(x, y + 24, 5, 0, 6.283); g.fillStyle = '#a3b866'; g.fill(); } } });
+    ft.wrapS = ft.wrapT = THREE.RepeatWrapping; const fm = flatMat(0xffffff); fm.map = ft; for (const [x0, z0, x1, z1] of field) flat(x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2, fm, -0.929, 3.2);   // 텃밭 (빈 공터)
+    const no = buildings.filter((B) => B.type !== 'hill' && !B.parent).map((B) => [B.x0 - 0.3, B.z0 - 0.3, B.x1 + 0.3, B.z1 + 0.3]).concat((CH_MAP.areas || []).map((A) => A.r), CH_MAP.lots, CH_MAP.roads.map((q) => [q[0] + 0.05, q[1] + 0.05, q[2] - 0.05, q[3] - 0.05]));
+    const rut = [], RW = 1.5, RL = 4.6; for (const q of chRoadSides(chTeRoadLines(), 6)) for (let u = q.a + 4 + rs() * 5; u < q.b - 4; u += 13 + rs() * 8) { const c = q.e + q.s * (RL / 2 + 0.06), x = q.h ? u : c, z = q.h ? c : u, hw = q.h ? RW / 2 : RL / 2, hd = q.h ? RL / 2 : RW / 2; if (hitB([x - hw, z - hd, x + hw, z + hd], no) || !CH_MAP.zones.some((Z) => x > Z[0] && x < Z[2] && z > Z[1] && z < Z[3])) continue; rut.push([x, z, q.h ? (q.s > 0 ? 0 : Math.PI) : (q.s > 0 ? -Math.PI / 2 : Math.PI / 2)]); }
+    lay(rut, RW, RL, chTexOf(96, 294, (g, w, h) => { for (const x of [22, 74]) { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, 'rgba(84, 66, 44, 0.62)'); q.addColorStop(0.6, 'rgba(84, 66, 44, 0.45)'); q.addColorStop(1, 'rgba(84, 66, 44, 0)'); g.fillStyle = q; for (const w2 of [26, 19, 12]) { g.globalAlpha = 0.45; g.beginPath(); g.moveTo(x - w2 / 2, 0); for (let y = 0; y <= h; y += 14) g.lineTo(x - w2 / 2 + Math.sin(y * 0.05 + x) * 2.2, y); for (let y = h; y >= 0; y -= 14) g.lineTo(x + w2 / 2 + Math.sin(y * 0.043 + x) * 2.2, y); g.fill(); } g.globalAlpha = 1; } }), -0.928);   // 길에서 집 쪽으로 난 바퀴 자국
+    const hay = []; for (const Z of CH_MAP.zones) for (let i = 0; i < 9; i++) { const x = Z[0] + 5 + rs() * (Z[2] - Z[0] - 10), z = Z[1] + 5 + rs() * (Z[3] - Z[1] - 10); if (!hitB([x - 1, z - 1, x + 1, z + 1], no)) hay.push([x, z, rs() * 6.283]); }
+    lay(hay, 1.9, 1.6, chTexOf(160, 134, (g, w, h) => { const q = chSeedR(55); g.lineCap = 'round'; for (let i = 0; i < 60; i++) { const a = q() * 6.283, r = q() * q(), x = w / 2 + Math.cos(a) * r * 68 + (q() - 0.5) * 30, y = h / 2 + Math.sin(a) * r * 54 + (q() - 0.5) * 22, b = q() * 3.14; g.strokeStyle = ['#d3b35c', '#b8963f', '#e2c987'][i % 3]; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b) * 13, y + Math.sin(b) * 13); g.stroke(); } }), -0.927);   // 떨어진 짚
+    const it = gridTexture(); it.repeat.set(1, 1); const im = flatMat(0xffffff); im.map = it; for (const B of buildings) if (B.type !== 'hill' && !B.parent && !B.gas) flat(B.x1 - B.x0, B.z1 - B.z0, (B.x0 + B.x1) / 2, (B.z0 + B.z1) / 2, im, -0.925, 1);   // 건물 안 바닥은 원래 그대로
+  }
+  if (CH_TYPEE) {   // 건물 간판 — 지붕 아래쪽 변의 네온 간판 (들어가면 지붕과 같이 사라진다) + 앞 보도에 번지는 빛 · 집 지붕은 광고판 / 물탱크
+    const NM = { store: 'STORAGE', gym: 'GYM', bank: 'BANK', mart: 'MARKET', hospital: 'HOSPITAL', fire: 'FIRE DEPT', library: 'LIBRARY', conv: '24H MART', police: 'POLICE' }, HS = ['HOTEL', 'PIZZA', 'DELI', 'BAR', 'CAFE', 'DINER', 'BOOKS', 'JAZZ', 'SUSHI', 'NAILS'], NC = ['#ff3d6e', '#35d6ff', '#ffd23a', '#7dff8a', '#c77bff', '#ff8a2b'], AD = [['MEGA', 'BURGER', '#e8353a', '#ffe14d'], ['ZOMBIE', 'THE MUSICAL', '#1d6b3a', '#c8ff7a'], ['COLA', 'ICE COLD', '#c81f2d', '#ffffff'], ['PHONE X', 'BUY NOW', '#1c2f8a', '#8fe3ff'], ['VEGAS', 'FLY $99', '#7a1fa0', '#ffd23a']];
+    const cache = {}, tex = (k, w, h, d) => cache[k] || (cache[k] = chTexOf(w, h, d)), put = (B, m, x, z, o) => { m.quaternion.copy(camera.quaternion); m.position.set(x, 0.06, z); m.renderOrder = o; scene.add(m); (B.neon = B.neon || []).push(m); };
+    const pl = (w, h, t, add) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }));
+    let n = 0; for (const B of buildings) { if (B.type === 'hill' || B.parent || B.type === 'jail' || B.type === 'room') continue; const lm = NM[B.type], i = n++, t = lm || (B.type === 'house' ? HS[i % HS.length] : null); if (!t) continue;
+      const col = NC[i % NC.length], bw = B.x1 - B.x0, bd = B.z1 - B.z0, cx = (B.x0 + B.x1) / 2, sw = Math.min(bw - 0.7, 0.75 + t.length * 0.52), sh = 1.0;
+      put(B, pl(sw, sh, tex(t + col + sw.toFixed(1), Math.round(sw * 96), 96, (g, w, h) => { chBx(g, 5, 5, w - 10, h - 10, '#14161b'); g.shadowColor = col; g.shadowBlur = 14; g.strokeStyle = col; g.lineWidth = 4; g.strokeRect(13, 13, w - 26, h - 26); chTx(g, t, w / 2, h / 2, 50, col, w - 44); g.shadowBlur = 0; g.globalAlpha = 0.55; chTx(g, t, w / 2, h / 2, 50, '#ffffff', w - 44); g.globalAlpha = 1; })), cx, B.z1 - 0.62, -0.506);
+      const gl = pl(sw + 3, 3.4, tex('gl' + col, 64, 64, (g) => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, col + '66'); q.addColorStop(1, col + '00'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); }), true); gl.rotation.x = -Math.PI / 2; gl.position.set(cx, 0.032, B.z1 + 0.9); gl.renderOrder = -0.888; scene.add(gl);
+      if (lm || bd < 3.6) continue; const zc = B.z0 + (bd - 1.2) / 2 + 0.1;
+      if (i % 2) { const [a, b, bg, fg] = AD[(i >> 1) % AD.length], aw = Math.min(bw - 1, 3.4), ah = Math.min(bd - 1.9, aw * 0.56); put(B, pl(aw, ah, tex('ad' + a + (ah / aw).toFixed(2), 300, Math.round(300 * ah / aw), (g, w, h) => { chBx(g, 6, 6, w - 12, h - 12, bg); g.strokeStyle = 'rgba(255, 255, 255, 0.85)'; g.lineWidth = 4; g.strokeRect(13, 13, w - 26, h - 26); chTx(g, a, w / 2, h * 0.38, h * 0.36, fg, w - 50); chTx(g, b, w / 2, h * 0.72, h * 0.2, '#ffffff', w - 50); })), cx, zc, -0.5065); }
+      else { const k = Math.min(1.5, bd - 2.2); if (k > 0.8) put(B, pl(k * 0.85, k, tex('tank', 128, 150, (g, w, h) => { for (const x of [34, 64, 94]) chPole(g, x, 144, x, 100, 5, '#3a332c'); chBx(g, 22, 46, 84, 60, '#8a5f3c'); for (let x = 36; x < 104; x += 14) chFl(g, x, 46, 3, 60, '#6b4529'); chFl(g, 22, 60, 84, 4, '#3a332c'); chFl(g, 22, 88, 84, 4, '#3a332c'); chPoly(g, [[64, 8], [114, 48], [14, 48]], '#5a4030'); })), B.x0 + 1.2, zc, -0.5065);
+        put(B, pl(1.3, 0.9, tex('ac', 130, 90, (g, w, h) => { chBx(g, 6, 8, w - 12, h - 16, '#8b929b'); for (const x of [40, 90]) { chDot(g, x, 45, 18, '#4a4f58'); chLn(g, x - 12, 45, x + 12, 45, 4, '#aeb5bc'); chLn(g, x, 33, x, 57, 4, '#aeb5bc'); } })), B.x1 - 1.4, zc + 0.2, -0.5065); } }
+  }
   Object.assign(CH_PROP, CH_PROP_OUT);
   // 손에 든 것 — 몸(원)에 붙은 그림. 무기가 아니다 (좀비가 되면 사라진다)
   const CH_TOOL = {
@@ -15040,7 +15180,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (A.k === 'park' && CH_TYPEE) mk(A, (g, w, h) => chTePark(g, w, h, K, A, rs));   /* c1642 */
       else if (A.k === 'court' && CH_TYPEE) mk(A, (g, w, h) => chTeCourt(g, w, h, K));
       else if (A.k === 'park') mk(A, (g, w, h) => {
-        g.fillStyle = '#5b8c49'; g.fillRect(0, 0, w, h); speck(g, w, h, 160, ['rgba(255, 255, 255, 0.06)', 'rgba(0, 0, 0, 0.07)', 'rgba(170, 210, 120, 0.12)'], 5, 14);
+        g.fillStyle = CH_TYPEA ? '#7d8650' /* c1671: 마른 풀 */ : '#5b8c49'; g.fillRect(0, 0, w, h); speck(g, w, h, 160, ['rgba(255, 255, 255, 0.06)', 'rgba(0, 0, 0, 0.07)', 'rgba(170, 210, 120, 0.12)'], 5, 14);
         const cx = w / 2, cz = h / 2 - 0.2 * K, pv = '#cdc3aa';
         g.fillStyle = '#b3a98f'; g.fillRect(0, cz - 0.95 * K, w, 1.9 * K); g.fillRect(cx - 0.95 * K, 0, 1.9 * K, h); g.beginPath(); g.arc(cx, cz, 2.95 * K, 0, 6.283); g.fill();   // 길 테두리
         g.fillStyle = pv; g.fillRect(0, cz - 0.8 * K, w, 1.6 * K); g.fillRect(cx - 0.8 * K, 0, 1.6 * K, h); g.beginPath(); g.arc(cx, cz, 2.8 * K, 0, 6.283); g.fill();
@@ -17140,8 +17280,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const keep = [], door = (L) => { const hw = (L.w || DOOR) / 2 + 0.15, cx = L.cx + L.nx * 1.0, cz = L.cz + L.nz * 1.0, hx = Math.abs(L.tx) * hw + Math.abs(L.nx) * 1.0, hz = Math.abs(L.tz) * hw + Math.abs(L.nz) * 1.0; keep.push([cx - hx, cz - hz, cx + hx, cz + hz]); };
     for (const o of objs) if (o.type === 'door' && !o.off && !(o.B.parent && !o.L.ext)) door(o.L);
     for (const B of buildings) for (const D of B.doors || []) door(D);
-    for (const [t, x, z, inv] of CH_MAP.props || []) {
-      const P = CH_PROP[t]; if (!P || t === 'pillar') continue;   /* c111: 지붕이 없으니 기둥도 안 세운다 */
+    let asI = 0; for (const [t0, x, z, inv] of CH_MAP.props || []) {
+      const t = CH_AS[t0] ? chAs(t0, asI++) : t0, P = CH_PROP[t];   /* c1671: 길거리 사물 교체 */ if (!P || t === 'pillar') continue;   /* c111: 지붕이 없으니 기둥도 안 세운다 */
       if (!(P.inv || inv) && keep.some((k) => x > k[0] - P.r && x < k[2] + P.r && z > k[1] - P.r && z < k[3] + P.r)) continue;
       const b = chAddProp(t, x, z); b.out = true; b.space = null; b.fixed = !!P.fix; b.inv = !!(P.inv || inv);
       /* c145: 박힌 큰 사물도 부술 수 있다 (체력 = 9대짜리 사물). 차는 전처럼 막힌다 */
