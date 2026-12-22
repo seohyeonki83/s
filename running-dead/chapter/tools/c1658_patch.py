@@ -1,0 +1,1 @@
+C1658_R = [('GW = 3 * 44 + 2 * 9 + 10,', 'GW = CH_DIFS.length * 44 + (CH_DIFS.length - 1) * 9 + 10 /* c1658: 난이도 개수대로 */,'), ('function chTier(c) { return c.sniper || c.tcJack || c.tcHow ', 'function chTier(c) { return c.sniper || c.tcSh /* c1658: 방패 군인도 */ || c.tcJack || c.tcHow ')]
