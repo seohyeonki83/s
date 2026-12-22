@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1648</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1649</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -6189,7 +6189,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function landHit(a, v, dmg = DAMAGE) {
     /* c1534: 방패 군인 정면 피해 1/3 없앰 */   /* c1515: 방패 군인 — 방패를 든 동안 앞에서 오는 피해 1/3 */
     if (CHAPTER && a && (a.tcTur || a.tcRoof)) dmg *= 0.85 * 1.1 /* c1601: 10% 올림 */ * 1.2 /* c1612: 20% 더 */ * 0.9 /* c1626: 10% 낮춤 */ * 0.9 /* c1632: 10% 더 낮춤 */ * 0.9 /* c1638: 타입 C 터렛 10% 더 낮춤 */ * CH_TC_TURK;   /* c1592: 보스에 달린 터렛 공격력 15% 낮춤 */
-    if (CHAPTER && a && (a.tcU === 'tr' || a.tcU === 'trbot')) dmg *= 0.8 * 0.85 /* c1587: 15% 더 */ * (a.tcU === 'trbot' ? 1.15 : 1) /* c1614: 훈련 로봇 공격력 15% 올림 (체력 그대로) */ * (a.tcU === 'tr' ? 0.9 * 0.9 : 1) /* c1626: 훈련병 10% 낮춤 · c1638: 10% 더 */;   /* c1581: 훈련병 · 훈련 로봇 피해 20% 줄임 */
+    if (CHAPTER && a && (a.tcU === 'tr' || a.tcU === 'trbot')) dmg *= 0.8 * 0.85 /* c1587: 15% 더 */ * (a.tcU === 'trbot' ? 1.15 : 1) /* c1614: 훈련 로봇 공격력 15% 올림 (체력 그대로) */ * (a.tcU === 'tr' ? 0.9 * 0.9 * 0.9 /* c1649: 10% 더 */ : 1) /* c1626: 훈련병 10% 낮춤 · c1638: 10% 더 */;   /* c1581: 훈련병 · 훈련 로봇 피해 20% 줄임 */
     if (CHAPTER && a && a.tcJack && !a.splashing && v && isZombie(v)) chTcJackSplash(a, v, dmg);
     if (CHAPTER && a && a.tcSh && !a.splashing) dmg *= 2;   /* c1631: 방패 군인 몽둥이 데미지 2배 */
     if (CHAPTER && a && a.tcSh && !a.splashing && v && isZombie(v)) chTcShSplash(a, v, dmg);   /* c1540: 방패 군인 — 덩치 스플래시 5단계 */   /* c1515: 건잭 펀치 — 덩치 범위 공격 · 넉백 */
@@ -10361,7 +10361,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chTrGun = (c) => { if (!c.aimGun) return; if (!chTrGunM) { chTrGunM = chGunMat.clone(); chTrGunM.color.setHex(0x6b7078); } c.aimGun.traverse((m) => { if (m.isMesh) m.material = chTrGunM; }); };
   const chTrbSqO = chRRect(CH_RB_H, CH_RB_H, 0.13).scale(0.9, 0.9, 1), chTrbSqI = chRRect(CH_RB_H - 0.07, CH_RB_H - 0.07, 0.09).scale(0.9, 0.9, 1);   /* c1582: 훈련 로봇 정사각 몸 */
   function chTcTrBot(x, z) {   /* c1565: 훈련 로봇 — 군사 로봇 몸 · 근접 충격 펀치 · 체력 = 경찰 · 공격력 = 주황 */
-    const c = chTcGun(x, z, 'attacker'); c.tcU = 'trbot'; chRobotAny = true; c.robot = true; c.noLure = true; c.hp = c.maxHp = c.maxHp * 0.8478 /* 경찰 ÷ 주황 */; c.dmgK = 1 / 0.97 /* 로봇이라 빠지는 3%를 되돌린다 */;
+    const c = chTcGun(x, z, 'attacker'); c.tcU = 'trbot'; chRobotAny = true; c.robot = true; c.noLure = true; c.hp = c.maxHp = c.maxHp * 0.8478 /* 경찰 ÷ 주황 */ * 0.85 /* c1649: 15% 낮춤 */; c.dmgK = 1 / 0.97 /* 로봇이라 빠지는 3%를 되돌린다 */;
     c.mesh.geometry = chRSqGeo; c.mesh.material.color.setHex(0x6f7780); c.baseCol = 0x6f7780;
     const g = new THREE.Group(), P = new THREE.Group(), pl = (w, h, x, col, o) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(x, 0, 0), new THREE.MeshBasicMaterial({ color: col, transparent: true, depthTest: false, depthWrite: false })); m.renderOrder = 1 + o; return m; };
     g.add(pl(0.2, 0.26, 0.32, 0x2a2f35, 0)); P.add(pl(0.3, 0.09, 0.5, 0x9aa1a8, 0.001)); P.add(pl(0.16, 0.34, 0.68, 0xd8a52b, 0.002)); P.add(pl(0.05, 0.34, 0.77, 0x2a2f35, 0.003)); g.add(P);
