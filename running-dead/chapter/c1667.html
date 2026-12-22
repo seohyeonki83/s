@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1666</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1667</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8740,7 +8740,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const starTag = (n, k) => n ? ` <span style="color:#ffd34d;letter-spacing:-1px">${k ? chStarsK(k, n) : chStars(n)}</span>` : '';
   const lvText = (kind) => { const n = lv(kind); if (!CHAPTER) return `지금 (강화 ${n}단계): ${statLine(kind, n)}<br>다음 강화: ${statLine(kind, n + 1)}`; const max = n >= chLvMax(kind); return `지금: ${statLine(kind, n)}` + (max ? '' : `<br>다음: ${statLine(kind, n + 1)}`) + chEuTail(kind); };   /* c698 */
   let level = 0, xp = 0, pendingLv = 0, lvOpen = false, hasVest = false, vestEl = null, victoryOn = false;
-  const CH_XP_0 = 5, CH_XP_UP = 2;   // c1666: 첫 레벨업에 필요한 수 · 레벨마다 더 필요한 수
+  const CH_XP_0 = 5, CH_XP_UP = 2, CH_LV_MAX = 30 /* c1667: 최고 레벨 */, chLvTop = () => CHAPTER && level + pendingLv >= CH_LV_MAX;   // c1666: 첫 레벨업에 필요한 수 · 레벨마다 더 필요한 수
   const needXp = (L) => CHAPTER ? CH_XP_0 + CH_XP_UP * L /* c1666: 5 · 7 · 9 · 11 … 계속 2씩 */ /* c1097: Lv6까지 원래 그대로 (5 · 7 · 9 · 10 · 12 · 14 · 16) — 그 뒤 14 → 12 고정 · 비상(160) Lv14 (원래 11) · 총동원령(540) Lv45 */ /* c1095: Lv8까지 원래 그대로 (5 · 7 · 9 … 19) — 그 뒤로는 한 레벨마다 1씩 줄어 12까지 (뒤로 갈수록 쉬워짐) · c1094 0.023 곡선 대신 */ :   /* c566: 첫 레벨업 5명 — 빼는 양이 레벨마다 줄어 Lv20쯤 원래 곡선과 같아진다 */ Math.round(5 * Math.pow(1.13, L));   /* c396: 제곱 곡선 — 처음 15명, 레벨마다 0.1 × 레벨²만큼 더 (레벨 20까지 548명 · 30까지 1307명 · 50까지 4795명) */   /* c254: 1.13배씩 */   /* c158: 처음 5명, 1.2배씩 */   /* c96: 1.2배씩 */   /* c92: 처음 7명, 1.3배씩 */   /* c74: 챕터도 처음 10명, 1.3배씩 (c28~c73은 처음 20명, 1.2배씩) */   // 레벨 L → L+1 에 새로 필요한 수 (v238: 처음 10, 1.3배씩)
   const vestK = (n) => CHAPTER ? 1 - gE('vest') / 100 /* c1313: 15 · 30 · 45 · 60% (n은 안 쓴다) */ : Math.pow(0.8, n + 1);   /* c21: 방탄복 10%, 강화마다 +10%p (60%까지) */   // v582: 원거리 20% 감쇄, 강화마다 남은 데미지에서 20%씩 더
   const vestPct = (n) => Math.round((1 - vestK(n)) * 100);   // v580: 다시 강화마다 +10%
@@ -8759,13 +8759,15 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const lureHits = () => CHAPTER ? CH_WV('cashH', lv('cash')) : 1 + lv('cash');   /* c258: 1 · 2 · 4 · 5 · 6 · 8 · 9대 */   /* v339: 2 · 4 · 6 · 8대 */   /* v333: 처음 4 → 3대 */    // v269: 유혹 중 4대째 맞으면 정신 차린다, 두뇌마다 +2 (4, 6, 8 …)
   function gainXp() {
     if (CH_LIM) return;   /* c1320: 한계 도전은 레벨업 없음 */
+    if (chLvTop()) return;   /* c1667 */
     xp++;
-    if (!CH_ET && xp >= needXp(level + pendingLv)) {   /* c463: 적 테스트는 레벨업 없음 */ xp -= needXp(level + pendingLv); pendingLv++; }
+    if (!CH_ET && xp >= needXp(level + pendingLv)) {   /* c463: 적 테스트는 레벨업 없음 */ xp -= needXp(level + pendingLv); pendingLv++; if (chLvTop()) xp = 0; }
     drawLv();
   }
   function drawLv() {
     const box = document.getElementById('lvbox');
-    box.querySelector('.lv').textContent = 'Lv ' + level;
+    box.querySelector('.lv').textContent = 'Lv ' + level + (CHAPTER && level >= CH_LV_MAX ? ' MAX' : '');
+    if (chLvTop()) { box.querySelector('.bar i').style.width = '100%'; box.querySelector('.xp').textContent = 'MAX'; return; }   /* c1667 */
     const need = needXp(level + pendingLv);
     box.querySelector('.bar i').style.width = Math.min(100, xp / need * 100) + '%';
     box.querySelector('.xp').textContent = xp + ' / ' + need;
