@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1660</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1661</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -769,10 +769,11 @@
   };
   const CH_BOSS_D = { e: ['건트럭 2대', '터렛을 싣고 무리 둘레를 맴도는 군용 트럭', 'gtruck'], n: ['불도저 2대', '벽을 부수며 돌진하는 불도저', 'dozer'], h: ['장갑차', '기관총을 쏘며 밀고 오는 장갑차', 'tank'] };   /* c617: 챕터 A형 — 쉬움 건트럭 · 보통 불도저 · 어려움 장갑차 (군인차 부대는 빠짐) */
   const CH_B_STG = 0;   /* c1057: Type B 스테이지 없음 (2도 A형) */
-  const CH_TEC = { street: 2, disp: [1, 1, 2] /* c1660: 1 · 1 · 2 · c1659: 출동마다 이 순서로 되풀이 */, dozN: 2, bossN: 4, white: 0.5 /* c1644: 처음 길거리에 깔린 노랑 · 주황 · 빨강 · 경찰 중 하양으로 바꿀 몫 */, crowd: 1.3 /* c1644: 길거리 인구 전체 배수 (색 비율 그대로 · 건물 안은 그대로) */, cars: 3 /* c1644: 돌아다니는 차 배수 (일반 차 · 아이템 차 같이) */ };   /* c1642: 타입 E — 길거리 하양 · 노랑 배수 · 경찰(진압 로봇 포함) 출동 배수 · 특공대 차례에 오는 불도저 수 · 보스 장갑차 수 */
+  const CH_TEC = { street: 2, disp: [1, 1, 2] /* c1660: 1 · 1 · 2 · c1659: 출동마다 이 순서로 되풀이 */, wav: [{ d: 2 }, { d: 2, h: 2 }], boss: { t: 3, h: 2, j: 2 } /* c1661: 차례마다 오는 것 (d 불도저 · h 박격포 · j 건잭 · t 장갑차) */, white: 0.5 /* c1644: 처음 길거리에 깔린 노랑 · 주황 · 빨강 · 경찰 중 하양으로 바꿀 몫 */, drop2: 0.5 /* c1661: 중간 보스가 2개 떨굴 확률 (아니면 1개) */, late: { first: 20, boss: 30 } /* c1661: 첫 불도저 · 보스를 타입 A 시간보다 늦추는 초 */, crowd: 1.3 * 1.25 /* c1661: 25% 더 */ /* c1644: 길거리 인구 전체 배수 (색 비율 그대로 · 건물 안은 그대로) */, cars: 3 * 1.5 /* c1661: 50% 더 · c1644: 돌아다니는 차 배수 (일반 차 · 아이템 차 같이) */ };   /* c1642: 타입 E — 길거리 하양 · 노랑 배수 · 경찰(진압 로봇 포함) 출동 배수 · 특공대 차례에 오는 불도저 수 · 보스 장갑차 수 */
   const CH_TE_DIF = { e: 'n' };   /* c1644: 타입 E — 화면의 난이도 → 쓰는 규칙 표 (쉬움 = 전의 보통 규칙 그대로) */
   const chTeDifNm = () => CH_DIF_NM[Object.keys(CH_TE_DIF).find((q) => CH_TE_DIF[q] === CH_DIF)];
-  const CH_TE_BOSS = ['장갑차 ' + CH_TEC.bossN + '대', '기관총을 쏘며 밀고 오는 장갑차 ' + CH_TEC.bossN + '대', 'tank'];
+  const CH_TE_NM = { d: '불도저', h: '박격포', j: '건잭', t: '장갑차' }, chTeTxt = (o) => Object.keys(o).map((k) => CH_TE_NM[k] + ' ' + o[k] + '대').join(' · '), chTeWav = (n) => CH_TEC.wav[Math.min(CH_TEC.wav.length, n) - 1];   /* c1661 */
+  const CH_TE_BOSS = [chTeTxt(CH_TEC.boss), chTeTxt(CH_TEC.boss), 'tank'];
   const chBossI = (n, d) => CH_TE ? CH_TE_BOSS /* c1642 */ : n === CH_B_STG ? CH_STG_INFO[2].boss : CH_BOSS_D[d];   /* c654 */
   const chJosa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
   const CH_STORY = { t: '차가운 수조 속에서 눈을 떴다. 몸이 예전 같지 않다. 나를 이렇게 만든 건 저 흰 가운의 인간들이다. 문을 부수고, 길을 막는 자는 모두 물어뜯어라. 이곳을 빠져나가는 것, 그게 복수의 시작이다.',   /* c553 */
@@ -5895,9 +5896,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (!CH_RUN) {   /* c617: 본편은 모두 보스 */
       for (const b of bodies) if (b.kind === 'citizen' && b.sfw && b.sfw <= chSfLast()) P.push([b.foot.x, b.foot.z]);
       for (const c of cars) if (c.sfw && c.sfw <= chSfLast() && !c.wreck && !c.crewOut) P.push([c.x, c.z]);
-    } else if (CH_TYPEE && !chSf.bossOut) { for (const t of chTanks) if (!t.wreck) P.push([t.x, t.z]);   /* c1642: 타입 E — 보스 전에 온 불도저 */
+    } else if (CH_TYPEE && !chSf.bossOut) { for (const t of chTanks) if (!t.wreck) P.push([t.x, t.z]); for (const b of chTeUs()) P.push([b.foot.x, b.foot.z]);   /* c1642: 타입 E — 보스 전에 온 불도저 · c1661: 박격포 */
     } else if (chSf.bossOut) {
-      for (const t of chTanks) if (!t.wreck) P.push([t.x, t.z]);
+      for (const t of chTanks) if (!t.wreck) P.push([t.x, t.z]); for (const b of chTeUs()) P.push([b.foot.x, b.foot.z]);   /* c1661 */
       for (const c of chCvy) if (!c.wreck && !c.crewOut && cars.includes(c)) P.push([c.x, c.z]);
       for (const b of bodies) if (b.kind === 'citizen' && (b.cvy || ((b.tkU || b.disp) && !chBossAlive()))) P.push([b.foot.x, b.foot.z]);   /* c650: 보스를 잡은 뒤엔 남은 군인 · 경찰도 미니맵에 */
       for (const d of chDrones) if (d.cvy && !d.dead) P.push([d.x, d.z]);
@@ -6161,7 +6162,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CH_TYPEB) return '거점 파괴';   /* c1404 */   /* c1392 */   /* c1385 */
     if (CH_TYPEB) { if (!chB) return '메인 기지 점령하기'; if (!chB.entered) return '메인 기지 점령하기'; return `기지 안 적 처치 · 남은 ${chB.inside.filter((c) => c.kind === 'citizen' && chExists(c)).length}`; }   // c539
     if (!chSf.bossOut) return '보스 물리치기';
-    const ba = chBossAlive(), fr = (e) => !ba && chMopFar(e), n = bodies.filter((b) => b.kind === 'citizen' && (b.tkU || b.cvy || (b.disp && !ba)) && !fr(b)).length + cars.filter((c) => c.disp && !c.wreck && c.state !== 'parked' && !ba && !fr(c)).length + chDrones.filter((d) => d.cvy && !d.dead && !fr(d)).length + chTanks.filter((t) => !t.wreck && !fr(t)).length + chCvy.filter((c) => !c.wreck && !c.crewOut && !fr(c)).length;   /* c1289: 다른 단락 적 빼고 */
+    const ba = chBossAlive(), fr = (e) => !ba && chMopFar(e), n = bodies.filter((b) => b.kind === 'citizen' && (b.tkU || b.cvy || (b.disp && !ba)) && !fr(b)).length + cars.filter((c) => c.disp && !c.wreck && c.state !== 'parked' && !ba && !fr(c)).length + chDrones.filter((d) => d.cvy && !d.dead && !fr(d)).length + chTanks.filter((t) => !t.wreck && !fr(t)).length + chTeUs().length /* c1661 */ + chCvy.filter((c) => !c.wreck && !c.crewOut && !fr(c)).length;   /* c1289: 다른 단락 적 빼고 */
     return chBossAlive() ? `보스 물리치기 · 남은 적 ${n}` : `남은 적 ${n}`;   /* c1003: 보스가 죽은 뒤엔 남은 적만 (아래에 잔당 처리 초) */
   }
   function chAlHud() {                         // c509: 5칸 게이지 — 칸마다 한 단계, 칸이 차면 그 끝 느낌표에 불
@@ -8418,7 +8419,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && !CH_ET) chSfTick(dt);   // c463 · c122
     if (CHAPTER) chChestBlink();   // c519
     while (teamQueue.length) queueSquads(teamQueue.shift());
-    for (let i = teamWait.length - 1; i >= 0; i--) if (!teamWait[i].hold && (teamWait[i].t -= dt) <= 0) { const w = teamWait.splice(i, 1)[0]; if (w.teDz) { chBossSpawn(w.seg); cars[cars.length - 1].teW = w.teDz; }   /* c1642: 타입 E 중간 보스 — 불도저 */ else if (w.boss) { chSf.bossOut = true; if (w.kind === 'tank' || w.tank) chBossSpawn(w.seg, 'tank'); else if (w.kind === 'gtruck') { chBossSpawn(w.seg, 'gtruck'); chBossSpawn(w.seg, 'gtruck'); }   /* c1154: 건트럭 2대 */ else { chBossSpawn(w.seg); chBossSpawn(w.seg); } }   /* c505 */   /* c494 */   /* c454: 불도저 2대 */ else if (w.car) { const p = teamSpot(w.seg); addCar(p.x, p.z, Math.atan2(me.foot.z - p.z, me.foot.x - p.x), null, 0, w.car); const cc = cars[cars.length - 1]; if (w.tk) cc.tkWave = true; if (w.sfw) cc.sfw = w.sfw;
+    for (let i = teamWait.length - 1; i >= 0; i--) if (!teamWait[i].hold && (teamWait[i].t -= dt) <= 0) { const w = teamWait.splice(i, 1)[0]; if (w.teK) chTeSpawn(w);   /* c1642: 타입 E 중간 보스 — 불도저 */ else if (w.boss) { chSf.bossOut = true; if (w.kind === 'tank' || w.tank) chBossSpawn(w.seg, 'tank'); else if (w.kind === 'gtruck') { chBossSpawn(w.seg, 'gtruck'); chBossSpawn(w.seg, 'gtruck'); }   /* c1154: 건트럭 2대 */ else { chBossSpawn(w.seg); chBossSpawn(w.seg); } }   /* c505 */   /* c494 */   /* c454: 불도저 2대 */ else if (w.car) { const p = teamSpot(w.seg); addCar(p.x, p.z, Math.atan2(me.foot.z - p.z, me.foot.x - p.x), null, 0, w.car); const cc = cars[cars.length - 1]; if (w.tk) cc.tkWave = true; if (w.sfw) cc.sfw = w.sfw;
       if (w.cvy) { chSf.bossOut = true; cc.tkWave = true; cc.cvy = true; chCvy.push(cc); for (let k = 0; k < w.nd; k++) { const d = chDroneAdd(cc.x, cc.z); d.cvy = true; d.ride = cc; d.rideK = k; } } }   /* c505: 군인차 부대 — 드론이 붙어 온다 */ else { chTkMark = !!w.tk; chSfTag = w.sfw || 0; spawnTeam(w.comp, w.first, w.seg); chTkMark = false; chSfTag = 0; }   /* c505 */ }   // v444: 분대 10초 간격   // v410: 군인팀 출동 (이번 걸음 좀비 목록을 만든 뒤)
     crowd.clear();                            // 시민마다 지금 노리는 좀비 수 (v148) — 타겟을 새로 뽑을 때마다 바로 고쳐서, 같은 순간에 뽑는 좀비끼리도 겹치지 않는다
     for (const z of zombies) if (z.pick && z.pick.kind === 'citizen' && z.pick.hp > 0) crowd.set(z.pick, (crowd.get(z.pick) || 0) + 1);
@@ -8495,7 +8496,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (b.foot.z < MM.z0 + r) { b.foot.z = MM.z0 + r; if (b.vel.y < 0) b.vel.y = 0; } else if (b.foot.z > MM.z1 - r) { b.foot.z = MM.z1 - r; if (b.vel.y > 0) b.vel.y = 0; }
       }
     }
-    if (CH_TYPEC && !CH_TL) { for (const b of bodies) if (!b.sleep && !b.tbFac) chTcClamp(b.foot, b.vel, b.r || BODY, false); for (const car of cars) if (car.state !== 'parked') chTcClamp(car, car, 0.6, true); chTcHowPin() /* c1531: 박힌 박격포 로봇 */; }   /* c1527: 십자 맵 밖으로 못 나간다 */
+    if (CH_TYPEC && !CH_TL) { for (const b of bodies) if (!b.sleep && !b.tbFac) chTcClamp(b.foot, b.vel, b.r || BODY, false); for (const car of cars) if (car.state !== 'parked') chTcClamp(car, car, 0.6, true); chTcHowPin() /* c1531: 박힌 박격포 로봇 */; } if (CH_TYPEE) chTcHowPin();   /* c1661 */   /* c1527: 십자 맵 밖으로 못 나간다 */
     for (const car of cars) {                 // 경찰차도 (v174)
       if (CH_TUT && car.z > MM.z1 + 5) continue;   // c301 · c309: 튜토리얼 구역의 차는 지도 경계에만 안 묶인다 (그 밖은 큰 맵과 같다)   // c301: 튜토리얼 바리케이트 — 지도 경계에 안 묶이고, 늘 제자리 (밀리거나 서로 밀어내지 않는다)
       const m = CAR_L * ckl(car) / 2;
@@ -9234,7 +9235,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       c.wreck = true;
       if (CHAPTER && CH_TYPEC && c.gt && !c.gbike /* c1562: 건바이크는 chGtBoom에서 하나만 */ && !c.tcDrop) { c.tcDrop = true; chTcDrop2(c.x, c.z) /* c1654: 장비도 하나 */; }   /* c1519: 건바이크 — 무기 */
       if (c.tank) chTankDead(c);   // c122
-      if (CHAPTER && CH_RUN && c.tank && !c.gbike /* c1562: 건바이크는 보스 강화제 없음 (무기 · 장비 하나만) */ && !(CH_TYPEE && c.teW) /* c1642: 타입 E 불도저(중간 보스)는 강화제 없음 */ && !c.bossLoot) { c.bossLoot = true; const hf = !!c.dozer || !!c.gt /* c1154: 건트럭도 2대 — 대당 절반 */; chBossEnh(c.x, c.z, hf ? CH_BOSS_ENH / 2 : CH_BOSS_ENH); for (let i = 0; i < (hf ? 1 : 2); i++) chEqDrop(chEqPick().slice(0, -1) + '0', c.x, c.z, null); }   /* c918: 불도저는 절반 · c916: 보스 → 가루 10 (종류 섞임) + 일반 장비 2 */
+      if (CHAPTER && CH_RUN && c.tank && !c.gbike /* c1562: 건바이크는 보스 강화제 없음 (무기 · 장비 하나만) */ && !CH_TYPEE /* c1661: 타입 E는 chTeKill에서 */ && !c.bossLoot) { c.bossLoot = true; const hf = !!c.dozer || !!c.gt /* c1154: 건트럭도 2대 — 대당 절반 */; chBossEnh(c.x, c.z, hf ? CH_BOSS_ENH / 2 : CH_BOSS_ENH); for (let i = 0; i < (hf ? 1 : 2); i++) chEqDrop(chEqPick().slice(0, -1) + '0', c.x, c.z, null); }   /* c918: 불도저는 절반 · c916: 보스 → 가루 10 (종류 섞임) + 일반 장비 2 */
       if (CHAPTER && c.loot) chLootDrop(c);   // c80
       c.g.children[0].material.color.setHex(0x26221f); c.g.children[1].material.color.setHex(0x151515);
       c.red.color.setHex(0x1c1c1c); c.blue.color.setHex(0x1c1c1c);
@@ -9910,6 +9911,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
      출동 = 공장 하나 40초 주기 (넷이 나눠 10초 · 부서질 때마다 조금씩 길어진다) · 공장 1 · 2 · 3번째가 부서질 때 건트럭 · 건잭 · 박격포가 랜덤 순서로 하나씩 */
   const CH_TC_FAC_S = 3.4, CH_TC_D0 = CH_TC_L - 1.9 - 1 * CH_TC_FAC_S /* c1593: 늘린 길 끝 기준 = 예전 출발점에서 몸통 1.5배 뒤 */ /* c1561: 몸 하나만큼 뒤에서 출발 (속도는 그대로 — 다 오는 데 더 걸린다) */ /* c1544: 시작 = 몸 두 칸 앞 (36.3) */, CH_TC_D1 = CH_TC_B - CH_TC_FAC_S / 2 - CH_TC_FAC_S /* c1544: 처음 끝 (큰 사각형 바깥선 16.2) 에서 몸 한 칸 더 (12.8) — 공장끼리 만나지 않는다 */, CH_TC_MOVE = (CH_TC_D0 - CH_TC_D1) / ((45 - 1.9 - (CH_TC_B - CH_TC_FAC_S / 2)) / 360 * 1.2) * 2 /* c1593: 속도는 그대로 (예전 길 길이 기준) */ /* c1590: 보스 이동 속도 절반 */ /* c1544: 처음 속도의 1.2배 */, CH_TC_CD = 40, CH_TC_CD_DN = 8, CH_TC_CD_UP = 180 /* c1531: 이만큼 지날 때마다 출동 속도가 처음의 +1배 (3분 = 2배 빠르게 = 쿨타임 절반) */, CH_TC_SN_R = SIGHT * 1.1 * 1.8 /* 저격 보호 터렛 사거리 = 타입 B 핵 */;
   let chC = null;
+  let chU = null;   /* c1661: 건잭 · 박격포가 쓰는 묶음 (박격포 · 포탄 · 고리 · 드롭) — 타입 C = chC · 타입 E = 이 유닛만 */
   const chTcWalk = (x, z, m) => { const ax = Math.abs(x), az = Math.abs(z); return (ax <= CH_TC_B - m && az <= CH_TC_B - m) || (az <= CH_TC_W - m && ax <= CH_TC_L - m) || (ax <= CH_TC_W - m && az <= CH_TC_L - m); };
   function chTcClamp(p, v, r, car) {           // 십자 맵 안으로 — 큰 사각형 · 가로 길 · 세로 길 중 가장 가까운 곳으로 되돌리고 밖으로 가는 속도는 버린다
     if (chTcWalk(p.x, p.z, r)) return;
@@ -10277,7 +10279,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chTcSetup() {
     me.foot.set(0, 0, 0); me.px = 0; me.pz = 0; me.space = null; explored.fill(1); mmDirty = true;   // 가운데에서 시작 · 지도는 처음부터 다 보인다
     chB = { tc: true, base: { x0: -CH_TC_L, z0: -CH_TC_L, x1: CH_TC_L, z1: CH_TC_L }, inside: [], cores: [], cz: 0, entered: false, inN: () => false, T: 0, lim: 0, zi: 0, hold: false, sqT: 0, sqN: 0, def: [], mk: [], act: true, actT: 0, sh: [], made: [], hT: 0, hP: { x: 0, z: 0 }, fx: [], gas: [], meat: [], skLog: [] };   /* c1527: 핵 기술 · 방패 로봇 코드가 쓰는 묶음 (타입 B 보스 진행은 안 돈다) */
-    chC = { T: 0, fac: [], q: [], sp: 0, dn: 0, last: null, sh: [], hw: [], sh2: [], fx: [], dr: [], fz: [], t2: [], bolt: [], u2: [] /* c1603 · c1604 */, bq: chTcShuf(['b', 'j', 'h']) /* 중간 보스 순서 — 판마다 랜덤 */ };
+    chC = { T: 0, fac: [], q: [], sp: 0, dn: 0, last: null, sh: [], hw: [], sh2: [], fx: [], dr: [], fz: [], t2: [], bolt: [], u2: [] /* c1603 · c1604 */, bq: chTcShuf(['b', 'j', 'h']) /* 중간 보스 순서 — 판마다 랜덤 */ }; chU = chC;
     { const K = chTcShuf(['snipe', 'meat', 'taser', 'wave']); for (let i = 0; i < 4; i++) chC.fac.push(chTcMachine(i, K[i])); }   // 보호 터렛 4종 — 어느 공장에 뭐가 붙는지도 판마다 랜덤
     { const a0 = Math.random() * Math.PI * 2, R = me.sense + 0.6;   /* c1526: 시작 훈련병 3 — 내 인지거리 바로 바깥 · 방향 랜덤 (서로 120° 안팎) */
       for (let i = 0; i < 5; i++) { const a = a0 + i * Math.PI * 2 / 5 + rand(-0.3, 0.3) /* c1572: 3 → 5 */; chTcTrainee(Math.cos(a) * R, Math.sin(a) * R).mopHunt = true; } }
@@ -10453,7 +10455,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const CH_TC_FZ_DMG = 3 * HPK * CH_EK / CH_EMUL;   /* c1603: 불길 피해 3 (쉬움 기준 · 적 공격 배율을 곱하면 3) */
   function chTcJack(x, z) {
     const nm = chNoMix; chNoMix = true; const c = addCitizen(x, z, square(x, z), 'attacker'); chNoMix = nm;
-    chVig(c); c.robot = true; chRobotAny = true; c.tcJack = true; if (chC) chC.dr.push({ c, w: true }) /* c1519: 죽으면 무기 */; c.hp = c.maxHp = chTcBigHp() * chTcMidK() * 3200 / 5000 /* c1651: 건잭 HP 3200 (첫 맵) */; chTbBossBar(c); if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }   /* c1547: 보스급 체력바 = 다른 보스처럼 빨강 한 줄 */ c.tcSpd = CH_TB_LD_SPD; c.dmgK = 1.5 / 0.759 / 3 * 0.9 /* c1638: 건잭 데미지 10% 낮춤 */ /* 로봇이라 빠지는 배수를 되돌린다 · c1531: 데미지 3분의 1 — 실제 한 방 = 빨강 × 0.5 */;
+    chVig(c); c.robot = true; chRobotAny = true; c.tcJack = true; if (chU) chU.dr.push({ c, w: true }) /* c1519: 죽으면 무기 */; c.hp = c.maxHp = chTcBigHp() * chTcMidK() * 3200 / 5000 /* c1651: 건잭 HP 3200 (첫 맵) */; chTbBossBar(c); if (c.hpBar) { c.hpDisp = c.hp; c.hpBar.scale.x = barW(c, false); }   /* c1547: 보스급 체력바 = 다른 보스처럼 빨강 한 줄 */ c.tcSpd = CH_TB_LD_SPD; c.dmgK = 1.5 / 0.759 / 3 * 0.9 /* c1638: 건잭 데미지 10% 낮춤 */ /* 로봇이라 빠지는 배수를 되돌린다 · c1531: 데미지 3분의 1 — 실제 한 방 = 빨강 × 0.5 */;
     const K = CH_TC_JK_K, R = (w, h) => new THREE.PlaneGeometry(w, h), Ci = (r, n = 20) => new THREE.CircleGeometry(r, n);
     c.mesh.geometry = chREmpty; c.mesh.material.color.setHex(0x566371); c.baseCol = 0x566371; c.mesh.scale.setScalar(1);
     c.r = Math.min(1.5, BODY * K * CH_UK) /* 몸끼리 부딪히는 반지름 */; c.wr = BODY * 1.5 * CH_UK /* 벽 · 문은 예전 크기로 지난다 — 집 문(2.3칸)에 끼지 않게 */; c.jkR = c.r - BODY * 1.5 * CH_UK + 1.0 /* 커진 만큼 더 멀리서 닿는다 · c1604: 공격 거리 +1.0 */; c.halfH = CH_TC_JK_H * K / 2;
@@ -10530,8 +10532,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     a.splashing = false;
   }
   function chTcJackSplash(a, v, dmg) {
-    if (chC) { const hx = v.foot.x, hz = v.foot.z;   /* c1588: 건잭 펀치 — 맞은 자리에서 충격파 (굵은 흰 고리 + 안쪽 노란 고리 + 번쩍) */
-      for (const [r0, col, R, o] of [[0.72, 0xffffff, 1.9, 0.95], [0.86, 0xffd27a, 1.3, 0.8]]) { const ring = chTbFlat(new THREE.RingGeometry(r0, 1, 40).rotateX(-Math.PI / 2), col, -0.17, o); ring.position.set(hx, 0.07, hz); ring.scale.setScalar(0.2); scene.add(ring); chC.fx.push({ m: ring, t: 0, r: R }); }
+    if (chU) { const hx = v.foot.x, hz = v.foot.z;   /* c1588: 건잭 펀치 — 맞은 자리에서 충격파 (굵은 흰 고리 + 안쪽 노란 고리 + 번쩍) */
+      for (const [r0, col, R, o] of [[0.72, 0xffffff, 1.9, 0.95], [0.86, 0xffd27a, 1.3, 0.8]]) { const ring = chTbFlat(new THREE.RingGeometry(r0, 1, 40).rotateX(-Math.PI / 2), col, -0.17, o); ring.position.set(hx, 0.07, hz); ring.scale.setScalar(0.2); scene.add(ring); chU.fx.push({ m: ring, t: 0, r: R }); }
       { const f = puffA(hx, 0.6, hz, 0xfff4d8, 0.7, 1.8, 0.18, 0, 0, 0, 1); f.s.material.map = flashTex; f.peak = true; } }          // 덩치 범위 공격 (무기 강화 끝 = 범위 2배) — 맞은 좀비 앞쪽 70도 안 다른 좀비도 같은 피해 · 모두 넉백
     const R = (MELEE + (BODY * 1.5 * CH_UK - BODY)) * 1.2 * 2 * 2 /* c1531: 범위는 전 크기 기준 그대로 */, fx = v.foot.x - a.foot.x, fz = v.foot.z - a.foot.z, fl = Math.hypot(fx, fz) || 1, cs = Math.cos(35 * Math.PI / 180);
     a.splashing = true;
@@ -10587,20 +10589,20 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     c.hv = { G, HG, TG, sh, eye, tb, bd, mz, L: [L0, L1, L2, L3], st: 'move', slam: false, rc: 0, wp: 0, cr: [] };
     c.hw = { st: 'move', t: 0, cd: 0, aim: false };
     chTcHowLook(c, 0);
-    chC.hw.push(c); chC.dr.push({ c, w: true }) /* c1520: 죽으면 무기 (건트럭 · 건잭과 한 묶음) */; return chTcSet(c, 'how');
+    chU.hw.push(c); chU.dr.push({ c, w: true }) /* c1520: 죽으면 무기 (건트럭 · 건잭과 한 묶음) */; return chTcSet(c, 'how');
   }
   function chTcHwBone(m, ax, ay, bx, by, th) { const dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1e-3; m.position.x = (ax + bx) / 2; m.position.y = (ay + by) / 2; m.rotation.z = Math.atan2(dy, dx); m.scale.set(l, th, 1); }
   function chTcHowSlam(c) {                     // 다리 넷이 땅에 박힌다 — 쾅 (먼지 · 파편 · 금 · 흔들림)
     const V = c.hv; chShake(0.26, c.foot.x, c.foot.z); V.pin = [c.foot.x, c.foot.z];   // 박힌 동안은 이 자리에서 안 밀린다
     for (const L of V.L) { debris(L.x, L.z, 4, [0x6d6450, 0x3a3a32, 0x8a8370], 0.18, 3.4, 0.1);
-      { const ring = chTbFlat(new THREE.RingGeometry(0.8, 1, 32).rotateX(-Math.PI / 2), 0xf2ead8, -0.18, 0.9); ring.position.set(L.x, 0.06, L.z); ring.scale.setScalar(0.2); scene.add(ring); chC.fx.push({ m: ring, t: 0, r: 1.1 }); }   // 발 충격파
+      { const ring = chTbFlat(new THREE.RingGeometry(0.8, 1, 32).rotateX(-Math.PI / 2), 0xf2ead8, -0.18, 0.9); ring.position.set(L.x, 0.06, L.z); ring.scale.setScalar(0.2); scene.add(ring); chU.fx.push({ m: ring, t: 0, r: 1.1 }); }   // 발 충격파
       for (let i = 0; i < 7; i++) { const q = i / 7 * Math.PI * 2 + Math.random() * 0.5; puff(L.x, 0.1, L.z, i % 2 ? 0xcfc6b2 : 0xa69d8a, 0.22, rand(0.7, 1.0), rand(0.4, 0.6), Math.cos(q) * 1.7, 0.4, Math.sin(q) * 1.7, 0.6); }
       const g = new THREE.Group(), n = 5 + (Math.random() < 0.5 ? 1 : 0); for (let i = 0; i < n; i++) { const m = chTbFlat(chTcHwCrGeo[i % 3], 0x12110c, -0.29, 0.8); m.rotation.y = i / n * Math.PI * 2 + rand(-0.3, 0.3); g.add(m); }
       g.add(chTbFlat(new THREE.CircleGeometry(0.13, 12).rotateX(-Math.PI / 2), 0x12110c, -0.289, 0.85));
       g.position.set(L.x, 0.035, L.z); g.scale.setScalar(CH_TC_HW_K); scene.add(g); V.cr.push(g); }
   }
   function chTcHowPin() {                       // 다리가 땅에 박혀 있는 동안은 밀려도 · 맞아도 그 자리 (터렛을 붙박는 것과 같은 방식) — 자국만 남고 몸이 미끄러지지 않게
-    if (!chC) return; for (const c of chC.hw) { const P = c.hv && c.hv.pin; if (!P) continue; c.foot.x = P[0]; c.foot.z = P[1]; c.vel.set(0, 0); c.knockT = 0; }
+    if (!chU) return; for (const c of chU.hw) { const P = c.hv && c.hv.pin; if (!P) continue; c.foot.x = P[0]; c.foot.z = P[1]; c.vel.set(0, 0); c.knockT = 0; }
   }
   function chTcHowOff(c, fxOn) {                // 박힌 자국을 지운다 (다리를 뽑을 때 · 죽었을 때)
     const V = c.hv; if (!V) return; for (const g of V.cr) scene.remove(g); V.cr.length = 0; V.pin = null;
@@ -10674,7 +10676,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (let k = 0; k < 4; k++) { const m = chTbFlat(new THREE.PlaneGeometry(0.5, 0.07).rotateX(-Math.PI / 2), 0xff3030, -0.19, 0.95); const a = k * Math.PI / 2; m.position.set(Math.cos(a) * 0.72, 0, -Math.sin(a) * 0.72); m.rotation.y = a; ret.add(m); }
     const in0 = chTbFlat(new THREE.RingGeometry(0.97, 1, 48).rotateX(-Math.PI / 2), 0xffd0d0, -0.19, 0.6); in0.scale.setScalar(r); in0.position.y = 0.002; ret.add(in0);   // 피해 원 (고정)
     ret.position.set(x, 0.05, z); ret.scale.setScalar(r * 2); scene.add(ret);
-    chC.sh2.push({ c, x, z, r, sx: c.foot.x, sz: c.foot.z, t: 0, ret, in0, shell: null, up: false });
+    chU.sh2.push({ c, x, z, r, sx: c.foot.x, sz: c.foot.z, t: 0, ret, in0, shell: null, up: false });
   }
   function chTcHwFly(S, dt) {
     S.t += dt; const a = Math.min(1, S.t / CH_TC_HW_AIM), sc = S.r * (2 - a);   // 3초 동안 줄어든다 — 가장 작아질 때 발사
@@ -10704,7 +10706,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chFire(x, z, 2.5, 1.2); dust(x, z, 16, 2.4); debris(x, z, 18, [0x3a3a32, 0x6d6450, 0x1a1a16, 0xff8a20], 0.4, 8); chSparks(x, z, 16, 0.7, 1.6);
     { const d = me ? Math.hypot(x - me.foot.x, z - me.foot.z) : 99; if (d <= 14) chShake('n', x, z); else if (d <= 26) chShake(0.3); }
     if (S.c && S.c.tc2) { const m = chTbFlat(new THREE.CircleGeometry(1, 36).rotateX(-Math.PI / 2), 0xff4a10, -0.21, 0.3); m.position.set(x, 0.04, z); m.scale.setScalar(r); scene.add(m); chC.fz.push({ x, z, r, t: 0, tk: 0, pf: 0, m }); }   /* c1603: 박격포2 — 불길 */
-    const ring = chTbFlat(new THREE.RingGeometry(0.85, 1, 48).rotateX(-Math.PI / 2), 0xffe0a0, -0.18, 0.9); ring.position.set(x, 0.06, z); ring.scale.setScalar(0.2); scene.add(ring); chC.fx.push({ m: ring, t: 0, r });
+    const ring = chTbFlat(new THREE.RingGeometry(0.85, 1, 48).rotateX(-Math.PI / 2), 0xffe0a0, -0.18, 0.9); ring.position.set(x, 0.06, z); ring.scale.setScalar(0.2); scene.add(ring); chU.fx.push({ m: ring, t: 0, r });
   }
   function chTcFacGone(M) {                     // 공장 파괴 — 1 · 2 · 3번째에 중간 보스 하나 (건트럭 · 건잭 · 박격포, 순서는 판마다 랜덤) · c1540: 5초 뒤 알람과 함께 나온다
     const L = chC.fac.filter((q) => !q.dead), u = chC.bq[chC.dn - 1]; if (!L.length || !u) return;
@@ -10719,6 +10721,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const Q of A) { const [x, z] = chTcW(Q, Q.hx + 3.6, 0);
       { const h2 = CH_DIF === 'h' /* c1603: 어려움 = 2단 중간 보스 */; if (w.u === 'b') { chBossSpawn({ at: [x, z] }, 'gtruck'); { const T = chTanks[chTanks.length - 1], K = chTcMidK(); if (T) { T.hpK *= K; if (T.obj) { T.obj.maxHp *= K; T.obj.hp = T.obj.maxHp; } } } if (h2) chTc2Gt(chTanks[chTanks.length - 1]); } else if (w.u === 'j') { const J = chTcJack(x, z); J.mopHunt = true; if (h2) chTc2Jk(J); } else { const H = chTcHow(x, z); if (h2) chTc2Hw(H); } }
       if (!Q.ghost) Q.pop = 0.6; }
+  }
+  function chTcUTick(C, dt) {   /* c1661: 건잭 · 박격포 — 드롭 · 포탄 · 고리 · 땅 자국 (타입 C · E 같이) */
+    { const al = (c) => c.kind === 'citizen' && c.hp > 0 && !isZombie(c) && bodies.includes(c);   /* c1519: 중간 보스 드롭 — 죽은 자리에 무기 */
+      for (let i = C.dr.length - 1; i >= 0; i--) { const d = C.dr[i]; if (al(d.c) || (d.p && d.c.hp > 0 && !d.c.tcNoDr)) continue; C.dr.splice(i, 1); if (d.p && d.c.tcNoDr) continue; if (CH_TYPEE) chTeKill(d.c.foot.x, d.c.foot.z, d.c); /* c1661 */ else if (d.w === true) chTcDrop2(d.c.foot.x, d.c.foot.z); /* c1654: 중간 보스 */ else chTcDrop(d.c.foot.x, d.c.foot.z, d.w); } }
+    for (let i = C.sh2.length - 1; i >= 0; i--) { const S = C.sh2[i], o = S.c; if (!(o && o.kind === 'citizen' && o.hp > 0 && bodies.includes(o))) { scene.remove(S.ret); if (S.shell) scene.remove(S.shell); C.sh2.splice(i, 1); continue; } /* c1631: 박격포가 죽는 순간 조준점 · 날아가던 포탄 전부 사라진다 */ if (chTcHwFly(S, dt)) C.sh2.splice(i, 1); }   // 곡사포 포탄
+    for (let i = C.fx.length - 1; i >= 0; i--) { const f = C.fx[i]; f.t += dt; const u = Math.min(1, f.t / 0.4); f.m.scale.setScalar(f.r * (0.2 + 0.8 * u)); f.m.material.opacity = 0.9 * (1 - u); if (u >= 1) { scene.remove(f.m); C.fx.splice(i, 1); } }   // 충격파 고리
+    for (let i = C.hw.length - 1; i >= 0; i--) { const c = C.hw[i]; if (c.kind !== 'citizen' || !(c.hp > 0) || !bodies.includes(c)) { chTcHowOff(c, false); C.hw.splice(i, 1); } }   // 죽은 박격포 로봇 — 땅에 박힌 자국을 지운다
   }
   function chTcTick(dt) {
     if (!chC) return; const C = chC;
@@ -10759,11 +10768,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         for (const M of L) chTcZapFx(M, dt);   /* c1599: 감전된 보스 — 덩치 전체에 감전 이펙트 */
     for (const M of L) { if (M.tcW === undefined) M.tcW = C.fac.indexOf(M) * CH_TC_FCD / 4 /* c1586: 터울 = 쿨타임 ÷ 4 (지금 10초) */; if ((M.tcW -= dt) <= 0) { M.tcW += CH_TC_FCD * K; M.tcB = 2 /* c1583: 한 번에 2번 */; M.tcBt = 0; }
           if (M.tcB > 0 && (M.tcBt -= dt) <= 0) { M.tcB--; M.tcBt = 1.5; chTcDispatch(M); } } } }
-    { const al = (c) => c.kind === 'citizen' && c.hp > 0 && !isZombie(c) && bodies.includes(c);   /* c1519: 중간 보스 드롭 — 죽은 자리에 무기 */
-      for (let i = C.dr.length - 1; i >= 0; i--) { const d = C.dr[i]; if (al(d.c) || (d.p && d.c.hp > 0 && !d.c.tcNoDr)) continue; C.dr.splice(i, 1); if (d.p && d.c.tcNoDr) continue; if (d.w === true) chTcDrop2(d.c.foot.x, d.c.foot.z); /* c1654: 중간 보스 */ else chTcDrop(d.c.foot.x, d.c.foot.z, d.w); } }
-    for (let i = C.sh2.length - 1; i >= 0; i--) { const S = C.sh2[i], o = S.c; if (!(o && o.kind === 'citizen' && o.hp > 0 && bodies.includes(o))) { scene.remove(S.ret); if (S.shell) scene.remove(S.shell); C.sh2.splice(i, 1); continue; } /* c1631: 박격포가 죽는 순간 조준점 · 날아가던 포탄 전부 사라진다 */ if (chTcHwFly(S, dt)) C.sh2.splice(i, 1); }   // 곡사포 포탄
-    for (let i = C.fx.length - 1; i >= 0; i--) { const f = C.fx[i]; f.t += dt; const u = Math.min(1, f.t / 0.4); f.m.scale.setScalar(f.r * (0.2 + 0.8 * u)); f.m.material.opacity = 0.9 * (1 - u); if (u >= 1) { scene.remove(f.m); C.fx.splice(i, 1); } }   // 충격파 고리
-    for (let i = C.hw.length - 1; i >= 0; i--) { const c = C.hw[i]; if (c.kind !== 'citizen' || !(c.hp > 0) || !bodies.includes(c)) { chTcHowOff(c, false); C.hw.splice(i, 1); } }   // 죽은 박격포 로봇 — 땅에 박힌 자국을 지운다
+    chTcUTick(C, dt);
     for (let i = C.sh.length - 1; i >= 0; i--) { const c = C.sh[i], m = c.tcShM;   // 방패 그림 — 든 동안 앞쪽 · 내리면 안 보인다 · 죽거나 좀비가 되면 치운다
       if (c.kind !== 'citizen' || !(c.hp > 0) || isZombie(c) || !bodies.includes(c)) { scene.remove(m); c.tcSh = false; c.tcUp = false; C.sh.splice(i, 1); continue; }
       m.position.copy(c.mesh.position); m.rotation.y = -c.shA; m.visible = true; if (c.stick) c.stick.visible = true; }   /* c1531: 몽둥이 + 방패를 늘 같이 든다 (정면 피해 1/3은 전처럼 다가올 때만) */   /* c1521: 방패를 들면 몽둥이 없음 · 방패는 몸 그림과 같은 자리 · 높이 (바라보는 쪽 정가운데) */
@@ -12516,7 +12521,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chFitNames(ov);
   }
   function chFitNames(ov) { for (const e of ov.querySelectorAll('.card .nm')) { e.style.whiteSpace = 'nowrap'; let f = 15; while (e.scrollWidth > e.clientWidth + 1 && f > 11) e.style.fontSize = (--f) + 'px'; } }   // c278: 긴 이름은 글자를 줄여 한 줄로
-  const chSfAt = (n) => CH_RUN && n > 1 && n === chBossN() ? ({ e: 160, n: 250, h: 350 })[CH_DIF] || 350 : 80 + (n - 1) * 95 /* c1118: 간격 90 → 95초 (80 · 175 · 270) · 보스 시간은 그대로 */;   /* c1113: 특공대 간격 100 → 90초 (80 · 170 · 260) · 보스 10초 당김 (쉬움 170 → 160 · 보통 260 → 250 · 어려움 360 → 350) */   /* c1107: 쉬움 -10 · 보통 · 어려움 -20 */
+  const chSfAt = (n) => chSfAt0(n) + (CH_TYPEE ? (n === 1 ? CH_TEC.late.first : n === chBossN() ? CH_TEC.late.boss : 0) : 0);   /* c1661 */
+  const chSfAt0 = (n) => CH_RUN && n > 1 && n === chBossN() ? ({ e: 160, n: 250, h: 350 })[CH_DIF] || 350 : 80 + (n - 1) * 95 /* c1118: 간격 90 → 95초 (80 · 175 · 270) · 보스 시간은 그대로 */;   /* c1113: 특공대 간격 100 → 90초 (80 · 170 · 260) · 보스 10초 당김 (쉬움 170 → 160 · 보통 260 → 250 · 어려움 360 → 350) */   /* c1107: 쉬움 -10 · 보통 · 어려움 -20 */
   { const st = document.createElement('style'); st.textContent = '@keyframes bosscd { 0% { transform: scale(1.22); text-shadow: 0 0 18px #ff2a00, 0 0 40px #ff2a00, 0 2px 4px #000; color: #fff; } 35% { transform: scale(1); color: #ff3a2a; text-shadow: 0 0 8px rgba(255,40,0,0.8), 0 2px 4px #000; } 100% { transform: scale(1); color: #ff3a2a; text-shadow: 0 0 8px rgba(255,40,0,0.8), 0 2px 4px #000; } } .bosscd { display: inline-block; font: 900 19px/1 system-ui, sans-serif; letter-spacing: 0.5px; color: #ff3a2a; animation: bosscd 1s ease-out both; } .bosscd i { font-style: normal; display: inline-block; margin: 0 6px; padding: 1px 7px 2px; border-radius: 5px; background: #ff3a2a; color: #1a0500; text-shadow: none; }'; document.head.appendChild(st); }   // n번째 출동 시각: 100 · 195 · 285 · 370 · 450(보스)
   { const st = document.createElement('style'); st.textContent = '@keyframes sfpop { 0% { transform: translateY(30vh) scale(1.9); opacity: 0; } 10% { transform: translateY(30vh) scale(1.9); opacity: 1; } 60% { transform: translateY(30vh) scale(1.9); opacity: 1; } 100% { transform: none; opacity: 1; } }' +
       ' @keyframes sfplate { 0% { background: rgba(0,0,0,0.85); } 62% { background: rgba(0,0,0,0.85); } 100% { background: rgba(0,0,0,0); } } @keyframes sfpopb { 0% { transform: translateY(30vh) scale(1.5); opacity: 0; } 10% { transform: translateY(30vh) scale(1.5); opacity: 1; } 60% { transform: translateY(30vh) scale(1.5); opacity: 1; } 100% { transform: none; opacity: 1; } } @keyframes wpnpop { 0% { transform: scale(3); opacity: 0; } 60% { transform: scale(0.92); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }'; document.head.appendChild(st); }
@@ -13573,7 +13579,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const chSfDone = () => { let k = 0; for (let w = 1; w <= chSfLast(); w++) if (chSf.n >= w && !chSfLeft(w)) k++; return k; };
   function chBossAlive() {
     if (chCvy.length) return chCvy.some((c) => !c.wreck && !c.crewOut) || bodies.some((b) => b.kind === 'citizen' && b.cvy) || chDrones.some((d) => d.cvy && !d.dead) || teamWait.some((w) => w.cvy);
-    return chTanks.some((t) => !t.wreck);
+    return chTanks.some((t) => !t.wreck) || chTeUs().length > 0 /* c1661 */;
   }
   const chMisQ = [];
   function chMisPop(i) {                        // c545: 서브 미션 달성 — 게임을 멈추고 바바박 · 확인을 누르면 사라진다
@@ -13664,6 +13670,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CH_TUT) return;   // c293: 튜토리얼은 특공대·보스 없음
     chDiscTick(dt);   /* c1528: 타입 C도 켠다 (건물 안 빨강 · 주황 — 타입 A 수치) · c1515: 타입 C — 처음 발견 보정 없음 */   /* c869: 다시 켬 (c867에서 껐던 것) */   // c220
     if (CH_RUN) chRunTick(dt);
+    if (CH_TYPEE && chU) chTcUTick(chU, dt);   /* c1661 */
     if (CH_TYPEC && CH_TL) { chTdTick(dt); chSfHud(); return; }   /* c1641: 타입 D — 괴물 로봇 */
     if (CH_TYPEC) { chTcTick(dt); chTcStgTick(dt) /* c1540 */; chSfHud(); return; }   /* c1515: 타입 C — 특공대 · 보스 없음 · 공장 8곳을 다 부수면 클리어 */
     if (CH_TYPEB) { if (!chSf.on) { if (stars >= 2) chSf.on = true; else if (stars >= 1 && (chSf.susT += dt) >= CH_SF_FORCE) chSf.on = true; } chTbTick(dt); chSfHud(); return; }   /* c1385: 타입 B — 특공대 · 보스 출동 없음. 시계는 A형과 같은 때 시작 */   // c539: Type B — 특공대 없음
@@ -14255,9 +14262,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (let i = 0; i < 3; i++) boom(car.x + rand(-1.6, 1.6), car.z + rand(-1, 1));
     if (!CHAPTER || !chTanks.includes(car)) return;   // c454
     if (CHAPTER) chGeneAdd(1);   // c505
+    if (CH_TYPEE) { chTeKill(car.x, car.z, car); return; }   /* c1661 */
     if (car.gbike) return;   /* c1562: 건바이크 — 증원 없음 */
     if (CH_RUN && !car.dozer) { chSf.chk = 1; return; }   // c505: 본편 — 장갑차가 부서져도 증원 없음
-    if (car.dozer) { const pool = CH_ITEMS.filter((k) => !chFull(k)); if (pool.length && (CH_TYPEE && car.teW ? chTanks.every((t) => t.teW !== car.teW || t.wreck || t === car) /* c1642: 타입 E — 같은 차례의 불도저를 다 잡으면 */ : chTanks.every((t) => t.wreck || t === car))) dropPickup(pool[Math.floor(Math.random() * pool.length)], car.x, car.z, null); chSf.chk = 1; return; }   // c436: 불도저 — 군인 · 특공대 없이 무기나 장비 하나
+    if (car.dozer) { const pool = CH_ITEMS.filter((k) => !chFull(k)); if (pool.length && chTanks.every((t) => t.wreck || t === car)) dropPickup(pool[Math.floor(Math.random() * pool.length)], car.x, car.z, null); chSf.chk = 1; return; }   // c436: 불도저 — 군인 · 특공대 없이 무기나 장비 하나
     for (let i = 0; i < 5; i++) {               // c200: 타고 있던 군인 5
       const a = i / 5 * Math.PI * 2, r = rand(0.4, 1.2); let x = car.x + Math.cos(a) * r, z = car.z + Math.sin(a) * r;
       if (!freeSpot(x, z, null)) { x = car.x; z = car.z; }
@@ -14532,23 +14540,24 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
     if ((chBTt -= dt) <= 0) { chBTt = 0.5; for (const c of bodies.slice()) if (c.kind === 'citizen' && !c.police && !c.military) chBTgone(c); }   // 새로 생기는 사람(시작 하양 등)도 치운다
   }
-  let chTeW = 0, chTeRe = false;
-  function chTeSegs(n) {   // c1642: 타입 E — 내가 있는 단락 가장자리에서, 나에게서 본 방향이 서로 가장 덜 겹치는 자리 n곳
-    const S = [teamSeg()], ang = (p) => Math.atan2(p.z - me.foot.z, p.x - me.foot.x), gap = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
-    while (S.length < n) {
-      let best = null, bd = -1;
-      for (let k = 0; k < 24; k++) { const p = chEdgeSpot(S[0].zi), d = Math.min(...S.map((s) => gap(ang(p), ang(s)))); if (d > bd) { bd = d; best = p; } }
-      S.push({ x: best.x, z: best.z, zi: S[0].zi });
-    }
-    return S;
+  let chTeRe = false;
+  function chTeQ(o, base) { let i = 0; for (const k in o) for (let n = 0; n < o[k]; n++) teamWait.push(Object.assign({ teK: k, t: i++ * 1.5, seg: teamSeg(), hold: true }, base)); }   /* c1661: 내가 있는 단락 가장자리에서 저마다 랜덤 자리 */
+  function chTeDozQ() {    // c1642: 특공대 차례 — 불도저 (행동 = 타입 A 보스 불도저) · c1661: 둘째 차례부터 박격포도
+    teamsSpawned++; chBanner.push('tedz' + chSf.n); chTeQ(chTeWav(chSf.n), {});
   }
-  function chTeDozQ() {    // c1642: 특공대 차례 — 불도저 (행동 = 타입 A 보스 불도저) · 저마다 다른 가장자리에서
-    teamsSpawned++; chBanner.push('tedz'); const w = ++chTeW;
-    chTeSegs(CH_TEC.dozN).forEach((seg, i) => teamWait.push({ teDz: w, t: i * 1.5, seg, hold: true }));
+  function chTeBossQ() {   // c1642: 보스 차례 · c1661: 장갑차 + 박격포 + 건잭
+    teamsSpawned++; chBanner.push('boss'); chTeQ(CH_TEC.boss, { boss: true });
   }
-  function chTeBossQ() {   // c1642: 보스 차례 — 장갑차 · 저마다 다른 방향에서
-    teamsSpawned++; chBanner.push('boss');
-    chTeSegs(CH_TEC.bossN).forEach((seg, i) => teamWait.push({ boss: true, kind: 'tank', t: i * 1.5, seg, hold: true }));
+  function chTeSpawn(w) {   /* c1661 */
+    if (w.boss) chSf.bossOut = true;
+    if (w.teK === 'd' || w.teK === 't') { chBossSpawn(w.seg, w.teK === 't' ? 'tank' : undefined); return; }
+    chU ??= { hw: [], sh2: [], fx: [], dr: [], fz: [] };
+    const p = teamSpot(w.seg), c = w.teK === 'h' ? chTcHow(p.x, p.z) : chTcJack(p.x, p.z); c.mopHunt = true; c.teU = true;
+  }
+  const chTeUs = () => CH_TYPEE && chU ? bodies.filter((b) => b.teU && b.kind === 'citizen' && b.hp > 0) : [];   /* c1661: 살아 있는 건잭 · 박격포 */
+  function chTeKill(x, z, self) {   /* c1661: 하나 잡을 때마다 — 맨 마지막에 잡은 하나는 타입 A 보스처럼 강화제만 · 나머지(중간 보스)는 무기나 장비 랜덤 1 ~ 2개 */
+    chSf.chk = 1; if (chSf.bossOut && !teamWait.some((w) => w.boss && w.teK) && chTanks.every((t) => t.wreck || t === self) && !chTeUs().some((u) => u !== self)) { chBossEnh(x, z); return; }
+    const n = 1 + (Math.random() < CH_TEC.drop2 ? 1 : 0); for (let i = 0; i < n; i++) chTcDrop(x + (n > 1 ? i * 1.6 - 0.8 : 0), z, false);
   }
   function chQueueTeam(i) {
     teamsSpawned++; chBanner.push('sf');                            // '특공대 출동' 알림 한 번 — 알림이 사라지고 2초 뒤부터 나온다
@@ -17896,11 +17905,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   let fxGapUntil = 0, fxBusyPrev = false, starsQueued = 0, lvQueued = 0, teamsSpawned = 0, teamsAnnounced = 0, squadAnim = false;
   function showSquad() {                      // v420: 군인팀 출동 알림 — 칭호 자리에 빨간 글씨
     squadAnim = true;
-    const bk = CHAPTER ? chBanner.shift() : null, tcUp = typeof bk === 'string' && /^tc[1-3]$/.test(bk) ? +bk[2] : 0 /* c1544: 군수공장 증원 단계 — 알람 뒤에 변신 연출 */, boss = bk === 'boss', tez = bk === 'tedz' /* c1642 */, tbq = bk === 'tb', tcq = typeof bk === 'string' && bk.startsWith('tc') ? chTcBnr(bk) : null /* c1540: 군수공장 증원 · 중간 보스 */;   /* c1396 */
+    const bk = CHAPTER ? chBanner.shift() : null, tcUp = typeof bk === 'string' && /^tc[1-3]$/.test(bk) ? +bk[2] : 0 /* c1544: 군수공장 증원 단계 — 알람 뒤에 변신 연출 */, boss = bk === 'boss', tez = typeof bk === 'string' && bk.startsWith('tedz') ? +bk.slice(4) : 0 /* c1642 · c1661: 몇째 차례 */, tbq = bk === 'tb', tcq = typeof bk === 'string' && bk.startsWith('tc') ? chTcBnr(bk) : null /* c1540: 군수공장 증원 · 중간 보스 */;   /* c1396 */
     const el = document.createElement('div'); el.className = CHAPTER ? 'sqx' + (boss ? ' boss' : '') : 'rank squad';
     if (CHAPTER) {   // c533: 출동 연출 — 게임이 멈추고 화면 전체 경보 (빨간 번쩍임 · 경고 띠 · 글씨가 쾅 · 흔들림)
       if (!document.getElementById('sqxst')) { const st = document.createElement('style'); st.id = 'sqxst'; st.textContent = '.sqx{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden;font-family:system-ui,sans-serif}.sqx .fl{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,40,40,0) 30%,rgba(200,0,0,0.75) 100%)}.sqx .dk{position:absolute;inset:0;background:rgba(0,0,0,0.7)}.sqx .bd{position:absolute;left:0;right:0;top:calc(30% - 44px);height:150px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0.92) 22%,rgba(0,0,0,0.92) 78%,rgba(0,0,0,0))}.sqx .tp{position:absolute;left:-20%;right:-20%;height:34px;background:repeating-linear-gradient(-45deg,#111 0 22px,#ffcc00 22px 44px);box-shadow:0 0 18px rgba(0,0,0,0.7)}.sqx .t1{top:calc(30% - 70px);transform:rotate(-4deg)}.sqx .t2{top:calc(30% + 96px);transform:rotate(-4deg)}.sqx .tx{position:absolute;left:0;right:0;top:30%;text-align:center}.sqx .tx b{display:block;font:900 54px/1.05 system-ui,sans-serif;color:#ff3b30;letter-spacing:3px;text-shadow:0 0 22px rgba(255,40,40,0.95),0 4px 0 #3a0000,0 0 2px #fff}.sqx .tx i{display:block;margin-top:8px;font:800 17px system-ui,sans-serif;font-style:normal;color:#fff;text-shadow:0 2px 6px #000}.sqx.boss .tx b{font-size:64px;color:#ff2a2a}'; document.head.appendChild(st); }
-      el.innerHTML = `<div class="dk"></div><div class="fl"></div><div class="bd"></div><div class="tp t1"></div><div class="tp t2"></div><div class="tx"><b>${tcq ? tcq[0] : boss ? '보스 출동' : tez ? '불도저 출동' : tbq ? '진압대 출동' : '특공대 출동'}</b><i>${tcq ? tcq[1] : tez ? '불도저 ' + CH_TEC.dozN + '대가 이쪽으로 온다' : tbq ? '진압대가 이쪽으로 온다' : boss ? (CH_RUN && CH_STG_INFO[CH_STG] ? chJosa(chBossI(CH_STG, CH_DIF)[0], '이', '가') + ' 온다' : '보스가 온다') : '특공대가 이쪽으로 온다'}</i></div>`;
+      el.innerHTML = `<div class="dk"></div><div class="fl"></div><div class="bd"></div><div class="tp t1"></div><div class="tp t2"></div><div class="tx"><b>${tcq ? tcq[0] : boss ? '보스 출동' : tez ? '불도저 출동' : tbq ? '진압대 출동' : '특공대 출동'}</b><i>${tcq ? tcq[1] : tez ? chTeTxt(chTeWav(tez)) + '가 이쪽으로 온다' : tbq ? '진압대가 이쪽으로 온다' : boss ? (CH_RUN && CH_STG_INFO[CH_STG] ? chJosa(chBossI(CH_STG, CH_DIF)[0], '이', '가') + ' 온다' : '보스가 온다') : '특공대가 이쪽으로 온다'}</i></div>`;
       const wasP = paused; paused = true; stopInput(); el.dataset.wp = wasP ? '1' : '';
       const D = boss ? Math.round(2800 / 1.5) /* c1132: 보스 연출 1.5배 빠르게 */ : Math.round(2200 * 2 / 3);   /* c708: 특공대 출동 3분의 1 짧게 */
       el.querySelector('.fl').animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }, { opacity: 0.2 }, { opacity: 0 }], { duration: D, fill: 'forwards' });
