@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1647</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1648</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -6204,7 +6204,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const ARMOR_KB = 2.3, ARMOR_KT = 0.4;       // v295: 덩치에 맞으면 처음 이 속도(칸/초)로 밀려나 이 시간 동안 점점 느려진다 — v300: 거리 2배, v301: 0.32 → 0.46칸 (1.5배, 2 → 2.3칸/초 · 0.25 → 0.4초)
   function landHit(a, v, dmg = DAMAGE) {
     /* c1534: 방패 군인 정면 피해 1/3 없앰 */   /* c1515: 방패 군인 — 방패를 든 동안 앞에서 오는 피해 1/3 */
-    if (CHAPTER && a && (a.tcTur || a.tcRoof)) dmg *= 0.85 * 1.1 /* c1601: 10% 올림 */ * 1.2 /* c1612: 20% 더 */ * 0.9 /* c1626: 10% 낮춤 */ * 0.9 /* c1632: 10% 더 낮춤 */ * 0.9 /* c1638: 타입 C 터렛 10% 더 낮춤 */;   /* c1592: 보스에 달린 터렛 공격력 15% 낮춤 */
+    if (CHAPTER && a && (a.tcTur || a.tcRoof)) dmg *= 0.85 * 1.1 /* c1601: 10% 올림 */ * 1.2 /* c1612: 20% 더 */ * 0.9 /* c1626: 10% 낮춤 */ * 0.9 /* c1632: 10% 더 낮춤 */ * 0.9 /* c1638: 타입 C 터렛 10% 더 낮춤 */ * CH_TC_TURK;   /* c1592: 보스에 달린 터렛 공격력 15% 낮춤 */
     if (CHAPTER && a && (a.tcU === 'tr' || a.tcU === 'trbot')) dmg *= 0.8 * 0.85 /* c1587: 15% 더 */ * (a.tcU === 'trbot' ? 1.15 : 1) /* c1614: 훈련 로봇 공격력 15% 올림 (체력 그대로) */ * (a.tcU === 'tr' ? 0.9 * 0.9 : 1) /* c1626: 훈련병 10% 낮춤 · c1638: 10% 더 */;   /* c1581: 훈련병 · 훈련 로봇 피해 20% 줄임 */
     if (CHAPTER && a && a.tcJack && !a.splashing && v && isZombie(v)) chTcJackSplash(a, v, dmg);
     if (CHAPTER && a && a.tcSh && !a.splashing) dmg *= 2;   /* c1631: 방패 군인 몽둥이 데미지 2배 */
@@ -10278,7 +10278,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (z) { const dx = z.foot.x - ax, dz = z.foot.z - az, d = Math.hypot(dx, dz) || 1; P.ux = dx / d; P.uz = dz / d;
       P.gun.rotation.y = -Math.atan2(dz, dx);   // 그림 받침이 공장 회전을 이미 되돌려 놨다
       if (P.atk <= 0) { const b = M.body, f = [b.sniper, b.police, b.robot, b.military, b.soldier], fx = b.foot.x, fz = b.foot.z;   // 공장 몸이 저격수처럼 쏜다 (총구 불꽃이 총열 끝에서 나게 자리만 잠깐 옮긴다)
-        b.sniper = true; b.police = true; b.robot = false; b.military = true; b.soldier = false; b.foot.x = ax + P.ux * (MZ - RADIUS); b.foot.z = az + P.uz * (MZ - RADIUS); b.tcSn4 = !!P.me1; b.tcHalf = (P.me1 ? 0.5 * 0.7 * 0.85 * 1.1 * 1.2 * 1.5 /* c1614: 마지막 저격 터렛 데미지 1.5배 */ /* c1605: 데미지 1.2배 */ /* c1601: 10% 올림 */ /* c1592: 보스 저격 터렛 15% 낮춤 */ : 0.7) * 2 /* c1612: 보스 저격 터렛 데미지 2배 */ * 0.75 /* c1632: 보스 저격 터렛 데미지 25% 낮춤 */;
+        b.sniper = true; b.police = true; b.robot = false; b.military = true; b.soldier = false; b.foot.x = ax + P.ux * (MZ - RADIUS); b.foot.z = az + P.uz * (MZ - RADIUS); b.tcSn4 = !!P.me1; b.tcHalf = (P.me1 ? 0.5 * 0.7 * 0.85 * 1.1 * 1.2 * 1.5 /* c1614: 마지막 저격 터렛 데미지 1.5배 */ /* c1605: 데미지 1.2배 */ /* c1601: 10% 올림 */ /* c1592: 보스 저격 터렛 15% 낮춤 */ : 0.7) * 2 /* c1612: 보스 저격 터렛 데미지 2배 */ * 0.75 /* c1632: 보스 저격 터렛 데미지 25% 낮춤 */ * CH_TC_TURK;
         try { shoot(b, z); } finally { [b.sniper, b.police, b.robot, b.military, b.soldier] = f; b.foot.x = fx; b.foot.z = fz; b.recoilT = -1; b.shotT = -1; b.shotAt = null; b.tcHalf = false; b.tcSn4 = false; }
         P.atk = HIT_EVERY * 4 * (P.me1 && CH_DIF !== 'e' ? 1.25 /* c1606: 저격 터렛 2개일 때 공격 속도 20% ↓ (간격 1.25배) */ : 1); P.shT = 0; P.shAt = z; P.rc = 0; } }
     P.mz.set(ax + P.ux * MZ, 0.1, az + P.uz * MZ);   // 총열 끝 (레이저 · 총알 선이 시작하는 자리)
@@ -10384,13 +10384,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     g.position.z = 0.012; c.mesh.add(g); c.aimGun = g; c.tcFist = P; c.r = BODY * 1.35 * CH_UK * 1.2; c.halfH = RADIUS * 1.35; c.mesh.scale.setScalar(1.35) /* 몸 크기 = 군사 로봇 */; chRoboBody(c); for (const m of g.children) { if (m.geometry === chRBodyOut) m.geometry = chTrbSqO; else if (m.geometry === chRBodyIn) m.geometry = chTrbSqI; } return c;   /* c1582: 훈련 로봇 몸 = 정사각형 (군사 로봇 틀이 덮던 것을 바꿔 낀다) */
   }
   function chTcTrainee(x, z) { const c = chTcGun(x, z, 'police'); c.tcU = 'tr'; c.hp = c.maxHp = c.maxHp * 0.8 * 2 / 3 /* c1538: 체력 3분의 1 더 줄임 */; c.sight *= 0.85 * 2 / 3 * 0.8 * 2 / 3 /* c1565: 3분의 1 더 줄임 */ /* c1540: 20% 더 줄임 · c1526: 체력 80% · 사거리 85% · c1537: 사거리 3분의 1 더 줄임 */; c.mesh.material.color.setHex(CH_TR_COL); c.baseCol = CH_TR_COL; chTrGun(c); return c; }   /* c1525: 훈련병 — 경찰 그대로 · 색만 군인 (노랑 살짝) */
-  const CH_TC_RSOL = 0.5;   /* c1643: 군수공장 출동 — 군사 로봇 자리에 군인이 대신 나올 확률 */
+  const CH_TC_TURK = 0.9;   /* c1648: 보스에 붙은 터렛 전부 — 공격력 배율 */
   const CH_TC_FCD = 50;   /* c1588: 공장 출동 쿨타임 50초 (터울 = ÷ 4 = 12.5초) */
   function chTcDispatch(M) {
     const hunt = (c) => { c.mopHunt = true; return c; };
     const k = CH_TC_LV[chTcStg()];   /* c1552: 모습 단계로 읽는다 · c1540: 증원 단계별 병력 — 0 훈련병 · 1 훈련병 + 군사 로봇 · 2 군인 + 군사 로봇 · 3 방패 군인 + 훈련병 · 4 방패 군인 + 저격수 (방패 군인과 같이 나온 한 명은 따까리) · 전투군인은 안 나온다 */
-    const r4 = Math.random();   /* c1594: 3차 변신 후 — 30% 방패 군인 + 훈련병 3 · 30% 저격수 + 훈련병 3 · 40% 훈련병 3 + 훈련 로봇 */
-    if (k <= 3 || r4 >= 0.3) { const F = k === 4 ? (r4 < 0.6 ? ['sniper', 'tr', 'tr', 'tr'] : ['tr', 'tr', 'tr', 'trbot']) : k === 3 ? (Math.random() < 0.5 ? ['robot', 'tr', 'tr', 'tr', 'trbot'] : ['tr', 'tr', 'tr', 'trbot']) /* c1594: 2차 변신 후 반반 */ /* c1582: 2차 변신 후 — 군사 로봇 + 훈련병 3 + 훈련 로봇 */ : k === 0 ? (Math.random() < 0.5 ? ['tr', 'tr'] : ['tr', 'trbot']) /* c1565: 0단계는 군사 로봇 대신 훈련 로봇 */ /* c1552: 첫 단계 — 반반 훈련병 2 / 훈련병 + 군사 로봇 */ : k === 1 ? ['tr', 'robot'] : Math.random() < 0.7 ? ['tr', 'tr', 'trbot'] : ['soldier'] /* c1587: 70 / 30% */ /* c1584: 반반 훈련병 2 + 훈련 로봇 / 군인 1 */ /* c1582: 1차 변신 후 — 반반 훈련병 2 + 훈련 로봇 / 군인 + 훈련병 2 */ /* c1579: 반반 군인 / 군사 로봇 + 훈련병 2 + 훈련 로봇 */ /* c1578: 1차 변신 후 — 반반 군인 + 군사 로봇 + 훈련병 2 / 군인 + 훈련병 2 + 훈련 로봇 */ /* c1566: 2단계 반반 */; F.forEach((t, i) => { if (t === 'robot' && Math.random() < CH_TC_RSOL) t = 'soldier';   /* c1643 */ const [x, z] = chTcPut(M, i, F.length); hunt(t === 'tr' ? chTcTrainee(x, z) : t === 'trbot' ? chTcTrBot(x, z) : chTcGun(x, z, t)); }); }
+    const r4 = Math.random();   /* c1594: 3차 변신 후 — 30% 방패 군인 + 훈련병 3 · 30% 군사 로봇 + 훈련병 3 (c1648) · 40% 훈련병 3 + 훈련 로봇 */
+    if (k <= 3 || r4 >= 0.3) { const F = k === 4 ? (r4 < 0.6 ? ['robot', 'tr', 'tr', 'tr'] /* c1648: 저격수 → 군사 로봇 */ : ['tr', 'tr', 'tr', 'trbot']) : k === 3 ? (Math.random() < 0.5 ? ['soldier', 'tr', 'tr', 'tr', 'trbot'] /* c1648: 군인만 */ : ['tr', 'tr', 'tr', 'trbot']) /* c1594: 2차 변신 후 반반 */ /* c1582: 2차 변신 후 — 군사 로봇 + 훈련병 3 + 훈련 로봇 */ : k === 0 ? (Math.random() < 0.5 ? ['tr', 'tr'] : ['tr', 'trbot']) /* c1565: 0단계는 군사 로봇 대신 훈련 로봇 */ /* c1552: 첫 단계 — 반반 훈련병 2 / 훈련병 + 군사 로봇 */ : k === 1 ? ['tr', 'robot'] : Math.random() < 0.7 ? ['tr', 'tr', 'trbot'] : ['soldier'] /* c1587: 70 / 30% */ /* c1584: 반반 훈련병 2 + 훈련 로봇 / 군인 1 */ /* c1582: 1차 변신 후 — 반반 훈련병 2 + 훈련 로봇 / 군인 + 훈련병 2 */ /* c1579: 반반 군인 / 군사 로봇 + 훈련병 2 + 훈련 로봇 */ /* c1578: 1차 변신 후 — 반반 군인 + 군사 로봇 + 훈련병 2 / 군인 + 훈련병 2 + 훈련 로봇 */ /* c1566: 2단계 반반 */; F.forEach((t, i) => { const [x, z] = chTcPut(M, i, F.length); hunt(t === 'tr' ? chTcTrainee(x, z) : t === 'trbot' ? chTcTrBot(x, z) : chTcGun(x, z, t)); }); }
     else { const [x, z] = chTcPut(M, 0, 1), Ld = chTcShield(x, z), F = k === 3 ? ['tr', 'tr', 'tr', 'trbot'] : ['tr', 'tr', 'tr'] /* c1594: 방패 군인 + 훈련병 3 */;   /* c1578: 2차 — 방패 군인 + 훈련병 3 + 훈련 로봇 · 3차 — 방패 군인 + 저격수 + 훈련병 3 */
       Ld.tbPv.x = x - M.ux * 1.2; Ld.tbPv.z = z - M.uz * 1.2;
       F.forEach((t, i) => { const [bx, bz] = chTcW(M, M.hx + 1.3, (i - (F.length - 1) / 2) * 0.9), c = t === 'tr' ? chTcTrainee(bx, bz) : t === 'trbot' ? chTcTrBot(bx, bz) : chTcGun(bx, bz, t); c.slotA = Math.random() * Math.PI * 2; c.slotK = rand(0.2, 0.75); c.tbLd = Ld; Ld.tbF.push(c); });
