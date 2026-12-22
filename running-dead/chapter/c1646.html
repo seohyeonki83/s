@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1645</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1646</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -895,7 +895,7 @@
   const chBrK = (k) => 'b' + chBrM().ch + '_' + k;   // 기록 열쇠 (+ 난이도) — CH_SV.clr · CH_SV.sub에 그대로
   const CH_DIF_UP = { e: 0, n: 0.04, h: 0.06 };   /* c1645: 난이도마다 적 세기 더하기 (어려움 8% → 6%) */
   const CH_STG_UP = { a: 0.13, n: 4, b: 0.12 };   /* c1645: 스테이지마다 적 세기 — n스테이지까지 a씩 · 그 뒤 b씩 (더하기, 복리 아님) */
-  const chStgNo = () => CH_BR && !CH_TB ? (chBrM().ch - 1) * 8 + Math.min(8, +CH_BR.k.split('_')[0]) : CH_STG;   /* 챕터마다 8칸 · 대보스 칸 = 8번째와 같은 세기 */
+  const chStgNo = () => CH_BR /* c1646: 타입 B도 */ ? (chBrM().ch - 1) * 8 + Math.min(8, +CH_BR.k.split('_')[0]) : CH_STG;   /* 챕터마다 8칸 · 대보스 칸 = 8번째와 같은 세기 */
   const chStgUp = () => { const m = Math.max(0, chStgNo() - 1), k = CH_STG_UP.n - 1; return CH_STG_UP.a * Math.min(m, k) + CH_STG_UP.b * Math.max(0, m - k); };
   const chBrC = (k, d) => !!CH_SV.clr[chBrK(k) + d];
   const chBrAv = (c, l) => { const B = chBrM(); if (!B.col[c] || !B.col[c].L.includes(l)) return false; if (B.pk[c] !== undefined) return B.pk[c] === l; if (c === 1) return true; const p = B.pk[c - 1]; return p !== undefined && chBrC((c - 1) + '_' + p, 'e') && (B.E[c - 1] || []).some((e) => e[0] === p && e[1] === l); };
