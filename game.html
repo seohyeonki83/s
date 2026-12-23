@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1704</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1705</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -787,7 +787,7 @@
     4: { nm: CH_TY_NM.A, boss: ['장갑차', '기관총을 쏘며 밀고 오는 장갑차', 'tank'] },
     b: { nm: '국경 요새' },   /* c1691: 대보스 칸 (임시) */
   };
-  const CH_BOSS_D = { e: ['건트럭 2대', '터렛을 싣고 무리 둘레를 맴도는 군용 트럭', 'gtruck'], n: ['불도저 2대', '벽을 부수며 돌진하는 불도저', 'dozer'], h: ['불도저 2대', '벽을 부수며 돌진하는 불도저', 'dozer'] /* c1700: 장갑차 → 불도저 2대 */, b: ['장갑차', '기관총을 쏘며 밀고 오는 장갑차', 'tank'] /* 대보스 (임시) */ };   /* c617: 챕터 A형 — 쉬움 건트럭 · 보통 불도저 · 어려움 장갑차 (군인차 부대는 빠짐) */
+  const CH_BOSS_D = { e: ['건트럭 2대', '터렛을 싣고 무리 둘레를 맴도는 군용 트럭', 'gtruck'], n: ['불도저 2대', '벽을 부수며 돌진하는 불도저', 'dozer'], h: ['불도저', '벽을 부수며 돌진하는 불도저', 'dozer', 1 /* c1705: 대수 (없으면 2) */], b: ['장갑차', '기관총을 쏘며 밀고 오는 장갑차', 'tank'] /* 대보스 (임시) */ };   /* c617: 챕터 A형 — 쉬움 건트럭 · 보통 불도저 · 어려움 장갑차 (군인차 부대는 빠짐) */
   const CH_B_STG = 0;   /* c1057: Type B 스테이지 없음 (2도 A형) */
   const CH_TEC = { street: 2, wav: { n: [{ d: 1 }, { t: 1 }], h: [{ d: 1, g: 1 /* c1685: 2 → 1 */ }, { t: 1 }] /* c1698: 두 번째 = 장갑차 · c1700: 어려움도 건트럭 없이 */ }, ally: 40 /* c1685: 서브 미션 — 동료 모으기 (난이도 공통) */ /* c1683: 규칙 표(n 보통 · h 어려움)마다 */, boss: { n: { b: 1 /* c1672: 탱크 */, h: 1 } /* c1682: 건잭 뺌 */, h: { b: 1, h: 2 } }, bossNm: '탱크 군단', sn: [50, 15, 1 /* c1680: 2 → 1 */] /* 보스 출동 뒤 몇 초부터 · 몇 초마다 · 저격수 몇 명 (걸어서) */ /* c1661: 차례마다 오는 것 (d 불도저 · g 건트럭 · h 박격포 · j 건잭 · t 장갑차) */, white: 0.5 /* c1644: 처음 길거리에 깔린 노랑 · 주황 · 빨강 · 경찰 중 하양으로 바꿀 몫 */, drop2: 0.5 /* c1661: 중간 보스가 2개 떨굴 확률 (아니면 1개) */, rb: { 2: [0, 0], 3: [0, 0], 4: [1, 1], 5: [1, 1] }, rbOn: [2, 1] /* c1670: 60부터 전부 2 · 1 · c1669: 동료 수 10단위를 처음 넘을 때 [군사 로봇, 진압 로봇] · rbOn = 표 뒤로 10마리마다 끝없이 */, at: [100, 195, 320] /* c1665: 차례마다 나오는 시간 (초) — 중간 보스 1 · 2 · 보스 */, loop: [[60, 3, 4], [50, 3, 3], [30, 1, 2]] /* c1672: 22초 루프 — [동료 몇부터, 군사 로봇, 진압 로봇] */, whiteY: 1 / 4 /* c1672: 길거리 하양 중 노랑으로 바꿀 몫 */, crowd: 1.3 * 1.25 /* c1661: 25% 더 */ * 0.75 /* c1672: 길거리 전체 4분의 1 줄임 (색마다 같은 비율) */ * 1.05 /* c1681: 5% 올림 */ /* c1644: 길거리 인구 전체 배수 (색 비율 그대로 · 건물 안은 그대로) */, cars: 3 * 1.5 /* c1661: 50% 더 · c1644: 돌아다니는 차 배수 (일반 차 · 아이템 차 같이) */ };   /* c1642: 타입 E — 길거리 하양 · 노랑 배수 · 경찰(진압 로봇 포함) 출동 배수 · 특공대 차례에 오는 불도저 수 · 보스 장갑차 수 */
   const CH_TE_DIF = { e: 'n', h: 'h' /* c1683: 어려움 */ };   /* c1644: 타입 E — 화면의 난이도 → 쓰는 규칙 표 (쉬움 = 전의 보통 규칙 그대로) */
@@ -8530,7 +8530,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (CHAPTER && !CH_ET) chSfTick(dt);   // c463 · c122
     if (CHAPTER) chChestBlink();   // c519
     while (teamQueue.length) queueSquads(teamQueue.shift());
-    for (let i = teamWait.length - 1; i >= 0; i--) if (!teamWait[i].hold && (teamWait[i].t -= dt) <= 0) { const w = teamWait.splice(i, 1)[0]; if (w.teK) chTeSpawn(w);   /* c1642: 타입 E 중간 보스 — 불도저 */ else if (w.boss) { chSf.bossOut = true; if (w.kind === 'tank' || w.tank) chBossSpawn(w.seg, 'tank'); else if (w.kind === 'gtruck') { chBossSpawn(w.seg, 'gtruck'); chBossSpawn(w.seg, 'gtruck'); }   /* c1154: 건트럭 2대 */ else { chBossSpawn(w.seg); chBossSpawn(w.seg); } }   /* c505 */   /* c494 */   /* c454: 불도저 2대 */ else if (w.car) { const p = teamSpot(w.seg); addCar(p.x, p.z, Math.atan2(me.foot.z - p.z, me.foot.x - p.x), null, 0, w.car); const cc = cars[cars.length - 1]; if (w.tk) cc.tkWave = true; if (w.sfw) cc.sfw = w.sfw;
+    for (let i = teamWait.length - 1; i >= 0; i--) if (!teamWait[i].hold && (teamWait[i].t -= dt) <= 0) { const w = teamWait.splice(i, 1)[0]; if (w.teK) chTeSpawn(w);   /* c1642: 타입 E 중간 보스 — 불도저 */ else if (w.boss) { chSf.bossOut = true; if (w.kind === 'tank' || w.tank) chBossSpawn(w.seg, 'tank'); else if (w.kind === 'gtruck') { chBossSpawn(w.seg, 'gtruck'); chBossSpawn(w.seg, 'gtruck'); }   /* c1154: 건트럭 2대 */ else for (let k = 0; k < (w.n || 2); k++) chBossSpawn(w.seg);   /* c1705 */ }   /* c505 */   /* c494 */   /* c454: 불도저 2대 */ else if (w.car) { const p = teamSpot(w.seg); addCar(p.x, p.z, Math.atan2(me.foot.z - p.z, me.foot.x - p.x), null, 0, w.car); const cc = cars[cars.length - 1]; if (w.tk) cc.tkWave = true; if (w.sfw) cc.sfw = w.sfw;
       if (w.cvy) { chSf.bossOut = true; cc.tkWave = true; cc.cvy = true; chCvy.push(cc); for (let k = 0; k < w.nd; k++) { const d = chDroneAdd(cc.x, cc.z); d.cvy = true; d.ride = cc; d.rideK = k; } } }   /* c505: 군인차 부대 — 드론이 붙어 온다 */ else { chTkMark = !!w.tk; chSfTag = w.sfw || 0; spawnTeam(w.comp, w.first, w.seg); chTkMark = false; chSfTag = 0; }   /* c505 */ }   // v444: 분대 10초 간격   // v410: 군인팀 출동 (이번 걸음 좀비 목록을 만든 뒤)
     crowd.clear();                            // 시민마다 지금 노리는 좀비 수 (v148) — 타겟을 새로 뽑을 때마다 바로 고쳐서, 같은 순간에 뽑는 좀비끼리도 겹치지 않는다
     for (const z of zombies) if (z.pick && z.pick.kind === 'citizen' && z.pick.hp > 0) crowd.set(z.pick, (crowd.get(z.pick) || 0) + 1);
@@ -9347,7 +9347,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       c.wreck = true;
       if (CHAPTER && CH_TYPEC && c.gt && !c.gbike /* c1562: 건바이크는 chGtBoom에서 하나만 */ && !c.tcDrop) { c.tcDrop = true; chTcDrop2(c.x, c.z) /* c1654: 장비도 하나 */; }   /* c1519: 건바이크 — 무기 */
       if (c.tank) chTankDead(c);   // c122
-      if (CHAPTER && CH_RUN && c.tank && !c.gbike /* c1562: 건바이크는 보스 강화제 없음 (무기 · 장비 하나만) */ && !CH_TYPEE /* c1661: 타입 E는 chTeKill에서 */ && !c.bossLoot) { c.bossLoot = true; const hf = !!c.dozer || !!c.gt /* c1154: 건트럭도 2대 — 대당 절반 */; chBossEnh(c.x, c.z, hf ? CH_BOSS_ENH / 2 : CH_BOSS_ENH); for (let i = 0; i < (hf ? 1 : 2); i++) chEqDrop(chEqPick().slice(0, -1) + '0', c.x, c.z, null); }   /* c918: 불도저는 절반 · c916: 보스 → 가루 10 (종류 섞임) + 일반 장비 2 */
+      if (CHAPTER && CH_RUN && c.tank && !c.gbike /* c1562: 건바이크는 보스 강화제 없음 (무기 · 장비 하나만) */ && !CH_TYPEE /* c1661: 타입 E는 chTeKill에서 */ && !c.bossLoot) { c.bossLoot = true; const hf = c.dozer ? chBossI(CH_STG, CH_DIF)[3] !== 1 /* c1705: 한 대면 다 준다 */ : !!c.gt /* c1154: 건트럭도 2대 — 대당 절반 */; chBossEnh(c.x, c.z, hf ? CH_BOSS_ENH / 2 : CH_BOSS_ENH); for (let i = 0; i < (hf ? 1 : 2); i++) chEqDrop(chEqPick().slice(0, -1) + '0', c.x, c.z, null); }   /* c918: 불도저는 절반 · c916: 보스 → 가루 10 (종류 섞임) + 일반 장비 2 */
       if (CHAPTER && c.loot) chLootDrop(c);   // c80
       c.g.children[0].material.color.setHex(0x26221f); c.g.children[1].material.color.setHex(0x151515);
       c.red.color.setHex(0x1c1c1c); c.blue.color.setHex(0x1c1c1c);
@@ -13808,7 +13808,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         chSf.n++; chSf.hide = true; chSf.hideT = 8;   // c125
         if (chSf.n < chBossN()) { if (CH_TYPEE) chTeDozQ(); /* c1642 */ else chQueueTeam(chSf.n - 1); }
         else if (CH_TYPEE) chTeBossQ();   /* c1642: 타입 E — 장갑차 4대 · 저마다 다른 방향 */
-        else { teamsSpawned++; chBanner.push('boss'); teamWait.push({ boss: true, kind: chBossKind(), t: 0, seg: teamSeg(), hold: true }); }   /* c617: 특공대 대신 보스 */
+        else { teamsSpawned++; chBanner.push('boss'); teamWait.push({ boss: true, kind: chBossKind(), n: CH_RUN && chBossI(CH_STG, CH_DIF)[3] || 2, t: 0, seg: teamSeg(), hold: true }); }   /* c617: 특공대 대신 보스 */
         if (chSf.n >= chBossN()) chSf.boss = true;   // 마지막 차례 — 시계는 여기까지
       }
     } else {   /* c617: 모든 난이도 — 보스가 살아 있는 동안 15초마다 군인 2 · 보스와 그 군인을 다 잡으면 클리어 */
