@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1719</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1720</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -7286,7 +7286,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
               if (af && af.hp > 0 && !t && (!go || chDown(go) || (!go.sniper && Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) > Math.hypot(af.foot.x - z.foot.x, af.foot.z - z.foot.z) + 0.01))) go = af; } } }
         if (CH_TL && z === me && ob && go && (go.tdP || go.tdB) && (ob.type === 'door' || ob.type === 'wall') && !ob.dead && chTdFlee() && objGap(ob, z) <= chReach(z) + 0.05) go = null;   /* c1641: 쫓기는 동안 — 손 닿는 문 · 칸막이가 보스 부품보다 먼저 */
         const meLk = CHAPTER && z === me && !(go && go.sniper) ? z.meLock : null;   // c187: 나 — 치던 금고·문은 붙잡는다 (저격수만 예외)
-        if (ob && (forced || meLk === ob || !go || objGap(ob, z) < Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) - RADIUS) && (meLk === ob || (ob === bAg && !CHAPTER) || (!sf || (!(CHAPTER && ob === bAg && meLk === sf) && objGap(ob, z) < Math.hypot(sf.foot.x - z.foot.x, sf.foot.z - z.foot.z) - sf.r)))) /* c1619: 보스 차 어그로도 박스와 가까운 쪽 · 치던 박스는 붙잡는다 */ { fightObj(z, ob, dt); if (CHAPTER && z === me) z.meLock = ob.type === 'door' || ob.type === 'wall' ? ob : null   /* c209 */; }
+        const pkG = CHAPTER && z === me && !(t && t === aimed) ? chMePick() : null;   /* c1720 */
+        if (pkG && chMePickGo(pkG, go, ob, sf, !!meLk && (meLk === ob || meLk === sf), hydShot, dt)) steer(z.vel, toward(z, pkG.x, pkG.z, z.speed), ACCEL * dt);
+        else if (ob && (forced || meLk === ob || !go || objGap(ob, z) < Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) - RADIUS) && (meLk === ob || (ob === bAg && !CHAPTER) || (!sf || (!(CHAPTER && ob === bAg && meLk === sf) && objGap(ob, z) < Math.hypot(sf.foot.x - z.foot.x, sf.foot.z - z.foot.z) - sf.r)))) /* c1619: 보스 차 어그로도 박스와 가까운 쪽 · 치던 박스는 붙잡는다 */ { fightObj(z, ob, dt); if (CHAPTER && z === me) z.meLock = ob.type === 'door' || ob.type === 'wall' ? ob : null   /* c209 */; }
         else if (sf && (meLk === sf || !go || Math.hypot(sf.foot.x - z.foot.x, sf.foot.z - z.foot.z) - (CHAPTER ? sf.r : 0) /* c1615: 동료도 겉면까지 */ < Math.hypot(go.foot.x - z.foot.x, go.foot.z - z.foot.z) - (CHAPTER ? RADIUS : 0))) { fight(z, sf, dt); if (CHAPTER && z === me) z.meLock = sf; }   /* c187: 겉면까지 거리로 견준다 · 붙잡는다 */
         else if (go && !chDown(go)) fight(z, go, dt);   /* c283 */     // HP가 남았으면 가서 때린다
         else if (t && dashOk(z, t)) { z.mode = 'pounce'; z.target = t; z.pounceT = 1; t.marked = true; }
@@ -10546,10 +10548,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       c.fx2 = [-1, 1].map((sx) => { chTcPart(V.HG, new THREE.PlaneGeometry(0.1, 0.2), 0x1a0c06, sx * 0.43, 0.12, 80); chTcPart(V.HG, new THREE.PlaneGeometry(0.12, 0.04), 0xff6a1a, sx * 0.43, 0.22, 81); const o = new THREE.Object3D(); o.position.set(sx * 0.43, 0.24, 0); V.HG.add(o); return o; }); c.fx2T = 0; c.fx2K = 'h'; if (chC) chC.u2.push(c); }   // 양옆 배기관
     c.tc2 = true; chTc2Hp(c); chTc2Tint(c.mesh, { 0x5b6347: 0x8a3b24, 0xa3ab86: 0xe0a070, 0x2f3526: 0x4a2418, 0x23281c: 0x5a2414, 0x191d13: 0x3a140a, 0x161a11: 0x30120a, 0x15180f: 0x2a1008, 0xe2b21c: 0xff5a1f, 0xffb020: 0xff3a1a });
   }
+  const CH_GT2_CD = 5 * 1.15, CH_GT2_ST = 2.5 * 2 / 3;   // c1720: 건트럭2 전기 — 쿨타임 15% 느리게 · 감전 3분의 2
   function chTc2Gt(car) {                       // 건트럭2 — 푸른 강철 몸 · 하늘빛 전기 코일 터렛
     if (!car) return; car.tc2 = true; car.hpK *= 1; if (car.obj) { car.obj.maxHp *= 1 /* c1638: 어려움 체력 +15% 없앰 */; car.obj.hp = car.obj.maxHp; }
     chTc2Tint(car.g, { 0x4b5a2c: 0x2c4f6e, 0x1b1d16: 0x0f1a26, 0xc9cdd2: 0x8fe6ff, 0xc23a2a: 0x3ad8ff, 0x8fc3dc: 0xbff2ff });
-    car.zT = 5; if (chC) chC.t2.push(car);
+    car.zT = CH_GT2_CD; if (chC) chC.t2.push(car);
     { const Lb = CAR_L * 0.78 * 0.85, W = CAR_W; car.fx2 = [-1, 1].map((sd) => { const mk = (r, col, y) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: col })); m.position.set(-0.18 * Lb, y, sd * W * 0.52); m.renderOrder = -0.42; car.g.add(m); return m; };
       mk(0.2, 0x0f1a26, 0.01); mk(0.15, 0x2c4f6e, 0.011); const core = mk(0.08, 0x9ff0ff, 0.012); const o = new THREE.Object3D(); o.position.set(-0.18 * Lb, 0.3, sd * W * 0.52); car.g.add(o); o.core = core; return o; }); car.fx2T = 0; }   /* c1604: 양옆 전기 발전기 */
   }
@@ -10575,8 +10578,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (let i = C.t2.length - 1; i >= 0; i--) { const car = C.t2[i]; if (!car.gtP || !cars.includes(car)) { C.t2.splice(i, 1); continue; }   // 건트럭2 — 5초마다 사거리 안 2명에게 전기 2.5초
       if ((car.zT -= dt) > 0) continue; const t = car.gtP, R = t.sight || 12;
       const L = zombies.filter((z) => isZombie(z) && (z === me || z.hp > 0) && !(z.tbStun > 0) && !(z === me && CH_TBG) && Math.hypot(z.foot.x - car.x, z.foot.z - car.z) <= R).sort(() => Math.random() - 0.5).slice(0, 2);
-      if (!L.length) { car.zT = 0.5; continue; } car.zT = 5;
-      for (const z of L) { z.tbStun = 2.5; z.tbEnd = clock + 2.5; z.tcDz = 0; chTc2Bolt(car.x, car.z, z.foot.x, z.foot.z); } }
+      if (!L.length) { car.zT = 0.5; continue; } car.zT = CH_GT2_CD;
+      for (const z of L) { z.tbStun = CH_GT2_ST; z.tbEnd = clock + CH_GT2_ST; z.tcDz = 0; chTc2Bolt(car.x, car.z, z.foot.x, z.foot.z); } }
   }
   const CH_TC_FZ_DMG = 3 * HPK * CH_EK / CH_EMUL;   /* c1603: 불길 피해 3 (쉬움 기준 · 적 공격 배율을 곱하면 3) */
   function chTcJack(x, z) {
@@ -10859,7 +10862,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chTcUTick(C, dt) {   /* c1661: 건잭 · 박격포 — 드롭 · 포탄 · 고리 · 땅 자국 (타입 C · E 같이) */
     { const al = (c) => c.kind === 'citizen' && c.hp > 0 && !isZombie(c) && bodies.includes(c);   /* c1519: 중간 보스 드롭 — 죽은 자리에 무기 */
-      for (let i = C.dr.length - 1; i >= 0; i--) { const d = C.dr[i]; if (al(d.c) || (d.p && d.c.hp > 0 && !d.c.tcNoDr)) continue; C.dr.splice(i, 1); if (d.p && d.c.tcNoDr) continue; if (CH_TYPEE) chTeKill(d.c.foot.x, d.c.foot.z, d.c); /* c1661 */ else if (d.w === true) chTcDrop2(d.c.foot.x, d.c.foot.z); /* c1654: 중간 보스 */ else chTcDrop(d.c.foot.x, d.c.foot.z, d.w); } }
+      for (let i = C.dr.length - 1; i >= 0; i--) { const d = C.dr[i]; if (al(d.c) || (d.p && d.c.hp > 0 && !d.c.tcNoDr)) continue; C.dr.splice(i, 1); if (d.p && d.c.tcNoDr && !(d.c.tcTur && C.dn < C.fac.length)) continue; /* c1720: 공장째 터질 때 달려 있던 터렛도 떨군다 (마지막 공장은 판이 끝나니 빼고) */ if (CH_TYPEE) chTeKill(d.c.foot.x, d.c.foot.z, d.c); /* c1661 */ else if (d.w === true) chTcDrop2(d.c.foot.x, d.c.foot.z); /* c1654: 중간 보스 */ else chTcDrop(d.c.foot.x, d.c.foot.z, d.w); } }
     for (let i = C.sh2.length - 1; i >= 0; i--) { const S = C.sh2[i], o = S.c; if (!(o && o.kind === 'citizen' && o.hp > 0 && bodies.includes(o))) { scene.remove(S.ret); if (S.shell) scene.remove(S.shell); C.sh2.splice(i, 1); continue; } /* c1631: 박격포가 죽는 순간 조준점 · 날아가던 포탄 전부 사라진다 */ if (chTcHwFly(S, dt)) C.sh2.splice(i, 1); }   // 곡사포 포탄
     for (let i = C.fx.length - 1; i >= 0; i--) { const f = C.fx[i]; f.t += dt; const u = Math.min(1, f.t / 0.4); f.m.scale.setScalar(f.r * (0.2 + 0.8 * u)); f.m.material.opacity = 0.9 * (1 - u); if (u >= 1) { scene.remove(f.m); C.fx.splice(i, 1); } }   // 충격파 고리
     for (let i = C.hw.length - 1; i >= 0; i--) { const c = C.hw[i]; if (c.kind !== 'citizen' || !(c.hp > 0) || !bodies.includes(c)) { chTcHowOff(c, false); C.hw.splice(i, 1); } }   // 죽은 박격포 로봇 — 땅에 박힌 자국을 지운다
@@ -12142,6 +12145,27 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     scene.add(p.s);
     pickups.push(p);
     for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; puff(x, 0.5, z, 0xffd25a, 0.4, 1.2, 0.5, Math.cos(a) * 2.5, 0.6, Math.sin(a) * 2.5, 0.85); }
+  }
+  const CH_SAFE_R = 1.2 * 0.9 * 0.9, CH_PK_SEE = (MELEE + CH_SAFE_R) * 2, CH_PK_TIER = 2, CH_PK_GIVE = 3, CH_PK_REST = 5;   // c1720: 상자를 알아채는 거리(가운데끼리)의 2배 · 주황 순위 · 3초 안에 못 먹으면 5초 동안 잊는다
+  let chPkT = null, chPkS = 0;
+  function chMePick() {                     // c1720: 내가 먹으러 갈 가장 가까운 아이템 (끌려오는 중 · 막 튀어나오는 중 · 바리케이트 너머는 빼고)
+    let best = null, bd = CH_PK_SEE;
+    for (const p of pickups) {
+      if (p.mag || p.t < 0.45 || p.pkOff > clock) continue;
+      const d = Math.hypot(p.x - me.foot.x, p.z - me.foot.z); if (d >= bd) continue;
+      if (!(chSameSp(me.space, p.space) || !fireBlocked(me.foot.x, me.foot.z, p.x, p.z)) || chWallCut(me.foot.x, me.foot.z, p.x, p.z)) continue;
+      bd = d; best = p;
+    }
+    return best;
+  }
+  function chMePickGo(p, go, ob, sf, lk, shot, dt) {   // 주황과 똑같이 견준다 — 저격수 · 드론 · 치던 문/상자가 먼저, 나머지는 가까운 쪽 (히드라는 위험도 먼저)
+    if (!p || lk || (go && (go.drone || go.sniper))) return false;
+    const g = Math.hypot(p.x - me.foot.x, p.z - me.foot.z) - RADIUS, dg = go && go.foot ? Math.hypot(go.foot.x - me.foot.x, go.foot.z - me.foot.z) - RADIUS : Infinity;
+    if (shot && chTier(go) !== CH_PK_TIER ? chTier(go) > CH_PK_TIER : dg <= g) return false;
+    if ((ob && objGap(ob, me) <= g) || (sf && Math.hypot(sf.foot.x - me.foot.x, sf.foot.z - me.foot.z) - sf.r <= g)) return false;
+    if (chPkT !== p) { chPkT = p; chPkS = 0; }
+    if ((chPkS += dt) > CH_PK_GIVE) { p.pkOff = clock + CH_PK_REST; chPkT = null; return false; }
+    return true;
   }
   function pickupTick(dt) {                   // v415: 둥실둥실 + 내가 닿으면 획득 (팝업)
     for (let i = pickups.length - 1; i >= 0; i--) {
