@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1701</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1702</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -833,8 +833,7 @@
   /* c1460: 캐릭터 (임시 10종 — 하나에 장비 하나 · 융합하면 몸에 하나씩 붙는다) · 갈래 지도 (9칸 · 최대 3줄 · 고르면 같은 번호의 다른 칸은 잠김) — 프레임만 (능력 없음) */
   const CH_CG = { wrestler: ['레슬러', '챔피언 벨트'], homeless: ['노숙자', '봇짐'], madsci: ['미친 과학자', '고글 · 플라스크'], gun: ['총잡이', '권총'], tycoon: ['재벌', '실크해트'], chemist: ['화학자', '방독면'], champ: ['챔피언', '복싱 글러브'], fighter: ['싸움꾼', '머리띠'], shoes: ['육상선수', '운동화'], inventor: ['괴짜 발명가', '렌치'], wanted: ['현상수배범', '족쇄 쇠공'] };   /* c1484: 11번째 */   /* c1477: 캐릭터 10종 새로 */
   const CH_CG_K = Object.keys(CH_CG), CH_CG_BK = ['homeless', 'inventor'], CH_CG_FR = ['shoes', 'wanted', 'wrestler', 'chemist', 'madsci', 'fighter', 'tycoon', 'champ', 'gun'];
-  const CH_CHEM_CD = 0.2;   /* c1696: 화학자 — 보호가스 안에 있는 동안 다른 무기 쿨타임 회복 속도 +20% (전 50%) · 설명 글자도 이 값 */
-  const CH_CG_D = { wanted: '각성 주사로 히드라 좀비가 되면 각성 주사 무기 강화 +2', wrestler: '각성 주사로 덩치 좀비가 되면 각성 주사 무기 강화 +2', homeless: '주변 적에게 초당 1 데미지', madsci: '분열세포 확률 +20% · 새끼 좀비 산성 폭발 확률 +20%', gun: '20초마다 총을 발사합니다 · 테이저건 무기 강화 +1', tycoon: '현금 사용 시 10% 확률로 보석 1개 · 현금 무기 강화 +1', chemist: `보호가스 무기 강화 +1 · 보호가스 안에서 다른 무기 쿨타임 회복 속도 ${Math.round(CH_CHEM_CD * 100)}% 상승`, champ: '일반 공격 10% 확률로 2초 기절', fighter: '분노 바이러스 무기 강화 +2', shoes: '덮치기 거리 ×1.5 · 근접 공격 10% 회피', inventor: '무기를 얻을 때 확률로 강화 1~3단계가 붙은 채로 획득' };   /* c1479: 짧은 설명 */
+  const CH_CG_D = { wanted: '각성 주사로 히드라 좀비가 되면 각성 주사 무기 강화 +2', wrestler: '각성 주사로 덩치 좀비가 되면 각성 주사 무기 강화 +2', homeless: '주변 적에게 초당 1 데미지', madsci: '분열세포 확률 +20% · 새끼 좀비 산성 폭발 확률 +20%', gun: '20초마다 총을 발사합니다 · 테이저건 무기 강화 +1', tycoon: '현금 사용 시 10% 확률로 보석 1개 · 현금 무기 강화 +1', chemist: '보호가스 무기 강화 +1 · 보호가스가 나를 따라다님', champ: '일반 공격 10% 확률로 2초 기절', fighter: '분노 바이러스 무기 강화 +2', shoes: '덮치기 거리 ×1.5 · 근접 공격 10% 회피', inventor: '무기를 얻을 때 확률로 강화 1~3단계가 붙은 채로 획득' };   /* c1479: 짧은 설명 */
   const CH_CG_DL = {   /* c1480: 돋보기 — 유저용 설명만 (짧게) */
     wrestler: '각성 주사로 덩치 좀비가 되면, 각성 주사에서 해금된 모든 무기 특성이 +2단계 올라갑니다.',
     wanted: '각성 주사로 히드라 좀비가 되면, 각성 주사에서 해금된 모든 무기 특성이 +2단계 올라갑니다.',
@@ -842,7 +841,7 @@
     madsci: '분열세포 확률이 20% 올라갑니다.<br><br>새끼 좀비의 산성 폭발 확률이 20% 올라갑니다.',
     gun: '20초마다 한 번씩 내 공격력의 3배 데미지로 원거리 공격을 가합니다.<br><br>테이저건에서 해금된 모든 무기 특성이 +1단계 올라갑니다.',
     tycoon: '현금을 사용할 때 10% 확률로 보석 1개를 얻습니다.<br><br>현금에서 해금된 모든 무기 특성이 +1단계 올라갑니다.',
-    chemist: `보호가스에서 해금된 모든 무기 특성이 +1단계 올라갑니다.<br><br>보호가스 안에 있는 동안 다른 무기의 쿨타임 회복 속도가 ${Math.round(CH_CHEM_CD * 100)}% 상승합니다.`,
+    chemist: `보호가스에서 해금된 모든 무기 특성이 +1단계 올라갑니다.<br><br>보호가스가 나를 따라다닙니다.`,
     champ: '일반 공격이 10% 확률로 적을 2초 동안 기절시킵니다. 보스도 기절합니다.',
     fighter: '분노 바이러스에서 해금된 모든 무기 특성이 +2단계 올라갑니다.',
     shoes: '덮치기 거리가 1.5배로 늘어납니다.<br><br>적의 근접 공격을 10% 확률로 회피합니다.',
@@ -8990,10 +8989,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (it.kind === 'fury' && chFuryT > 0) { it.t = 0; continue; }   // c1018: 분노가 끝나야 쿨타임이 돈다
       if (it.kind === 'awaken') {
         if (it.drain) { if (me.mut) { it.acc = Math.max(0, me.mutT); continue; } it.drain = false; it.acc = 0; }   // c29: 변이하는 동안은 남은 시간만큼 게이지가 줄어든다 (모이지 않는다). 변이가 끝나면 0에서 다시 모인다
-        const m = chAccMax(); it.acc = Math.min(m, (it.acc || 0) + dt * chChemK(it) * m / (50 /* c1267 */ * (1 - bookCut())));   /* c485: 가득 차는 데 40초 */   /* c371: 각성 주사 차는 시간 15% 늘림 (35 → 40.25초) */ continue;   // c21: 가득 차는 데 늘 40초 (백과사전이 줄여 준다)
+        const m = chAccMax(); it.acc = Math.min(m, (it.acc || 0) + dt * m / (50 /* c1267 */ * (1 - bookCut())));   /* c485: 가득 차는 데 40초 */   /* c371: 각성 주사 차는 시간 15% 늘림 (35 → 40.25초) */ continue;   // c21: 가득 차는 데 늘 40초 (백과사전이 줄여 준다)
       }
       if (it.ammo >= itemMax(it.kind)) { it.t = 0; continue; }
-      if ((it.t += dt * chChemK(it)) >= itemReload(it.kind)) { it.t = 0; it.ammo++; }
+      if ((it.t += dt) >= itemReload(it.kind)) { it.t = 0; it.ammo++; }
     }
     refreshItems();
     if (CHAPTER) chEmptySlots();   // c34
@@ -11663,7 +11662,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function chGasDrop(g) { scene.remove(g.grp); for (const m of g.parts) m.material.dispose(); }
   function chGasTick(dt) {
     for (let i = chGases.length - 1; i >= 0; i--) {
-      const g = chGases[i]; g.t += dt;
+      const g = chGases[i]; g.t += dt; if (me && me.hp > 0 && chChr.has('chemist')) { g.x = me.foot.x; g.z = me.foot.z; g.space = me.space || null; g.grp.position.set(g.x, 0.03, g.z); }   /* c1702: 화학자 — 가스가 나를 따라다닌다 */
       if (g.t >= g.T + 0.05 /* c1315: 마지막 초 회복까지 (4초 = 4번) */) { chGasDrop(g); chGases.splice(i, 1); continue; }
       const k = Math.min(1, g.t / 0.35), e = 1 - (1 - k) * (1 - k), out = Math.max(0, Math.min(1, (g.T - g.t) / 0.6));   // 0.35초에 퍼지고 · 끝나기 0.6초 전부터 옅어진다
       g.grp.scale.setScalar(g.R * (0.15 + 0.85 * e));
@@ -11829,7 +11828,6 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const CH_GUN_IV = 20, CH_GUN_AIM = 2;   // 총잡이 — 20초마다 · 2초 조준
   let chGunT = 0, chGunTg = null, chGunFl = 0, chHomT = 0, chRunGem = 0, chGemShow = 0, chGemEl = null, chGemTexC = null, chGunL = null;
   const chCpL = [];
-  const chChemK = (it) => CHAPTER && it.kind !== 'gas' && chChr.has('chemist') && me && chInGas(me) ? 1 + CH_CHEM_CD : 1;
   function chChrInit() {                        // 판 시작 — 지금 캐릭터의 직업들 (융합하면 전부)
     const c = chCharUse(); chChr = new Set(c && c.g ? c.g : []); chEuB = chEuBFor(chChr);   /* c1479 */
     if (chChr.has('shoes')) me.attack = ATTACK * 1.5;   // 육상선수 — 덮치는 거리
