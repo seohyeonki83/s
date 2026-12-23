@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1708</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1709</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -715,7 +715,7 @@
       { ds: '보스도 뿌린 돈에 홀립니다.', v: (L) => L ? `보스 홀릴 확률 ${chP(L, 30, 100)}%` : '보스는 홀리지 않음' }],
     bomb: [{ ds: '쿨타임이 줄어듭니다.', v: (L) => `쿨타임 -${chEuF(2.5 * L)}%` /* c1389: 최대 25% */ }   /* c1211 */,   /* c1111 */
       { ds: '산성이 묻은 적이 느려집니다.', v: (L) => L ? `${chP(L, 20, 90)}% 느려짐` : '느려지지 않음' },
-      { ds: '산성이 묻은 인간이 분열세포로 새끼 좀비를 낳을 때 확률로 3마리가 나옵니다.', v: (L) => L ? `3마리 확률 ${7 * L}%` : '효과 없음' },
+      { ds: '산성이 묻은 적이 죽을 때 새끼 좀비를 3마리 만듭니다.', v: (L) => L ? `3마리 확률 ${7 * L}%` : '효과 없음' },
       { ds: '산성이 묻은 적이 쓰러지면 폭발해 주변 적에게 피해를 줍니다.', v: (L) => L ? `폭발 피해 ${chEuF(6 + 14 * (L - 1) / 9)}` : '폭발하지 않음' }],
     awaken: inj4('내가'), mutate: inj4('동료가'),
     fury: [{ ds: '분노 바이러스를 더 자주 쓸 수 있습니다.', v: (L) => `쿨타임 -${2 * L}%` }   /* c1211 */,   /* c1018 */
@@ -1863,7 +1863,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const brTipOn = () => { const B = chBrM(); return (B.ch || 1) === 1 && B.pk[1] === undefined; };   /* c1706: 아직 첫 갈래길을 안 골랐다 */
     const brTip = (then, ms = 0) => { const o = document.createElement('div'); o.className = 'swp brtip'; o.innerHTML = '<div class="bx" style="align-items:center;gap:10px"><b style="font:900 19px system-ui;color:#ffd34d;text-align:center">갈래길을 선택하세요</b><div style="font:700 15px/1.5 system-ui;color:#d9e1ec;text-align:center">길마다 보상이 다릅니다</div><button class="cl" style="min-width:140px;padding:12px 0;margin-top:4px">확인</button></div>';
       o.onclick = (e) => { e.stopPropagation(); if (o.style.opacity === '0' || !e.target.closest('.cl')) return; CH_SV.brTip = 1; chSave(); o.remove(); then(); }; o.style.opacity = '0'; ov.appendChild(o);   // 안 보이는 동안에도 손은 막는다
-      setTimeout(() => { o.style.opacity = ''; const bx = o.querySelector('.bx'); if (bx.animate) bx.animate([{ transform: 'scale(.85)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 160, easing: 'ease-out' }); }, ms); };   /* c1706: 바깥을 눌러도 안 닫힌다 — 확인만 */
+      const t0 = performance.now(); let q0 = t0; const chk = () => { if (!o.isConnected) return; const t = performance.now(); if (document.querySelector('.gvfx, .stamp')) q0 = t; if (t - t0 < ms || t - q0 < (ms ? 800 : 0)) { setTimeout(chk, 80); return; } show(); }, show = () => { o.style.opacity = ''; const bx = o.querySelector('.bx'); if (bx.animate) bx.animate([{ transform: 'scale(.85)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 160, easing: 'ease-out' }); }; chk(); };   /* c1709 */   /* c1706: 바깥을 눌러도 안 닫힌다 — 확인만 */
     const chrPop = (inner) => { const o = document.createElement('div'); o.className = 'swp'; o.innerHTML = `<div class="bx" style="align-items:center;gap:6px">${inner}</div>`; ov.appendChild(o); const bx = o.querySelector('.bx'); if (bx.animate) bx.animate([{ transform: 'scale(.85)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 160, easing: 'cubic-bezier(.2,1.4,.4,1)' }); return o; };
     const chrOk = (a, b) => a && b && a.id !== b.id && a.g.length && b.g.length && !b.g.some((k) => a.g.includes(k));   // 겹치는 장비가 있으면 융합 못 함
     const chrSheet = () => { const L = chChars(), use = chCharUse(), uid = use ? use.id : 0;   /* c1464: 고른 캐릭터 = 사용 중 (체크) */
@@ -2794,10 +2794,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   for (const P of CH_MAP.passes2) if (P.mid === undefined) P.mid = P.axis === 'v' ? 0 : CH_MAP.zrMid;   // c406: 건널목마다 틈 한가운데 좌표 (큰 맵: 강 x = 0 · 산 z = zrMid)
   const CH_TUTT = new Set(['lab', 'labc', 'labm', 'lot', 'labw']);   /* c348: labw = 가벽 복도 */   /* c333: lot = 철망 울타리 주차장 */   /* c321: labm = 방 여러 개 구간 */   // c289: 튜토리얼 건물 (실험실 · 복도) — 금고·사람·자동 사물·랜덤 문 없음
   const TUT_B = CH_TUT ? (() => {             // c289~c300: 큰 맵 남쪽 바깥 — 마을에서 아무도 오지 않는 자리
-    const cz = CH_MAP.mm.z1 + 150,   /* c333: 마지막 문 너머 주차장이 위로 50칸 — 25칸 더 남쪽으로 */   /* c322: 저격수 복도가 8칸 더 위로 길어져서 10칸 더 남쪽으로 */   /* c314: 위로 가는 긴 복도가 생겨서 27칸 더 남쪽으로 */   /* c300: 위로 가는 복도가 생겨서 30칸 더 남쪽으로 */ W = 12, D = 13 * 2 / 3, x0 = -W / 2, z0 = cz - D / 2, z1 = cz + D / 2, BS = MELEE * 2 * 2 / 3, doorX = W / 2 - 2.6, CW = 4.4, CL = W, n = CH_MAP.b.length;
+    const cz = CH_MAP.mm.z1 + 150,   /* c333: 마지막 문 너머 주차장이 위로 50칸 — 25칸 더 남쪽으로 */   /* c322: 저격수 복도가 8칸 더 위로 길어져서 10칸 더 남쪽으로 */   /* c314: 위로 가는 긴 복도가 생겨서 27칸 더 남쪽으로 */   /* c300: 위로 가는 복도가 생겨서 30칸 더 남쪽으로 */ W = 12, D = 13 * 2 / 3, x0 = -W / 2, z0 = cz - D / 2, z1 = cz + D / 2, BS = MELEE * 2 * 2 / 3, doorX = W / 2 - 2.6, CW = 5.6 /* c1709: 복도 폭 4.4 → 5.6 (무리가 안 끼게) */, DW = 4.4 /* c1709: 문 폭 3.4 → 4.4 */, CL = W, n = CH_MAP.b.length;
     const cTop = z0 - CL, R2x = doorX + CW / 2 + CL, R2z = cTop + CW / 2, C3z = R2z + W / 2 - CW / 2, C3x1 = R2x + D + CL;   // 두 번째 방 · 세 번째 복도
     const C4x = C3x1 + CW / 2, C4L = 18, C4z0 = C3z + CW / 2 - C4L, R3W = 9, R3D = D * 2, R3z0 = C4z0 - R3D, R3x0 = C4x - R3W / 2, SDx = R3x0 + 2.4;
-    const C5L = 16, C6z = R3z0 - C5L - CW / 2, C6L = CW + CL, R4x0 = SDx - CW / 2 + C6L, R4W = D, R4D = W / 2, R4z1 = C6z + R4D / 2, C7L = 20, KW = 18 * 3 / 5, C8x = R4x0 + R4W + KW + C7L + CW / 2, C8z1 = R4z1 - 2.2 + CW / 2;   // c314: 위로 꺾인 복도 자리   // c301: 바리케이트 복도(16) · 꺾인 복도 · 덩치 방(8.7×6) · 넓은 복도(20)   // c300: 네 번째 복도(위로) · 세 번째 방 · 강철문 자리
+    const C5L = 16, C6z = R3z0 - C5L - CW / 2, C6L = CW + CL, R4x0 = SDx - CW / 2 + C6L, R4W = D, R4D = W / 2, R4z1 = C6z + R4D / 2, C7L = 20, KW = 18 * 3 / 5, C8x = R4x0 + R4W + KW + C7L + CW / 2, C8z1 = R4z1;   // c314: 위로 꺾인 복도 자리   // c301: 바리케이트 복도(16) · 꺾인 복도 · 덩치 방(8.7×6) · 넓은 복도(20)   // c300: 네 번째 복도(위로) · 세 번째 방 · 강철문 자리
     return [
       { x: 0, z: cz, w: W, d: D, doors: [], locks: ['n'], at: { n: doorX }, kinds: {}, local: 900, block: -1, t: 'lab', zone: 0 },                 // 실험실 — 문은 위쪽 벽 오른쪽
       { x: x0 + 1 + BS / 2, z: z1 - 1 - BS / 2, w: BS, d: BS, doors: [], locks: [], kinds: {}, local: 901, block: -1, t: 'box', zone: 0, parent: n, room: { doors: [] } },   // 박스
@@ -2809,11 +2809,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       { x: C4x, z: R3z0 + R3D / 2, w: R3W, d: R3D, doors: [], open: ['s'], at: { s: C4x, n: SDx }, locks: ['n'], kinds: {}, local: 907, block: -1, t: 'lab', zone: 0 },   // c300: 세 번째 방 — 세로로 김 (실험실 세로의 2배) · 아래 문 · 왼쪽 위 강철문
       { x: SDx, z: R3z0 - C5L / 2, w: CW, d: C5L, doors: [], open: ['s'], locks: ['n'], kinds: {}, local: 908, block: -1, t: 'labc', zone: 0 },   // c300 · c301: 강철문 너머 복도 — 위로 (바리케이트 둘 · 경찰 3) · 끝에 문
       { x: SDx - CW / 2 + C6L / 2, z: C6z, w: C6L, d: CW, doors: [], open: ['s'], at: { s: SDx }, locks: ['e'], kinds: {}, local: 909, block: -1, t: 'labc', zone: 0 },   // c301: 오른쪽으로 꺾인 복도 · 끝에 문
-      { x: R4x0 + R4W / 2, z: C6z, w: R4W, d: R4D, doors: [], open: ['w', 'e'], at: { e: R4z1 - 2.2 }, ow: { e: CW }, locks: [], kinds: {}, local: 910,   /* c348: 오른쪽은 문 대신 가벽 복도로 이어진다 */ block: -1, t: 'lab', zone: 0 },   // c301: 덩치 수조 방 (실험실의 반) · 오른쪽 아래 문
-      { x: R4x0 + R4W + KW + C7L / 2, z: R4z1 - 2.2, w: C7L, d: CW * 1.5, doors: [], open: ['w'], locks: ['e'], kinds: {}, local: 911, block: -1, t: 'labc', zone: 0 },   // c314: 넓은 복도 끝에 문
-      { x: C8x - CW / 2 + CW, z: C8z1 - CL / 2, w: CW * 2, d: CL, doors: [], open: ['w'], at: { w: R4z1 - 2.2, n: C8x }, locks: ['n'], kinds: {}, local: 912, block: -1, t: 'lab', zone: 0 },   // c314: 위로 꺾인 복도 (하양 3 · 노랑 3) · 끝에 문   /* c332: 저격수 앞 시민 복도 → 두 배 넓은 방 (실험실 꾸밈) · 위 문 자리는 그대로 */
+      { x: R4x0 + R4W / 2, z: C6z, w: R4W, d: R4D, doors: [], open: ['w', 'e'], at: { e: R4z1 - CW / 2 }, ow: { e: CW }, locks: [], kinds: {}, local: 910,   /* c348: 오른쪽은 문 대신 가벽 복도로 이어진다 */ block: -1, t: 'lab', zone: 0 },   // c301: 덩치 수조 방 (실험실의 반) · 오른쪽 아래 문
+      { x: R4x0 + R4W + KW + C7L / 2, z: R4z1 - CW / 2, w: C7L, d: CW * 1.5, doors: [], open: ['w'], locks: ['e'], kinds: {}, local: 911, block: -1, t: 'labc', zone: 0 },   // c314: 넓은 복도 끝에 문
+      { x: C8x - CW / 2 + 4.4, z: C8z1 - CL / 2, w: 8.8, d: CL, doors: [], open: ['w'], at: { w: R4z1 - CW / 2, n: C8x }, locks: ['n'], kinds: {}, local: 912, block: -1, t: 'lab', zone: 0 },   // c314: 위로 꺾인 복도 (하양 3 · 노랑 3) · 끝에 문   /* c332: 저격수 앞 시민 복도 → 두 배 넓은 방 (실험실 꾸밈) · 위 문 자리는 그대로 */
       ...(() => { const W2 = CW * 1.5, L = CL * 10 / 3, top = C8z1 - CL - L, CUT = W2 / 3;   // c322: 저격수 복도 4분의 1 더 길게 (32 → 40) · 꺾이는 바깥 모서리는 살짝 45도로 깎는다 (cut)   // c321: 1.5배 넓게
-        const g = 1.2, NC = 16, NR = 9, MW = NC * g, MH = NR * g, r0 = 3, zc = top + L + R4D - W2 / 2, mx0 = C8x + W2 * 1.5 + L,   /* c327: 아래 복도 가운데에 덩치 수조 방(6칸)이 끼어서 그만큼 아래로 */ Mz0 = zc - (r0 + 1) * g;   // c322: 방 구간 — 반 길이(19.2) · 3분의 2 폭(10.8) · 1.2칸 격자
+        const g = 1.5 /* c1709: 1.2 → 1.5 */, NC = 16, NR = 9, MW = NC * g, MH = NR * g, r0 = 3, zc = top + L + R4D - W2 / 2, mx0 = C8x + W2 * 1.5 + L,   /* c327: 아래 복도 가운데에 덩치 수조 방(6칸)이 끼어서 그만큼 아래로 */ Mz0 = zc - (r0 + 1) * g;   // c322: 방 구간 — 반 길이(19.2) · 3분의 2 폭(10.8) · 1.2칸 격자
         const grid = Array.from({ length: NR }, () => Array(NC).fill(-1)), carve = (c0, c1, ra, rb) => { for (let cc = c0; cc <= Math.min(NC - 1, c1); cc++) for (let rr = ra; rr <= rb; rr++) grid[rr][cc] = -2; };
         let r = r0, c = 0, G1 = null, G2 = null;   // 복도 먼저 — 두 칸 폭 띠가 오른쪽으로 2~4칸 가다가 위아래 아무 데로 (벽에 붙기도) 꺾고, 다시 오른쪽으로
         const segAt = (b) => { const rs = []; for (let rr = 0; rr < NR; rr++) if (grid[rr][b - 1] === -2 && grid[rr][b] === -2) rs.push(rr); return rs.length >= 2 && rs.length <= 3 && rs[rs.length - 1] - rs[0] + 1 === rs.length ? [rs[0], rs[rs.length - 1]] : null; };
@@ -2822,7 +2822,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           while (c < NC) { const c1 = Math.min(NC - 1, c + 1 + Math.floor(Math.random() * 3)); carve(c, c1, r, r + 1); c = c1 + 1; if (c >= NC) break; let nr; do { nr = Math.floor(Math.random() * (NR - 1)); } while (Math.abs(nr - r) < 2); carve(c, c + 1, Math.min(r, nr), Math.max(r, nr) + 1); r = nr; c += 2; }
           G1 = pickB(4, 7); G2 = pickB(10, 13); if (G1 && G2) break; }   // c328: 복도를 가로막는 문 두 개 자리 — 복도가 딱 2~3칸 폭으로 지나가는 세로 경계 (앞쪽 절반 하나 · 뒤쪽 절반 하나)
         if (!G1) G1 = [5, [r0, r0 + 1]]; if (!G2) G2 = [11, [r0, r0 + 1]];
-        const BND = [0, G1[0], G2[0], NC], sec = (cc) => cc < BND[1] ? 0 : cc < BND[2] ? 1 : 2, gz = (G) => Mz0 + (G[1][0] + G[1][1] + 1) / 2 * g, gw = (G) => Math.min(2.4, (G[1][1] - G[1][0] + 1) * g - 0.3);   // 구간 셋 — 경계마다 문
+        const BND = [0, G1[0], G2[0], NC], sec = (cc) => cc < BND[1] ? 0 : cc < BND[2] ? 1 : 2, gz = (G) => Mz0 + (G[1][0] + G[1][1] + 1) / 2 * g, gw = (G) => Math.min(3.2, (G[1][1] - G[1][0] + 1) * g - 0.3);   // 구간 셋 — 경계마다 문
         const ze = Mz0 + (r + 1) * g, rooms = [];   // 나가는 자리
         for (let n5 = 0; n5 < 5; n5++) {   // c326: 방은 5개만 (전엔 18~27개) — 남은 자리에서 가장 큰 빈 네모(2×2칸 이상) 몇 개 중 하나씩. 방이 안 된 자리는 복도 바닥
           const cand = []; for (let rr = 0; rr < NR; rr++) for (let cc = 0; cc < NC; cc++) for (let h = 2; rr + h <= NR; h++) { let ok = true; for (let w = 1; cc + w <= NC; w++) { for (let y = rr; y < rr + h; y++) if (grid[y][cc + w - 1] !== -1) { ok = false; break; } if (!ok) break; if (w >= 2 && Math.max(w, h) <= 2 * Math.min(w, h) && sec(cc) === sec(cc + w - 1)) cand.push([w * h, cc, rr, w, h]); } }   /* c328: 방은 문 경계를 넘지 않는다 */
@@ -2848,8 +2848,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         const at = (q, sd, k) => sd === 'n' || sd === 's' ? mx0 + (q.c + k + 0.5) * g : Mz0 + (q.r + k + 0.5) * g;   // 그 변의 k번째 칸 가운데
         const nbs = (q) => { const o = []; for (let k = 0; k < q.w; k++) { o.push(['n', k, q.r > 0 ? grid[q.r - 1][q.c + k] : null]); o.push(['s', k, q.r + q.h < NR ? grid[q.r + q.h][q.c + k] : null]); } for (let k = 0; k < q.h; k++) { o.push(['w', k, q.c > 0 && sec(q.c - 1) === sec(q.c) ? grid[q.r + k][q.c - 1] : null]); o.push(['e', k, q.c + q.w < NC && sec(q.c + q.w) === sec(q.c) ? grid[q.r + k][q.c + q.w] : null]); } return o.filter((v) => v[2] !== null && v[2] !== -1); };
         const opp = { n: 's', s: 'n', e: 'w', w: 'e' };
-        for (const q of rooms) { const cor = nbs(q).filter((v) => v[2] === -2); if (cor.length) { const [sd, k] = cor[Math.floor(Math.random() * cor.length)], hz = sd === 'n' || sd === 's', L = (hz ? q.w : q.h) * g, lo = hz ? mx0 + q.c * g : Mz0 + q.r * g, wd = L >= 2.4 ? 1.6 : 1.1; q.sides[sd] = Math.max(lo + wd / 2 + 0.05, Math.min(lo + L - wd / 2 - 0.05, at(q, sd, k))); q.dw[sd] = wd; } }   /* c323: 변이 2.4칸 넘으면 문 폭 1.6 (큰 맵 방문처럼 — 덩치도 지나간다) */   // 복도 쪽 문 하나
-        for (const q of rooms) { const rm = nbs(q).filter((v) => v[2] >= 0 && !q.sides[v[0]] && !rooms[v[2]].sides[opp[v[0]]]); if (rm.length) { const [sd, k, id] = rm[Math.floor(Math.random() * rm.length)], o = rooms[id], hz = sd === 'n' || sd === 's', lo = Math.max(hz ? q.c : q.r, hz ? o.c : o.r) * g + (hz ? mx0 : Mz0), hi = Math.min(hz ? q.c + q.w : q.r + q.h, hz ? o.c + o.w : o.r + o.h) * g + (hz ? mx0 : Mz0), wd = hi - lo >= 2.4 ? 1.6 : 1.1;   /* c323: 두 방이 맞닿은 길이 안에서 */
+        for (const q of rooms) { const cor = nbs(q).filter((v) => v[2] === -2); if (cor.length) { const [sd, k] = cor[Math.floor(Math.random() * cor.length)], hz = sd === 'n' || sd === 's', L = (hz ? q.w : q.h) * g, lo = hz ? mx0 + q.c * g : Mz0 + q.r * g, wd = L >= 3 ? 2.2 : 1.4; q.sides[sd] = Math.max(lo + wd / 2 + 0.05, Math.min(lo + L - wd / 2 - 0.05, at(q, sd, k))); q.dw[sd] = wd; } }   /* c323: 변이 2.4칸 넘으면 문 폭 1.6 (큰 맵 방문처럼 — 덩치도 지나간다) */   // 복도 쪽 문 하나
+        for (const q of rooms) { const rm = nbs(q).filter((v) => v[2] >= 0 && !q.sides[v[0]] && !rooms[v[2]].sides[opp[v[0]]]); if (rm.length) { const [sd, k, id] = rm[Math.floor(Math.random() * rm.length)], o = rooms[id], hz = sd === 'n' || sd === 's', lo = Math.max(hz ? q.c : q.r, hz ? o.c : o.r) * g + (hz ? mx0 : Mz0), hi = Math.min(hz ? q.c + q.w : q.r + q.h, hz ? o.c + o.w : o.r + o.h) * g + (hz ? mx0 : Mz0), wd = hi - lo >= 3 ? 2.2 : 1.4;   /* c323: 두 방이 맞닿은 길이 안에서 */
           q.sides[sd] = o.sides[opp[sd]] = Math.max(lo + wd / 2 + 0.05, Math.min(hi - wd / 2 - 0.05, at(q, sd, k))); q.dw[sd] = o.dw[opp[sd]] = wd; } }   // 옆방 쪽 문 하나 (양쪽 같은 자리)
         const out = [
           { x: C8x, z: top + L / 2, w: W2, d: L, doors: [], open: ['s', 'e'], at: { e: top + W2 / 2 }, ow: { e: W2 }, cut: { nw: CUT }, locks: [], kinds: {}, local: 913, block: -1, t: 'labc', zone: 0 },   // 위로 (군인 6 · 저격수 2)
@@ -2861,14 +2861,18 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
           { x: mx0 + (BND[1] + BND[2]) / 2 * g, z: Mz0 + MH / 2, w: (BND[2] - BND[1]) * g, d: MH, doors: [], open: ['w'], at: { w: gz(G1), e: gz(G2) }, ow: { w: gw(G1) }, locks: ['e'], lw: { e: gw(G2) }, brk: ['w', 'e'], kinds: {}, local: 924, block: -1, t: 'labm', zone: 0 },   // 가운데 — 끝에 문
           { x: mx0 + (BND[2] + BND[3]) / 2 * g, z: Mz0 + MH / 2, w: (BND[3] - BND[2]) * g, d: MH, doors: [], open: ['w', 'e'], at: { w: gz(G2), e: ze }, ow: { w: gw(G2), e: 2 * g }, locks: [], brk: ['w'], kinds: {}, local: 925, block: -1, t: 'labm', zone: 0 },   // 뒤
           { x: mx0 + MW + 4, z: ze, w: 8, d: CW, doors: [], open: ['w', 'e'], locks: [], kinds: {}, local: 917, block: -1, t: 'labc', zone: 0 },   // 처음 복도만큼 좁은 복도 — 오른쪽으로
-          { x: mx0 + MW + 8 + 1.56, z: ze + CW / 2 - 6, w: 2.4 * 1.3 /* c846 */, d: 12, doors: [], open: ['w'], at: { w: ze }, locks: ['n'], lw: { n: 2.2 * 1.3 }, kinds: {}, local: 918,   /* c334: 금고 폭(2.4)만큼 좁은 마지막 복도 — 가운데 금고가 길을 막는다 */ block: -1, t: 'labc', zone: 0 },   // 위로 꺾임 · 끝에 문 — c333: 문 너머는 주차장
-          ...(() => { const X9 = mx0 + MW + 8 + 1.56 /* c846 */, Z9 = ze + CW / 2 - 12, LX = X9, LW = 12   /* c340: 주차장 입구가 아래 가운데로 */, LD = 34 * 2 / 3, RW = 6, RL = 16   /* c337: 주차장 세로 3분의 1 줄임 (34 → 22.7) */   /* c336: 주차장 · 철망 앞 길 좌우 폭 반 (24 → 12 · 12 → 6) */;   // c333: 세로로 긴 주차장 (24 × 34) · 그 위로 길 (12 × 16) · 끝은 철망 문
-            return [{ x: LX, z: Z9 - LD / 2, w: LW, d: LD, doors: [], open: ['s', 'n'], at: { s: X9, n: LX }, ow: { s: 2.2 * 1.3, n: RW }, locks: [], kinds: {}, local: 941, block: -1, t: 'lot', zone: 0, fence: true },
+          { x: mx0 + MW + 8 + CW / 2, z: ze + CW / 2 - 6, w: CW /* c1709: 3.1 → 5.6 */, d: 12, doors: [], open: ['w'], at: { w: ze }, locks: ['n'], lw: { n: DW }, kinds: {}, local: 918,   /* c334: 금고 폭(2.4)만큼 좁은 마지막 복도 — 가운데 금고가 길을 막는다 */ block: -1, t: 'labc', zone: 0 },   // 위로 꺾임 · 끝에 문 — c333: 문 너머는 주차장
+          ...(() => { const X9 = mx0 + MW + 8 + CW / 2, Z9 = ze + CW / 2 - 12, LX = X9, LW = 12   /* c340: 주차장 입구가 아래 가운데로 */, LD = 34 * 2 / 3, RW = 6, RL = 16   /* c337: 주차장 세로 3분의 1 줄임 (34 → 22.7) */   /* c336: 주차장 · 철망 앞 길 좌우 폭 반 (24 → 12 · 12 → 6) */;   // c333: 세로로 긴 주차장 (24 × 34) · 그 위로 길 (12 × 16) · 끝은 철망 문
+            return [{ x: LX, z: Z9 - LD / 2, w: LW, d: LD, doors: [], open: ['s', 'n'], at: { s: X9, n: LX }, ow: { s: DW, n: RW }, locks: [], kinds: {}, local: 941, block: -1, t: 'lot', zone: 0, fence: true },
               { x: LX, z: Z9 - LD - RL / 2, w: RW, d: RL, doors: [], open: ['s'], ow: { s: RW }, locks: ['n'], lw: { n: 4 }, kinds: {}, local: 942, block: -1, t: 'lot', zone: 0, fence: true }]; })() ];
         rooms.forEach((q, i) => { const sd = Object.keys(q.sides); out.push({ x: mx0 + (q.c + q.w / 2) * g, z: Mz0 + (q.r + q.h / 2) * g, w: q.w * g, d: q.h * g, doors: sd, at: q.sides, locks: [], kinds: {}, local: 930 + i, block: -1, t: 'room', zone: 0, parent: n + 18 + sec(q.c), room: { doors: sd.map((v) => ({ s: v, w: q.dw[v], ext: false })), keepAt: true } }); });   // 방문은 판마다 반은 뚫려 있다 (큰 맵 방과 같다)
         return out; })(),
-      ...[0, 1, 2, 3].map((i) => ({ x: R4x0 + R4W + KW / 8 + i * KW / 4, z: R4z1 - 2.2, w: KW / 4, d: CW, doors: [], open: i === 3 ? ['e'] : [], locks: [], brk: i === 3 ? ['w'] : ['w', 'e'], kinds: {}, local: 950 + i, block: -1, t: 'labw', zone: 0 })),   // c348: 덩치 방 오른쪽 — 가벽 네 겹 복도 (일반 복도 폭 · 4칸). 문이 아니라 벽을 부수며 간다
-    ];
+      ...[0, 1, 2, 3].map((i) => ({ x: R4x0 + R4W + KW / 8 + i * KW / 4, z: R4z1 - CW / 2, w: KW / 4, d: CW, doors: [], open: i === 3 ? ['e'] : [], locks: [], brk: i === 3 ? ['w'] : ['w', 'e'], kinds: {}, local: 950 + i, block: -1, t: 'labw', zone: 0 })),   // c348: 덩치 방 오른쪽 — 가벽 네 겹 복도 (일반 복도 폭 · 4칸). 문이 아니라 벽을 부수며 간다
+    ].map((s) => {   // c1709: 폭을 안 적은 문 · 열린 자리는 4.4 (금고가 막고 선 첫 방 문만 3.4 그대로)
+      if (s.t === 'room' || s.t === 'box' || s.local === 900) return s;
+      for (const v of s.open || []) if (!(s.local === 902 && v === 's') && !(s.ow && s.ow[v])) (s.ow = s.ow || {})[v] = DW;
+      for (const v of s.locks || []) if (!(s.lw && s.lw[v])) (s.lw = s.lw || {})[v] = DW;
+      return s; });
   })() : [];
   const BUILDINGS = CHAPTER ? (CH_TUT ? CH_MAP.b.concat(TUT_B) : CH_MAP.b) : TEST_MAP ? TEST_BLDGS : BLOCKS.flatMap(([ox, oz], k) => TOWN.map((s) => (k === START_BLOCK && s.station ? BIG : s)).map((s) => ({ ...s, x: s.x + ox, z: s.z + oz, block: k })));
   const DOOR = 4 * MAP;   // 문 폭 (유닛) — 문은 그 벽 한가운데. 여럿이 나란히 지나간다
@@ -4581,6 +4585,14 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     } else b.pathT = 0;
     return w;
   }
+  const chTutNx = new Map();
+  function chTutDoor(from, to) {               // c1709: from에서 to로 가는 가장 적은 방을 거치는 길의 첫 문 (0.3초 기억)
+    const k = from.local + '>' + to.local, m = chTutNx.get(k); if (m && m.t > clock) return m.D;
+    const seen = new Set([from]), Q = [[from, null]]; let R = null;
+    while (Q.length && !R) { const [B, first] = Q.shift();
+      for (const D of B.doors || []) { let N = spaceOf(D.cx + D.nx * 0.8, D.cz + D.nz * 0.8); if (N && N.parent) N = N.parent; if (!N || seen.has(N)) continue; seen.add(N); const f = first || D; if (N === to) { R = f; break; } Q.push([N, f]); } }
+    chTutNx.set(k, { t: clock + 0.3, D: R }); return R;
+  }
   function via0_(b, tx, tz) {
     const from = b.space, to = spaceOf(tx, tz);
     if (from !== to) {
@@ -4588,6 +4600,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       if (!B.doors.length) return wp.set(b.foot.x, b.foot.z);   // v354: 열린 문이 없으면 제자리
       let D = B.doors[0], best = Infinity;    // 쓸 문 = 지금 자리 → 문 → 목적지가 가장 짧은 문
       for (const o of B.doors) { const l = Math.hypot(o.cx - b.foot.x, o.cz - b.foot.z) + Math.hypot(tx - o.cx, tz - o.cz); if (l < best) { best = l; D = o; } }
+      if (CH_TUT && from && to) { const q = chTutDoor(from, to.parent || to); if (q) D = q; }   /* c1709 */
       const rx = b.foot.x - D.cx, rz = b.foot.z - D.cz, along = rx * D.tx + rz * D.tz;
       const DH = (D.w || DOOR) / 2, a = Math.max(-Math.max(0, DH - BODY - 0.1), Math.min(Math.max(0, DH - BODY - 0.1), along));   // 문 폭 안에서 지금 자리와 나란한 곳 — 여럿이 나란히 지나가게 (v298: 문마다 폭)
       const lx = D.cx + D.tx * a, lz = D.cz + D.tz * a;
@@ -5750,7 +5763,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         if (Math.hypot(car.vx, car.vz) < 0.05) {   // 섰다 → 경찰이 내리고 차는 그 자리에 계속 서 있다
           car.vx = car.vz = 0;
           car.state = 'parked';
-          car.obj = { kind: 'obj', type: 'car', car, foot: new THREE.Vector3(car.x, 0, car.z), hp: MY_DAMAGE * 9.5 * chObjK(car), maxHp: MY_DAMAGE * 9.5 * chObjK(car),   /* c1312 */   /* v549: 내 기본 공격 10대에 터진다 */   /* v492: 차 체력 20% 깎음 */ dead: false };   /* v315: 경찰차 20% 내림 */   // 서 있는 경찰차는 부술 수 있다 (v239)
+          car.obj = { kind: 'obj', type: 'car', car, foot: new THREE.Vector3(car.x, 0, car.z), hp: MY_DAMAGE * 9.5 * CH_CAR_HP * chObjK(car), maxHp: MY_DAMAGE * 9.5 * CH_CAR_HP * chObjK(car),   /* c1312 */   /* v549: 내 기본 공격 10대에 터진다 */   /* v492: 차 체력 20% 깎음 */ dead: false };   /* v315: 경찰차 20% 내림 */   // 서 있는 경찰차는 부술 수 있다 (v239)
           if (!CAR_TEST) { addHpBar(car.obj, hpFoeMat); objs.push(car.obj); }   // v467: 차 시험 맵 — 공격 대상 아님
           updateCarObs();                     // 길 찾기에 이 차를 넣는다
           car.red.color.setHex(0x4a3a3a);
@@ -6636,8 +6649,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     z.fixed = t.fixed = false;
     t.marked = false;
     if (ok) {                                 // 감염 성공 → 동료 좀비, 경찰 쪽엔 사건 하나 (경찰이 감염돼도)
-      const chBbAc = CHAPTER && t.goo;   /* c1482: makeZombie가 산성을 지우니 먼저 기억 */ makeZombie(t); if (CHAPTER) chRotRoll(t);   // c1088: 가스 안에서 감염됐다 → 확률로 부패 좀비
-      if (CHAPTER && owned.parasite && Math.random() < (gE('parasite') + (chChr.has('madsci') ? 20 : 0)) / 100 /* c1313: 12.5 · 25 · 37.5 · 50% */) { const n = chBbAc && Math.random() * 100 < 7 * chEu('bomb_baby') ? 3 : 1; for (let i = 0; i < n; i++) chParasite(t); }   /* c1482: 새끼 번식 0~70% → 3마리 */   // c370: 기생체 — 10% · 강화마다 +5%
+      if (CHAPTER && t.goo) chBombBaby(t);   /* c1709: 쓰러지자마자 물려서 아직 안 굴렸으면 여기서 */ makeZombie(t); if (CHAPTER) chRotRoll(t);   // c1088: 가스 안에서 감염됐다 → 확률로 부패 좀비
+      if (CHAPTER && owned.parasite && Math.random() < (gE('parasite') + (chChr.has('madsci') ? 20 : 0)) / 100 /* c1313: 12.5 · 25 · 37.5 · 50% */) chParasite(t);   /* c1482: 새끼 번식 0~70% → 3마리 */   // c370: 기생체 — 10% · 강화마다 +5%
       gainXp();                               // 경험치 — 동료가 생길 때마다 (v201)
       callPolice(t.foot);
     } else if (t.police) enterFight(t, z, true);   // 경찰은 HP 0인 채 풀려나도 바로 다시 쏜다
@@ -6652,6 +6665,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
 
   let chTutAlly1 = false, chGoalAt = 0;   // c341 · c346: 튜토리얼 시작 시각 (0.5초 뒤 목표 창)
+  function chBombBaby(t) {                     // c1709: 산성이 묻은 적이 죽는 순간 한 번 — 확률(단계 × 7%)로 새끼 좀비 3마리
+    if (t.bbRoll) return; t.bbRoll = 1; if (Math.random() * 100 < 7 * chEu('bomb_baby')) for (let i = 0; i < 3; i++) chParasite(t);
+  }
   function chParasite(t) {                     // c370: 기생체 — 감염된 자리 옆에 작은 좀비 하나 (크기 1/2 · 체력 1/3 · 공격력 1/3 · 나머지는 보통 좀비와 같다)
     const a = Math.random() * Math.PI * 2, x = t.foot.x + Math.cos(a) * 0.5, z = t.foot.z + Math.sin(a) * 0.5;
     const c = addCitizen(x, z, { x0: x - 1, z0: z - 1, x1: x + 1, z1: z + 1 }, ''); c.space = t.space; c.met = true; c.disc = true; makeZombie(c);
@@ -7075,7 +7091,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (z.mut === 'armor') { const f = armorFront(z); x = f.x; y = f.y; }   // v305: 덩치는 앞쪽 (다른 동료와 섞여서)
     if (CHAPTER && !me.space) { const f = chSlotFix(x, y); x = f[0]; y = f[1]; }   // c13: 강물·산 속 자리는 내 쪽으로
     const B = me.space, m = 0.7;
-    if (B) { x = Math.max(B.x0 + m, Math.min(B.x1 - m, x)); y = Math.max(B.z0 + m, Math.min(B.z1 - m, y)); }
+    if (B) { const ux = x, uy = y; x = Math.max(B.x0 + m, Math.min(B.x1 - m, x)); y = Math.max(B.z0 + m, Math.min(B.z1 - m, y));
+      if (CH_TUT && z.space) { const Z = z.space.parent || z.space, M = B.parent || B, D = Z !== M && chTutDoor(M, Z);   /* c1709 */
+        if (D && Math.hypot(D.cx - me.foot.x, D.cz - me.foot.z) < 4 && move.x * D.nx + move.y * D.nz > 0.3) {
+          const o = 2.2 - ((ux - D.cx) * D.nx + (uy - D.cz) * D.nz), k = Math.max(0, o);   /* 문 바깥으로 2.2칸 넘게 */
+          x = Math.max(Z.x0 + m, Math.min(Z.x1 - m, ux + D.nx * k)); y = Math.max(Z.z0 + m, Math.min(Z.z1 - m, uy + D.nz * k)); return slotV.set(x, y); } } }
     else for (const C of chSlotBs()) {   /* c620 */
       if (x <= C.x0 - m || x >= C.x1 + m || y <= C.z0 - m || y >= C.z1 + m) continue;
       if (x > C.x0 && x < C.x1 && y > C.z0 && y < C.z1) {   // 근접 영역이 건물 안까지 걸치면 그 자리는 건물 안 — 동료가 문으로 들어간다 (v148)
@@ -7642,7 +7662,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         continue;
       }
       b.offView = false;
-      const hide = b.out ? chOutHidden(b, eyes) : !(b === me || isZombie(b) || (CHAPTER && (b.tcTur || b.tcFac || b.tcAn || chTcUpOn /* c1544: 증원 연출 동안은 지도가 다 켜진다 */)) /* c1521 */ || seen(b, eyes));   /* c85 */   // 시민·경찰은 좀비 시야 안에 있을 때만 보인다
+      const hide = chIntroSee /* c1709 */ ? !!b.space : b.out ? chOutHidden(b, eyes) : !(b === me || isZombie(b) || (CHAPTER && (b.tcTur || b.tcFac || b.tcAn || chTcUpOn /* c1544: 증원 연출 동안은 지도가 다 켜진다 */)) /* c1521 */ || seen(b, eyes));   /* c85 */   // 시민·경찰은 좀비 시야 안에 있을 때만 보인다
       b.mesh.visible = !hide && !(CHAPTER && b === me && chInvT > 0 && Math.floor(chInvT * 8) % 2);   // c1011: 부활 무적 깜빡임 (1초에 4번)
       b.mesh.position.copy(b.foot).addScaledVector(UP, b.halfH || RADIUS);
       if (b.madIn > 0) { b.mesh.position.x += rand(-0.13, 0.13); b.mesh.position.z += rand(-0.13, 0.13); }   // c480: 오작동 — 덜덜
@@ -7803,6 +7823,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   let clock = 0;             // 판 시간 (초)
   let cmdReadyAt = 0;        // 이때부터 다시 명령할 수 있다
   let cmdCdShown = -1;       // 키에 그려 둔 쿨타임 (같으면 다시 안 그린다)
+  let chIntroSee = false;                    // c1709: 군사기지 시작 연출 중 — 시야 밖 거점도 보인다
   const camOff = new THREE.Vector2();        // 카메라가 지금 옮겨 가 있는 만큼 (x, z)
   const camVel = new THREE.Vector2();        // 그 옮겨 가는 속도 (가속·감속용)
   let cmdPid = null;
@@ -9901,7 +9922,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       h += `<div style="margin-top:12px;font:900 11px system-ui;color:#8fa0b8;letter-spacing:1px">서브 미션${win ? '' : ' · 실패해서 받지 못함'}</div>` + [0].map((i) => { const dn = chMis[i].done, cx = lost && dn && !chMis[i].prev;   /* c648 */
         return `<div style="display:flex;align-items:center;gap:8px;margin-top:5px;font:700 13px system-ui;color:${dn && !lost ? '#ffd34d' : '#8a93a3'}"><span style="display:flex;flex:none">${CH_DIA(dn && !lost, 20)}</span>${chMisTxt(CH_DIF, i)}</div>`; }).join(''); }
     h += `<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #3a4250;margin-top:14px;padding-top:10px;font:900 15px system-ui"><span>보유 유전자</span><span style="display:flex;align-items:center;gap:5px">${G}${CH_SV.genes}</span></div></div>`;
-    h += `<div style="display:flex;gap:10px;margin-top:16px;width:min(340px,88vw)"><button data-a="map" style="flex:1;font:900 17px system-ui;color:#fff;background:#2a3340;border:none;border-radius:14px;padding:13px 0">지도로</button>${CH_TUT || (CH_TYPEB && !CH_BR) /* c1385: 테스트 맵은 에너지 안 씀 */ || (CH_TYPEE && !CH_BR) /* c1642 */ ? `<button data-a="again" style="flex:1;font:900 17px system-ui;color:#2b1400;background:linear-gradient(#ffb547,#f07b12);border:none;border-radius:14px;padding:13px 0">다시 하기</button>` : chEn() >= CH_EN_RUN ? `<button data-a="again" style="flex:1;font:900 17px system-ui;color:#2b1400;background:linear-gradient(#ffb547,#f07b12);border:none;border-radius:14px;padding:13px 0;display:flex;align-items:center;justify-content:center;gap:6px">다시 하기<small style="display:flex;align-items:center;gap:2px;font:900 13px system-ui">${CH_EN_I(14)}${CH_EN_RUN}</small></button>` : `<button data-a="map" style="flex:1;font:900 15px system-ui;color:#8a93a3;background:#3a4250;border:none;border-radius:14px;padding:13px 0;display:flex;align-items:center;justify-content:center;gap:6px">에너지 부족<small style="display:flex;align-items:center;gap:2px;font:900 13px system-ui;filter:grayscale(1);opacity:.7">${CH_EN_I(14)}${CH_EN_RUN}</small></button>`}</div>`;
+    if (win) { const sm = 'align-self:center;min-width:150px;font:800 13px system-ui;color:#a9b3c2;background:#2a313c;border:none;border-radius:11px;padding:9px 18px;display:flex;align-items:center;justify-content:center;gap:5px', free = CH_TUT || (CH_TYPEB && !CH_BR) || (CH_TYPEE && !CH_BR), ok = free || chEn() >= CH_EN_RUN;   /* c1709 */
+      h += `<div style="display:flex;flex-direction:column;gap:12px;margin-top:16px;width:min(340px,88vw)"><button data-a="map" style="font:900 22px system-ui;color:#2b1400;background:linear-gradient(#ffb547,#f07b12);border:none;border-radius:16px;padding:18px 0">지도로</button><button data-a="${ok ? 'again' : 'map'}" style="${sm}">${ok ? '다시 하기' : '에너지 부족'}${free ? '' : `<small style="display:flex;align-items:center;gap:2px;font:800 11px system-ui;filter:grayscale(1);opacity:.7">${CH_EN_I(12)}${CH_EN_RUN}</small>`}</button></div>`; }
+    else h += `<div style="display:flex;gap:10px;margin-top:16px;width:min(340px,88vw)"><button data-a="map" style="flex:1;font:900 17px system-ui;color:#fff;background:#2a3340;border:none;border-radius:14px;padding:13px 0">지도로</button>${CH_TUT || (CH_TYPEB && !CH_BR) /* c1385: 테스트 맵은 에너지 안 씀 */ || (CH_TYPEE && !CH_BR) /* c1642 */ ? `<button data-a="again" style="flex:1;font:900 17px system-ui;color:#2b1400;background:linear-gradient(#ffb547,#f07b12);border:none;border-radius:14px;padding:13px 0">다시 하기</button>` : chEn() >= CH_EN_RUN ? `<button data-a="again" style="flex:1;font:900 17px system-ui;color:#2b1400;background:linear-gradient(#ffb547,#f07b12);border:none;border-radius:14px;padding:13px 0;display:flex;align-items:center;justify-content:center;gap:6px">다시 하기<small style="display:flex;align-items:center;gap:2px;font:900 13px system-ui">${CH_EN_I(14)}${CH_EN_RUN}</small></button>` : `<button data-a="map" style="flex:1;font:900 15px system-ui;color:#8a93a3;background:#3a4250;border:none;border-radius:14px;padding:13px 0;display:flex;align-items:center;justify-content:center;gap:6px">에너지 부족<small style="display:flex;align-items:center;gap:2px;font:900 13px system-ui;filter:grayscale(1);opacity:.7">${CH_EN_I(14)}${CH_EN_RUN}</small></button>`}</div>`;
     ov.innerHTML = h; stage.appendChild(ov);
     ov.addEventListener('pointerdown', (e) => e.stopPropagation());   // 조이스틱이 손가락을 가져가지 않게
     ov.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; try { window.name = b.dataset.a === 'again' ? (CH_TUT ? 'rd-run:t' : CH_BR ? 'rd-br:' + CH_BR.k + ':' + CH_BR.d : CH_TYPEE ? 'rd-te:' + (CH_TBG ? 'g' : CH_DIF) /* c1642 */ : CH_TYPEC ? (CH_TL ? 'rd-tl:' : CH_TD ? 'rd-td:' : 'rd-tc:') + (CH_TBG ? 'g' : CH_DIF) /* c1515 */ : CH_TYPEB ? 'rd-tb:' + (CH_TBG ? 'g' : CH_DIF) : 'rd-run:' + CH_STG + ':' + CH_DIF) : chAnimKey;   /* c532: 지도로 → 체크 · 해금 연출 */ } catch (er) {} location.reload(); });
@@ -12018,7 +12041,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const c of bodies) {
       if (!c.goo || c.kind !== 'citizen') continue;
       if (CHAPTER && c.maxHp > 0 && c.hp <= 0 && !c.robot && !c.brSplitT && c.state !== 'held') { c.brSplitT = 1; const p = 0.15 * chBrR('bomb', 'split'); if (p && Math.random() < p) { chSplitAcid(c); continue; } }   // c422: 분열 산성 (쓰러진 순간 한 번만 굴린다)
-      if (CHAPTER && c.maxHp > 0 && c.hp <= 0 && !c.robot && !c.gooBoom) { c.gooBoom = 1; chGooBoom(c); }   /* c1389: 폭발 — 쓰러지는 순간 한 번 */
+      if (CHAPTER && c.maxHp > 0 && c.hp <= 0 && !c.robot && !c.gooBoom) { c.gooBoom = 1; chBombBaby(c); /* c1709 */ chGooBoom(c); }   /* c1389: 폭발 — 쓰러지는 순간 한 번 */
       if ((c.gooLeft -= dt) <= -0.05 /* c1307: 마지막 초 도트까지 (4초 = 4번) */) { if (c.gooS) { c.mesh.remove(c.gooS); c.gooS = null; } c.goo = false; continue; }   // c123: 시간이 다 되면 사라진다
       if ((c.smokeT -= dt) <= 0 && c.mesh.visible) {   // 묻은 데서 작은 연기
         c.smokeT = rand(0.25, 0.45);
@@ -13049,6 +13072,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const from = b.space, to = spaceOf(tx, tz), ff = chFam(from), tf = chFam(to);
     if (!((ff && ff.rooms) || (tf && tf.rooms))) return via0_(b, tx, tz);   // 방 없는 건물은 원래대로
     if (from === to) return from ? chInside(b, from, tx, tz) : via0_(b, tx, tz);
+    if (CH_TUT && from && to) { const A = from.parent || from, T = to.parent || to; if (A !== T) {   /* c1709: 방이 많은 구간도 이어진 방 순서로 — 온 문으로 되돌아가지 않게 */
+      if (!A.rooms) return via0_(b, tx, tz);
+      const q = chTutDoor(A, T); if (q) { tx = q.cx + q.nx * 0.6; tz = q.cz + q.nz * 0.6; } } }
     const F = ff || tf, e = chNextDoor(from, tf === F ? to : null, F, b.foot.x, b.foot.z, tx, tz);
     if (!e) return wp.set(b.foot.x, b.foot.z);                               // 갈 길이 없다 (문이 다 닫혀 있다) → 제자리
     const D = e[0], s = from === e[2] ? 1 : -1;                              // 문 주인 쪽에서 나가면 +, 들어가면 −
@@ -13281,7 +13307,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       body.renderOrder = -0.45; pad.visible = false; g.add(body, pad); scene.add(g);
       cars.push({ g, red: dm, blue: dm, x, z, vx: 0, vz: 0, h, calls: [], n: 0, squad: null, mil: false, state: 'parked', flashT: 0, sight: 0, foot: new THREE.Vector3(x, 0, z), barr: true });
     } else { addCar(x, z, h, null, 0); const c = cars[cars.length - 1]; c.state = 'parked'; c.red.color.setHex(0x4a3a3a); c.blue.color.setHex(0x3a3f4a); }
-    const car = cars[cars.length - 1], hp = (barr ? CH_HP_CAP * 3 : MY_DAMAGE * 9.5) * chObjK() /* c1312 */   /* c66: 바리케이트 = 체력바 딱 세 겹 (약 851) */;
+    const car = cars[cars.length - 1], hp = (barr ? CH_HP_CAP * 3 : MY_DAMAGE * 9.5 * CH_CAR_HP) * chObjK() /* c1312 */   /* c66: 바리케이트 = 체력바 딱 세 겹 (약 851) */;
     car.wall = true;                          // 건널목을 막는 물건 — 달리는 경찰차·군인차는 그냥 지나간다 (자기편 길은 열어 준다)
     car.obj = { kind: 'obj', type: 'car', car, foot: new THREE.Vector3(x, 0, z), hp, maxHp: hp, dead: false };
     addHpBar(car.obj, hpFoeMat); objs.push(car.obj);
@@ -14936,7 +14962,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chObjK(car) { return CHAPTER && !(car && (car.tank || car.cvy)) ? CH_SK * CH_ALL /* c1318: 벽 · 문 · 사물 · 금고도 전체 조정을 따른다 (적 체력과 같은 100 기준) */ : 1; }   /* c1312: 벽 · 문 · 사물 · 금고 체력 = 난이도만큼 (적 체력과 같은 방식). 보스 차량은 hpK에 이미 들어 있고, 군인차 부대(cvy)는 예전부터 빠져 있다 */
   function chCarObj(car, deco) {               // 서 있는 차를 때릴 수 있는 사물로 — 꾸밈 차는 따로 목록에 (좀비가 일부러 찾지 않으니 늘 훑지 않는다)
-    const hp = MY_DAMAGE * 9.5 * (car.hpK || 1) * chObjK(car);   /* c1312 */
+    const hp = MY_DAMAGE * 9.5 * (car.hpK || 1) * (car.civ || !car.hpK ? CH_CAR_HP : 1 /* 보스 차량 */) * chObjK(car);   /* c1312 */
     car.obj = { kind: 'obj', type: 'car', car, foot: new THREE.Vector3(car.x, 0, car.z), hp, maxHp: hp, dead: false };
     addHpBar(car.obj, hpFoeMat); (deco ? chDecoObjs : objs).push(car.obj);
     car.g.position.set(car.x, 0.05, car.z); car.g.rotation.y = -car.h; car.g.visible = false;
@@ -15093,7 +15119,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     }
     {                                          // c73: 주차된 차 5분의 1을 뺀다 — 아무 차나 (경찰차·군인차·소방차·구급차는 그대로 둔다)
       const all = cars.filter((c) => c.deco), pool = shuffle(all.filter((c) => c.civ && c.civ !== 'fire' && c.civ !== 'ambul'));
-      const nCut = Math.min(pool.length, Math.round(all.length * (1 - 0.8 * 0.8)));   // c82: 20% 더 줄임
+      const nCut = Math.min(pool.length, Math.round(all.length * (1 - 0.8 * 0.8 * (CH_TYPEA ? 0.5 : 1) /* c1709: 마을은 절반 */)));   // c82: 20% 더 줄임
       for (let i = 0; i < nCut; i++) { const c = pool[i]; if (c.tag) chDeco.n[c.tag]--; chTrGone(c); }
       const rest = pool.slice(nCut);           // c82: 남은 민간 차 열 대에 한 대는 오토바이 (같은 자리 · 무게는 차와 같고 크기만 작다)
       for (let i = 0, n = Math.round((all.length - nCut) * 0.1); i < n && i < rest.length; i++) { const c = rest[i], x = c.x, z = c.z, h = c.h, tag = c.tag; chTrGone(c); chDecoCar('moto', x, z, h).tag = tag; }
@@ -15447,6 +15473,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   });
   for (const S of Object.values(CH_SLAB)) S.tex = chTexOf(S.px[0], S.px[1], S.draw);
   const CH_SLAB_MASS = CAR_MASS * 2 / 3 / 3, CH_SLAB_HP = MY_DAMAGE * 9.5 / 3;   // 큰 탁자 = 경찰차의 1/3 (본게임 그대로)
+  const CH_CAR_HP = 0.75;   // c1709: 일반 자동차 체력 배수 (보스 차량 · 바리케이드 제외)
+  const CH_FURN_MAX = CH_TYPEA || CH_TYPEE ? 2 : Infinity;   // c1709: 사물 체력 상한 (내 기본 데미지의 몇 배 — 2 = 세 대면 부서진다 · 난이도 배수는 그 위에 똑같이 붙는다)
   const CH_FURN_CUT = 0.8;                    // c77: 체력이 높은 사물은 20% 깎는다
   const chProps = [], chSlabs = [];
   let chFurnT = 0, chFurnN = {}, chFurnPlan = null;   // chFurnPlan = 놓기로 한 것들 (c73: 만들기 전에 5분의 1을 뺀다)
@@ -15455,7 +15483,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     b.mesh.material.dispose();
     b.mesh.geometry = P.geo; b.mesh.material = new THREE.MeshBasicMaterial({ map: P.tex, color: 0xffffff, transparent: true, depthTest: false, depthWrite: false });
     b.prop = type; b.fixed = false; b.force = P.f; b.r = P.r; b.halfH = P.h / 2;
-    b.hp = b.maxHp = MY_DAMAGE * P.hits * (P.hits >= 4 ? CH_FURN_CUT : 1) * chObjK();   /* c1312 */ b.sleep = true;   /* c77: 4대 이상짜리(옷장·사물함·냉장고·샌드백·덤벨 거치대·현금인출기·자판기)만 */
+    b.hp = b.maxHp = MY_DAMAGE * Math.min(P.hits * (P.hits >= 4 ? CH_FURN_CUT : 1), /^eb/.test(type) ? Infinity : CH_FURN_MAX) * chObjK();   /* c1312 */ b.sleep = true;   /* c77: 4대 이상짜리(옷장·사물함·냉장고·샌드백·덤벨 거치대·현금인출기·자판기)만 */
     addHpBar(b, hpFoeMat);
     chProps.push(b); chFurnN[type] = (chFurnN[type] || 0) + 1;
     return b;
@@ -16442,6 +16470,16 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const i0 = Math.max(0, Math.floor((x0 - F.x0) / F.cs)), i1 = Math.min(F.w - 1, Math.floor((x1 - F.x0) / F.cs)), j0 = Math.max(0, Math.floor((F.zt - z1) / F.cs)), j1 = Math.min(F.h - 1, Math.floor((F.zt - z0) / F.cs));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const q = j * F.w + i; F.seen[q] = 1; F.data[q * 4 + 3] = 0; } F.tex.needsUpdate = true;
   }
+  const CH_TB_INTRO = 0.6;                     // c1709: 내려오는 시간 (초)
+  function chTbIntro() {                       // c1709: 시작했으면 true (끝나면 알아서 게임을 푼다)
+    const C0 = chB && chB.cores && chB.cores[0]; if (!CH_TYPEB || !C0 || !me) return false;
+    tutOpen = true; paused = true; stopInput(); chSecWakeAll(); fog.visible = false;
+    chIntroSee = true;   // 연출 동안만 시야 밖 거점 · 병력도 보인다
+    const [sx, sy] = viewCenter(), to = centerOn(chB.cores.reduce((q, c) => q + c.foot.x, 0) / chB.cores.length, 0, C0.foot.z, sx, sy);
+    panCam(to.x, to.z, () => panCam(0, 0, () => { chIntroSee = false; fog.visible = true; visDirty = true; camOff.set(0, 0); tutOpen = false; paused = false; last = 0; }, CH_TB_INTRO), 0.35);   // 앞 0.35초 = 로딩 화면이 걷히는 동안 기지에 머문다
+    camAnim.fx = to.x; camAnim.fz = to.z; camOff.set(to.x, to.z);
+    return true;
+  }
   function chTdIntro() {                     // 목표 창이 닫힌 뒤 — 시작했으면 true (끝나면 알아서 게임을 푼다)
     const P = chTdB; if (!P || P.dead || P.introDone || !me) return false; P.introDone = true;
     tutOpen = true; paused = true; stopInput(); P.show = true; P.vis = true; chTdFogOpen(P); visDirty = true;
@@ -16618,7 +16656,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   let chTutGate = null, chTutGateZ = 0;   // c333: 튜토리얼 마지막 철망 문
   function chTutLot() {                       // c333: 주차장 — 양옆 주차 칸(군데군데 빈칸) · 가운데 길 · 꾸밈 · 철망 문 앞 진지 (바리케이트·경찰차 뒤에 경찰 5 · 군인 7, 맨 뒤 저격수 4)
     { const C = buildings.find((B) => B.local === 918), sf = addSafe(C) || C.safe, W5 = ['bomb', 'mutate', 'taser', 'awaken', 'cash'];   // c334: 마지막 복도를 막은 금고 — 깨서 얻고 나가야 주차장
-      sf.foot.set((C.x0 + C.x1) / 2, 0, (C.z0 + C.z1) / 2 - 1); sf.px = sf.foot.x; sf.pz = sf.foot.z; sf.space = C; sf.B = C; sf.room = null; sf.loot = chLoot('house') || W5[Math.floor(Math.random() * W5.length)]; sf.dud = false; }
+      sf.foot.set(C.x1 - 1.1, 0, (C.z0 + C.z1) / 2 - 1);   /* c1709: 길 한가운데 → 오른쪽 벽에 붙여서 옆으로 지나갈 수 있게 */ sf.px = sf.foot.x; sf.pz = sf.foot.z; sf.space = C; sf.B = C; sf.room = null; sf.loot = chLoot('house') || W5[Math.floor(Math.random() * W5.length)]; sf.dud = false; }
     const P = buildings.find((B) => B.local === 941), Q = buildings.find((B) => B.local === 942), man = (B, type, x, z, r = 0.5) => { const A = { x0: x - r, z0: z - r, x1: x + r, z1: z + r }, c = addCitizen(x, z, A, type); c.area = A; c.home = B; c.space = B; c.disc = true; return c; };
     const lineMat = flatMat(0xe8e8e0), CT = ['compact', 'sedan', 'sedan', 'sports', 'van', 'truck', 'compact', 'sedan'];
     for (const [side, x, h] of [[0, P.x0 + 1.7, 0], [1, P.x1 - 1.7, Math.PI]]) for (let z = P.z0 + 2.4, k = 0; z < P.z1 - 5; z += 2.3, k++) {
@@ -16654,21 +16692,21 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const x of [3.0, 5.67]) chAddSlab('lbench', L2.x0 + x, L2.z0 + 6, Math.PI / 2, L2);
     chAddSlab('rbed', L2.x0 + 0.85, L2.z0 + 2.4, Math.PI / 2, L2);   // c299: 두 번째 방 왼쪽 위 — 구속 벨트 침대 (세로)   // 두 번째 방: 세로로 긴 실험대 둘 (세로 가운데)
     put(L2, [['chair', 2.15, 5.1], ['chair', 2.15, 6], ['chair', 2.15, 6.9], ['chair', 4.33, 5.1], ['chair', 4.33, 6.9],   // c303: 오른쪽 실험대 의자는 두 실험대 사이로 (출구 옆 수조 자리)
-      ['zvat', 7.85, 6.55], ['zvat', 7.85, 4.85], ['vat', 7.9, 0.9], ['wcab', 3.6, 0.55], ['jarEye', 4.6, 0.55], ['scope', 2.6, 0.6], ['tubes', 6.0, 0.6],   /* c303: 좀비 수조 둘 = 출구(오른쪽 아래 문) 바로 위 오른쪽 벽 */ ['iv', 3.0, 11.4], ['biodrum', 4.4, 11.3], ['jarBrain', 5.6, 11.4]]);
+      ['zvat', 7.85, 5.9], ['zvat', 7.85, 4.2], ['vat', 7.9, 0.9], ['wcab', 3.6, 0.55], ['jarEye', 4.6, 0.55], ['scope', 2.6, 0.6], ['tubes', 6.0, 0.6],   /* c303: 좀비 수조 둘 = 출구(오른쪽 아래 문) 바로 위 오른쪽 벽 */ ['iv', 3.0, 11.4], ['biodrum', 4.4, 11.3], ['jarBrain', 5.6, 11.4]]);
     const man = (B, type, x, z, r = 1.2) => { const A = { x0: x - r, z0: z - r, x1: x + r, z1: z + r }, c = addCitizen(x, z, A, type); c.area = A; c.home = B; c.space = B; c.disc = true; return c; };   // disc = 처음 발견 강등에서 뺀다 · 제자리 둘레만 돈다
     { const D = L.locks[0], pts = [[C1.x0 + 0.9, C1.z0 + 0.9], [C1.x1 - 0.9, C1.z0 + 0.9], [C1.x0 + 0.9, C1.z1 - 0.9], [C1.x1 - 0.9, C1.z1 - 0.9]].sort((a, b) => Math.hypot(b[0] - D.cx, b[1] - D.cz) - Math.hypot(a[0] - D.cx, a[1] - D.cz)); const w1 = man(C1, '', pts[0][0], pts[0][1]); w1.area = { x0: pts[0][0] - 0.6, z0: pts[0][1] - 0.6, x1: pts[0][0] + 0.6, z1: pts[0][1] + 0.6 }; }   /* c540: 복도 맨 끝으로 */ man(C2, 'guard', (C2.x0 + C2.x1) / 2, (C2.z0 + C2.z1) / 2);   // 복도: 하양 1 · 노랑 1
     /* c516: 수조 앞 경찰 뺌 */   /* c303: 수조 앞 경찰도 같이 */   // c296: 오른쪽 위 좀비 수조 앞 경찰 1 (제자리)
     { const p = man(L2, 'police', L2.x0 + 7.4, L2.z0 + 11.0, 0.7); p.post = p.area; enterNormal(p); chVig(man(L2, 'attacker', L2.x0 + 6.2, L2.z0 + 11.0, 0.7)); }   // c294: 오른쪽 아래 경찰 1 + 그 옆 빨강 1 (제자리)
-    const busy = [[6.2, 11.0], [7.4, 11.0], [7.85, 6.55], [7.85, 4.85], [6.55, 5.7], [7.9, 0.9]], free = (x, z) => !(x > 1.9 && x < 6.9 && z > 3.9 && z < 8.1) && !(x < 1.8 && z > 4.0 && z < 8.0) && !(x < 1.9 && z < 4.0) && busy.every(([a, b]) => Math.hypot(a - x, b - z) > 1.4);
+    const busy = [[6.2, 11.0], [7.4, 11.0], [7.85, 5.9], [7.85, 4.2], [6.55, 5.05], [7.9, 0.9]], free = (x, z) => !(x > 1.9 && x < 6.9 && z > 3.9 && z < 8.1) && !(x < 1.8 && z > 4.0 && z < 8.0) && !(x < 1.9 && z < 4.0) && busy.every(([a, b]) => Math.hypot(a - x, b - z) > 1.4);
     for (const type of ['', '', '', '', 'attacker']) {   /* c331: 하양 3 → 4 · 주황 2 → 1 */ let x = 0, z = 0; for (let t = 0; t < 200; t++) { x = 1 + Math.random() * 6.7; z = 1.4 + Math.random() * 9.2; if (free(x, z)) break; } busy.push([x, z]); man(L2, type, L2.x0 + x, L2.z0 + z); }   // 하양 3 · 주황 2 — 아무 데나
     const [, , C3, C4, C5] = buildings.filter((B) => B.type === 'labc'), L3 = buildings.find((B) => B.local === 907);   // c300
     for (const dz of [-0.9, 0.9]) { const p = man(C3, 'police', C3.x1 - 1.2, (C3.z0 + C3.z1) / 2 + dz, 0.5); p.post = p.area; enterNormal(p); }   // 세 번째 복도 끝 경찰 2
     for (const dx of [-0.9, 0.9]) { const p = man(C4, 'police', (C4.x0 + C4.x1) / 2 + dx, (C4.z0 + C4.z1) / 2, 0.5); p.post = p.area; enterNormal(p); }   // 네 번째 복도 중간 경찰 2
     const barr = (x, z, h) => { const car = chParked(x, z, h, true); car.tutS = buildings.find((B) => x > B.x0 && x < B.x1 && z > B.z0 && z < B.z1 && CH_TUTT.has(B.type)); return car; }, Lp = CAR_L + 0.05;   // c309: 큰 맵 바리케이트 그대로 (크기·무게·밀림 같음) — tutS = 그 복도 안에서 칠 수 있게만   // 튜토리얼 바리케이트는 안 밀린다 (부숴야 한다)   // c301: 큰 맵 바리케이트 그대로 — 길이만 늘려 벽에서 벽까지 (겹쳐서 빈틈없이)
-    for (const s of [-0.5, 0.5]) barr((C5.x0 + C5.x1) / 2 + s * Lp, C5.z1 - 7, 0);   // c309: 바리케이트 둘 — 큰 맵처럼 나란히   // 강철문 너머 복도: 바리케이트 둘 (가운데 0.8칸 겹침)
+    for (const s of [-1, 0, 1]) barr((C5.x0 + C5.x1) / 2 + s * ((C5.x1 - C5.x0) - CAR_L) / 2, C5.z1 - 7, 0);   /* c1709: 넓어진 복도를 셋이 막는다 */   // c309: 바리케이트 둘 — 큰 맵처럼 나란히   // 강철문 너머 복도: 바리케이트 둘 (가운데 0.8칸 겹침)
     for (const dx of [-1.2, 0, 1.2]) { const p = man(C5, 'police', (C5.x0 + C5.x1) / 2 + dx, C5.z1 - 8.7, 0.4);   /* c302: 바리케이트 바로 뒤 */ p.post = p.area; enterNormal(p); }   // 그 뒤 경찰 3
     { const C7 = buildings.find((B) => B.local === 911), R4 = buildings.find((B) => B.local === 910), zc = (C7.z0 + C7.z1) / 2;
-      for (const dx of [0, 1.25]) for (const k of [-1, 0, 1]) barr(C7.x0 + 10 + dx, zc + k * Lp, Math.PI / 2);   // c309: 바리케이트 여섯 — 큰 맵처럼 셋씩 두 줄   // 넓은 복도: 바리케이트 여섯 (두 줄 · 겹쳐서 빈틈없이)
+      for (const dx of [0, 1.25]) for (const k of [-1.5, -0.5, 0.5, 1.5]) barr(C7.x0 + 10 + dx, zc + k * Lp, Math.PI / 2);   /* c1709: 넓어진 복도를 넷씩 */   // c309: 바리케이트 여섯 — 큰 맵처럼 셋씩 두 줄   // 넓은 복도: 바리케이트 여섯 (두 줄 · 겹쳐서 빈틈없이)
       for (const [t, dz] of [['vig', -2.0], ['attacker', -0.7], ['attacker', 0.7], ['vig', 2.0]]) { const c = man(C7, t === 'vig' ? 'attacker' : t, C7.x0 + 7.6, zc + dz, 0.4); if (t === 'vig') chVig(c); }   // 바리케이트 앞: 빨강 2 · 주황 2
       for (const dz of [-2.4, -0.8, 0.8, 2.4]) { const p = man(C7, 'police', C7.x0 + 11.85, zc + dz, 0.35);   /* c302: 바리케이트 바로 뒤 */ p.post = p.area; enterNormal(p); }   // 바리케이트 뒤: 경찰 4
       { const C8 = buildings.find((B) => B.local === 912), C9 = buildings.find((B) => B.local === 913), ok8 = []; put(C8, [['wcab', 7.9, 0.7], ['tubes', 6.5, 0.6], ['jarEye', 8.3, 3.0], ['jarHand', 8.3, 4.0], ['jarBrain', 8.3, 5.0], ['iv', 8.2, 7.4], ['biodrum', 8.0, 11.2], ['scope', 5.0, 11.4], ['chair', 4.4, 6.4], ['chair', 6.8, 6.4]]); chAddSlab('lbench', C8.x0 + 5.6, C8.z0 + 5.2, 0, C8); chAddSlab('labtable2', C8.x0 + 5.6, C8.z0 + 8.8, 0, C8);   /* c332: 시민 방 꾸밈 — 오른쪽 벽 · 가운데 실험대 (왼쪽 위 나가는 문 · 왼쪽 아래 들어오는 문 쪽은 비운다) */ for (const t of ['', '', '', '', '', '', 'guard', 'guard', 'guard', 'guard', 'guard', 'guard']) { let x = 0, z = 0; for (let k = 0; k < 200; k++) { x = C8.x0 + 0.8 + Math.random() * (C8.x1 - C8.x0 - 1.6); z = C8.z0 + 1.6 + Math.random() * (C8.z1 - C8.z0 - 3.2); if (ok8.every(([a, b]) => Math.hypot(a - x, b - z) > 1.0)) break; }   /* c329: 저격수 복도 바로 앞 복도 사람 2배 (하양 6 · 노랑 6) */ ok8.push([x, z]); man(C8, t, x, z, 0.8); }   // c314: 위로 꺾인 복도 — 하양 3 · 노랑 3 아무 데나
@@ -16694,7 +16732,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       chAddSlab('rbed', R4.x0 + 2.6, R4.z0 + 4.9, 0, R4); chTutLot(); }
     for (const [x, z] of [[2.4, 5.0], [5.0, 5.0], [2.4, 12.0], [5.0, 12.0]]) chAddSlab('lbench', L3.x0 + x, L3.z0 + z, Math.PI / 2, L3);   // 세 번째 방: 긴 실험대 4
     chAddSlab('rbed', L3.x0 + 1.6, L3.z0 + 15.6, 0, L3);
-    put(L3, [['hvat', 5.0, 1.0], ['vat', 8.3, 0.9], ['wcab', 7.0, 0.55], ['chair', 1.55, 4.2], ['chair', 1.55, 5.8], ['chair', 5.85, 4.2], ['chair', 5.85, 5.8], ['chair', 1.55, 11.2], ['chair', 1.55, 12.8], ['chair', 5.85, 11.2], ['chair', 5.85, 12.8],
+    put(L3, [['hvat', 5.6, 1.0], ['vat', 8.3, 0.9], ['wcab', 7.0, 0.55], ['chair', 1.55, 4.2], ['chair', 1.55, 5.8], ['chair', 5.85, 4.2], ['chair', 5.85, 5.8], ['chair', 1.55, 11.2], ['chair', 1.55, 12.8], ['chair', 5.85, 11.2], ['chair', 5.85, 12.8],
       ['jarEye', 0.4, 7.6], ['jarHand', 0.4, 8.6], ['jarBrain', 0.4, 9.6], ['iv', 0.6, 14.0], ['biodrum', 8.3, 15.9], ['tubes', 7.3, 16.7], ['scope', 8.4, 13.0]]);
     { const sf = addSafe(L3) || L3.safe; sf.foot.set(L3.x1 - 1.3, 0, (L3.z0 + L3.z1) / 2); sf.px = sf.foot.x; sf.pz = sf.foot.z; sf.space = L3; sf.B = L3; sf.room = null; const W5 = ['bomb', 'mutate', 'taser', 'awaken', 'cash']; sf.loot = W5[Math.floor(Math.random() * W5.length)]; sf.dud = false; }   // 오른쪽 벽 가운데 금고 — 무기 하나 (랜덤)
     const busy3 = [], free3 = (x, z) => !((z > 2.8 && z < 7.2) || (z > 9.8 && z < 14.2)) === false ? !((x > 1.0 && x < 6.4)) : true;
@@ -17509,7 +17547,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const C of chCanopies) { C.open = eyes.some((z) => !z.space && z.foot.x > C.x0 - 1.2 && z.foot.x < C.x1 + 1.2 && z.foot.z > C.z0 - 1.2 && z.foot.z < C.z1 + 1.2); C.m.visible = !C.open; }
   }
   function chFuelCars() {                      // 주유소: 기름 넣는 빈 차 0~2대 (판마다 다르다)
-    for (const F of CH_MAP.fuel || []) { const sl = F.slots.slice().sort(() => Math.random() - 0.5), n = Math.floor(Math.random() * 3);
+    for (const F of CH_MAP.fuel || []) { const sl = F.slots.slice().sort(() => Math.random() - 0.5), n = Math.floor(Math.random() * (CH_TYPEA ? 2 : 3));   /* c1709: 마을은 절반 */
       for (let i = 0; i < n; i++) { const [x, z, h0] = sl[i], t = ['sedan', 'compact', 'sedan', 'sports', 'van'][Math.floor(Math.random() * 5)], h = h0 + (Math.random() < 0.5 ? Math.PI : 0), box = chCarBox(x, z, h, t);
         if (!chDecoOk(box)) continue;
         chDecoCar(t, x + rand(-0.05, 0.05), z + rand(-0.2, 0.2), h + rand(-0.04, 0.04)).tag = 'gas'; chDeco.boxes.push(box); chDeco.n.gas = (chDeco.n.gas || 0) + 1; } }
@@ -17972,7 +18010,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         f.style.left = x + 'px'; f.style.top = y + 'px'; f.style.fontSize = '8px'; f.style.transform = 'translate(-50%, -50%) scale(1)';
       }), POP);
       setTimeout(() => { for (const { f } of flies) f.remove(); mmBang = true; updateMinimap(1); }, POP + FLY + stations.length * GAP + 20);
-      if (!CH_TL) { okBtn.remove(); tutOpen = false; paused = false; last = 0; }   /* c1688: 바로 시작 · 서브 미션은 돌면서 날아가 박힌다 */
+      if (!CH_TL) { okBtn.remove(); if (!chTbIntro() /* c1709 */) { tutOpen = false; paused = false; last = 0; } }   /* c1688: 바로 시작 · 서브 미션은 돌면서 날아가 박힌다 */
       setTimeout(() => { el.remove(); dim.remove(); okBtn.remove(); stage.classList.remove('misHide'); if (!CH_TL) return; if (CH_TL && chTdIntro()) return;   /* c1641 */ tutOpen = false; paused = false; last = 0; }, stations.length ? POP + FLY + stations.length * GAP + 120 : misFly + 320);   /* c730: 경찰서 느낌표가 없으면 서브 미션이 박히고 바로 시작 */
     });
     if (CH_RUN) { el.style.visibility = 'hidden'; dim.style.display = 'none'; okBtn.style.visibility = 'hidden'; okBtn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); }   /* c1051: 목표 · 서브 미션은 로딩 화면에서 봤다 — [침투하기] 하나로 바로 시작 */
