@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1723</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1724</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -5991,20 +5991,23 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (chEdgeCv.width !== W || chEdgeCv.height !== H) { chEdgeCv.width = W; chEdgeCv.height = H; }
     const g = chEdgeCv.getContext('2d'); g.clearRect(0, 0, W, H); if (!on) return;
     const s = 11 * dpr, m = s * 1.6, cx = W / 2, cy = H / 2, pul = 1 + 0.12 * Math.sin(performance.now() / 160);
-    for (const [x, z] of CH_LIM ? chLimFoes() : chObjPts()) {
+    for (const [x, z] of CH_LIM ? chLimFoes(1 - m * 0.5 / cx, 1 - m * 0.5 / cy) : chObjPts()) {
       if (!CH_TYPEB && !CH_LIM && chMopFar({ x, z })) continue;
       chEdgeV.set(x, 0.8, z).project(camera); let dx = chEdgeV.x * cx, dy = -chEdgeV.y * cy; if (chEdgeV.z > 1) { dx = -dx; dy = -dy; }
-      if (chEdgeV.z <= 1 && Math.abs(dx) < cx - m * 0.5 && Math.abs(dy) < cy - m * 0.5) continue;   // 화면 안이면 안 띄운다
-      const t = Math.min((cx - m) / Math.max(1e-6, Math.abs(dx)), (cy - m) / Math.max(1e-6, Math.abs(dy)));
+      if (!CH_LIM /* c1724 */ && chEdgeV.z <= 1 && Math.abs(dx) < cx - m * 0.5 && Math.abs(dy) < cy - m * 0.5) continue;   // 화면 안이면 안 띄운다
+      const t = Math.min((cx - m) / Math.max(1e-6, Math.abs(dx)), (cy - (CH_LIM && dy > 0 ? 80 * dpr : m) /* c1724: 아래 무기 버튼에 안 가리게 그 위에 */) / Math.max(1e-6, Math.abs(dy)));
       const px = cx + dx * t, py = cy + dy * t, a = Math.atan2(dy, dx);
       g.fillStyle = '#ff3030'; g.beginPath(); g.moveTo(px + Math.cos(a) * s * 1.9, py + Math.sin(a) * s * 1.9); g.lineTo(px + Math.cos(a + 0.5) * s * 1.3, py + Math.sin(a + 0.5) * s * 1.3); g.lineTo(px + Math.cos(a - 0.5) * s * 1.3, py + Math.sin(a - 0.5) * s * 1.3); g.closePath(); g.fill();   // 그쪽을 가리키는 작은 삼각형
       chSkull(g, px, py, s * pul);
     }
   }
-  function chLimFoes() {   /* c1517: 한계 도전 — 살아 있는 웨이브 적 중 가장 가까운 한 명 */
+  function chEdgeIn(x, z, mx, my) {             // c1724: 화면 안인가 (chEdgeDraw와 같은 여유)
+    chEdgeV.set(x, 0.8, z).project(camera); return chEdgeV.z <= 1 && Math.abs(chEdgeV.x) < mx && Math.abs(chEdgeV.y) < my;
+  }
+  function chLimFoes(mx, my) {   /* c1517: 한계 도전 — 살아 있는 웨이브 적 중 가장 가까운 한 명 · c1724: 지금 눈에 안 보이는 (화면 밖이거나 그림자에 가린) 적 가운데서 고른다 */
     const P = []; if (!chLim || !me) return P;
-    for (const b of bodies) if (b.limW && b.kind === 'citizen' && b.hp > 0 && !isZombie(b)) P.push([b.foot.x, b.foot.z]);
-    for (const d of chDrones) if (d.limW && !d.dead) P.push([d.x, d.z]);
+    for (const b of bodies) if (b.limW && b.kind === 'citizen' && b.hp > 0 && !isZombie(b) && !(b.mesh.visible && !b.offView && chEdgeIn(b.foot.x, b.foot.z, mx, my))) P.push([b.foot.x, b.foot.z]);
+    for (const d of chDrones) if (d.limW && !d.dead && !(d.s.visible && chEdgeIn(d.x, d.z, mx, my))) P.push([d.x, d.z]);
     let q = null, m = Infinity; for (const p of P) { const d = Math.hypot(p[0] - me.foot.x, p[1] - me.foot.z); if (d < m) { m = d; q = p; } }   /* 가장 가까운 한 명만 */
     return q ? [q] : [];
   }
