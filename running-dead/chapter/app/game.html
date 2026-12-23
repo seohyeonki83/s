@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1728</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1729</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -10559,8 +10559,10 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     let r = Math.random() * L.reduce((a, e) => a + e[0], 0), e = L[L.length - 1]; for (const x of L) if ((r -= x[0]) < 0) { e = x; break; }
     M.outN = id(e) === M.outK ? M.outN + 1 : 1; M.outK = id(e); return e[1];
   }
+  const CH_TC_ADD = [[25, ['robot']], [20, ['trbot', 'robot']], [15, ['trbot']]];   /* c1729: [동료 수 이상, 무리마다 하나씩 섞이는 로봇 — 여럿이면 번갈아 (모든 공장을 합쳐서 센다)] */
+  function chTcAdd() { const n = chMisAllyN(), e = CH_TC_ADD.find((q) => n >= q[0]); if (!e) return []; const L = e[1]; if (L.length < 2) return L; const i = chC.addN || 0; chC.addN = i + 1; return [L[i % L.length]]; }
   function chTcDispatch(M) {
-    const hunt = (c) => { c.mopHunt = true; return c; }, F0 = chTcOutPick(M, CH_TC_LV[chTcStg()]);
+    const hunt = (c) => { c.mopHunt = true; return c; }, F0 = chTcOutPick(M, CH_TC_LV[chTcStg()]).concat(chTcAdd()) /* c1729 */;
     if (F0[0] !== 'shield') F0.forEach((t, i) => { const [x, z] = chTcPut(M, i, F0.length); hunt(t === 'tr' ? chTcTrainee(x, z) : t === 'trbot' ? chTcTrBot(x, z) : chTcGun(x, z, t)); });
     else { const [x, z] = chTcPut(M, 0, 1), Ld = chTcShield(x, z), F = F0.slice(1);
       Ld.tbPv.x = x - M.ux * 1.2; Ld.tbPv.z = z - M.uz * 1.2;
