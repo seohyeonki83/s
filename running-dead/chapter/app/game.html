@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1707</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1708</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -8439,7 +8439,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chSecOff(e, list) { e.dorm = true; e.dScn = []; let n = 0; for (const o of list) if (o && o.parent === scene) { o.dCut = true; e.dScn.push(o); n++; } return n; }
   function chSecOn(e) { e.dorm = false; if (e.dScn) for (const o of e.dScn) scene.add(o); e.dScn = null; }
-  function chBigRebuild() { chBigOut.length = 0; for (const p of chOutProps) { const P = CH_PROP[p.prop]; if (P && P.r > 0.6) chBigOut.push(p); } }
+  function chBigRebuild() { chBigOut.length = 0; for (const p of chOutProps) { const P = CH_PROP[p.prop]; if (P && P.r > 0.6 && p.fixed) chBigOut.push(p); } }
   function chSecSleep() {                      // 깨어 있지 않은 곳에 있는 재울 수 있는 것들을 빼 둔다
     let cut = 0, nb = 0, nc = 0, w = 0;
     for (let i = 0; i < bodies.length; i++) { const b = bodies[i];
@@ -17409,6 +17409,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   //   달리는 차는 박혀 있는 사물을 들이받아 부수고 지나간다 (부술 수 없는 것은 그냥 지나친다). 안 박힌 사물은 차에 받히면 밀리고, 가벼우면 바로 부서진다
   const chOutProps = [], chOutGrid = new Map(), chBigOut = [];
   let chHotOut = null;
+  const CH_OUT_MV = new Set(CH_TYPEA || CH_TYPEE ? ['pile', 'mixer', 'toilet', 'csign', 'bench', 'booth', 'postbox', 'bookdrop'].concat(CH_TYPEE ? ['mailbox'] : []) : []);   // c1708: 박혀 있다가 밀리게 바뀐 것 (대도시 mailbox = 신문함 · 마을 우편함은 박힌 그대로)
   function chOutPlace() {                      // 새 판 — 길거리 사물을 다시 세운다 (그 판의 문 앞에 걸리는 것은 뺀다)
     chOutProps.length = 0; chBigOut.length = 0; chOutGrid.clear(); chHotOut = null;
     const keep = [], door = (L) => { const hw = (L.w || DOOR) / 2 + 0.15, cx = L.cx + L.nx * 1.0, cz = L.cz + L.nz * 1.0, hx = Math.abs(L.tx) * hw + Math.abs(L.nx) * 1.0, hz = Math.abs(L.tz) * hw + Math.abs(L.nz) * 1.0; keep.push([cx - hx, cz - hz, cx + hx, cz + hz]); };
@@ -17417,9 +17418,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     let asI = 0; for (const [t0, x, z, inv] of CH_MAP.props || []) {
       const t = CH_AS[t0] ? chAs(t0, asI++) : t0, P = CH_PROP[t];   /* c1671: 길거리 사물 교체 */ if (!P || t === 'pillar') continue;   /* c111: 지붕이 없으니 기둥도 안 세운다 */
       if (!(P.inv || inv) && keep.some((k) => x > k[0] - P.r && x < k[2] + P.r && z > k[1] - P.r && z < k[3] + P.r)) continue;
-      const b = chAddProp(t, x, z); b.out = true; b.space = null; b.fixed = !!P.fix; b.inv = !!(P.inv || inv);
+      const b = chAddProp(t, x, z); b.out = true; b.space = null; const mv = CH_OUT_MV.has(t); b.fixed = !!P.fix && !mv; b.inv = !!((P.inv && !mv) || inv);   /* c1708 */
       /* c145: 박힌 큰 사물도 부술 수 있다 (체력 = 9대짜리 사물). 차는 전처럼 막힌다 */
-      chOutProps.push(b); if (P.r > 0.6) chBigOut.push(b);
+      chOutProps.push(b); if (P.r > 0.6 && b.fixed) chBigOut.push(b);
     }
   }
   function chOutGridAdd(p) { const k = Math.floor(p.foot.x / 4) * 4096 + Math.floor(p.foot.z / 4); let L = chOutGrid.get(k); if (!L) chOutGrid.set(k, L = []); L.push(p); if (!p.fixed) chOutMov.push(p); }
