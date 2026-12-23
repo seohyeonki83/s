@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1711</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1712</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -9472,7 +9472,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function stepFx(dt) {
     for (let i = fx.length - 1; i >= 0; i--) {
       const f = fx[i]; f.t += dt;
-      if (CHAPTER && !f.late && (f.visT -= dt) <= 0) { f.visT = 0.15; f.s.visible = chLitXZ(f.ox, f.oz); }   /* c823: 어둠 위엔 안 보인다 */
+      if (CHAPTER && !f.late && (f.visT -= dt) <= 0) { f.visT = 0.15; f.s.visible = chIntroSee /* c1712 */ || chLitXZ(f.ox, f.oz); }   /* c823: 어둠 위엔 안 보인다 */
       if (f.t < 0) continue;
       if (f.clv) { const t = f.t; let sc, y, op = 1;   /* c1509: 네잎클로버 — 0.12초 만에 팡 솟구침 → 살짝 줄며 자리 잡고 → 0.4초 멈춤 → 0.14초 만에 샥 (위로 빠지며 작아지고 사라짐) */
         if (t < 0.12) { const k = t / 0.12, e2 = 1 - (1 - k) * (1 - k); sc = 0.4 + 3.4 * e2; y = 1.0 + 1.8 * e2; }
@@ -16454,13 +16454,32 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const i0 = Math.max(0, Math.floor((x0 - F.x0) / F.cs)), i1 = Math.min(F.w - 1, Math.floor((x1 - F.x0) / F.cs)), j0 = Math.max(0, Math.floor((F.zt - z1) / F.cs)), j1 = Math.min(F.h - 1, Math.floor((F.zt - z0) / F.cs));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const q = j * F.w + i; F.seen[q] = 1; F.data[q * 4 + 3] = 0; } F.tex.needsUpdate = true;
   }
+  const CH_TB_SHOW = 1.5, CH_TB_FADE = 0.35;   // c1712: 거점을 보여 주는 시간 · 그 앞에 로딩 화면이 걷히는 시간 (초)
   const CH_TB_INTRO = 0.6;                     // c1709: 내려오는 시간 (초)
+  let chTbShow = null;
+  function chTbShowTick(now) {                 // c1712: 멈춘 동안 — 공장이 덜컹거리다 하나씩 찍어 낸다. 진짜 생산(쿨타임 · 수비 병력)과는 상관없는 그림
+    const U = chTbShow, dt = Math.min(0.05, Math.max(0, (now - U.last) / 1000)), t = (now - U.t0) / 1000; U.last = now;
+    for (const q of U.L) { const M = q.M, work = t < q.at, u = t - q.at;
+      M.g1.rotation.y += (work ? 7 : 2) * dt; M.g2.rotation.y -= (work ? 10.5 : 3) * dt; M.light.material.opacity = Math.sin(t * (work ? 14 : 4)) > 0 ? 1 : 0.15;
+      M.g.position.x = M.x + (work ? rand(-0.05, 0.05) : 0); M.g.position.z = M.z + (work ? rand(-0.05, 0.05) : 0); M.glow.material.opacity = work ? 0.45 + 0.4 * Math.sin(t * 22) : u < 0.35 ? 1 : 0;
+      const z0 = M.z + CH_TB_FAC_S / 2 + 0.2;
+      if (!work && !q.c) { const nm = chNoMix; chNoMix = true; const c = q.c = addCitizen(M.x, z0, square(M.x, z0), U.L.indexOf(q) % 2 ? 'robot' : 'soldier'); chNoMix = nm; c.met = true; c.space = null; c.heading = null; if (c.aimGun) c.aimGun.rotation.z = -Math.PI / 2;
+        for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; puff(M.x, 0.5, z0, 0xf2ead8, 0.5, 1.6, 0.6, Math.cos(a) * 2.2, 0.8, Math.sin(a) * 2.2, 0.7); } chSparks(M.x, z0, 6, 0.6, 0.6); }
+      if (q.c) q.c.foot.z = q.c.pz = z0 + Math.min(2.6, u * 2.4); }   // 문에서 앞으로 걸어 나온다
+    stepFx(dt);
+  }
+  function chTbShowEnd() {                     // 카메라가 내려왔다 — 찍혀 나온 애들을 없애고 공장을 원래대로
+    const U = chTbShow; if (!U) return; chTbShow = null;
+    for (const q of U.L) { q.M.g.position.x = q.M.x; q.M.g.position.z = q.M.z; q.M.glow.material.opacity = 0; const b = q.c; if (!b) continue;
+      for (const o of [b.mesh, b.hpBar, b.icon, b.gauge, b.mark, b.tracer, b.tracer2]) if (o && o.parent) o.parent.remove(o); b.kind = 'gone'; const k = bodies.indexOf(b); if (k >= 0) bodies.splice(k, 1); }
+  }
   function chTbIntro() {                       // c1709: 시작했으면 true (끝나면 알아서 게임을 푼다)
     const C0 = chB && chB.cores && chB.cores[0]; if (!CH_TYPEB || !C0 || !me) return false;
     tutOpen = true; paused = true; stopInput(); chSecWakeAll(); fog.visible = false;
     chIntroSee = true;   // 연출 동안만 시야 밖 거점 · 병력도 보인다
-    const [sx, sy] = viewCenter(), to = centerOn(chB.cores.reduce((q, c) => q + c.foot.x, 0) / chB.cores.length, 0, C0.foot.z, sx, sy);
-    panCam(to.x, to.z, () => panCam(0, 0, () => { chIntroSee = false; fog.visible = true; visDirty = true; camOff.set(0, 0); tutOpen = false; paused = false; last = 0; }, CH_TB_INTRO), 0.35);   // 앞 0.35초 = 로딩 화면이 걷히는 동안 기지에 머문다
+    const [sx, sy] = viewCenter(), to = centerOn(chB.cores.reduce((q, c) => q + c.foot.x, 0) / chB.cores.length, 0, C0.foot.z - 3.4 /* c1712: 공장 출고 문까지 잘 보이게 */, sx, sy);
+    chTbShow = { t0: performance.now(), last: performance.now(), L: chB.mk.map((M, i) => ({ M, at: CH_TB_FADE + 0.12 + i * 0.12, c: null })) };
+    panCam(to.x, to.z, () => panCam(0, 0, () => { chTbShowEnd(); chIntroSee = false; fog.visible = true; visDirty = true; camOff.set(0, 0); tutOpen = false; paused = false; last = 0; }, CH_TB_INTRO), CH_TB_FADE + CH_TB_SHOW);   // 앞 0.35초 = 로딩 화면이 걷히는 동안 기지에 머문다
     camAnim.fx = to.x; camAnim.fz = to.z; camOff.set(to.x, to.z);
     return true;
   }
@@ -18030,6 +18049,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const panTut = (tx, tz, done) => { const d = Math.hypot(tx - camOff.x, tz - camOff.y); if (d < 0.05) { camOff.set(tx, tz); done(); return; } panCam(tx, tz, done, PAN_T * CH_TUT_K * Math.min(1, Math.max(0.35, Math.sqrt(d / 12))), true); };   /* c652: 먼 곳(12칸 이상)은 그대로 · 가까우면 그만큼 짧게 · 거의 제자리면 바로 */
   { const st = document.createElement('style'); st.textContent = '#stage.hiDim.hiFast > :not(#view):not(#tut) { transition-duration: ' + 0.25 * CH_TUT_FX + 's !important; } #stage #tut .nm { animation-duration: ' + 0.35 * CH_TUT_FX + 's !important; } #stage.hiDim > :not(#view):not(#tut):not(#acq) { filter: brightness(0.4) !important; } #stage.hiDim > #acq { filter: none !important; }';   /* c910: 더 어둡게 */ document.head.appendChild(st); }
   function stepCamAnim(now) {
+    if (chTbShow) chTbShowTick(now);   /* c1712 */
     const a = camAnim, u = Math.min(1, (now - a.t0) / 1000 / (a.T || PAN_T)), e = a.q ? (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2) : u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;   // 가속 → 감속 (c652: 소개 카메라는 끝 감속이 짧은 곡선 — 멈춘 듯 끄는 꼬리 없음)
     camOff.set(a.fx + (a.tx - a.fx) * e, a.fz + (a.tz - a.fz) * e);
     camVel.set(0, 0);
