@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1702</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1703</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -17702,7 +17702,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     acqOpen = true; paused = true; stopInput();
     if (CHAPTER && type !== 'zombie') { const b = chMutFoc.shift(); if (b && bodies.includes(b) && !chMutPanned) {   // c449: 먼저 카메라가 그 동료로 가서 비춘다
       const P = new THREE.Vector3(b.foot.x, 0, b.foot.z).addScaledVector(UP, b.halfH || RADIUS), [sx, sy] = viewCenter(), o = centerOn(P.x, P.y, P.z, sx, sy);
-      chMutPanned = true; chMutAt = { b, P }; panTut(o.x, o.z, () => { hiOn(b.mesh, HI_T * CH_TUT_FX); chShowMut(type); }); return; } }   /* c706: 멈추자마자 동료를 밝히고 창을 바로 (1.1초 기다림 없음) */
+      chMutPanned = true; chMutAt = { b, P }; panTut(o.x, o.z, () => { b.mesh.position.copy(b.foot).addScaledVector(UP, b.halfH || RADIUS); /* c1703 */ hiOn(b.mesh, HI_T * CH_TUT_FX); chShowMut(type); }); return; } }   /* c706: 멈추자마자 동료를 밝히고 창을 바로 (1.1초 기다림 없음) */
     const back = chMutPanned, at = chMutAt; chMutPanned = false; chMutAt = null;
     const ov = document.createElement('div');
     ov.id = 'acq'; ov.dataset.kind = 'mut:' + type;
@@ -17712,7 +17712,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (back && at) {   /* c706: 어둠은 동료 밝히기가 맡는다 (창 바탕은 투명) · 설명은 동료 아래로 */
       ov.style.background = 'transparent'; ov.style.animation = 'none';
       const [, cy] = toStage(at.P), hh = cy - toStage(tQ.copy(at.P).addScaledVector(UP, at.b.halfH || RADIUS))[1], ds = ov.querySelector('.ds');
-      ds.style.position = 'absolute'; ds.style.left = '0'; ds.style.right = '0'; ds.style.margin = '0 auto'; ds.style.top = (cy + hh + 30) + 'px';
+      ds.style.position = 'absolute'; ds.style.left = '0'; ds.style.right = '0'; ds.style.margin = '0 auto'; ds.style.top = (cy + hh + 66) + 'px';
+      const nm = ov.querySelector('.t'); ov.querySelector('.big').style.visibility = 'hidden'; nm.style.position = 'absolute'; nm.style.left = nm.style.right = '0'; nm.style.margin = '0'; nm.style.textAlign = 'center'; nm.style.top = (cy + hh + 18) + 'px';   /* c1703: 진짜 동료가 보이니 덮는 그림은 숨긴다 · 이름 → 설명 순서로 그 아래 */
     }
     tapOk(ov, '확인', () => {
       if (ov.dataset.done) return;
@@ -18000,7 +18001,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   function panCam(tx, tz, done, T, q) { camBack = null; camAnim = { fx: camOff.x, fz: camOff.y, tx, tz, t0: performance.now(), done, T: T || PAN_T, q }; }
   const CH_TUT_K = 0.5, CH_TUT_FX = CH_TUT_K / 3;   /* c627: 카메라 이동은 그대로 · 나머지(어두워지기 · 이름 튀어나오기)는 3배 더 빠르게 */   /* c624: 적 소개 연출에 걸리는 시간 배율 (0.5 = 2배 빠르게) */
   const panTut = (tx, tz, done) => { const d = Math.hypot(tx - camOff.x, tz - camOff.y); if (d < 0.05) { camOff.set(tx, tz); done(); return; } panCam(tx, tz, done, PAN_T * CH_TUT_K * Math.min(1, Math.max(0.35, Math.sqrt(d / 12))), true); };   /* c652: 먼 곳(12칸 이상)은 그대로 · 가까우면 그만큼 짧게 · 거의 제자리면 바로 */
-  { const st = document.createElement('style'); st.textContent = '#stage.hiDim.hiFast > :not(#view):not(#tut) { transition-duration: ' + 0.25 * CH_TUT_FX + 's !important; } #stage #tut .nm { animation-duration: ' + 0.35 * CH_TUT_FX + 's !important; } #stage.hiDim > :not(#view):not(#tut) { filter: brightness(0.4) !important; }';   /* c910: 더 어둡게 */ document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.textContent = '#stage.hiDim.hiFast > :not(#view):not(#tut) { transition-duration: ' + 0.25 * CH_TUT_FX + 's !important; } #stage #tut .nm { animation-duration: ' + 0.35 * CH_TUT_FX + 's !important; } #stage.hiDim > :not(#view):not(#tut):not(#acq) { filter: brightness(0.4) !important; } #stage.hiDim > #acq { filter: none !important; }';   /* c910: 더 어둡게 */ document.head.appendChild(st); }
   function stepCamAnim(now) {
     const a = camAnim, u = Math.min(1, (now - a.t0) / 1000 / (a.T || PAN_T)), e = a.q ? (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2) : u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;   // 가속 → 감속 (c652: 소개 카메라는 끝 감속이 짧은 곡선 — 멈춘 듯 끄는 꼬리 없음)
     camOff.set(a.fx + (a.tx - a.fx) * e, a.fz + (a.tz - a.fz) * e);
