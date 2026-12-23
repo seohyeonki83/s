@@ -251,7 +251,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1715</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1716</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -11336,26 +11336,26 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chMadRoll(c) { const ok = chMadRoll0(c); if (ok) chGeneAdd(1); return ok; }   // c505: 오작동 = 적에서 사라짐 · c528: c517에서 결과 창을 바꾸다 같이 지워졌던 것 되살림
   function chMadRoll0(c) {
-    const mL = chEu('taser_mal'), r = mL ? (10 + 20 * (mL - 1) / 9) / 100 : 0;   /* c855: 10~30% */ if (!r || c.tank || c.boss || c.bBoss || c.mad || c.shR || c.shP || c.turret || c.gtCar || c.tcFac /* c1576: 군사시설은 오작동 없음 */ || c.tcGd /* c1544: 기관포 장갑 */ || !(c.drone || c.robot)) return false;   /* c844: 2~20% · 터렛 제외 */
+    const mL = chEu('taser_mal'), r = mL ? (10 + 20 * (mL - 1) / 9) / 100 : 0;   /* c855: 10~30% */ if (!r || c.tank || c.boss || c.bBoss || c.mad || c.shR || c.shP || c.turret || c.gtCar || c.tcFac /* c1576: 군사시설은 오작동 없음 */ || c.tcGd /* c1544: 기관포 장갑 */ || c.oneBar || c.core || c.tcJack || c.tcHow || c.tbFac || c.tcAn /* c1716: 보스 · 보스급 (건잭 · 박격포 로봇) · 핵 · 공장 · 붙박이 */ || !(c.drone || c.robot)) return false;   /* c844: 2~20% · 터렛 제외 */
     const fl = chEu('taser_fol'), FT = fl ? 30 + 90 * (fl - 1) / 9 : CH_MAD_T;   /* c844: 오작동 유지 30~120초 */
     if (Math.random() >= r) return false;   /* c673: 5% ~ 25% (보스 제외) */
-    if (c.drone) { const i = chDrones.indexOf(c); if (i >= 0) chDrones.splice(i, 1); Object.assign(c, { mad: true, madIn: 2, madLeft: CH_MAD_T /* 드론은 그대로 */, stunT: 0, goo: 0, acid: 0, statT: 0, lureT: 0, tg: null, burst: 0, atkT: 0.3, madT: 0, hp: c.maxHp }); c.madS = chMadIcon(); chMadDr.push(c); return true; }
-    const col = c.mesh.material.color.getHex(), mh = c.maxHp, fixed = c.fixed;
-    makeZombie(c);   // 우리 편 (적이 공격한다) — 그림은 로봇 그대로
+    if (c.drone) { const i = chDrones.indexOf(c); if (i >= 0) chDrones.splice(i, 1); Object.assign(c, { mad: true, madIn: 2, madLeft: FT, madFol: !!fl /* c1716: 드론도 오작동 유지 */, stunT: 0, goo: 0, acid: 0, statT: 0, lureT: 0, tg: null, burst: 0, atkT: 0.3, madT: 0, hp: c.maxHp }); c.madS = chMadIcon(); chMadDr.push(c); return true; }
+    const col = c.mesh.material.color.getHex(), mh = c.maxHp, fixed = c.fixed, gun = c.aimGun, bc = c.baseCol, was = c.sg ? 'sg' : c.tcU === 'trbot' ? 'trbot' : 'robot';
+    c.aimGun = null; /* c1716: 로봇 몸은 총 무리 안에 그려져 있어 같이 지워졌다 */ makeZombie(c); c.aimGun = gun; c.baseCol = bc; c.madWas = was; c.shotAt = null;   // 우리 편 (적이 공격한다) — 그림은 로봇 그대로
     Object.assign(c, { mad: true, madIn: 2, madLeft: FT, madFol: !!fl, madCol: col, madT: 0, madAtk: 0.3, stunT: 0, statT: 0, fixed });
     c.mesh.material.color.setHex(col); c.maxHp = mh; c.hp = mh; c.hpDisp = mh; if (c.acid) c.acid.length = 0; c.madS = chMadIcon();
     return true;
   }
   function chMadStep(z, dt) {                  // 오작동 로봇 · 터렛
     if ((z.madLeft -= dt) <= 0) { if (z.madFol) chMadBoom(z); else chMadEnd(z); return; }   /* c844: 따라오던 기계는 스스로 터진다 */   // c482: 30초 뒤 살아 있으면 원래대로 (적)
-    z.madS.position.set(z.foot.x, (z.halfH || RADIUS) * 2 + 0.75, z.foot.z); z.madS.material.rotation += dt * 7;
+    z.madS.position.set(z.foot.x, (z.halfH || RADIUS) * 2 + 0.75, z.foot.z); z.madS.material.rotation += dt * 7; z.madS.visible = z.mesh.visible;   /* c1716 */
     if (z.madIn > 0) { z.madIn -= dt; z.vel.set(0, 0); z.hp = z.maxHp; z.mesh.material.color.setHex(Math.floor(clock * 20) % 2 ? 0x9fd8ff : z.madCol); if (z.madIn <= 0) z.mesh.material.color.setHex(z.madCol); return; }
     if (!z.fixed && z.madFol && me && Math.hypot(me.foot.x - z.foot.x, me.foot.z - z.foot.z) > 3.2) { const dx = me.foot.x - z.foot.x, dz = me.foot.z - z.foot.z, d = Math.hypot(dx, dz) || 1, sp = SPEED * 1.7; steer(z.vel, wantV.set(dx / d * sp, dz / d * sp), ACCEL * 2 * dt); }   /* c844: 나를 따라온다 */
     else if (!z.fixed) { if ((z.madT -= dt) <= 0) { z.madT = rand(0.35, 0.9); z.madA = Math.random() * 6.283; } const sp = SPEED * 2; steer(z.vel, wantV.set(Math.cos(z.madA) * sp, Math.sin(z.madA) * sp), ACCEL * 2 * dt); } else z.vel.set(0, 0);
     if ((z.madAtk -= dt) <= 0) {
       let best = null, bd = SIGHT;
       for (const c of nearIn(cCells, z.foot.x, z.foot.z, SIGHT, chMadBuf)) { if (c.kind !== 'citizen' || !(c.hp > 0 || c.robot) || c.space !== z.space) continue; const q = Math.hypot(c.foot.x - z.foot.x, c.foot.z - z.foot.z); if (q < bd && !fireBlocked(z.foot.x, z.foot.z, c.foot.x, c.foot.z)) { bd = q; best = c; } }
-      if (best) { z.madAtk = HIT_EVERY / 2; sniperFx(z, best); landHit(z, best, CH_DMG_SO * (z.turret ? 8 : 4) * CH_UPK.atk /* c1007: 오작동 기계도 내 공격 성장 */); } else z.madAtk = 0.2;   // 공격 속도 2배 · 한 번에 연사 몫
+      if (best) { z.madAtk = HIT_EVERY / 2; z.shotAt = best; sniperFx(z, best); landHit(z, best, CH_DMG_SO * (z.turret ? 8 : 4) * CH_UPK.atk /* c1007: 오작동 기계도 내 공격 성장 */); } else { z.madAtk = 0.2; z.shotAt = null; }   // 공격 속도 2배 · 한 번에 연사 몫
     }
   }
   const CH_MAD_T = 30;   // c482: 오작동 최대 30초 (연출 2초 포함)
@@ -11369,9 +11369,9 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     if (z.madS) { scene.remove(z.madS); z.madS.material.dispose(); z.madS = null; }
     for (const o of bodies) { if (o.target === z) { o.target = null; if (o.mode === 'pounce' || o.mode === 'bite') o.mode = 'free'; } if (o.foe === z) o.foe = null; if (o.engaging === z) o.engaging = null; }
     chBTgone(z);
-    chNoMix = true; const t = addCitizen(x, zz, square(x, zz), 'soldier'); chNoMix = false; t.space = sp;
+    chNoMix = true; const t = z.madWas === 'trbot' ? chTcTrBot(x, zz) : addCitizen(x, zz, square(x, zz), z.madWas === 'sg' ? 'police' : 'soldier'); chNoMix = false; t.space = sp;   /* c1716: 진압 로봇 · 훈련 로봇은 원래 모습으로 */
     if (tur) { t.robot = t.turret = true; chRobotAny = true; t.noLure = true; t.fixed = true; t.sleep = false; t.tick = 0; t.hp = t.maxHp = t.maxHp / (t.hp105 ? 1.05 : 1) / (t.so95 ? 0.95 * 0.95 : 1) / (t.hp110 ? 1.1 * 1.1 : 1) / (t.so865 ? 0.95 : 1) / (t.so879 ? 600 / 635.618314715161 : 1) /* c880 · c754: 터렛은 군인 체력 조정을 안 물려받음 */ * 3 * 1.05 * 0.8160744632294774 * 1300 / 1500 * 0.93 /* c904 · c882: 1300 · c880: 1838.1 → 1500 */ /* c766 */;   /* c718 */ t.r = BODY * 1.35; t.halfH = RADIUS * 1.35; t.mesh.scale.setScalar(1.35); t.mesh.geometry = chSqGeo; t.mesh.material.color.setHex(0x856843 /* c932: 터렛 갈색 섞인 회색 */); chAddGun(t, 0.6, 0.2, 0x1a1d21); }
-    else chMakeRobot(t);
+    else if (z.madWas === 'sg') chMakeSg(t); else if (z.madWas !== 'trbot') chMakeRobot(t);
     t.met = true; t.disc = true; t.hp = t.maxHp * k; t.hpDisp = t.hp;
     for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; puff(x, 0.6, zz, 0x9fd8ff, 0.3, 0.6, 0.3, Math.cos(a) * 2, 0.3, Math.sin(a) * 2, 0.9); }   // 정신 차림
   }
@@ -11380,12 +11380,15 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (let i = chMadDr.length - 1; i >= 0; i--) {
       const d = chMadDr[i];
       if (d.dead) { scene.remove(d.madS); chMadDr.splice(i, 1); continue; }   // c481: 인간 총에 맞아 터짐
-      if ((d.madLeft -= dt) <= 0) { scene.remove(d.madS); d.madS = null; d.mad = false; d.tg = null; d.atkT = HIT_EVERY; chMadDr.splice(i, 1); chDrones.push(d); continue; }   // c482: 30초 — 다시 적 드론
+      if ((d.madLeft -= dt) <= 0 && d.madFol) { d.madEnd = true; chDroneDie(d); scene.remove(d.madS); chMadDr.splice(i, 1); continue; }   /* c1716: 따라오던 드론도 스스로 터진다 */
+      if (d.madLeft <= 0) { scene.remove(d.madS); d.madS = null; d.mad = false; d.tg = null; d.atkT = HIT_EVERY; chMadDr.splice(i, 1); chDrones.push(d); continue; }   // c482: 30초 — 다시 적 드론
       const gone = () => { scene.remove(d.s); d.s.material.dispose(); scene.remove(d.sh); if (d.tr) { scene.remove(d.tr); d.tr.material.dispose(); } scene.remove(d.madS); chMadDr.splice(i, 1); };
       if (Math.hypot(d.x - me.foot.x, d.z - me.foot.z) > me.sense * 2.5) { if ((d.farT = (d.farT || 0) + dt) > 25) { gone(); continue; } } else d.farT = 0;
       if (d.madIn > 0) { d.madIn -= dt; chDroneDraw(d, dt); d.s.position.x += rand(-0.12, 0.12); d.s.position.z += rand(-0.08, 0.08); d.s.material.color.setHex(Math.floor(clock * 20) % 2 ? 0x9fd8ff : 0xffffff); if (d.madIn <= 0) d.s.material.color.setHex(0xffffff); }
       else {
-        if ((d.madT -= dt) <= 0) { d.madT = rand(0.4, 1.0); d.madA = Math.random() * 6.283; }
+        const fd = Math.hypot(me.foot.x - d.x, me.foot.z - d.z), fol = d.madFol && fd > 3.2;   // c1716: 나를 따라온다 (건물은 돌아서)
+        if (fol) { const f = chDroneWay(d, me.foot.x, me.foot.z) || [me.foot.x - d.x, me.foot.z - d.z]; d.madA = Math.atan2(f[1], f[0]); d.madT = 0; }
+        else if ((d.madT -= dt) <= 0) { d.madT = rand(0.4, 1.0); d.madA = Math.random() * 6.283; }
         const sp = CH_DRONE_SPEED * 2 * dt, nx = d.x + Math.cos(d.madA) * sp, nz = d.z + Math.sin(d.madA) * sp; if (chDroneFree(nx, nz)) { d.x = nx; d.z = nz; } else d.madT = 0;
         d.foot.set(d.x, 0, d.z);
         let t = d.tg; if (!t || t.kind !== 'citizen' || !bodies.includes(t) || !(t.hp > 0 || t.robot)) { t = null; let bd = CH_DRONE_SIGHT; for (const c of nearIn(cCells, d.x, d.z, CH_DRONE_SIGHT, chMadBuf)) { if (c.kind !== 'citizen' || c.space || !(c.hp > 0 || c.robot)) continue; const q = Math.hypot(c.foot.x - d.x, c.foot.z - d.z); if (q < bd && !fireBlocked(d.x, d.z, c.foot.x, c.foot.z)) { bd = q; t = c; } } d.tg = t; }
@@ -11393,7 +11396,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         else if ((d.atkT -= dt) <= 0 && t && Math.hypot(t.foot.x - d.x, t.foot.z - d.z) <= CH_DRONE_RANGE) { d.atkT = HIT_EVERY / 2; d.burst = 3; d.burstT = 0; }
         chDroneDraw(d, dt);
       }
-      d.madS.position.set(d.s.position.x, d.s.position.y + 0.8, d.s.position.z); d.madS.material.rotation += dt * 7;
+      d.madS.position.set(d.s.position.x, d.s.position.y + 0.8, d.s.position.z); d.madS.material.rotation += dt * 7; d.madS.visible = d.s.visible;   /* c1716: 몸이 안 보이면 표시도 안 보인다 */
     }
   }
   function chTaserLook() {                     // c468: 빨간 별부터 테이저건이 노랑 → 파랑
@@ -13508,7 +13511,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   }
   function chDroneDie(d) {                     // 공중에서 펑 — 차가 터지듯
     if (d.dead) return; d.dead = true; if (CHAPTER) { chSparks(d.x, d.z, 10, d.s.position.y); chShake('s', d.x, d.z); }   /* c822 */ if (CHAPTER && !d.mad) chGeneAdd(1);   /* c505 */
-    if (CHAPTER && isZombie(me)) gainXp();   // c422: 기계도 부수면 경험치 1
+    if (CHAPTER && isZombie(me) && !d.madEnd) gainXp();   // c422: 기계도 부수면 경험치 1
     const y = d.s.position.y;   // c391: 차와 같은 폭발 (그림이 있던 높이에서) · 먼지 · 새까만 잔해가 그 높이에서 바닥으로 떨어진다
     boom(d.x, d.z, Math.max(0, y - 0.6)); dust(d.x, d.z, 14, 2);
     debris(d.x, d.z, 16, [0x151515, 0x0b0b0b, 0x26292e, 0x3a414d], 0.4, 7, y);
