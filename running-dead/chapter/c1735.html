@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1734</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1735</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -6760,33 +6760,35 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   //   바닥 자리(앞뒤 · 좌우)는 그대로 두고 높이만 UP(캐릭터가 누운 방향 = 화면 위쪽)으로 보낸다. 차는 그 안에서 돈다 → 어느 쪽으로 돌아도 눕는 방향은 늘 화면 기준
   const CH_CT_K = { r: 4.4, road: 2.5, kerb: 0.14, sp: 2.6 };   // 순환도로 반지름 (길 가운데) · 길 폭 · 경계석 폭 · 차 속도 (칸/초)
   // 세단: p = 옆모습 점 8개 [앞뒤(앞이 −), 높이] · w = 점마다 반폭 → 양쪽 합쳐 16개
-  const CH_CT_SEDAN = { p: [[-1.21, 0], [-1.21, 0.8], [-0.587, 0.96], [-0.356, 1.66], [0.534, 1.66], [0.783, 0.98], [1.21, 0.92], [1.21, 0]], w: [0.82, 0.82, 0.82, 0.64, 0.64, 0.82, 0.82, 0.82], tri: [[7, 0, 1], [7, 1, 2], [7, 2, 5], [7, 5, 6], [2, 3, 4], [2, 4, 5]], wh: [-0.704, 0.704], c: '#c9402f' };
-  const CH_CT_COL = { side: '#34434b', front: '#8fa6ab', trim: '#3a3b3f', lamp: '#f7dc92', tail: '#a92f22', tire: '#26272b', rim: '#d9d5cb', hub: '#8b8d90', under: 0x1c1b1d }, CH_CT_GAP = 0.27, CH_CT_WR = 0.41;
-  const CH_CT_L = { el: 55, az: 35, amb: 0.62, dif: 0.48 };   // c1734: 빛 — 올려다보는 각 · 화면 왼쪽에서 내 쪽으로 튼 각 · 그늘 밝기 · 빛 받은 만큼 더하는 밝기
+  const CH_CT_SEDAN = { p: [[-1.21, 0], [-1.21, 0.8], [-0.587, 0.96], [-0.356, 1.66], [0.534, 1.66], [0.783, 0.98], [1.21, 0.92], [1.21, 0]], w: [0.82, 0.82, 0.82, 0.64, 0.64, 0.82, 0.82, 0.82], tri: [[7, 0, 1], [7, 1, 2], [7, 2, 5], [7, 5, 6], [2, 3, 4], [2, 4, 5]], wh: [-0.704, 0.704] };
+  const CH_CT_COL = { body: ['#f0654f', '#c2302f'], glass: ['#8fc0ea', '#2e70a1'] /* 앞 · 뒤 · 옆 모두 */, trim: ['#565e70', '#33232d'], lamp: ['#fff0a8', '#f0b94a'], tail: ['#b3202c', '#861626'], tire: ['#4a4f63', '#2a232d'], rim: ['#f3eef0', '#b9b4c4'], hub: ['#8d93a6', '#5d6178'] /* c1735: [빛 받을 때, 그늘] */, under: 0x1c1b1d }, CH_CT_GAP = 0.27, CH_CT_WR = 0.41;
+  const CH_CT_L = { el: 55, az: 35 };   // c1734: 빛 — 올려다보는 각 · 화면 왼쪽에서 내 쪽으로 튼 각
   const CH_CT_LV = ((e, a) => new THREE.Vector3(-Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a)))(CH_CT_L.el * Math.PI / 180, CH_CT_L.az * Math.PI / 180);   // 바닥에서 빛 쪽으로 (화면 기준 고정 — 차가 돌면 면의 밝기가 바뀐다)
   let chCt = null;
   function chCtBody(K) {   // 차 한 대 — 면마다 그림 한 장 (색만 칠한다 · 조명 없음)
-    const g0 = new THREE.Group(), P = K.p, W = K.w, x0 = P[0][0], x1 = P[7][0], C = CH_CT_COL, GAP = CH_CT_GAP;
+    const g0 = new THREE.Group(), P = K.p, W = K.w, x0 = P[0][0], x1 = P[7][0], GAP = CH_CT_GAP; let J = 0; const C = {}; for (const k in CH_CT_COL) Object.defineProperty(C, k, { get: () => k === 'under' ? CH_CT_COL[k] : CH_CT_COL[k][J] });   /* c1735: J = 0 밝은 그림 · 1 그늘 그림 */
     const rc = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, pol = (g, A, c) => { g.fillStyle = c; g.beginPath(); A.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q[0], q[1])); g.closePath(); g.fill(); }, ci = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-    const tex = (w, h, ox, f) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.setTransform(256 / w, 0, 0, -256 / h, -ox * 256 / w, 256); f(g); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return { t, uv: (x, y) => [(x - ox) / w, y / h] }; };
+    const tex = (w, h, ox, f) => { const [t, t2] = [0, 1].map((j) => { J = j; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.setTransform(256 / w, 0, 0, -256 / h, -ox * 256 / w, 256); f(g); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; }); return { t, t2, uv: (x, y) => [(x - ox) / w, y / h] }; };
+    const lit = (T, s) => { const m = new THREE.MeshBasicMaterial({ map: T.t, color: s === THREE.BackSide ? CH_CT_COL.under : 0xffffff, side: s, alphaTest: 0.5, transparent: true, depthWrite: s === THREE.FrontSide }); m.ctK = { value: 1 };   // c1735: 빛 받은 만큼 그늘 그림 → 밝은 그림
+      m.onBeforeCompile = (q) => { q.uniforms.ctS = { value: T.t2 }; q.uniforms.ctK = m.ctK; q.fragmentShader = 'uniform sampler2D ctS; uniform float ctK;\n' + q.fragmentShader.replace('#include <map_fragment>', 'diffuseColor *= mix(texture2D(ctS, vMapUv), texture2D(map, vMapUv), ctK);'); }; m.customProgramCacheKey = () => 'ct'; return m; };
     const cx = (x0 + x1) / 2, add = (T, tris) => { let N = null;   // 세모들 [[점, 그림 자리] × 3] — 바깥을 보게 뒤집어서 한 덩어리로
       const v = [], uv = [], n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
       for (const t of tris) { a.set(...t[1][0]).sub(b.set(...t[0][0])); b.set(...t[2][0]).sub(n.set(...t[0][0])); n.crossVectors(a, b).normalize(); const m = [0, 1, 2].map((k) => (t[0][0][k] + t[1][0][k] + t[2][0][k]) / 3), out = Math.abs(n.z) > 0.5 ? n.z * m[2] : Math.abs(n.y) > 0.2 ? n.y : n.x * (m[0] - cx);
         if (!N) N = n.clone().multiplyScalar(out < 0 ? -1 : 1);   /* c1734: 이 면이 보는 쪽 */
         for (const q of out < 0 ? [t[0], t[2], t[1]] : t) { v.push(...q[0]); uv.push(...q[1]); } }
       const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-      for (const s of [THREE.FrontSide, THREE.BackSide]) g0.add(Object.assign(new THREE.Mesh(G, new THREE.MeshBasicMaterial({ map: T.t, color: s === THREE.BackSide ? C.under : 0xffffff, side: s, alphaTest: 0.5, transparent: true, depthWrite: s === THREE.FrontSide })), { ctN: s === THREE.FrontSide ? N : null })); };   // 안쪽 = 차 밑 어두운 색
+      for (const s of [THREE.FrontSide, THREE.BackSide]) g0.add(Object.assign(new THREE.Mesh(G, lit(T, s)), { ctN: s === THREE.FrontSide ? N : null })); };   // 안쪽 = 차 밑 어두운 색
     const lx = (a, b, y) => P[a][0] + (P[b][0] - P[a][0]) * (y - P[a][1]) / (P[b][1] - P[a][1]);
     const S = tex(x1 - x0, P[3][1], x0, (g) => {   // 옆면 — 창 둘 · 밑단 · 바퀴 (차 밑은 투명)
-      rc(g, x0, 0, 9, 9, K.c); const y0 = 1.04, y1 = P[3][1] - 0.13, wl = (y) => lx(2, 3, y) + 0.15, wr = (y) => lx(4, 5, y) - 0.15;
-      pol(g, [[wl(y0), y0], [wl(y1), y1], [0.1, y1], [0.1, y0]], C.side); pol(g, [[0.22, y0], [0.22, y1], [wr(y1), y1], [wr(y0), y0]], C.side);
+      rc(g, x0, 0, 9, 9, C.body); const y0 = 1.04, y1 = P[3][1] - 0.13, wl = (y) => lx(2, 3, y) + 0.15, wr = (y) => lx(4, 5, y) - 0.15;
+      pol(g, [[wl(y0), y0], [wl(y1), y1], [0.1, y1], [0.1, y0]], C.glass); pol(g, [[0.22, y0], [0.22, y1], [wr(y1), y1], [wr(y0), y0]], C.glass);
       rc(g, x0, GAP, 9, 0.13, C.trim); rc(g, x0, 0.56, 0.13, 0.17, C.lamp); rc(g, x1 - 0.1, 0.56, 0.2, 0.17, C.tail);
       g.clearRect(x0 - 1, -1, 12, 1 + GAP); for (const x of K.wh) { ci(g, x, CH_CT_WR, CH_CT_WR, C.tire); ci(g, x, CH_CT_WR, CH_CT_WR * 0.6, C.rim); ci(g, x, CH_CT_WR, CH_CT_WR * 0.36, C.hub); } });
     for (const s of [1, -1]) add(S, K.tri.map((t) => t.map((i) => [[P[i][0], P[i][1], W[i] * s], S.uv(P[i][0], P[i][1])])));   /* c1734: 왼쪽 · 오른쪽 밝기가 따로 */
     for (let i = 0; i < 7; i++) {   // 앞 · 보닛 · 앞 유리 · 지붕 · 뒤 유리 · 트렁크 · 뒤
       const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), wa = W[i], wb = W[i + 1];
-      const T = tex(1.72, L, -0.86, (g) => { rc(g, -1, -1, 3, 9, K.c);
-        if (i === 2 || i === 4) { const q = (v) => wa + (wb - wa) * v / L - 0.13; pol(g, [[-q(0.09), 0.09], [q(0.09), 0.09], [q(L - 0.1), L - 0.1], [-q(L - 0.1), L - 0.1]], C.front); }
+      const T = tex(1.72, L, -0.86, (g) => { rc(g, -1, -1, 3, 9, C.body);
+        if (i === 2 || i === 4) { const q = (v) => wa + (wb - wa) * v / L - 0.13; pol(g, [[-q(0.09), 0.09], [q(0.09), 0.09], [q(L - 0.1), L - 0.1], [-q(L - 0.1), L - 0.1]], C.glass); }
         if (i === 0) { rc(g, -0.8, 0.54, 0.32, 0.2, C.lamp); rc(g, 0.48, 0.54, 0.32, 0.2, C.lamp); rc(g, -0.36, 0.56, 0.72, 0.14, C.trim); rc(g, -1, GAP, 3, 0.17, C.trim); g.clearRect(-1, -1, 3, 1 + GAP); }
         if (i === 6) { rc(g, -0.86, L - 0.74, 0.2, 0.2, C.tail); rc(g, 0.66, L - 0.74, 0.2, 0.2, C.tail); rc(g, -1, L - GAP - 0.17, 3, 0.17, C.trim); g.clearRect(-1, L - GAP, 3, 2); } });
       const v = [[[a[0], a[1], wa], T.uv(wa, 0)], [[b[0], b[1], wb], T.uv(wb, L)], [[b[0], b[1], -wb], T.uv(-wb, L)], [[a[0], a[1], -wa], T.uv(-wa, 0)]]; add(T, [[v[0], v[1], v[2]], [v[0], v[2], v[3]]]); }
@@ -6798,22 +6800,31 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const st = document.createElement('style'); st.textContent = '#stars,#chmis,#lvbox,#gene,#minimap{display:none!important}'; document.head.appendChild(st); { const v = document.getElementById('ver'); if (v) v.textContent = '자동차 테스트'; }
     ring(Q.r - Q.road / 2 - Q.kerb, Q.r + Q.road / 2 + Q.kerb, 0xd6d9dc, -0.92); ring(Q.r - Q.road / 2, Q.r + Q.road / 2, 0x858585, -0.91);
     for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, m = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.62).rotateX(-Math.PI / 2), carMat(0xf1f1ec)); m.position.set(Math.cos(a) * Q.r, 0.002, Math.sin(a) * Q.r); m.rotation.y = -a; m.renderOrder = -0.9; scene.add(m); }   // 가운데 점선
-    const K = CH_CT_SEDAN, s = CAR_L / (K.p[7][0] - K.p[0][0]), g = new THREE.Group(), body = chCtBody(K); g.matrixAutoUpdate = false; body.scale.setScalar(s); g.add(body); scene.add(g);
-    const pts = K.p.flatMap((q, i) => [1, -1].map((d) => [q[0] * s, q[1] * s, K.w[i] * d * s])), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts.length * 3), 3)); sg.setIndex(Array.from({ length: pts.length - 2 }, (_, i) => [0, i + 1, i + 2]).flat());   // c1734: 그림자 = 점 16개를 빛 방향으로 바닥에 내린 둘레
-    const sh = new THREE.Mesh(sg, Object.assign(carMat(0x000000), { opacity: 0.28, side: THREE.DoubleSide })); sh.position.y = 0.003; sh.frustumCulled = false; sh.renderOrder = -0.45; scene.add(sh);
-    chCt = { a: 0, g, body, sh, pts, hl: CAR_L / 2, hw: K.w[0] * s }; chCtTick(0);
+    const K = CH_CT_SEDAN, s = CAR_L / (K.p[7][0] - K.p[0][0]);
+    const mk = (a0, up, name) => {   // c1735: up = 높이를 보내는 쪽 — UP이면 캐릭터처럼 눕힌 차, 세상 위쪽이면 안 눕힌 차 (나머지는 똑같다)
+      const g = new THREE.Group(), body = chCtBody(K); g.matrixAutoUpdate = false; body.scale.setScalar(s); g.add(body); scene.add(g);
+      const pts = K.p.flatMap((q, i) => [1, -1].map((d) => [q[0] * s, q[1] * s, K.w[i] * d * s])), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts.length * 3), 3)); sg.setIndex(Array.from({ length: pts.length - 2 }, (_, i) => [0, i + 1, i + 2]).flat());   // c1734: 그림자 = 점 16개를 빛 방향으로 바닥에 내린 둘레
+      const sh = new THREE.Mesh(sg, Object.assign(carMat(0x000000), { opacity: 0.28, side: THREE.DoubleSide })); sh.position.y = 0.003; sh.frustumCulled = false; sh.renderOrder = -0.45; scene.add(sh);
+      const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); x.font = '900 44px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 9; x.strokeStyle = '#1b1c20'; x.strokeText(name, 128, 34); x.fillStyle = '#fff'; x.fillText(name, 128, 34);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false })); tag.scale.set(2.2, 0.55, 1); tag.renderOrder = UI; scene.add(tag);
+      return { a0, up, g, body, sh, pts, tag }; };
+    chCt = { a: 0, hl: CAR_L / 2, hw: K.w[0] * s, L: [mk(0, UP, '눕힘'), mk(Math.PI, new THREE.Vector3(0, 1, 0), '안 눕힘')] }; chCtTick(0);
   }
   function chCtTick(dt) {
-    if (!chCt) return; const T = chCt, Q = CH_CT_K; T.a = (T.a + Q.sp / Q.r * dt) % (Math.PI * 2);
-    const c = Math.cos(T.a), s = Math.sin(T.a), x = c * Q.r, z = s * Q.r, dx = -s, dz = c;   // 자리 · 앞 방향
-    T.body.rotation.y = Math.atan2(dz, -dx); T.g.matrix.set(1, UP.x, 0, x, 0, UP.y, 0, 0.01, 0, UP.z, 1, z, 0, 0, 0, 1); T.g.matrixWorldNeedsUpdate = true;   // 돌린 다음 눕힌다
+    if (!chCt) return; const Q = CH_CT_K; chCt.a = (chCt.a + Q.sp / Q.r * dt) % (Math.PI * 2);
+    for (const T of chCt.L) chCtCar(T, chCt.a + T.a0);
+  }
+  function chCtCar(T, a) {
+    const Q = CH_CT_K, c = Math.cos(a), s = Math.sin(a), x = c * Q.r, z = s * Q.r, dx = -s, dz = c, U = T.up;   // 자리 · 앞 방향
+    T.body.rotation.y = Math.atan2(dz, -dx); T.g.matrix.set(1, U.x, 0, x, 0, U.y, 0, 0.01, 0, U.z, 1, z, 0, 0, 0, 1); T.g.matrixWorldNeedsUpdate = true;   // 돌린 다음 눕힌다
+    T.tag.position.set(x, 0.01, z).addScaledVector(UP, 2.2);
     const L = CH_CT_LV, ct = Math.cos(T.body.rotation.y), sn = Math.sin(T.body.rotation.y);   // c1734
-    for (const o of T.body.children) if (o.ctN) { const n = o.ctN, k = CH_CT_L.amb + CH_CT_L.dif * Math.max(0, (n.x * ct + n.z * sn) * L.x + n.y * L.y + (n.z * ct - n.x * sn) * L.z); o.material.color.setRGB(k, k, k, THREE.SRGBColorSpace); }
+    for (const o of T.body.children) if (o.ctN) { const n = o.ctN, k = (n.x * ct + n.z * sn) * L.x + n.y * L.y + (n.z * ct - n.x * sn) * L.z; o.material.ctK.value = Math.max(0, Math.min(1, k / L.y)); }   /* c1735: 지붕 = 가장 밝은 그림 */
     const A = T.pts.map(([px, py, pz]) => [x + px * ct + pz * sn - L.x / L.y * py, z + pz * ct - px * sn - L.z / L.y * py]).sort((p, q) => p[0] - q[0] || p[1] - q[1]), hf = (B) => { const H = []; for (const p of B) { while (H.length > 1 && (H[H.length - 1][0] - H[H.length - 2][0]) * (p[1] - H[H.length - 2][1]) - (H[H.length - 1][1] - H[H.length - 2][1]) * (p[0] - H[H.length - 2][0]) <= 0) H.pop(); H.push(p); } H.pop(); return H; };
     const H = hf(A).concat(hf(A.slice().reverse())), pa = T.sh.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { const q = H[Math.min(i, H.length - 1)]; pa.setXYZ(i, q[0], 0, q[1]); } pa.needsUpdate = true;
-    const ox = me.foot.x - x, oz = me.foot.z - z, u = ox * dx + oz * dz, v = -ox * dz + oz * dx, r = me.r || BODY, eu = Math.abs(u) - T.hl, ev = Math.abs(v) - T.hw, su = Math.sign(u) || 1, sv = Math.sign(v) || 1;   // 차 기준 내 자리 (앞뒤 · 좌우)
+    const ox = me.foot.x - x, oz = me.foot.z - z, u = ox * dx + oz * dz, v = -ox * dz + oz * dx, r = me.r || BODY, eu = Math.abs(u) - chCt.hl, ev = Math.abs(v) - chCt.hw, su = Math.sign(u) || 1, sv = Math.sign(v) || 1;   // 차 기준 내 자리 (앞뒤 · 좌우)
     if (eu < r && ev < r) { const pu = r - eu, pv = r - ev; if (pu < pv) { me.foot.x += dx * su * pu; me.foot.z += dz * su * pu; } else { me.foot.x -= dz * sv * pv; me.foot.z += dx * sv * pv; } }   // 차는 못 뚫는다 — 가까운 쪽으로 밀려난다
-    const back = (eu > ev ? dz * su : dx * sv) < 0, ro = back ? UI - 2 : 4; if (T.ro !== ro) { T.ro = ro; for (const o of T.body.children) o.renderOrder = ro - (o.material.depthWrite ? 0 : 0.1);   /* 안쪽 먼저 — 겉면 이음새로 안 비치게 */ }   // 내가 차 뒤(화면 위쪽)면 차가 나를 가린다
+    const back = (eu > ev ? dz * su : dx * sv) < 0, ro = back ? UI - 2 : 4; if (T.ro !== ro) { T.ro = ro; for (const o of T.body.children) o.renderOrder = ro - (o.material.depthWrite ? 0 : 0.1); }   // 내가 차 뒤(화면 위쪽)면 차가 나를 가린다
   }
   function chLimSetup() {
     if (CH_CT) { chCtSetup(); return; }   /* c1733 */
