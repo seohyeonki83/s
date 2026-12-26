@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1747</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1748</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -6787,7 +6787,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
   const CH_CT_HAT = [[1, -11.5, 65], [12.2, 1, 155], [-12.2, -0.5, 20], [-1, 14.8, -50], [14, -13, 0, 's'], [-14, -14, 90], [14, 14, 180, 's'], [-14.5, 14.5, -90]];   /* c1741: 뒤 4채 = 안 돌린 것 · 's' = 문이 긴 쪽 벽 */   // 자리 x · z · 문이 보는 쪽 (도 — 0 = 오른쪽, 90 = 우리 쪽)
   const CH_CT_HC = { wall: ['#f3e7d0', '#b7a08a'], trim: ['#4c5874', '#351e2b'], roof: ['#5b8db8', '#335a84'], seam: ['#4b7ba6', '#294b70'], glass: ['#a8d3f2', '#5c93c4'], door: ['#f2ab3c', '#c4761f'], slat: ['#d98d26', '#9c5a17'], inn: ['#cbb497', '#8f765f'], wood: ['#cf9455', '#94602f'], bar: ['#a96f37', '#6e4421'], floor: '#8b8882', line: '#e3b64a' };
   const CH_CT_GH = { door: 0.42, ink: 0.5, sill: 0.45 };   // c1743: 가려진 문이 비치는 정도 — 문 · 문 테두리 · 문턱 줄무늬
-  const CH_CT_HIT = { col: 0xff5a4a, up: 0.75 };   // c1746: 맞은 벽 색 · 지붕 위로 비칠 때 진하기
+  const CH_CT_HIT = { col: 0xff5a4a, edge: -0.2 };   // c1746: 맞은 벽 색 · c1748: 벽이 이보다 옆을 보면 안쪽 면이 선으로만 보여서 두께 면을 쓴다
   function chCtHouse([X, Z, deg, ds = 'e']) {
     const sh = ds === 'e' ? 'w' : 'n';   // c1741: 문 있는 벽 · 선반 있는 벽 (문 맞은편)
     const H = CH_CT_H, I = CH_CT_INK, T = WALL / 2, th = deg * Math.PI / 180, ct = Math.cos(th), sn = Math.sin(th), hl = H.L / 2, hw = H.W / 2, LV = CH_CT_LV;
@@ -6814,6 +6814,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       poly(G, R.map(([u, y]) => at(u, y, T)), Mo, uvs); poly(G, R.map(([u, y]) => at(u, y, -T)), Mi, uvs); poly(G, [at(a1, y1, T), at(b1, y1, T), at(b1, y1, -T), at(a1, y1, -T)], Ms[2]); if (y0 > 0) poly(G, [at(a, y0, T), at(b, y0, T), at(b, y0, -T), at(a, y0, -T)], mat({ color: mix('trim', 0) }));
       ink(G, [[at(a1, y1, T), at(b1, y1, T)], [at(a2, y1, -T), at(b2, y1, -T)], [at(a1, y0, T), at(b1, y0, T)], [at(a2, y0, -T), at(b2, y0, -T)]]);
       const P = { S, G, a, b, mats: Ms, dead: false, ends: [[a1, -1, ca], [b1, 1, cb]].map(([u, s, c]) => { const cap = new THREE.Group(); G.add(cap); poly(cap, [at(u, y0, T), at(u, y0, -T), at(u, y1, -T), at(u, y1, T)], Ms[Ms.push(solid(mix('wall', lk(S.tx * s, 0, S.tz * s)))) - 1]); ink(cap, [[at(u, y0, T), at(u, y1, T)], [at(u, y0, -T), at(u, y1, -T)], [at(u, y1, T), at(u, y1, -T)], [at(u, y0, T), at(u, y0, -T)]]); if (c) ink(G, [[at(u, y0, T), at(u, y1, T)]]); return { cap, nb: null }; }) };
+      { const fl = P.flat = poly(rot, S.fw[1] > CH_CT_HIT.edge ? [at(a1, y1, T), at(b1, y1, T), at(b1, y1, -T), at(a1, y1, -T)] : [at(a2, y0, -T), at(b2, y0, -T), at(b2, y1, -T), at(a2, y1, -T)], mat({ color: CH_CT_HIT.col, depthTest: false, depthWrite: false })); fl.position.copy(G.position); fl.ctO = 0.06; fl.visible = false; }   // c1748: 지붕에 가려진 채 맞으면 이 면만
       S.P.push(P); return P; };
     for (const [id, nx, nz, len, d] of [['e', 1, 0, H.W, hl], ['s', 0, 1, H.L, hw], ['w', -1, 0, H.W, hl], ['n', 0, -1, H.L, hw]]) {
       const S = { id, nx, nz, tx: -nz, tz: nx, len, d, P: [], front: nx * sn + nz * ct > H.front, fw: [nx * ct - nz * sn, nx * sn + nz * ct] }, D = len + 2 * T, k = lk(nx, 0, nz), ki = lk(-nx, 0, -nz); sides.push(S);
@@ -6869,15 +6870,13 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     chCtSight(B); B.navDirty = true; visDirty = true; chCtHouseTick(B);
   }
   function chCtTint(o, c) { for (const m of o.ct.mats) { m.color.set(c); if (m.userData.c0) m.color.multiply(m.userData.c0); } }
-  function chCtFlash(o, on) {   // c1746: 맞는 순간 — 벽 토막 전체. 지붕에 가려진 벽이면 그동안만 지붕 위로 비친다
-    const P = o.ct, up = on && !P.S.front && o.B.roof.visible, K = CH_CT_HIT; chCtTint(o, on ? K.col : 0xffffff); if (P.base) P.base.material.color.set(on ? K.col : CH_CT_INK.col);
-    if (!!P.up === up) return; P.up = up; P.mats.forEach((m, i) => { m.opacity = up ? (i ? K.up : 0) : 1; });
-    P.G.traverse((q) => { if (q.isMesh) { q.material.depthTest = !up; q.renderOrder = o.B.ctRo + (up ? 0.06 : 0) + (q.ctO || 0); } });
+  function chCtFlash(o, on) {   // c1746: 맞는 순간 — 벽 토막 전체. 지붕에 가려진 벽이면 그동안만 지붕 위에 빨간 면 하나 (c1748)
+    const P = o.ct, K = CH_CT_HIT; chCtTint(o, on ? K.col : 0xffffff); if (P.base) P.base.material.color.set(on ? K.col : CH_CT_INK.col); P.hot = on;
   }
   function chCtHouseTick(B) {
     const inn = bodies.some((b) => b.space === B && (b === me || isZombie(b))) || (me && me.space === B), x = Math.max(B.x0 + 0.01, Math.min(B.x1 - 0.01, me.foot.x));   // 나나 내 좀비가 하나라도 안에 있으면 앞쪽 벽을 끈다
     const vis = (P) => P && !P.dead && !(inn && P.S.front);
-    for (const S of B.ctS) for (const P of S.P) { P.G.visible = vis(P); if (P.base) P.base.visible = !P.dead; for (const e of P.ends) { const n = typeof e.nb === 'function' ? e.nb() : e.nb; e.cap.visible = n === 'door' || (!!n && !vis(n)); }
+    for (const S of B.ctS) for (const P of S.P) { const up = !!P.hot && !P.dead && !P.S.front && B.roof.visible; P.flat.visible = up; P.G.visible = vis(P) && !up; if (P.base) P.base.visible = !P.dead; for (const e of P.ends) { const n = typeof e.nb === 'function' ? e.nb() : e.nb; e.cap.visible = n === 'door' || (!!n && !vis(n)); }
       const o = P.o; if (o && !o.dead) { const st = o.hp <= o.maxHp * 0.4 ? 2 : o.hp <= o.maxHp * 0.7 ? 1 : 0; if (o.wS === undefined) o.wS = Math.random() < 0.5 ? -1 : 1; P.G.rotation.y = [0, 0.02, 0.05][st] * o.wS; if (o.flT !== undefined && (clock >= o.flT || clock < o.flT - 1)) { o.flT = undefined; chCtFlash(o, false); } } }   // 본편처럼 맞을수록 뒤틀리고, 맞는 순간 빨갛게
     let z0 = Infinity, z1 = -Infinity; const K = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => B.ctW2(a * CH_CT_H.L / 2, b * CH_CT_H.W / 2)); for (let i = 0; i < 4; i++) { const p = K[i], q = K[(i + 1) % 4]; if ((p[0] - x) * (q[0] - x) > 0 || p[0] === q[0]) continue; const z = p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     const ro = !inn && me.foot.z < (z0 + z1) / 2 ? UI - 2 : -0.3; if (B.ctRo !== ro) { B.ctRo = ro; B.ctG.traverse((o) => { if (o.isMesh) { o.renderOrder = ro + (o.ctO || 0); chCtMask(o, ro); } }); }
