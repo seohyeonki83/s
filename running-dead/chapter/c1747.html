@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1746</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1747</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -6880,7 +6880,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const S of B.ctS) for (const P of S.P) { P.G.visible = vis(P); if (P.base) P.base.visible = !P.dead; for (const e of P.ends) { const n = typeof e.nb === 'function' ? e.nb() : e.nb; e.cap.visible = n === 'door' || (!!n && !vis(n)); }
       const o = P.o; if (o && !o.dead) { const st = o.hp <= o.maxHp * 0.4 ? 2 : o.hp <= o.maxHp * 0.7 ? 1 : 0; if (o.wS === undefined) o.wS = Math.random() < 0.5 ? -1 : 1; P.G.rotation.y = [0, 0.02, 0.05][st] * o.wS; if (o.flT !== undefined && (clock >= o.flT || clock < o.flT - 1)) { o.flT = undefined; chCtFlash(o, false); } } }   // 본편처럼 맞을수록 뒤틀리고, 맞는 순간 빨갛게
     let z0 = Infinity, z1 = -Infinity; const K = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => B.ctW2(a * CH_CT_H.L / 2, b * CH_CT_H.W / 2)); for (let i = 0; i < 4; i++) { const p = K[i], q = K[(i + 1) % 4]; if ((p[0] - x) * (q[0] - x) > 0 || p[0] === q[0]) continue; const z = p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-    const ro = !inn && me.foot.z < (z0 + z1) / 2 ? UI - 2 : -0.3; if (B.ctRo !== ro) { B.ctRo = ro; B.ctG.traverse((o) => { if (o.isMesh) o.renderOrder = ro + (o.ctO || 0); }); }
+    const ro = !inn && me.foot.z < (z0 + z1) / 2 ? UI - 2 : -0.3; if (B.ctRo !== ro) { B.ctRo = ro; B.ctG.traverse((o) => { if (o.isMesh) { o.renderOrder = ro + (o.ctO || 0); chCtMask(o, ro); } }); }
     for (const S of B.ctS) { if (!S.door || S.front) continue; const on = B.roof.visible, K = on ? CH_CT_GH : { door: 1, ink: 1, sill: 1 }, k = on ? ro : null; if (S.gh === k) continue; S.gh = k;   // c1743: 뒤쪽 문 — 지붕에 가려진 동안 건물 위에 반투명으로
       const G = S.door.ct.G, F = G.children.filter((o) => o.isMesh); F[0].visible = !on; for (const m of S.door.ct.mats) { m.opacity = K.door; m.depthTest = !on; }
       for (const o of F) { o.renderOrder = ro + (on ? 0.05 : 0) + (o.ctO || 0); if (o.material.uniforms) { o.material.uniforms.al.value = K.ink; o.material.depthTest = !on; } }
@@ -6944,6 +6944,17 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
       return { a0, up, g, body, sh, pts, tag }; };
     chCt = { a: 0, hl: CAR_L / 2, hw: K.w[0] * s * K.wk, L: [mk(0, UP, '1. 외곽만', false), mk(Math.PI, UP, '2. 모든 면', true)] /* c1738: 눕힌 차만 */, H: CH_CT_HAT.map(chCtHouse) /* c1739 */ }; chCtTick(0);
   }
+  const CH_CT_GO = { col: 0x1d3a2a, op: 0.6, rim: 0xffffff, w: [0.995, 1.16] };   // c1747: 가려졌을 때 덩어리 색 · 진하기 · 내 테두리 (평소 흰 테두리와 같은 굵기)
+  let chCtGo = null;
+  function chCtMask(o, ro) { Object.assign(o.material, { stencilWrite: ro > 1, stencilRef: ro > 5 ? 48 : 16, stencilWriteMask: 48, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }); }   // 가리는 것이 표시를 남긴다 — 16 = 좀비를 가림 · 32 = 나도 가림 · 64 = 이미 칠함 (겹쳐도 한 덩어리). 1은 시야가 쓴다
+  function chCtGhost() {
+    const Q = CH_CT_GO, mk = (geo, col, op, ref, once, k, n) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: col, opacity: op, transparent: true, depthTest: false, depthWrite: false, stencilWrite: true, stencilRef: ref, stencilFuncMask: ref | (once ? 64 : 0), stencilWriteMask: once ? 64 : 0, stencilFunc: THREE.EqualStencilFunc, stencilZPass: once ? THREE.InvertStencilOp : THREE.KeepStencilOp }), n); m.frustumCulled = false; m.renderOrder = UI - 1.8 + k; scene.add(m); return m; };
+    const all = bodies.filter((b) => b !== me && isZombie(b) && b.mesh && b.mesh.visible), cir = () => new THREE.CircleGeometry(RADIUS, 40);
+    if (!chCtGo) chCtGo = { me: mk(cir(), Q.col, Q.op, 32, true, 0, 1), rim: mk(new THREE.RingGeometry(RADIUS * Q.w[0], RADIUS * Q.w[1], 48), Q.rim, 1, 32, false, 0.02, 1), all: null, M: new THREE.Matrix4() };
+    const G = chCtGo; if (!G.all || G.all.instanceMatrix.count < all.length) { if (G.all) { scene.remove(G.all); G.all.geometry.dispose(); G.all.material.dispose(); G.all.dispose(); } G.all = mk(cir(), Q.col, Q.op, 16, true, 0.01, Math.max(32, all.length * 2)); }
+    const put = (m, i, b) => { m.setMatrixAt(i, G.M.compose(b.mesh.position, b.mesh.quaternion, b.mesh.scale)); m.instanceMatrix.needsUpdate = true; };
+    put(G.me, 0, me); put(G.rim, 0, me); G.me.visible = G.rim.visible = me.mesh.visible; G.all.count = all.length; all.forEach((b, i) => put(G.all, i, b));
+  }
   function chCtTick(dt) {
     if (!chCt) return; const Q = CH_CT_K; chCt.a = (chCt.a + Q.sp / Q.r * dt) % (Math.PI * 2);
     for (const T of chCt.L) chCtCar(T, chCt.a + T.a0);
@@ -6959,7 +6970,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const H = hf(A).concat(hf(A.slice().reverse())), pa = T.sh.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { const q = H[Math.min(i, H.length - 1)]; pa.setXYZ(i, q[0], 0, q[1]); } pa.needsUpdate = true;
     const ox = me.foot.x - x, oz = me.foot.z - z, u = ox * dx + oz * dz, v = -ox * dz + oz * dx, r = me.r || BODY, eu = Math.abs(u) - chCt.hl, ev = Math.abs(v) - chCt.hw, su = Math.sign(u) || 1, sv = Math.sign(v) || 1;   // 차 기준 내 자리 (앞뒤 · 좌우)
     if (eu < r && ev < r) { const pu = r - eu, pv = r - ev; if (pu < pv) { me.foot.x += dx * su * pu; me.foot.z += dz * su * pu; } else { me.foot.x -= dz * sv * pv; me.foot.z += dx * sv * pv; } }   // 차는 못 뚫는다 — 가까운 쪽으로 밀려난다
-    const back = (eu > ev ? dz * su : dx * sv) < 0, ro = back ? UI - 2 : 4; if (T.ro !== ro) { T.ro = ro; for (const o of T.body.children) o.renderOrder = ro + (o.ctO || (o.material.depthWrite ? 0 : -0.1)); }   // 내가 차 뒤(화면 위쪽)면 차가 나를 가린다
+    const back = (eu > ev ? dz * su : dx * sv) < 0, ro = back ? UI - 2 : 4; if (T.ro !== ro) { T.ro = ro; for (const o of T.body.children) { o.renderOrder = ro + (o.ctO || (o.material.depthWrite ? 0 : -0.1)); chCtMask(o, ro); } }   // 내가 차 뒤(화면 위쪽)면 차가 나를 가린다
   }
   function chLimSetup() {
     if (CH_CT) { chCtSetup(); return; }   /* c1733 */
@@ -8911,7 +8922,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     updateStars();
     updateMinimap(dt);
     updateCmd(dt);
-    place();
+    place(); if (CH_CT && chCt) chCtGhost();   /* c1747: 몸이 흔들린 자리까지 정해진 뒤에 */
     updateSmell();
     if (CHAPTER) chEdgeDraw();   /* c1290 */
     renderer.render(scene, camera);
