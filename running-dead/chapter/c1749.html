@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1748</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1749</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -6859,7 +6859,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const W = [], C = [], T = WALL / 2;
     for (const S of B.ctS) { const at = (u, v) => B.ctW2(S.nx * (S.d + v) + S.tx * u, S.nz * (S.d + v) + S.tz * u), op = [...S.P.filter((P) => P.dead).map((P) => [P.a, P.b]), ...(S.door && S.door.dead ? [[S.lin.a, S.lin.b]] : [])].sort((p, q) => p[0] - q[0]);
       for (const v of [T, -T]) { const e = S.len / 2 + v; let cur = -e; const mk = (p, q) => { if (q - p > 1e-6) { const a = at(p, v), b = at(q, v); W.push([...a, ...b]); C.push(a, b); } }; for (const [p, q] of op) { mk(cur, p <= -S.len / 2 + 1e-6 ? -e : p); cur = q >= S.len / 2 - 1e-6 ? e : q; } mk(cur, e); }
-      for (const [p, q] of op) for (const u of [p, q]) if (!op.some(([a, b]) => (a === u || b === u) && !(a === p && b === q))) W.push([...at(u, -T), ...at(u, T)]); }
+      for (const [p, q] of op) for (const u of [p, q]) if (!op.some(([a, b]) => (Math.abs(a - u) < 1e-6 || Math.abs(b - u) < 1e-6) && !(Math.abs(a - p) < 1e-6 && Math.abs(b - q) < 1e-6))) W.push([...at(u, -T), ...at(u, T)]); }
     B.sightW = W; B.sightC = C;
   }
   function chCtBreak(o) {   // c1739: 문 · 벽 토막이 부서진다 — 먼지 · 조각 · 뚫린 자리가 드나드는 문이 되는 것까지 본편과 같다
@@ -6867,6 +6867,8 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     o.ct.dead = true; o.ct.G.visible = false;
     if (o.type === 'door') { if (!B.doors.includes(o.L)) B.doors.push(o.L); dust(x, z, 18, 1.4); debris(x, z, 18, DOOR_BITS, 0.4, 6.5); debris(x, z, 7, DOOR_BITS, 0.85, 5); }
     else { const S = o.ct.S; B.doors.push({ side: S.id, cx: x, cz: z, nx: S.fw[0], nz: S.fw[1], tx: -S.fw[1], tz: S.fw[0], w: o.ct.b - o.ct.a, hole: true }); B.tkCut = true; dust(x, z, 26, 2.4); debris(x, z, 30, [0xf3e7d0, 0xb7a08a, 0x4c5874], 0.225, 7); }
+    for (const S of B.ctS) { const L = S.lin; if (!L || L.dead || !S.door.dead || S.P.some((P) => P !== L && !P.dead && (Math.abs(P.b - L.a) < 1e-6 || Math.abs(P.a - L.b) < 1e-6))) continue;   // c1749: 받쳐 주는 문 · 양옆 벽이 다 없어지면 문 위 벽도 무너진다
+      L.dead = true; const f = S.door.foot; dust(f.x, f.z, 18, 1.8); debris(f.x, f.z, 18, [0xf3e7d0, 0xb7a08a, 0x4c5874], 0.225, 6); }
     chCtSight(B); B.navDirty = true; visDirty = true; chCtHouseTick(B);
   }
   function chCtTint(o, c) { for (const m of o.ct.mats) { m.color.set(c); if (m.userData.c0) m.color.multiply(m.userData.c0); } }
