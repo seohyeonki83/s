@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1742</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1743</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -6777,15 +6777,16 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     const I = CH_CT_INK, col = new THREE.Color(I.col), a = [], b = [], c = [], ix = [];
     E.forEach(([p, q], n) => { for (const k of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { a.push(...p); b.push(...q); c.push(...k); } const o = n * 4; ix.push(o, o + 1, o + 2, o, o + 2, o + 3); });
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); G.setAttribute('pb', new THREE.Float32BufferAttribute(b, 3)); G.setAttribute('co', new THREE.Float32BufferAttribute(c, 2)); G.setIndex(ix);
-    const L = new THREE.Mesh(G, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { w: { value: hw }, lift: { value: I.lift }, col: { value: col } },
+    const L = new THREE.Mesh(G, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { w: { value: hw }, lift: { value: I.lift }, col: { value: col }, al: { value: 1 } },
       vertexShader: 'attribute vec3 pb; attribute vec2 co; uniform float w, lift; varying vec2 q; varying float len; void main() { vec4 A = modelViewMatrix * vec4(position, 1.0), B = modelViewMatrix * vec4(pb, 1.0); vec2 d = B.xy - A.xy; len = length(d); d = len > 1e-4 ? d / len : vec2(1.0, 0.0); vec2 n = vec2(-d.y, d.x); float r = w * 1.3; vec4 C = co.x < 0.0 ? A : B; q = vec2(co.x < 0.0 ? -r : len + r, co.y * r); C.xy += d * co.x * r + n * co.y * r; C.z += lift; gl_Position = projectionMatrix * C; }',
-      fragmentShader: 'uniform float w; uniform vec3 col; varying vec2 q; varying float len; void main() { float d = length(vec2(q.x - clamp(q.x, 0.0, len), q.y)); float k = clamp((w - d) / fwidth(q.y) + 0.5, 0.0, 1.0); if (k < 0.01) discard; gl_FragColor = vec4(col, k); #include <colorspace_fragment>\n}'.replace(' #include', '\n#include') }));
+      fragmentShader: 'uniform float w, al; uniform vec3 col; varying vec2 q; varying float len; void main() { float d = length(vec2(q.x - clamp(q.x, 0.0, len), q.y)); float k = clamp((w - d) / fwidth(q.y) + 0.5, 0.0, 1.0); if (k < 0.01) discard; gl_FragColor = vec4(col, k * al); #include <colorspace_fragment>\n}'.replace(' #include', '\n#include') }));
     L.frustumCulled = false; return L;
   }
   // ── c1739: 눕힌 3D 창고 — 어느 각도로든 돌려 놓는다. 부딪힘 · 시야 · 문 · 벽 · 지붕 규칙은 본편 건물과 같다 (buildings 목록에 넣는다) ──
   const CH_CT_H = { L: 7.4, W: 5.4, h: 1.27, rise: 0.67, over: 0, fas: 0.14 /* c1742 */, door: 2.6, dh: 1, seg: 2.4, px: 90, front: 0.06 };   // 길이 · 폭 · 벽 높이 · 지붕 높이 · 처마 · 지붕 두께 · 문 폭 · 문 높이 · 벽 토막 · 그림 촘촘함 · 이보다 우리 쪽을 보면 앞쪽 벽
   const CH_CT_HAT = [[1, -11.5, 65], [12.2, 1, 155], [-12.2, -0.5, 20], [-1, 14.8, -50], [14, -13, 0, 's'], [-14, -14, 90], [14, 14, 180, 's'], [-14.5, 14.5, -90]];   /* c1741: 뒤 4채 = 안 돌린 것 · 's' = 문이 긴 쪽 벽 */   // 자리 x · z · 문이 보는 쪽 (도 — 0 = 오른쪽, 90 = 우리 쪽)
   const CH_CT_HC = { wall: ['#f3e7d0', '#b7a08a'], trim: ['#4c5874', '#351e2b'], roof: ['#5b8db8', '#335a84'], seam: ['#4b7ba6', '#294b70'], glass: ['#a8d3f2', '#5c93c4'], door: ['#f2ab3c', '#c4761f'], slat: ['#d98d26', '#9c5a17'], inn: ['#cbb497', '#8f765f'], wood: ['#cf9455', '#94602f'], bar: ['#a96f37', '#6e4421'], floor: '#8b8882', line: '#e3b64a' };
+  const CH_CT_GH = { door: 0.42, ink: 0.5, sill: 0.45 };   // c1743: 가려진 문이 비치는 정도 — 문 · 문 테두리 · 문턱 줄무늬
   function chCtHouse([X, Z, deg, ds = 'e']) {
     const sh = ds === 'e' ? 'w' : 'n';   // c1741: 문 있는 벽 · 선반 있는 벽 (문 맞은편)
     const H = CH_CT_H, I = CH_CT_INK, T = WALL / 2, th = deg * Math.PI / 180, ct = Math.cos(th), sn = Math.sin(th), hl = H.L / 2, hw = H.W / 2, LV = CH_CT_LV;
@@ -6834,19 +6835,19 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         const sg = seg(-h2, h2), [cx, cz] = W2(S.nx * d, S.nz * d), L = { side: id, front: true, cx, cz, nx: S.fw[0], nz: S.fw[1], tx: -S.fw[1], tz: S.fw[0], w: H.door }, hp = MY_DAMAGE * 3.5 * 1.5 * chObjK();   // 문 체력 = 본편 창고 문
         const o = L.obj = { ct: { door: true, G, mats: [M, Mt] }, kind: 'obj', type: 'door', B, L, seg: sg, mesh: G, fill: null, gap: new THREE.Object3D(), foot: new THREE.Vector3(cx, 0, cz), hp, maxHp: hp, hpDisp: hp, dead: false, off: false };
         B.locks.push(L); B.walls.push(sg); objs.push(o); addHpBar(o, hpFoeMat); o.hpBar.visible = false; S.door = o;
-        const mt = tex(0.55, H.door, (r, q) => { r(0, 0, 1, H.door, CH_CT_HC.line); q.fillStyle = CH_CT_INK.col; for (let y = -0.55; y < H.door; y += 0.52) { q.beginPath(); q.moveTo(0, y); q.lineTo(0.55, y + 0.4); q.lineTo(0.55, y + 0.66); q.lineTo(0, y + 0.26); q.fill(); } }); { const q = strip(-0.275, 0.275, -h2, h2, mat({ map: mt, depthTest: false, depthWrite: false }), -0.49); q.position.x = cx; q.position.z = cz; q.rotation.y -= Math.atan2(S.nz, S.nx); }   // 문턱 줄무늬 — 부서진 뒤에도 출구 표시
+        const mt = tex(0.55, H.door, (r, q) => { r(0, 0, 1, H.door, CH_CT_HC.line); q.fillStyle = CH_CT_INK.col; for (let y = -0.55; y < H.door; y += 0.52) { q.beginPath(); q.moveTo(0, y); q.lineTo(0.55, y + 0.4); q.lineTo(0.55, y + 0.66); q.lineTo(0, y + 0.26); q.fill(); } }); { const q = strip(-0.275, 0.275, -h2, h2, mat({ map: mt, depthTest: false, depthWrite: false }), -0.49); q.position.x = cx; q.position.z = cz; q.rotation.y -= Math.atan2(S.nz, S.nx); S.sill = q; }   // 문턱 줄무늬 — 부서진 뒤에도 출구 표시
       }
     }
     sides.forEach((S, i) => { const body = S.P.filter((P) => P !== S.lin); body.forEach((P, j) => { const nx = body[j + 1], pv = body[j - 1], S1 = sides[(i + 1) % 4], S0 = sides[(i + 3) % 4], fst = (Q) => Q.P.find((q) => q.a < -Q.len / 2 + 1e-6), lst = (Q) => Q.P.find((q) => q.b > Q.len / 2 - 1e-6);
       P.ends[1].nb = nx ? (Math.abs(nx.a - P.b) < 1e-6 ? nx : 'door') : () => fst(S1); P.ends[0].nb = pv ? (Math.abs(pv.b - P.a) < 1e-6 ? pv : 'door') : () => lst(S0); }); });
     { const Rf = B.roof = new THREE.Group(); rot.add(Rf); const sl = H.rise / (hw + T), ze = hw + T + H.over, ye = H.h - sl * H.over + H.fas, yr = H.h + H.rise + H.fas, xe = hl + T + H.over, len = 2 * xe, wd = Math.hypot(ze, yr - ye);   // 지붕 — 박공 두 면 + 삼각 벽
-      const nY = ze / wd, nZ = (yr - ye) / wd, f = H.fas, E = [[[-xe, yr, 0], [xe, yr, 0]]];
-      for (const s of [1, -1]) { const k = lk(0, nY, nZ * s), t = tex(len, wd, (r) => { r(0, 0, len, wd, mix('roof', k)); for (let i = 1, n = 8; i < n; i++) r(i * len / n - 0.03, 0, 0.06, wd, mix('seam', k)); for (const u of [len * 0.25, len * 0.75]) { r(u - 0.62, wd * 0.34, 1.24, wd * 0.36, mix('trim', k)); r(u - 0.53, wd * 0.34 + 0.09, 1.06, wd * 0.36 - 0.18, mix('glass', k)); r(u - 0.04, wd * 0.34, 0.08, wd * 0.36, mix('trim', k)); } });
+      const nY = ze / wd, nZ = (yr - ye) / wd, f = H.fas, E = [], up = (nx, nz) => nx * sn + nz * ct > H.front ? f : 0;   // c1743: 용마루 선 없음 · 테두리는 한 줄만 (우리 쪽을 보는 변 = 아래 모서리, 뒤쪽 = 위 모서리)
+      for (const s of [1, -1]) { const k = lk(0, nY, nZ * s), t = tex(len, wd, (r) => { r(0, 0, len, wd, mix('roof', k)); for (let i = 1, n = 8; i < n; i++) r(i * len / n - 0.03, 0, 0.06, wd, mix('seam', k)); });
         poly(Rf, [[-xe, ye, ze * s], [xe, ye, ze * s], [xe, yr, 0], [-xe, yr, 0]], mat({ map: t }), [[0, 0], [1, 0], [1, 1], [0, 1]]); poly(Rf, [[-xe, ye - f, ze * s], [xe, ye - f, ze * s], [xe, ye, ze * s], [-xe, ye, ze * s]], mat({ color: mix('seam', lk(0, 0, s)) }));
-        E.push([[-xe, ye, ze * s], [xe, ye, ze * s]], [[-xe, ye - f, ze * s], [xe, ye - f, ze * s]]);
-        for (const x of [-xe, xe]) { poly(Rf, [[x, ye - f, ze * s], [x, ye, ze * s], [x, yr, 0], [x, yr - f, 0]], mat({ color: mix('seam', lk(Math.sign(x), 0, 0)) })); E.push([[x, ye, ze * s], [x, yr, 0]], [[x, ye - f, ze * s], [x, yr - f, 0]], [[x, ye - f, ze * s], [x, ye, ze * s]]); } }
+        { const y = ye - up(0, s); E.push([[-xe, y, ze * s], [xe, y, ze * s]]); }
+        for (const x of [-xe, xe]) { poly(Rf, [[x, ye - f, ze * s], [x, ye, ze * s], [x, yr, 0], [x, yr - f, 0]], mat({ color: mix('seam', lk(Math.sign(x), 0, 0)) })); { const d = up(Math.sign(x), 0); E.push([[x, ye - d, ze * s], [x, yr - d, 0]], [[x, ye - f, ze * s], [x, ye, ze * s]]); } } }
       for (const s of [1, -1]) { const x = s * (hl + T), w = hw + T, k = lk(s, 0, 0), t = tex(2 * w, H.rise, (r) => { r(0, 0, 2 * w, H.rise, mix('wall', k)); crate(r, w - 0.22, 0.12, 0.44, k); }); poly(Rf, [[x, H.h, -w], [x, H.h, w], [x, H.h + H.rise, 0]], mat({ map: t }), [[s > 0 ? 1 : 0, 0], [s > 0 ? 0 : 1, 0], [0.5, 1]]); }
-      ink(Rf, E);
+      ink(Rf, E).material.uniforms.lift.value = I.lift * 3;   // 용마루 끝에서 테두리가 지붕에 파묻히지 않게
       const pts = []; for (const x of [-xe, xe]) for (const [z, y] of [[ze, 0], [ze, ye], [0, yr], [-ze, ye], [-ze, 0]]) { const [a, b] = W2(y ? x : Math.sign(x) * (hl + T), y ? z : Math.sign(z) * (hw + T)); pts.push([a - LV.x / LV.y * y, b - LV.z / LV.y * y]); }   // 그림자 — 빛 방향으로 바닥에 내린 둘레 (차와 같은 식)
       pts.sort((p, q) => p[0] - q[0] || p[1] - q[1]); const hf = (A) => { const Q = []; for (const p of A) { while (Q.length > 1 && (Q[Q.length - 1][0] - Q[Q.length - 2][0]) * (p[1] - Q[Q.length - 2][1]) - (Q[Q.length - 1][1] - Q[Q.length - 2][1]) * (p[0] - Q[Q.length - 2][0]) <= 0) Q.pop(); Q.push(p); } Q.pop(); return Q; }, Hh = hf(pts).concat(hf(pts.slice().reverse())), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(Hh.flatMap((p) => [p[0], 0.003, p[1]]), 3)); sg.setIndex(Hh.slice(2).flatMap((_, i) => [0, i + 1, i + 2]));
       const sh = new THREE.Mesh(sg, Object.assign(carMat(0x000000), { opacity: 0.28, side: THREE.DoubleSide })); sh.frustumCulled = false; sh.renderOrder = -0.905; scene.add(sh); }
@@ -6873,7 +6874,11 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     for (const S of B.ctS) for (const P of S.P) { P.G.visible = vis(P); if (P.base) P.base.visible = !P.dead; for (const e of P.ends) { const n = typeof e.nb === 'function' ? e.nb() : e.nb; e.cap.visible = n === 'door' || (!!n && !vis(n)); }
       const o = P.o; if (o && !o.dead) { const st = o.hp <= o.maxHp * 0.4 ? 2 : o.hp <= o.maxHp * 0.7 ? 1 : 0; if (o.wS === undefined) o.wS = Math.random() < 0.5 ? -1 : 1; P.G.rotation.y = [0, 0.02, 0.05][st] * o.wS; if (o.flT !== undefined && (clock >= o.flT || clock < o.flT - 1)) { o.flT = undefined; chCtTint(o, 0xffffff); } } }   // 본편처럼 맞을수록 뒤틀리고, 맞는 순간 빨갛게
     let z0 = Infinity, z1 = -Infinity; const K = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => B.ctW2(a * CH_CT_H.L / 2, b * CH_CT_H.W / 2)); for (let i = 0; i < 4; i++) { const p = K[i], q = K[(i + 1) % 4]; if ((p[0] - x) * (q[0] - x) > 0 || p[0] === q[0]) continue; const z = p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-    const ro = !inn && me.foot.z < (z0 + z1) / 2 ? UI - 2 : -0.3; if (B.ctRo !== ro) { B.ctRo = ro; B.ctG.traverse((o) => { if (o.isMesh) o.renderOrder = ro + (o.ctO || 0); }); }   // 내가 건물 뒤(화면 위쪽)면 건물이 나를 가린다
+    const ro = !inn && me.foot.z < (z0 + z1) / 2 ? UI - 2 : -0.3; if (B.ctRo !== ro) { B.ctRo = ro; B.ctG.traverse((o) => { if (o.isMesh) o.renderOrder = ro + (o.ctO || 0); }); }
+    for (const S of B.ctS) { if (!S.door || S.front) continue; const on = B.roof.visible, K = on ? CH_CT_GH : { door: 1, ink: 1, sill: 1 }, k = on ? ro : null; if (S.gh === k) continue; S.gh = k;   // c1743: 뒤쪽 문 — 지붕에 가려진 동안 건물 위에 반투명으로
+      const G = S.door.ct.G, F = G.children.filter((o) => o.isMesh); F[0].visible = !on; for (const m of S.door.ct.mats) { m.opacity = K.door; m.depthTest = !on; }
+      for (const o of F) { o.renderOrder = ro + (on ? 0.05 : 0) + (o.ctO || 0); if (o.material.uniforms) { o.material.uniforms.al.value = K.ink; o.material.depthTest = !on; } }
+      S.sill.material.opacity = K.sill; S.sill.renderOrder = on ? ro + 0.04 : -0.49; }   // 내가 건물 뒤(화면 위쪽)면 건물이 나를 가린다
   }
   function chCtInk(body, K, all) {   // c1738: 외곽선 — 차 모양을 사방으로 굵기만큼 밀어서 뒤에 깐다. all이면 꺾이는 모서리마다 선도 긋는다
     const I = CH_CT_INK, col = new THREE.Color(I.col), M4 = new THREE.Matrix4(), W0 = I.w * (all ? I.out2 : 1);
