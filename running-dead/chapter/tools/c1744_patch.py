@@ -1,0 +1,1 @@
+C1744_R = [('front: 0.06 };', 'front: 0.06, sill: 0.4 /* c1744: 문턱 줄무늬 폭 — 문에서 안쪽으로만 */ };'), ('const mt = tex(0.55, H.door,', 'const mt = tex(H.sill, H.door,'), ('strip(-0.275, 0.275, -h2, h2,', 'strip(-H.sill / 2, H.sill / 2, -h2, h2,'), ('q.position.x = cx; q.position.z = cz;', 'q.position.x = cx - S.fw[0] * H.sill / 2; q.position.z = cz - S.fw[1] * H.sill / 2;')]

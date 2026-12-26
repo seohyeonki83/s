@@ -235,7 +235,7 @@
   <canvas id="smell"></canvas>
   <div id="lvbox"><div class="lv">Lv 0</div><div class="bar"><i></i></div><div class="xp"></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="ver">챕터 c1743</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
+  <div id="ver">챕터 c1744</div><div id="danger" style="position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(255,0,0,0) 55%, rgba(220,0,0,0.55) 85%, rgba(200,0,0,0.9) 100%)"></div>
   <div id="stars"></div>
   <canvas id="minimap"></canvas>
   <div id="legend"><i class="domain"></i><span id="legendDomain">지배</span><i class="fight"></i><span id="legendFight">공격 지배</span></div>
@@ -6783,7 +6783,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
     L.frustumCulled = false; return L;
   }
   // ── c1739: 눕힌 3D 창고 — 어느 각도로든 돌려 놓는다. 부딪힘 · 시야 · 문 · 벽 · 지붕 규칙은 본편 건물과 같다 (buildings 목록에 넣는다) ──
-  const CH_CT_H = { L: 7.4, W: 5.4, h: 1.27, rise: 0.67, over: 0, fas: 0.14 /* c1742 */, door: 2.6, dh: 1, seg: 2.4, px: 90, front: 0.06 };   // 길이 · 폭 · 벽 높이 · 지붕 높이 · 처마 · 지붕 두께 · 문 폭 · 문 높이 · 벽 토막 · 그림 촘촘함 · 이보다 우리 쪽을 보면 앞쪽 벽
+  const CH_CT_H = { L: 7.4, W: 5.4, h: 1.27, rise: 0.67, over: 0, fas: 0.14 /* c1742 */, door: 2.6, dh: 1, seg: 2.4, px: 90, front: 0.06, sill: 0.4 /* c1744: 문턱 줄무늬 폭 — 문에서 안쪽으로만 */ };   // 길이 · 폭 · 벽 높이 · 지붕 높이 · 처마 · 지붕 두께 · 문 폭 · 문 높이 · 벽 토막 · 그림 촘촘함 · 이보다 우리 쪽을 보면 앞쪽 벽
   const CH_CT_HAT = [[1, -11.5, 65], [12.2, 1, 155], [-12.2, -0.5, 20], [-1, 14.8, -50], [14, -13, 0, 's'], [-14, -14, 90], [14, 14, 180, 's'], [-14.5, 14.5, -90]];   /* c1741: 뒤 4채 = 안 돌린 것 · 's' = 문이 긴 쪽 벽 */   // 자리 x · z · 문이 보는 쪽 (도 — 0 = 오른쪽, 90 = 우리 쪽)
   const CH_CT_HC = { wall: ['#f3e7d0', '#b7a08a'], trim: ['#4c5874', '#351e2b'], roof: ['#5b8db8', '#335a84'], seam: ['#4b7ba6', '#294b70'], glass: ['#a8d3f2', '#5c93c4'], door: ['#f2ab3c', '#c4761f'], slat: ['#d98d26', '#9c5a17'], inn: ['#cbb497', '#8f765f'], wood: ['#cf9455', '#94602f'], bar: ['#a96f37', '#6e4421'], floor: '#8b8882', line: '#e3b64a' };
   const CH_CT_GH = { door: 0.42, ink: 0.5, sill: 0.45 };   // c1743: 가려진 문이 비치는 정도 — 문 · 문 테두리 · 문턱 줄무늬
@@ -6835,7 +6835,7 @@ ${[1, 2, 3, 4].map((n) => [n, NODES[n][0] * 48, NODES[n][1] * 10]).map(([n, x, y
         const sg = seg(-h2, h2), [cx, cz] = W2(S.nx * d, S.nz * d), L = { side: id, front: true, cx, cz, nx: S.fw[0], nz: S.fw[1], tx: -S.fw[1], tz: S.fw[0], w: H.door }, hp = MY_DAMAGE * 3.5 * 1.5 * chObjK();   // 문 체력 = 본편 창고 문
         const o = L.obj = { ct: { door: true, G, mats: [M, Mt] }, kind: 'obj', type: 'door', B, L, seg: sg, mesh: G, fill: null, gap: new THREE.Object3D(), foot: new THREE.Vector3(cx, 0, cz), hp, maxHp: hp, hpDisp: hp, dead: false, off: false };
         B.locks.push(L); B.walls.push(sg); objs.push(o); addHpBar(o, hpFoeMat); o.hpBar.visible = false; S.door = o;
-        const mt = tex(0.55, H.door, (r, q) => { r(0, 0, 1, H.door, CH_CT_HC.line); q.fillStyle = CH_CT_INK.col; for (let y = -0.55; y < H.door; y += 0.52) { q.beginPath(); q.moveTo(0, y); q.lineTo(0.55, y + 0.4); q.lineTo(0.55, y + 0.66); q.lineTo(0, y + 0.26); q.fill(); } }); { const q = strip(-0.275, 0.275, -h2, h2, mat({ map: mt, depthTest: false, depthWrite: false }), -0.49); q.position.x = cx; q.position.z = cz; q.rotation.y -= Math.atan2(S.nz, S.nx); S.sill = q; }   // 문턱 줄무늬 — 부서진 뒤에도 출구 표시
+        const mt = tex(H.sill, H.door, (r, q) => { r(0, 0, 1, H.door, CH_CT_HC.line); q.fillStyle = CH_CT_INK.col; for (let y = -0.55; y < H.door; y += 0.52) { q.beginPath(); q.moveTo(0, y); q.lineTo(0.55, y + 0.4); q.lineTo(0.55, y + 0.66); q.lineTo(0, y + 0.26); q.fill(); } }); { const q = strip(-H.sill / 2, H.sill / 2, -h2, h2, mat({ map: mt, depthTest: false, depthWrite: false }), -0.49); q.position.x = cx - S.fw[0] * H.sill / 2; q.position.z = cz - S.fw[1] * H.sill / 2; q.rotation.y -= Math.atan2(S.nz, S.nx); S.sill = q; }   // 문턱 줄무늬 — 부서진 뒤에도 출구 표시
       }
     }
     sides.forEach((S, i) => { const body = S.P.filter((P) => P !== S.lin); body.forEach((P, j) => { const nx = body[j + 1], pv = body[j - 1], S1 = sides[(i + 1) % 4], S0 = sides[(i + 3) % 4], fst = (Q) => Q.P.find((q) => q.a < -Q.len / 2 + 1e-6), lst = (Q) => Q.P.find((q) => q.b > Q.len / 2 - 1e-6);
